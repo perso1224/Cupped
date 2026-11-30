@@ -20,6 +20,6 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 - Widget: iOS `targets/widget`, Android `modules/cupped-widget` (gece yarısı alarmı var).
 
 ## Açık işler
-- Android tablet denetimi yarım. iPhone denetimi bitti (30 Kas): klavye alanları düzeltildi (Eşleş, Ayarlar, menşei arama); diğer iOS kodları sağlam.
+- Platform denetimleri bitti (30 Kas). iPhone: klavye alanları düzeltildi. Android tablet: yan menü/içerik genişliği/yatay kartlar sağlam; katlanır ekranda yön kilidi ekran değişince yeniden ayarlanıyor. Bilinen küçük risk: yatayda sol kenarda çentik olan tablette yan menü içeriğe biraz binebilir (denenmedi).
 - Cihazda doğrulanacak: iPad alt menüsü, iPad widget galerisi, Android bildirim simgesi, widget gece yarısı yenilemesi.
 - Karar bekleyen: OTA kod imzalama, production kanalı, Android kesin saatli hatırlatma.
