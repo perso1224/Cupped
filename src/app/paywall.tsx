@@ -1,10 +1,10 @@
+import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Animated, Image, Linking, Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '../components/Icon';
 import { CountUp, haptic, PressScale, reduceMotionNow } from '../components/motion';
 import { CloseButton, goBack } from '../components/NavButtons';
-import { PillButton } from '../components/ui';
 import { tr } from '../i18n/tr';
 import { PAYWALL_PREVIEW } from '../lib/access';
 import { CONTENT_MAX } from '../lib/contentWidth';
@@ -15,7 +15,7 @@ import { thumbUrl } from '../lib/storage';
 import type { CupEntry } from '../lib/types';
 import { useEntries } from '../lib/useEntries';
 import { useProfile } from '../lib/useProfile';
-import { colors, fonts, tint, type } from '../theme';
+import { fonts } from '../theme';
 
 const TERMS_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 const PRIVACY_URL = 'https://perso1224.github.io/Cupped/gizlilik.html';
@@ -26,8 +26,21 @@ const PREVIEW_PLANS: Plan[] = [
   { id: 'monthly', price: '79,99 TL', perMonth: null },
 ];
 
+/** Premium paleti: iki temada da koyu espresso zemin, krema altını vurgu (yalnız bu sayfa). */
+const P = {
+  bg: '#120D0A',
+  card: '#1C1510',
+  gold: '#E6BE7E',
+  goldSoft: 'rgba(230,190,126,0.14)',
+  cream: '#F6EBDD',
+  muted: 'rgba(246,235,221,0.62)',
+  faint: 'rgba(246,235,221,0.4)',
+  line: 'rgba(230,190,126,0.2)',
+  empty: 'rgba(246,235,221,0.07)',
+  ink: '#1A120C',
+};
+
 const WEEKS = 4;
-const FEATURE_TINT: Record<string, string> = { flame: tint.cherry, sparkles: tint.amber, grid: tint.sage, apps: tint.sky };
 
 type Cell = { key: string; best: CupEntry | null; order: number };
 
@@ -60,7 +73,7 @@ function WallCell({ size, cell, sample, delay }: { size: number; cell: Cell; sam
     Animated.spring(t, { toValue: 1, delay, speed: 14, bounciness: 9, useNativeDriver: true }).start();
   }, [t, filled, delay]);
   const base = { width: size, height: size, borderRadius: size * 0.24 };
-  if (!filled) return <View style={[base, { backgroundColor: colors.line, opacity: 0.6 }]} />;
+  if (!filled) return <View style={[base, { backgroundColor: P.empty }]} />;
   const uri = cell.best?.photoUri ? thumbUrl(cell.best.photoUri) : null;
   const score = cell.best?.score ?? 70;
   return (
@@ -68,7 +81,7 @@ function WallCell({ size, cell, sample, delay }: { size: number; cell: Cell; sam
       {uri ? (
         <Image source={{ uri }} style={[base, { position: 'absolute' }]} resizeMode="cover" />
       ) : (
-        <View style={[base, { position: 'absolute', backgroundColor: tint.amber, opacity: score >= 80 ? 1 : score >= 60 ? 0.72 : 0.45 }]} />
+        <View style={[base, { position: 'absolute', backgroundColor: P.gold, opacity: score >= 80 ? 1 : score >= 60 ? 0.68 : 0.4 }]} />
       )}
     </Animated.View>
   );
@@ -140,6 +153,15 @@ function PlanCard({ plan, on, onPress }: { plan: Plan; on: boolean; onPress: () 
   );
 }
 
+/** Krema altını ana düğme. */
+function GoldButton({ label, onPress, busy }: { label: string; onPress: () => void; busy?: boolean }) {
+  return (
+    <PressScale onPress={onPress} disabled={busy} scaleTo={0.97} accessibilityRole="button" accessibilityLabel={label} style={styles.cta}>
+      {busy ? <ActivityIndicator color={P.ink} /> : <Text style={styles.ctaText}>{label}</Text>}
+    </PressScale>
+  );
+}
+
 /** Satın alma sonrası: üyelik kartı bir kez belirir. */
 function Welcome({ name, onDone }: { name: string; onDone: () => void }) {
   const [t] = useState(() => new Animated.Value(reduceMotionNow() ? 1 : 0));
@@ -160,7 +182,9 @@ function Welcome({ name, onDone }: { name: string; onDone: () => void }) {
       </Animated.View>
       <Text style={styles.welcomeTitle}>{tr.premium.welcomeTitle}</Text>
       <Text style={styles.welcomeBody}>{tr.premium.welcomeBody}</Text>
-      <PillButton label={tr.premium.continue} onPress={onDone} style={{ marginTop: 28, alignSelf: 'stretch' }} />
+      <View style={{ marginTop: 28, alignSelf: 'stretch' }}>
+        <GoldButton label={tr.premium.continue} onPress={onDone} />
+      </View>
     </View>
   );
 }
@@ -242,7 +266,8 @@ export default function Paywall() {
   const wallStart = model.photos.length ? 450 : 150;
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+    <View style={{ flex: 1, backgroundColor: P.bg }}>
+      <StatusBar style="light" />
       {done ? (
         <View style={{ flex: 1, paddingTop: topPad, paddingHorizontal: side, paddingBottom: insets.bottom + 24 }}>
           <Welcome name={profile?.nickname?.trim() || tr.premium.memberFallback} onDone={goBack} />
@@ -251,7 +276,7 @@ export default function Paywall() {
         <>
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: topPad, paddingHorizontal: side, paddingBottom: 130 + insets.bottom }}>
             <View style={styles.close}>
-              <CloseButton onPress={goBack} />
+              <CloseButton onPress={goBack} dark />
             </View>
 
             {model.photos.length ? <PhotoStack uris={model.photos} /> : null}
@@ -297,8 +322,8 @@ export default function Paywall() {
             <View style={styles.features}>
               {tr.premium.features.map(([icon, h, b], i) => (
                 <View key={h} style={[styles.feature, i > 0 && styles.featureLine]}>
-                  <View style={[styles.featureIcon, { backgroundColor: FEATURE_TINT[icon] ?? tint.amber }]}>
-                    <Icon name={icon as IconName} size={17} color="#fff" />
+                  <View style={styles.featureIcon}>
+                    <Icon name={icon as IconName} size={17} color={P.gold} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.featureTitle}>{h}</Text>
@@ -309,7 +334,7 @@ export default function Paywall() {
             </View>
 
             {shown === null ? (
-              <ActivityIndicator style={{ marginVertical: 24 }} color={colors.muted} />
+              <ActivityIndicator style={{ marginVertical: 24 }} color={P.gold} />
             ) : (
               <View style={{ gap: 12 }}>
                 {shown.map((p) => (
@@ -343,7 +368,7 @@ export default function Paywall() {
 
           {/* Altta sabit: ana düğme, sayfa kaysa da görünür */}
           <View style={[styles.footer, { paddingBottom: insets.bottom + 12, paddingHorizontal: side }]}>
-            {busy ? <ActivityIndicator style={{ height: 52 }} color={colors.muted} /> : <PillButton label={tr.premium.cta} onPress={purchase} />}
+            <GoldButton label={tr.premium.cta} onPress={purchase} busy={busy} />
             <Text style={styles.cancelNote}>{tr.premium.cancelAnytime}</Text>
           </View>
         </>
@@ -362,31 +387,31 @@ const styles = StyleSheet.create({
     padding: 6,
     paddingBottom: 18,
     borderRadius: 10,
-    backgroundColor: '#FFFDF9',
-    shadowColor: '#2B1A12',
-    shadowOpacity: 0.18,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 5 },
-    elevation: 5,
+    backgroundColor: P.cream,
+    shadowColor: '#000',
+    shadowOpacity: 0.4,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 6,
   },
   photoImg: { flex: 1, borderRadius: 5 },
-  title: { ...type.largeTitle, fontSize: 30, lineHeight: 36, marginTop: 8 },
-  sub: { ...type.body, color: colors.muted, marginTop: 8 },
-  wallCard: { marginTop: 22, padding: 16, borderRadius: 22, backgroundColor: colors.card, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+  title: { fontFamily: fonts.display, fontSize: 30, lineHeight: 36, color: P.cream, marginTop: 8 },
+  sub: { fontSize: 17, color: P.muted, marginTop: 8 },
+  wallCard: { marginTop: 22, padding: 16, borderRadius: 22, backgroundColor: P.card, borderWidth: StyleSheet.hairlineWidth, borderColor: P.line },
   wallHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 12 },
-  wallTitle: { ...type.headline },
-  wallHint: { ...type.footnote },
-  stats: { flexDirection: 'row', marginTop: 16, paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, gap: 12 },
+  wallTitle: { fontSize: 17, fontWeight: '600', color: P.cream },
+  wallHint: { fontSize: 13, color: P.faint },
+  stats: { flexDirection: 'row', marginTop: 16, paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: P.line, gap: 12 },
   stat: { flex: 1 },
-  statNum: { fontFamily: fonts.display, fontSize: 26, color: colors.text },
-  statType: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 19, color: colors.text, minHeight: 31 },
-  statLabel: { ...type.footnote, marginTop: 2 },
-  features: { marginTop: 18, marginBottom: 22, borderRadius: 22, backgroundColor: colors.card, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, paddingHorizontal: 16 },
+  statNum: { fontFamily: fonts.display, fontSize: 26, color: P.gold },
+  statType: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 19, color: P.gold, minHeight: 31 },
+  statLabel: { fontSize: 13, color: P.muted, marginTop: 2 },
+  features: { marginTop: 18, marginBottom: 22, borderRadius: 22, backgroundColor: P.card, borderWidth: StyleSheet.hairlineWidth, borderColor: P.line, paddingHorizontal: 16 },
   feature: { flexDirection: 'row', gap: 14, alignItems: 'center', paddingVertical: 13 },
-  featureLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
-  featureIcon: { width: 32, height: 32, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
-  featureTitle: { ...type.headline, fontSize: 16 },
-  featureBody: { ...type.subhead, fontSize: 14, lineHeight: 19, marginTop: 1 },
+  featureLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: P.line },
+  featureIcon: { width: 32, height: 32, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: P.goldSoft },
+  featureTitle: { fontSize: 16, fontWeight: '600', color: P.cream },
+  featureBody: { fontSize: 14, lineHeight: 19, color: P.muted, marginTop: 1 },
   plan: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -395,30 +420,32 @@ const styles = StyleSheet.create({
     paddingVertical: 17,
     borderRadius: 20,
     borderWidth: 1.5,
-    borderColor: colors.line,
-    backgroundColor: colors.card,
+    borderColor: P.line,
+    backgroundColor: P.card,
   },
-  planOn: { borderColor: tint.espresso },
-  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: colors.muted, alignItems: 'center', justifyContent: 'center' },
-  radioOn: { borderColor: tint.espresso },
-  radioDot: { width: 11, height: 11, borderRadius: 6, backgroundColor: tint.espresso },
-  planName: { ...type.headline },
-  planSub: { ...type.footnote, marginTop: 2 },
-  planPrice: { fontFamily: fonts.semibold, fontSize: 18, color: colors.text },
-  badge: { position: 'absolute', top: -11, right: 18, backgroundColor: tint.amber, borderRadius: 10, paddingHorizontal: 9, paddingVertical: 3 },
-  badgeText: { fontSize: 11, fontWeight: '800', color: '#1A120C' },
-  previewNote: { ...type.footnote, fontSize: 12, textAlign: 'center' },
-  restore: { ...type.body, fontSize: 15, fontWeight: '600', color: colors.accentText },
-  legal: { ...type.footnote, fontSize: 12, lineHeight: 17, textAlign: 'center', marginTop: 20 },
+  planOn: { borderColor: P.gold, backgroundColor: P.goldSoft },
+  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: P.faint, alignItems: 'center', justifyContent: 'center' },
+  radioOn: { borderColor: P.gold },
+  radioDot: { width: 11, height: 11, borderRadius: 6, backgroundColor: P.gold },
+  planName: { fontSize: 17, fontWeight: '600', color: P.cream },
+  planSub: { fontSize: 13, color: P.muted, marginTop: 2 },
+  planPrice: { fontFamily: fonts.semibold, fontSize: 18, color: P.cream },
+  badge: { position: 'absolute', top: -11, right: 18, backgroundColor: P.gold, borderRadius: 10, paddingHorizontal: 9, paddingVertical: 3 },
+  badgeText: { fontSize: 11, fontWeight: '800', color: P.ink },
+  previewNote: { fontSize: 12, color: P.faint, textAlign: 'center' },
+  restore: { fontSize: 15, fontWeight: '600', color: P.gold },
+  legal: { fontSize: 12, lineHeight: 17, color: P.faint, textAlign: 'center', marginTop: 20 },
   legalLinks: { flexDirection: 'row', justifyContent: 'center', gap: 22, marginTop: 10 },
-  legalLink: { ...type.footnote, fontSize: 12, textDecorationLine: 'underline' },
-  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 12, backgroundColor: colors.bg, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
-  cancelNote: { ...type.footnote, fontSize: 12, textAlign: 'center', marginTop: 8 },
+  legalLink: { fontSize: 12, color: P.muted, textDecorationLine: 'underline' },
+  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 12, backgroundColor: P.bg, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: P.line },
+  cta: { height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: P.gold },
+  ctaText: { fontSize: 17, fontWeight: '700', color: P.ink },
+  cancelNote: { fontSize: 12, color: P.faint, textAlign: 'center', marginTop: 8 },
   welcome: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  card: { width: '100%', maxWidth: 360, aspectRatio: 1.586, borderRadius: 24, padding: 22, backgroundColor: tint.espresso },
-  cardKicker: { fontFamily: fonts.semibold, fontSize: 16, color: colors.onEspresso, opacity: 0.85 },
-  cardName: { fontFamily: fonts.display, fontSize: 28, color: colors.onEspresso },
-  cardSince: { fontSize: 13, color: colors.onEspresso, opacity: 0.7, marginTop: 4 },
-  welcomeTitle: { ...type.largeTitle, fontSize: 28, textAlign: 'center', marginTop: 32 },
-  welcomeBody: { ...type.body, color: colors.muted, textAlign: 'center', marginTop: 10 },
+  card: { width: '100%', maxWidth: 360, aspectRatio: 1.586, borderRadius: 24, padding: 22, backgroundColor: P.card, borderWidth: 1, borderColor: P.gold },
+  cardKicker: { fontFamily: fonts.semibold, fontSize: 16, color: P.gold },
+  cardName: { fontFamily: fonts.display, fontSize: 28, color: P.cream },
+  cardSince: { fontSize: 13, color: P.muted, marginTop: 4 },
+  welcomeTitle: { fontFamily: fonts.display, fontSize: 28, color: P.cream, textAlign: 'center', marginTop: 32 },
+  welcomeBody: { fontSize: 17, color: P.muted, textAlign: 'center', marginTop: 10 },
 });
