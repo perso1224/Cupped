@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { CONTENT_MAX } from '../lib/contentWidth';
 import { Alert, Modal, Platform, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tr } from '../i18n/tr';
@@ -67,8 +68,9 @@ function ChoiceSheet({ choice, onClose }: { choice: Choice<unknown> | null; onCl
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' },
-  sheet: { backgroundColor: colors.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 18, overflow: 'hidden' },
+  // iPad/tablet: panel ortada, en fazla içerik genişliğinde (satırlar ekran boyu uzamasın)
+  backdrop: { flex: 1, justifyContent: 'flex-end', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.4)' },
+  sheet: { width: '100%', maxWidth: CONTENT_MAX, backgroundColor: colors.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 18, overflow: 'hidden' },
   title: { ...type.headline, textAlign: 'center', marginBottom: 8, paddingHorizontal: 20 },
   row: { minHeight: 52, justifyContent: 'center', paddingHorizontal: 24, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   rowText: { ...type.body },

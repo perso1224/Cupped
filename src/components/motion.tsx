@@ -126,7 +126,8 @@ export function PressScale({
       accessibilityRole="button"
       {...rest}
       accessibilityState={{ disabled: !!disabled, ...rest.accessibilityState }}
-      style={outer}
+      // Hareketi azalt açıkken küçülme yerine hafif solma: basıldığı yine görülsün (Android'de sistem animasyonları kapalıysa)
+      style={({ pressed }) => [outer, reduceMotion && pressed && !disabled ? { opacity: 0.55 } : null]}
       disabled={disabled}
       onPressIn={(e) => {
         if (!reduceMotion && !disabled) to(scaleTo);
@@ -280,7 +281,7 @@ const CONFETTI_COLORS = ['#D98B2B', '#6B4226', '#C8553D', '#E9C46A', '#8A9A5B', 
  * `play` true olunca başlar. "Hareketi azalt" açıksa hiç gösterilmez.
  */
 export function Confetti({ play, count = 36 }: { play: boolean; count?: number }) {
-  const { width, height } = useWindowDimensions();
+  const { height } = useWindowDimensions();
   const [pieces] = useState<Piece[]>(() =>
     Array.from({ length: count }, (_, i) => ({
       x: Math.random(),
@@ -313,7 +314,7 @@ export function Confetti({ play, count = 36 }: { play: boolean; count?: number }
             key={i}
             style={{
               position: 'absolute',
-              left: p.x * width,
+              left: `${p.x * 100}%`, // kapsayıcının genişliğine göre (iPad'deki dar sayfada da)
               top: -24,
               width: p.w,
               height: p.round ? p.w : p.h,

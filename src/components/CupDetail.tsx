@@ -170,7 +170,7 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
     <View style={{ flex: 1, backgroundColor: colors.bg, overflow: 'hidden' }} onLayout={(e) => setBoxW(e.nativeEvent.layout.width)}>
       {/* Düğmeler ağaçta önce: ekran okuyucu önce Geri/Paylaş'ı okusun (zIndex ile üstte çizilir). Arkalarında çubuk yok; sayfa kaysa da yalnızca düğmeler kalır */}
       {/* Fotoğrafın üstünde yüzen düğmeler: solda geri (detayda), sağda paylaş */}
-      <View style={[styles.topButtons, { top: (mode === 'detail' ? insets.top : 0) + 12 }]} pointerEvents="box-none">
+      <View style={[styles.topButtons, { top: (mode === 'detail' ? insets.top : 0) + 12, left: 16 + sidePad(boxW), right: 16 + sidePad(boxW) }]} pointerEvents="box-none">
         {mode === 'detail' ? <RoundButton icon="chevron-back" label={tr.settings.back} onPress={goBack} /> : <View />}
         <RoundButton icon="share-outline" label={tr.result.share} onPress={share} disabled={!shareReady} />
       </View>
@@ -208,7 +208,7 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
           {evolvedFrom && evolvedTo ? (
             <Pop delay={1100} style={styles.newBadge}>
               <View style={[styles.evoIcon]}>
-                <Icon name="sparkles" size={22} color={colors.onColor} />
+                <Icon name="sparkles" size={22} color={colors.onAccent} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.newBadgeKicker}>{tr.evolution.kicker}</Text>
@@ -435,7 +435,7 @@ const styles = StyleSheet.create({
   },
   evoIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
   evoBtn: { alignSelf: 'flex-start', marginTop: 10, backgroundColor: colors.accent, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7 },
-  evoBtnText: { color: colors.onColor, fontWeight: '800', fontSize: 13 },
+  evoBtnText: { color: colors.onAccent, fontWeight: '800', fontSize: 13 },
   // Kart koyu temada açık renkli (mürekkep çifti): turuncu yazı orada koyu tonla okunur
   newBadgeKicker: { color: isDark ? '#8A5212' : colors.accent, fontSize: 12, fontWeight: '800', letterSpacing: 1 },
   newBadgeName: { color: colors.white, fontSize: 18, fontWeight: '900', marginTop: 2 },

@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Icon } from '../components/Icon';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Animated, Easing, KeyboardAvoidingView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Animated, BackHandler, Easing, KeyboardAvoidingView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PressScale, haptic, reduceMotionNow, screenReaderNow } from '../components/motion';
 import { LogoMark } from '../components/LogoMark';
@@ -51,6 +51,15 @@ export default function Onboarding() {
     clearAuto();
     setPos((p) => Math.max(0, p - 1));
   };
+  // Android geri tuşu: önceki soruya döner (ilk sayfada uygulamadan çıkış sistemin işi)
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (pos === 0) return false;
+      back();
+      return true;
+    });
+    return () => sub.remove();
+  });
   const [a, setA] = useState<Partial<OnboardingAnswers>>({ notes: [], nickname: '' });
   const [fade] = useState(() => new Animated.Value(1));
 

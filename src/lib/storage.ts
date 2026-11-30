@@ -37,10 +37,17 @@ function enqueue<T>(fn: () => Promise<T>): Promise<T> {
  * Yazmadan önce okuma: hata olursa FIRLATIR, böylece bozuk/okunamayan verinin üzerine yazılmaz.
  * Sadece yazma kuyruğunun (enqueue) içinden çağrılır; onarım da burada yapılır.
  */
+/**
+ * Bu sürümün okuyamadığı kayıtlar (eski bir sürüm, yeni sürümün kaydını görürse): ekranda gösterilmez ama
+ * her yazmada listeye geri eklenir, böylece güncelleme geri alınsa da veri silinmez.
+ */
+let carried: unknown[] = [];
+
 async function readEntriesStrict(): Promise<CupEntry[]> {
   const raw = await readRaw('main');
   try {
-    const { entries, dropped } = parseEntriesDetailed(raw);
+    const { entries, dropped, unreadable } = parseEntriesDetailed(raw);
+    carried = unreadable;
     // Bazı kayıtlar okunamadıysa (ör. gelecekteki bir sürümün yeni alanı), üzerine yazmadan önce ham hali sakla.
     if (dropped > 0 && raw) await keepCorrupt(raw);
     return entries;
@@ -99,7 +106,9 @@ export async function consumeRecoveryNotice(): Promise<boolean> {
 async function writeEntries(list: CupEntry[]): Promise<void> {
   const current = await readRaw('main');
   if (current) await writeRaw('backup', current); // son sağlam hali yedekle
-  await writeRaw('main', JSON.stringify(list));
+  const ids = new Set(list.map((e) => e.id));
+  const keep = carried.filter((x) => !ids.has((x as { id: string }).id));
+  await writeRaw('main', JSON.stringify(keep.length ? [...list, ...keep] : list));
   // Bellekteki liste de güncellenir (en yeni önce), ekranlar haberdar edilir
   setEntriesCache([...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
 }
@@ -585,6 +594,7 @@ export function importBackup(json: string): Promise<number> {
 /** Tüm verileri siler (fincanlar, fotoğraflar, profil, ölçümler, ayarlar). Geri alınamaz. */
 export function deleteAllData(): Promise<void> {
   return enqueue(async () => {
+    carried = [];
     // Tüm Cupped anahtarları (yedek ve bozuk-kopya anahtarları dahil)
     const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith('cupped.'));
     await AsyncStorage.multiRemove(keys);
@@ -595,10 +605,12 @@ export function deleteAllData(): Promise<void> {
     } catch {
       // fotoğraf klasörü silinemese de veriler silinmiş olur
     }
-    // Önbellekteki dışa aktarma dosyaları ve geçici fotoğraflar
+    // Önbellekteki dışa aktarma dosyaları ve geçici fotoğraflar; kamera, galeri ve kahve kontrolünün
+    // önbellek klasörlerindeki kopyalar da (Camera, ImagePicker, ImageManipulator)
     try {
       for (const item of Paths.cache.list()) {
-        if (item instanceof File && (item.name.startsWith('cupped-yedek-') || /\.(jpe?g|png)$/i.test(item.name))) item.delete();
+        if (item instanceof File && (item.name.startsWith('cupped-yedek-') || /\.(jpe?g|png|heic)$/i.test(item.name))) item.delete();
+        else if (item instanceof Directory && /^(Camera|ImagePicker|ImageManipulator)$/.test(item.name)) item.delete();
       }
     } catch {
       // önbellek temizlenemese de veriler silinmiş olur

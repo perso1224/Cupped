@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { descPad } from '../lib/descPad';
 import { useContentSize } from '../lib/contentWidth';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -408,7 +409,7 @@ function SlideView({
           <Kicker style={[styles.kicker, a, { fontSize: u * 4 }, rise(0)]}>
             {kind === 'week' ? tr.wrapped.weekTitle : kind === 'year' ? tr.wrapped.yearTitle : tr.wrapped.monthTitle}
           </Kicker>
-          <Animated.Text allowFontScaling={false} style={[styles.huge, t, { fontSize: u * 15, lineHeight: u * 16 }, rise(0.15)]}>{periodLabel}</Animated.Text>
+          <Animated.Text allowFontScaling={false} style={[styles.huge, t, { fontSize: u * 15, lineHeight: u * 16, ...descPad(u * 15) }, rise(0.15)]}>{periodLabel}</Animated.Text>
           <Animated.Text allowFontScaling={false} style={[styles.sub, t, { fontSize: u * 5, marginTop: u * 4 }, rise(0.35)]}>{tr.wrapped.introSub}</Animated.Text>
         </View>
       );
@@ -427,7 +428,7 @@ function SlideView({
       body = (
         <View style={[pad, { flex: 1, justifyContent: 'center' }]}>
           <Kicker style={[styles.kicker, a, { fontSize: u * 4 }, rise(0)]}>{tr.wrapped.methodTitle}</Kicker>
-          <Animated.Text allowFontScaling={false} style={[styles.huge, t, { fontSize: u * 17, lineHeight: u * 18 }, pop]} adjustsFontSizeToFit numberOfLines={2}>
+          <Animated.Text allowFontScaling={false} style={[styles.huge, t, { fontSize: u * 17, lineHeight: u * 18, ...descPad(u * 17) }, pop]} adjustsFontSizeToFit numberOfLines={2}>
             {tr.methods[slide.method]}
           </Animated.Text>
           <Animated.Text allowFontScaling={false} style={[styles.sub, t, { fontSize: u * 5.5, marginTop: u * 4 }, rise(0.35)]}>
@@ -443,7 +444,7 @@ function SlideView({
           <Kicker style={[styles.kicker, a, { fontSize: u * 4 }, rise(0)]}>
             {slide.kind === 'place' ? tr.wrapped.placeTitle : tr.wrapped.homeTitle}
           </Kicker>
-          <Animated.Text allowFontScaling={false} style={[styles.huge, t, { fontSize: u * 15, lineHeight: u * 16 }, pop]} adjustsFontSizeToFit numberOfLines={3}>
+          <Animated.Text allowFontScaling={false} style={[styles.huge, t, { fontSize: u * 15, lineHeight: u * 16, ...descPad(u * 15) }, pop]} adjustsFontSizeToFit numberOfLines={3}>
             {slide.kind === 'place' ? slide.name : tr.card.homeBrew}
           </Animated.Text>
           <Animated.Text allowFontScaling={false} style={[styles.sub, t, { fontSize: u * 5.5, marginTop: u * 4 }, rise(0.35)]}>
@@ -457,7 +458,7 @@ function SlideView({
         <View style={[pad, { flex: 1, justifyContent: 'center' }]}>
           <Kicker style={[styles.kicker, a, { fontSize: u * 4 }, rise(0)]}>{tr.wrapped.discoverTitle}</Kicker>
           {slide.places + slide.methods === 0 ? (
-            <Animated.Text allowFontScaling={false} style={[styles.huge, t, { fontSize: u * 9, lineHeight: u * 11 }, rise(0.15)]}>{tr.wrapped.discoverNone}</Animated.Text>
+            <Animated.Text allowFontScaling={false} style={[styles.huge, t, { fontSize: u * 9, lineHeight: u * 11, ...descPad(u * 9) }, rise(0.15)]}>{tr.wrapped.discoverNone}</Animated.Text>
           ) : (
             <>
               {slide.places > 0 ? (
@@ -511,7 +512,7 @@ function SlideView({
       body = (
         <View style={[pad, { flex: 1, justifyContent: 'center' }]}>
           <Animated.Text allowFontScaling={false} style={[styles.sub, t, { fontSize: u * 6 }, rise(0)]}>{tr.wrapped.typeTitle(pw)}</Animated.Text>
-          <Animated.Text allowFontScaling={false} style={[styles.huge, t, { fontSize: u * 17, lineHeight: u * 18, marginTop: u * 3 }, pop]} adjustsFontSizeToFit numberOfLines={3}>
+          <Animated.Text allowFontScaling={false} style={[styles.huge, t, { fontSize: u * 17, lineHeight: u * 18, ...descPad(u * 17), marginTop: u * 3 }, pop]} adjustsFontSizeToFit numberOfLines={3}>
             {type.name}
           </Animated.Text>
           <Animated.Text allowFontScaling={false} style={[styles.sub, t, { fontSize: u * 5.5, marginTop: u * 4 }, rise(0.45)]}>{type.tagline}</Animated.Text>
@@ -530,7 +531,7 @@ function SlideView({
           <Kicker style={[styles.kicker, a, { fontSize: u * 4 }, rise(0)]}>
             {tr.wrapped.summaryTitle} · {periodLabel}
           </Kicker>
-          <Animated.Text allowFontScaling={false} style={[styles.huge, t, { fontSize: u * 12, lineHeight: u * 13, marginTop: u * 3 }, rise(0.1)]} adjustsFontSizeToFit numberOfLines={2}>
+          <Animated.Text allowFontScaling={false} style={[styles.huge, t, { fontSize: u * 12, lineHeight: u * 13, ...descPad(u * 12), marginTop: u * 3 }, rise(0.1)]} adjustsFontSizeToFit numberOfLines={2}>
             {type.name}
           </Animated.Text>
           <Animated.View style={[styles.statRow, { marginTop: u * 7 }, rise(0.25)]}>

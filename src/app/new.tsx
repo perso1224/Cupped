@@ -1,4 +1,5 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import { setDraftOpen } from '../lib/reminders';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -50,6 +51,11 @@ export default function NewCup() {
   const insets = useSafeAreaInsets();
   const pagePad = usePagePad(); // tablette içerik ortada, kaydırma her yerden
   const pad = sidePad(useWindowDimensions().width);
+  // Bu ekran açıkken bildirime dokunmak başka ekrana götürmesin (taslak kaybolmasın)
+  useEffect(() => {
+    setDraftOpen(true);
+    return () => setDraftOpen(false);
+  }, []);
   // ?edit=<id>: var olan fincanı düzenle (fotoğraf adımı atlanır, alanlar dolu gelir)
   // ?again=<id>: aynı fincandan bir tane daha (yöntem, mekan, menşei ve tarif dolu gelir; fotoğraf yeni)
   const { edit, again } = useLocalSearchParams<{ edit?: string; again?: string }>();
@@ -339,7 +345,11 @@ export default function NewCup() {
     savingRef.current = true;
     setSaving(true);
     // Teşhis: kayıt 20 sn'de bitmezse hangi adımda takıldığı gösterilir (ilk gerçek cihaz denemesinde bir kez takıldı)
-    const slow = setTimeout(() => Alert.alert(tr.capture.saveSlow, saveStage.current), 20000);
+    // Yavaş kayıt uyarısı: iç adım adları kullanıcıya gösterilmez (hata ayıklamada konsola yazılır)
+    const slow = setTimeout(() => {
+      console.warn('save slow at', saveStage.current);
+      Alert.alert(tr.capture.saveSlow);
+    }, 20000);
     const r = await createCup(form(method, where));
     clearTimeout(slow);
     savingRef.current = false;
@@ -692,11 +702,11 @@ export default function NewCup() {
           </FadeIn>
         ) : null}
       </ScrollView>
-      <FloatingClose onPress={closeNew} top={insets.top + 12} left={20} />
+      <FloatingClose onPress={closeNew} top={insets.top + 12} left={20 + pagePad} />
       </FadeIn>
 
       {kbOpen ? null : (
-        <View style={[styles.saveBar, { paddingBottom: insets.bottom + 12 }]}>
+        <View style={[styles.saveBar, { paddingBottom: insets.bottom + 12, paddingHorizontal: 20 + pagePad }]}>
           {/* Yöntem ve yer seçilip düğme hazır olunca hafifçe zıplar */}
           <Pop trigger={!!method && !!where} skipInitial>
             <PillButton

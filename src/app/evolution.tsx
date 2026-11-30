@@ -1,4 +1,5 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
+import { descPad } from '../lib/descPad';
 import { useContentSize } from '../lib/contentWidth';
 import { useRef, useState } from 'react';
 import { Alert, StyleSheet, Text, View, type TextProps } from 'react-native';
@@ -73,7 +74,7 @@ export default function Evolution() {
             <View style={{ flex: 1.3, backgroundColor: tb.bg, padding: u * 7, justifyContent: 'space-between' }}>
               <View style={{ marginTop: u * 8 }}>
                 <T style={{ color: tb.muted, fontSize: u * 3.6, fontWeight: '700', letterSpacing: 1 }}>{upper(tr.evolution.to)}</T>
-                <T style={{ color: tb.fg, fontSize: u * 11.5, lineHeight: u * 12.5, fontFamily: fonts.heavy }} numberOfLines={2} adjustsFontSizeToFit>
+                <T style={{ color: tb.fg, fontSize: u * 11.5, lineHeight: u * 12.5, ...descPad(u * 11.5), fontFamily: fonts.heavy }} numberOfLines={2} adjustsFontSizeToFit>
                   {b.name}
                 </T>
                 <T style={{ color: tb.muted, fontSize: u * 4, lineHeight: u * 5.6, marginTop: u * 2, fontStyle: 'italic' }} numberOfLines={3}>

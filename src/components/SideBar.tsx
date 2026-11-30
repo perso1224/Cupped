@@ -98,7 +98,7 @@ export function SideBar({ state, descriptors, emitter, navigateToTab }: BottomTa
       >
         {/* iPhone'daki gibi: şeffaf cam daire, içinde koyu + */}
         <GlassSurface style={styles.plus} fallback={styles.plusSolid} interactive>
-          <TabIcon ion="add" sf="plus" size={28} color={GLASS ? colors.text : colors.onColor} />
+          <TabIcon ion="add" sf="plus" size={28} color={GLASS ? colors.text : colors.onEspresso} />
         </GlassSurface>
       </PressScale>
     </View>
@@ -110,7 +110,7 @@ function Avatar({ focused }: { focused: boolean }) {
   const initial = (profile?.nickname?.trim()?.[0] ?? 'C').toLocaleUpperCase('tr-TR');
   return (
     <View style={[styles.avatar, focused && styles.avatarOn]}>
-      <Text style={[styles.avatarText, focused && { color: colors.onColor }]}>{initial}</Text>
+      <Text style={[styles.avatarText, focused && { color: colors.onEspresso }]}>{initial}</Text>
     </View>
   );
 }

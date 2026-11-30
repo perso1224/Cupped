@@ -1,53 +1,10 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Animated, ScrollView, StyleSheet, Text, View, type ColorValue, type ScrollViewInstance } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
 import { colors, fonts } from '../theme';
 import { Glyph, type GlyphName } from './Glyph';
 import { GrowBar, haptic } from './motion';
 import { tr } from '../i18n/tr';
 
-/** Küçük halka: Cal AI'daki makro halkalarının karşılığı (Emek / Keşif / Derinlik, kafein…). */
-export function MiniRing({
-  fraction,
-  center,
-  size = 58,
-  stroke = 6,
-  color = colors.accent,
-  track = colors.line,
-}: {
-  fraction: number;
-  center: ReactNode;
-  size?: number;
-  stroke?: number;
-  color?: ColorValue;
-  track?: ColorValue;
-}) {
-  const r = (size - stroke) / 2;
-  const c = 2 * Math.PI * r;
-  const f = Math.max(0, Math.min(1, fraction));
-  return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
-        <Circle cx={size / 2} cy={size / 2} r={r} stroke={track} strokeWidth={stroke} fill="none" />
-        {f > 0 ? (
-          <Circle
-            cx={size / 2}
-            cy={size / 2}
-            r={r}
-            stroke={color}
-            strokeWidth={stroke}
-            fill="none"
-            strokeLinecap="round"
-            strokeDasharray={`${c} ${c}`}
-            strokeDashoffset={c * (1 - f)}
-            transform={`rotate(-90 ${size / 2} ${size / 2})`}
-          />
-        ) : null}
-      </Svg>
-      {center}
-    </View>
-  );
-}
 
 /** Ölçü kartı: değer, etiket ve altta dolum çubuğu. */
 export function MetricTile({

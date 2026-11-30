@@ -93,7 +93,7 @@ export function BrandIntro({ ready, onDone }: { ready: boolean; onDone: () => vo
 
 const styles = StyleSheet.create({
   screen: { backgroundColor: INTRO_BG, alignItems: 'center', justifyContent: 'center', zIndex: 100, elevation: 100 },
-  lockup: { flexDirection: 'row', alignItems: 'center', gap: GAP, paddingLeft: 10 }, // yazının sağ payını dengeler (ortada dursun)
+  lockup: { flexDirection: 'row', alignItems: 'center', gap: GAP - 4, paddingLeft: 6 }, // yazının sağ payını dengeler (ortada dursun)
   logo: { width: LOGO, height: LOGO, alignItems: 'center', justifyContent: 'center' },
   rings: { position: 'absolute', top: 0, left: 0, width: LOGO, height: LOGO },
   dot: { width: LOGO * 0.25, height: LOGO * 0.25, borderRadius: LOGO * 0.125, backgroundColor: INTRO_INK },
@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
     fontSize: 52,
     color: INTRO_WORD,
     // Sağda pay: iPhone Fraunces'in son harfini (d) ve gölgesini kesmesin
-    paddingLeft: 4,
+    paddingLeft: 8,
     paddingRight: 14,
     // Altta/üstte pay: p harflerinin kuyruğundaki gölge kesilmesin
     paddingVertical: 8,

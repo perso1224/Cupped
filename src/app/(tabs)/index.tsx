@@ -467,10 +467,10 @@ export default function Home() {
                 style={[styles.banner, { backgroundColor: tint.espresso }]}
               >
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.bannerTitle, { color: colors.onColor }]}>
+                  <Text style={[styles.bannerTitle, { color: colors.onEspresso }]}>
                     {wall.kind === 'building' ? tr.wall.bannerBuilding(wall.year) : tr.wall.bannerDone(wall.year)}
                   </Text>
-                  <Text style={[styles.bannerSub, { color: 'rgba(255,255,255,0.75)' }]}>
+                  <Text style={[styles.bannerSub, { color: colors.onEspresso, opacity: 0.78 }]}>
                     {wall.kind === 'building' ? tr.wall.bannerBuildingSub(wall.daysLeft) : tr.wall.bannerDoneSub}
                   </Text>
                 </View>

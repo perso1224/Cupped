@@ -626,7 +626,7 @@ struct CaffeineView: View {
           }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        Text("Günlük sınır \(ref) mg").font(.caption2).foregroundColor(over ? .cuppedWarn : .secondary).lineLimit(1)
+        Text("Günlük referans \(ref) mg").font(.caption2).foregroundColor(over ? .cuppedWarn : .secondary).lineLimit(1)
       }
       .widgetURL(homeURL)
       .cuppedBackground()

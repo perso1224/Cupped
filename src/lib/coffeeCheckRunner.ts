@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+import { File } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { decode } from 'jpeg-js';
 import { dequantize, judgeCoffee, rgbaToRgb, toImagenet1001 } from './coffeeCheck';
@@ -49,6 +50,12 @@ async function photoPixels(uri: string): Promise<Uint8Array> {
     .renderAsync();
   const saved = await square.saveAsync({ format: SaveFormat.JPEG, compress: 0.95, base64: true });
   const img = decode(base64ToBytes(saved.base64 ?? ''), { useTArray: true, formatAsRGBA: true });
+  // Geçici küçük kopyayı önbellekte bırakma
+  try {
+    new File(saved.uri).delete();
+  } catch {
+    // silinemezse sistem önbelleği zamanla temizler
+  }
   if (img.width !== SIZE || img.height !== SIZE) throw new Error('unexpected size');
   return rgbaToRgb(img.data, SIZE * SIZE);
 }

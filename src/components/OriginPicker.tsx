@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Modal, SectionList, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Modal, Platform, SectionList, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { applyOrigin, filterOrigins, originOptions, type OriginOption } from '../config/origins';
 import { tr, upper } from '../i18n/tr';
 import { colors, layout, type } from '../theme';
@@ -28,6 +29,9 @@ export function OriginPicker({
   const sections = useMemo(() => filterOrigins(SECTIONS, q), [q]);
   const parts = value.split(' · ').map((s) => s.trim());
 
+  // Android'de tam ekran pencere sistem çubuklarının altına uzanır: üst/alt boşluk ekle (iOS'ta sayfa zaten aşağıda)
+  const insets = useSafeAreaInsets();
+  const topInset = Platform.OS === 'android' ? insets.top : 0;
   function close() {
     setQ('');
     onClose();
@@ -44,7 +48,7 @@ export function OriginPicker({
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={close}>
       <View style={styles.screen}>
-        <View style={styles.head}>
+        <View style={[styles.head, { paddingTop: 16 + topInset }]}>
           <CloseButton onPress={close} />
           <Text accessibilityRole="header" style={styles.title}>{tr.capture.originPickerTitle}</Text>
           {/* Seçim zaten kaydedilir; "Bitti" bunu açıkça gösterir (✕ "iptal" gibi algılanmasın) */}
@@ -84,7 +88,7 @@ export function OriginPicker({
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           stickySectionHeadersEnabled
-          contentContainerStyle={{ paddingBottom: 40 }}
+          contentContainerStyle={{ paddingBottom: 40 + (Platform.OS === 'android' ? insets.bottom : 0) }}
           ListEmptyComponent={
             <PressScale
               onPress={() => {

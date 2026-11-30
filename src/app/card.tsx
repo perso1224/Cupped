@@ -1,4 +1,5 @@
 import * as Brightness from 'expo-brightness';
+import { descPad } from '../lib/descPad';
 import { useContentSize } from '../lib/contentWidth';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useEffect, useRef, useState } from 'react';
@@ -117,7 +118,7 @@ export default function PalateCard() {
             <View>
               {type ? (
                 <>
-                  <T style={[styles.typeName, { fontSize: u * 10.5, lineHeight: u * 11.5, color: th.fg }]} adjustsFontSizeToFit numberOfLines={2}>
+                  <T style={[styles.typeName, { fontSize: u * 10.5, lineHeight: u * 11.5, ...descPad(u * 10.5), color: th.fg }]} adjustsFontSizeToFit numberOfLines={2}>
                     {type.name}
                   </T>
                   <T style={[styles.tagline, { fontSize: u * 3.9, lineHeight: u * 5.4, marginTop: u * 2, color: th.muted }]} numberOfLines={3}>

@@ -38,7 +38,9 @@ export function useTabScrollRef() {
   return ref;
 }
 
-const barBottom = (safeBottom: number) => Math.max(safeBottom - 10, GAP_BELOW + 4);
+// iPhone: ev çubuğunun bölgesine biraz girer. Android'de 3 düğmeli gezinme çubuğu (≥ 40dp) dokunmayı alır: üstünde dur.
+const barBottom = (safeBottom: number) =>
+  Platform.OS === 'android' && safeBottom >= 40 ? safeBottom + 8 : Math.max(safeBottom - 10, GAP_BELOW + 4);
 
 const TABS: Record<string, { icon: string; label: string }> = {
   index: { icon: 'home', label: tr.tabs.home },
@@ -112,7 +114,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
         style={styles.plusWrap}
       >
         <GlassSurface style={styles.plus} fallback={styles.plusSolid} tint={tint.espresso} interactive>
-          <Icon name="add" size={32} color={colors.onColor} />
+          <Icon name="add" size={32} color={colors.onEspresso} />
         </GlassSurface>
       </PressScale>
     </View>
@@ -162,7 +164,7 @@ function Avatar({ focused }: { focused: boolean }) {
   const initial = (profile?.nickname?.trim()?.[0] ?? 'C').toLocaleUpperCase('tr-TR');
   return (
     <View style={[styles.avatar, focused ? styles.avatarOn : null]}>
-      <Text style={[styles.avatarText, focused && { color: colors.onColor }]}>{initial}</Text>
+      <Text style={[styles.avatarText, focused && { color: colors.onEspresso }]}>{initial}</Text>
     </View>
   );
 }

@@ -3,7 +3,8 @@ import { useContentSize, usePagePad } from '../lib/contentWidth';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useLocalSearchParams } from 'expo-router';
 import { QRCode } from '../components/QRCode';
-import { Alert, Keyboard, Platform, ScrollView, Share, StyleSheet, Text, TextInput, View, type TextProps } from 'react-native';
+import { Alert, BackHandler, Keyboard, Platform, ScrollView, Share, StyleSheet, Text, TextInput, View, type TextProps } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bean } from '../components/coffee';
 import { BackSpacer, FloatingBack } from '../components/NavButtons';
@@ -48,8 +49,18 @@ export default function MatchScreen() {
       return;
     }
     scanned.current = false;
+    setErr(null);
     setScanning(true);
   }
+  // Android geri tuşu tarayıcıyı kapatır (tüm ekranı değil)
+  useEffect(() => {
+    if (!scanning) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      setScanning(false);
+      return true;
+    });
+    return () => sub.remove();
+  }, [scanning]);
   function onScanned(data: string) {
     if (scanned.current) return;
     const code = extractCode(data);
@@ -188,8 +199,11 @@ export default function MatchScreen() {
           barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
           onBarcodeScanned={(e) => onScanned(e.data)}
         />
+        <StatusBar style="light" />
         <View style={[styles.scanTop, { paddingTop: insets.top + 16 }]}>
           <Text style={styles.scanTitle}>{tr.match.scanTitle}</Text>
+          {/* Geçersiz kod uyarısı kameranın üstünde görünsün (form tarayıcının arkasında kalıyor) */}
+          {err ? <Text style={styles.scanErr}>{err}</Text> : null}
         </View>
         <View style={styles.scanFrame} pointerEvents="none" />
         <View style={[styles.scanBottom, { paddingBottom: insets.bottom + 24 }]}>
@@ -283,6 +297,7 @@ const styles = StyleSheet.create({
   codeNote: { ...type.footnote, marginTop: 6 },
   qrWrap: { alignSelf: 'center', padding: 10, borderRadius: 16, backgroundColor: '#FFFFFF', marginTop: 10 },
   scanTop: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: 24, alignItems: 'center' },
+  scanErr: { color: '#FFD2C4', fontSize: 14, fontWeight: '600', textAlign: 'center', marginTop: 8 },
   scanTitle: { color: '#FFFFFF', fontSize: 17, fontWeight: '700', textAlign: 'center' },
   scanFrame: { position: 'absolute', top: '30%', alignSelf: 'center', width: 240, height: 240, borderRadius: 24, borderWidth: 3, borderColor: '#FFFFFF' },
   scanBottom: { position: 'absolute', bottom: 0, left: 0, right: 0, alignItems: 'center' },

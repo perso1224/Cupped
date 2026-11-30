@@ -12,9 +12,3 @@ export const METHOD_INK: Record<Method, string> = {
   milk: isDark ? '#C98E5E' : '#A0673A',
   turkish: isDark ? '#D6705C' : '#B5402F',
 };
-
-/** "#RRGGBB" + opaklık → rgba (yumuşak zeminler için). */
-export function soft(hex: string, a: number): string {
-  const n = parseInt(hex.slice(1), 16);
-  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
-}

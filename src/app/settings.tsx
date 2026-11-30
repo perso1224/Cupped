@@ -102,7 +102,8 @@ export default function SettingsScreen() {
 
   async function doImport() {
     const r = await safely(async () => {
-      const picked = await File.pickFileAsync({ mimeTypes: ['application/json'] });
+      // Yedek Drive vb. yerlerden farklı türle (text/plain, octet-stream) gelebilir: hepsi seçilebilsin, içerik zaten doğrulanıyor
+      const picked = await File.pickFileAsync({ mimeTypes: ['application/json', 'text/plain', 'application/octet-stream', '*/*'] });
       if (picked.canceled || !picked.result) return null;
       return importBackup(await picked.result.text());
     });
