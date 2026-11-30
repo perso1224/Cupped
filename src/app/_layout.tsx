@@ -12,6 +12,7 @@ import * as Updates from 'expo-updates';
 import { Alert, Appearance, AppState, Platform, useWindowDimensions, View } from 'react-native';
 import { sidePad } from '../lib/contentWidth';
 import { unlockTabletOrientation } from '../lib/tabletOrientation';
+import { syncNavigationBar } from '../lib/systemBars';
 import { BrandIntro } from '../components/BrandIntro';
 import { setIntroPlaying, useReducedMotion } from '../components/motion';
 import { refreshReminder, useNotificationNavigation } from '../lib/reminders';
@@ -22,6 +23,8 @@ import { colors, isDark, themePref } from '../theme';
 
 // Android tablette yatay ekran açık (telefonlar dikey kalır)
 unlockTabletOrientation();
+// Android alt çubuğu uygulamanın temasına uysun
+syncNavigationBar();
 
 /** Doğrudan bağlantıyla açılan ekranların altında her zaman sekmeler olsun (geri tuşu çıkmaza girmesin). */
 export const unstable_settings = { anchor: '(tabs)' };

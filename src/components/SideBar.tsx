@@ -1,8 +1,7 @@
 import { router } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Platform, StyleSheet, Text, View } from 'react-native';
-import { requireOptionalNativeModule } from 'expo';
+import { Animated, StyleSheet, Text, View } from 'react-native';
 import { tr } from '../i18n/tr';
 import { useProfile } from '../lib/useProfile';
 import { colors, isDark, tint } from '../theme';
@@ -14,7 +13,6 @@ const BAR_W = 78;
 const ITEM_H = 64;
 const PAD = 6;
 
-// iPhone'daki menüyle aynı simgeler: iPad'de Apple'ın kendi SF Symbols'ü (derlemede varsa), yoksa benzer Ionicons
 const ITEMS: Record<string, { icon: string; sf: [string, string]; label: string }> = {
   index: { icon: 'home', sf: ['house', 'house.fill'], label: tr.tabs.home },
   progress: { icon: 'stats-chart', sf: ['chart.bar', 'chart.bar.fill'], label: tr.tabs.progress },
@@ -22,13 +20,7 @@ const ITEMS: Record<string, { icon: string; sf: [string, string]; label: string 
   profile: { icon: 'person-circle', sf: ['person.crop.circle', 'person.crop.circle.fill'], label: tr.tabs.profile },
 };
 
-// SF Symbols yalnızca iOS'ta ve modülü içeren derlemede (eski derlemede Ionicons'a düşer)
-const SymbolView: typeof import('expo-symbols').SymbolView | null =
-  // eslint-disable-next-line @typescript-eslint/no-require-imports -- yalnızca modül varsa yüklenmeli
-  Platform.OS === 'ios' && requireOptionalNativeModule('SymbolModule') ? require('expo-symbols').SymbolView : null;
-
-function TabIcon({ ion, sf, size, color }: { ion: string; sf: string; size: number; color: string }) {
-  if (SymbolView) return <SymbolView name={sf as never} size={size} tintColor={color} weight="medium" />;
+function TabIcon({ ion, size, color }: { ion: string; sf?: string; size: number; color: string }) {
   return <Icon name={ion as IconName} size={size} color={color} />;
 }
 
@@ -74,7 +66,7 @@ export function SideBar({ state, descriptors, emitter, navigateToTab }: BottomTa
                   if (!focused && !event.defaultPrevented) navigateToTab(route.key);
                 }}
               >
-                {route.name === 'profile' && !SymbolView ? (
+                {route.name === 'profile' ? (
                   <Avatar focused={focused} />
                 ) : (
                   <TabIcon ion={focused ? meta.icon : `${meta.icon}-outline`} sf={meta.sf[focused ? 1 : 0]} size={25} color={color} />

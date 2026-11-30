@@ -50,6 +50,8 @@ for (const p of patches) {
     writeFileSync(p.file, src.replace(p.from, p.to));
     console.log(`[patchDeps] uygulandı: ${p.file}`);
   } else {
-    console.log(`[patchDeps] kaynak değişmiş, uygulanmadı: ${p.file}`);
+    // Kütüphane güncellenince yama sessizce düşmesin: kurulum hata verir, yama yeni sürüme uyarlanmalı
+    console.error(`[patchDeps] HATA: kaynak değişmiş, yama uygulanamadı: ${p.file}`);
+    process.exitCode = 1;
   }
 }
