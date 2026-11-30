@@ -40,6 +40,8 @@ const patches = [
     // iPad: dar ekran özelliğiyle alt menü tüm genişliğe yayılır (sekmeler solda, "+" en sağda kalır).
     // Çubuğu iPhone genişliğine yakın, ortalanmış bir alana daraltır: menü ve "+" ekranın ortasında yan yana.
     // Yalnızca iPad'de; iPhone'da hiçbir şey değişmez.
+    // İlk sekme seçiminde UIKit çubuğu denetleyicinin yerleşiminden sonra yeniden tam genişliğe yayıyordu;
+    // bu yüzden seçimden hemen sonra ve geçiş animasyonu bitince de yeniden ortalanır.
     file: 'node_modules/react-native-screens/ios/tabs/host/RNSTabBarController.mm',
     from: `  return self;
 }
@@ -51,6 +53,22 @@ const patches = [
 - (void)viewDidLayoutSubviews
 {
   [super viewDidLayoutSubviews];
+  [self cuppedCenterTabBar];
+}
+
+- (void)cuppedCenterTabBarSoon
+{
+  if (UIDevice.currentDevice.userInterfaceIdiom != UIUserInterfaceIdiomPad) return;
+  [self cuppedCenterTabBar];
+  __weak RNSTabBarController *weakSelf = self;
+  dispatch_async(dispatch_get_main_queue(), ^{ [weakSelf cuppedCenterTabBar]; });
+  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.35 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+    [weakSelf cuppedCenterTabBar];
+  });
+}
+
+- (void)cuppedCenterTabBar
+{
   if (UIDevice.currentDevice.userInterfaceIdiom != UIUserInterfaceIdiomPad) return;
   CGFloat full = self.view.bounds.size.width;
   CGFloat w = MIN(full, 500.0);
@@ -62,6 +80,17 @@ const patches = [
 }
 
 #pragma mark - Public API`,
+  },
+  {
+    // iPad: sekme seçilince çubuğu yeniden ortala (yukarıdaki yamanın yardımcısı).
+    file: 'node_modules/react-native-screens/ios/tabs/host/RNSTabBarController.mm',
+    from: `  [self userDidSelectViewController:viewController];
+  _isHandlingExplicitSelectionUpdate = NO;
+}`,
+    to: `  [self userDidSelectViewController:viewController];
+  _isHandlingExplicitSelectionUpdate = NO;
+  [self cuppedCenterTabBarSoon];
+}`,
   },
 ];
 
