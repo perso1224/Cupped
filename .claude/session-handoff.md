@@ -24,4 +24,4 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 - Cihazda doğrulanacak: iPad alt menüsü, iPad widget galerisi, Android bildirim simgesi, widget gece yarısı yenilemesi.
 - Karar bekleyen: OTA kod imzalama, production kanalı, Android kesin saatli hatırlatma.
 - Seri kurtarma (30 Kas): dün boşsa ana sayfada "Serini kurtar" kartı → /new?when=yesterday. Şimdilik herkese açık; sahibin briefindeki zorunlu abonelik gelince yalnız abonelere (abonelik henüz yok, RevenueCat planı YOL_HARITASI'nda).
-- Abonelik (30 Kas): plan `docs/ABONELIK_PLANI.md`. Kod hazır ama kapalı (SUBSCRIPTION_LAUNCH null); Ayarlar'da paywall önizlemesi. Sıradaki: sahip ASC ürünleri + RevenueCat kurar, sonra react-native-purchases + derleme.
+- Abonelik (30 Kas): plan `docs/ABONELIK_PLANI.md`. Kod hazır ama kapalı (SUBSCRIPTION_LAUNCH null). Paywall premium tasarım (koyu espresso + krema altını, dönen halkalar, kişisel yolculuk satırı, sabit altın düğme; satın alınca konfetisiz üyelik kartı). Sıradaki: sahip ASC ürünleri + RevenueCat, sonra react-native-purchases + derleme; ardından uygulama içi premium işaretleri (avatar halkası, altın seri, temalar, alternatif simge).
