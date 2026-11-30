@@ -106,6 +106,9 @@ jobs:
         run: |
           set -euo pipefail
           W="$RUNNER_TEMP/upd"
+          # `eas update:configure` app.json'daki updates.url'i Expo adresine çeviriyor; bu, parmak izini (runtimeVersion)
+          # derlemelerdekinden farklı yapıyor ve telefonlar güncellemeyi almıyordu. Kendi sunucumuz için asıl ayara dön.
+          git checkout -- app.json eas.json
           # runtimeVersion = parmak izi (her platform ayrı): güncelleme yalnızca aynı yerel koda sahip derlemelere gider
           RV_IOS=$(npx expo-updates runtimeversion:resolve --platform ios | tail -1 | jq -r '.runtimeVersion')
           RV_ANDROID=$(npx expo-updates runtimeversion:resolve --platform android | tail -1 | jq -r '.runtimeVersion')
