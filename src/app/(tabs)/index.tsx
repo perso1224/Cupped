@@ -1,5 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useContentSize, usePagePad } from '../../lib/contentWidth';
+import { TRIAL_WARN_DAYS } from '../../lib/access';
+import { useAccess } from '../../lib/useAccess';
 import { Fragment, useCallback, useMemo, useState } from 'react';
 import { Alert, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -53,6 +55,7 @@ export default function Home() {
   const [nowMs, setNowMs] = useState(0);
   useFocusEffect(useCallback(() => setNowMs(Date.now()), []));
   const todayKey = dayKey(new Date());
+  const access = useAccess();
 
   // Tüm geçmişe bakan hesaplar yalnızca fincanlar ya da gün değişince yapılır (her çizimde değil;
   // binlerce fincanda ana sayfa akıcı kalsın).
@@ -321,6 +324,24 @@ export default function Home() {
           <FadeIn index={1}>
             <Pager key={pages.length} width={pageW} pages={pages} />
           </FadeIn>
+
+          {/* Abonelik: deneme bitmek üzere ya da bitti (abonelik açıkken) */}
+          {access && (access.kind === 'expired' || (access.kind === 'trial' && access.until && access.daysLeft <= TRIAL_WARN_DAYS)) ? (
+            <FadeIn index={2}>
+            <Card style={{ marginTop: 14 }}>
+              <View style={styles.inlineTitle}>
+                <Icon name="sparkles" size={18} color={tint.amber} />
+                <Text style={styles.cardTitleDark}>
+                  {access.kind === 'trial' ? tr.premium.trialTitle(access.daysLeft) : tr.premium.expiredTitle}
+                </Text>
+              </View>
+              <Text style={styles.cardSub}>{access.kind === 'trial' ? tr.premium.trialBody : tr.premium.expiredBody}</Text>
+              <View style={styles.btnRow}>
+                <PillButton label={tr.premium.trialCta} onPress={() => router.push('/paywall')} style={narrow ? styles.btnFull : styles.btnPrimary} />
+              </View>
+            </Card>
+            </FadeIn>
+          ) : null}
 
           {/* Seri kurtarma: dün boş kaldıysa bugün dünkü fincan eklenerek seri sürer (Abonelik gelince yalnız abonelere) */}
           {rescue > 0 ? (

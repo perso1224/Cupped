@@ -130,6 +130,7 @@ export async function createCup(f: CupForm): Promise<CreateResult> {
     const evolved = !!typeBefore && typeBefore !== typeAfter && Date.now() - lastEvo >= EVOLUTION_RULES.minDays * 86400000;
     updateMetrics((m) => {
       m.newSaved += 1;
+      if (!m.trialStartedAt) m.trialStartedAt = new Date().toISOString();
       m.celebratedBadges = [...new Set([...m.celebratedBadges, ...fresh])];
       if (evolved) m.lastEvolutionAt = new Date().toISOString();
     }).catch(() => {});

@@ -35,6 +35,8 @@ import { tr } from '../i18n/tr';
 import { placeNameKey } from '../lib/scoring';
 import { getEntry, knownPlaces, loadEntries, loadProfile, photoUrl, updateMetrics } from '../lib/storage';
 import { brewRatio, dayKey } from '../lib/progress';
+import { canAddCups } from '../lib/access';
+import { useAccess } from '../lib/useAccess';
 import { BACKFILL_DAYS, whenToDate, type When } from '../lib/when';
 import { createCup, editCup, parseNum, saveStage, type Where } from '../lib/cupSave';
 import { checkCoffeePhoto, coffeeCheckAvailable } from '../lib/coffeeCheckRunner';
@@ -61,6 +63,12 @@ export default function NewCup() {
   // ?when=yesterday: seri kurtarma (ana sayfadaki karttan); tarih "Dün" seçili gelir
   const { edit, again, when: whenParam } = useLocalSearchParams<{ edit?: string; again?: string; when?: string }>();
   const startWhen: When = whenParam === 'yesterday' ? 'yesterday' : 'now';
+  // Ücretsiz deneme bittiyse yeni fincan yerine abonelik sayfası (düzenleme serbest)
+  const access = useAccess();
+  const blocked = !edit && !!access && !canAddCups(access);
+  useEffect(() => {
+    if (blocked) router.replace('/paywall');
+  }, [blocked]);
   const editId = typeof edit === 'string' && edit ? edit : null;
   const againId = !editId && typeof again === 'string' && again ? again : null;
   const [original, setOriginal] = useState<CupEntry | null>(null);

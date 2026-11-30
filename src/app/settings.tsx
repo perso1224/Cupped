@@ -9,6 +9,8 @@ import { Alert, Platform, ScrollView, StyleSheet, Text, TextInput, View } from '
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useChoice } from '../components/ChoiceSheet';
 import { ListRow, ListSection } from '../components/List';
+import { PAYWALL_PREVIEW, type Access } from '../lib/access';
+import { useAccess } from '../lib/useAccess';
 import { tr } from '../i18n/tr';
 import { IS_STORE_BUILD } from '../lib/build';
 import { safely } from '../lib/safe';
@@ -46,9 +48,26 @@ function versionLabel(): string {
   return `${v} · ${at.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })} ${at.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}`;
 }
 
+function premiumStatus(a: Access): string {
+  const st = tr.premium.status;
+  switch (a.kind) {
+    case 'subscribed':
+      return st.subscribed;
+    case 'founder':
+      return st.founder(a.until.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }));
+    case 'trial':
+      return st.trial(a.daysLeft);
+    case 'expired':
+      return st.expired;
+    default:
+      return st.off;
+  }
+}
+
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const pagePad = usePagePad(); // tablette içerik ortada, kaydırma her yerden
+  const access = useAccess();
   const [beta, setBeta] = useState(betaUnlocked);
   const versionTaps = useRef(0);
   // iPhone'da sistem penceresi; Android'de alttan liste (4-5 seçenek sığsın)
@@ -145,6 +164,19 @@ export default function SettingsScreen() {
     >
       <BackSpacer />
       <Text accessibilityRole="header" style={styles.title}>{tr.settings.title}</Text>
+
+      {access && (PAYWALL_PREVIEW || access.kind !== 'off') ? (
+        <ListSection>
+          <ListRow
+            icon="sparkles"
+            tint={tint.amber}
+            title={tr.premium.name}
+            subtitle={premiumStatus(access)}
+            chevron
+            onPress={() => router.push('/paywall')}
+          />
+        </ListSection>
+      ) : null}
 
       <ListSection title={tr.settings.profile}>
         <ListRow

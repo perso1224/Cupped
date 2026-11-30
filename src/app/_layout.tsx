@@ -147,6 +147,7 @@ export default function RootLayout() {
           <Stack.Screen name="collection/methods" {...single} />
           <Stack.Screen name="settings" {...single} />
           <Stack.Screen name="privacy" {...single} />
+          <Stack.Screen name="paywall" {...single} options={{ presentation: 'modal', contentStyle: { backgroundColor: colors.bg } }} />
           <Stack.Screen name="stats" {...single} />
           <Stack.Screen name="match" {...single} />
           {/* Modallar (fincan sonucu iPad'de zaten dar bir sayfa olarak açılır: yan boşluk yok) */}
