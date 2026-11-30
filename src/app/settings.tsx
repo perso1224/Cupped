@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useChoice } from '../components/ChoiceSheet';
 import { ListRow, ListSection } from '../components/List';
 import { PAYWALL_PREVIEW, type Access } from '../lib/access';
-import { useAccess } from '../lib/useAccess';
+import { accessPreview, setAccessPreview, useAccess } from '../lib/useAccess';
 import { tr } from '../i18n/tr';
 import { IS_STORE_BUILD } from '../lib/build';
 import { safely } from '../lib/safe';
@@ -313,6 +313,21 @@ export default function SettingsScreen() {
       {beta ? (
         <ListSection title={tr.settings.beta}>
           <ListRow icon="stats-chart" tint={tint.slate} title={tr.profile.testStats} chevron onPress={() => router.push('/stats')} />
+          <ListRow
+            icon="sparkles"
+            tint={tint.amber}
+            title={tr.premium.previewRow}
+            value={tr.premium.previewStates[accessPreview() ?? 'real']}
+            chevron
+            onPress={() =>
+              choose(
+                tr.premium.previewRow,
+                (['real', 'trialEnding', 'expired', 'founder', 'subscribed'] as const).map((k) => ({ label: tr.premium.previewStates[k], value: k })),
+                (k) => setAccessPreview(k === 'real' ? null : k),
+                accessPreview() ?? 'real',
+              )
+            }
+          />
         </ListSection>
       ) : null}
 
