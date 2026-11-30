@@ -58,7 +58,9 @@ export default function NewCup() {
   }, []);
   // ?edit=<id>: var olan fincanı düzenle (fotoğraf adımı atlanır, alanlar dolu gelir)
   // ?again=<id>: aynı fincandan bir tane daha (yöntem, mekan, menşei ve tarif dolu gelir; fotoğraf yeni)
-  const { edit, again } = useLocalSearchParams<{ edit?: string; again?: string }>();
+  // ?when=yesterday: seri kurtarma (ana sayfadaki karttan); tarih "Dün" seçili gelir
+  const { edit, again, when: whenParam } = useLocalSearchParams<{ edit?: string; again?: string; when?: string }>();
+  const startWhen: When = whenParam === 'yesterday' ? 'yesterday' : 'now';
   const editId = typeof edit === 'string' && edit ? edit : null;
   const againId = !editId && typeof again === 'string' && again ? again : null;
   const [original, setOriginal] = useState<CupEntry | null>(null);
@@ -72,7 +74,7 @@ export default function NewCup() {
   const [step, setStep] = useState<'photo' | 'details'>(editId ? 'details' : 'photo');
   const [method, setMethod] = useState<Method | null>(null);
   // Düzenlemede 'keep' = fincanın kendi tarihi (değiştirilmedi)
-  const [when, setWhen] = useState<When | 'keep'>(editId ? 'keep' : 'now');
+  const [when, setWhen] = useState<When | 'keep'>(editId ? 'keep' : startWhen);
   const [where, setWhere] = useState<Where | null>(null);
   const [typed, setTyped] = useState('');
   const [history, setHistory] = useState<CupEntry[]>([]);
@@ -259,7 +261,7 @@ export default function NewCup() {
           (method && method !== prefill.current.method) ||
           (where && JSON.stringify(where) !== prefill.current.where) ||
           (typed.trim() && typed.trim() !== prefill.current.typed) ||
-          notes.length || origin.trim() || dose || water || grind || note.trim() || rating || when !== 'now');
+          notes.length || origin.trim() || dose || water || grind || note.trim() || rating || when !== startWhen);
     if (!dirty) return goBack();
     if (Platform.OS === 'web') {
       if (globalThis.confirm?.(original ? tr.capture.discardEditTitle : tr.capture.discardTitle)) goBack();

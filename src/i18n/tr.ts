@@ -64,6 +64,11 @@ export const tr = {
     pager: (i: number, n: number) => `Sayfa ${i} / ${n}`,
     shareCardPreview: (method: string, score: number, type: string) => `Paylaşım kartı önizlemesi: ${method}, skor ${score}, ${type}`,
   },
+  streakRescue: {
+    title: 'Serini kurtar',
+    body: (n: number) => `Dün fincan eklemeyi unuttun. Bugün bitmeden dünkü fincanını ekle, ${n} günlük serin devam etsin.`,
+    button: 'Dünkü fincanı ekle',
+  },
   widgetPromo: {
     title: 'Cupped ana ekranında',
     ios: "Ana ekranda boş bir yere basılı tut › Düzenle › Widget ekle › Cupped. Serin, Fincan Duvarın ve son fincanın hep gözünün önünde. Kilit ekranına ve Kontrol Merkezi'ne de ekleyebilirsin.",

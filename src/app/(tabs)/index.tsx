@@ -16,7 +16,7 @@ import { tr, upper } from '../../i18n/tr';
 import { agoLabel, caffeineToday, dailyNudge, levelProgress, weekPartAverages } from '../../lib/home';
 import { insights } from '../../lib/insights';
 import { computePalateTypeId, getPalateType } from '../../lib/palate';
-import { addDays, currentStreak, dayKey, discoveriesIn, inRange, periodRange, startOfWeek, wallBanner, weekDots, weekStrip, longestStreak, noteShares, favorites } from '../../lib/progress';
+import { addDays, currentStreak, dayKey, discoveriesIn, inRange, periodRange, startOfWeek, wallBanner, weekDots, weekStrip, longestStreak, noteShares, favorites, rescuableStreak } from '../../lib/progress';
 import { setReminderEnabled } from '../../lib/reminders';
 import { CuppedWidget } from '../../../modules/cupped-widget';
 import { timeLabel } from '../../lib/settings';
@@ -65,6 +65,7 @@ export default function Home() {
       todays,
       bestToday: todays.reduce<(typeof todays)[number] | null>((b, e) => (!b || e.score > b.score ? e : b), null),
       streak: currentStreak(list, at),
+      rescue: rescuableStreak(list, at),
       weekEntries: list.filter((e) => inRange(e, ws, addDays(ws, 7))),
       discoveries: disc.places.length + disc.methods.length,
       parts: weekPartAverages(list, at),
@@ -79,7 +80,7 @@ export default function Home() {
       fav: favorites(list),
     };
   }, [list, todayKey]);
-  const { todays, bestToday, streak, weekEntries, discoveries, parts, caffeine, level, nudge, wall, longest, notesMap, fav } = model;
+  const { rescue, todays, bestToday, streak, weekEntries, discoveries, parts, caffeine, level, nudge, wall, longest, notesMap, fav } = model;
   const todayScore = bestToday?.score ?? 0;
   const highlights = model.insights.filter((h) => settings.showCaffeine || h.id !== 'caffeine').slice(0, 3);
   const now = new Date();
@@ -320,6 +321,22 @@ export default function Home() {
           <FadeIn index={1}>
             <Pager key={pages.length} width={pageW} pages={pages} />
           </FadeIn>
+
+          {/* Seri kurtarma: dün boş kaldıysa bugün dünkü fincan eklenerek seri sürer (Abonelik gelince yalnız abonelere) */}
+          {rescue > 0 ? (
+            <FadeIn index={2}>
+            <Card style={{ marginTop: 14 }}>
+              <View style={styles.inlineTitle}>
+                <Bean size={18} color={tint.espresso} />
+                <Text style={styles.cardTitleDark}>{tr.streakRescue.title}</Text>
+              </View>
+              <Text style={styles.cardSub}>{tr.streakRescue.body(rescue)}</Text>
+              <View style={styles.btnRow}>
+                <PillButton label={tr.streakRescue.button} onPress={() => router.push('/new?when=yesterday')} style={narrow ? styles.btnFull : styles.btnPrimary} />
+              </View>
+            </Card>
+            </FadeIn>
+          ) : null}
 
           {askBackup ? (
             <FadeIn index={2}>
