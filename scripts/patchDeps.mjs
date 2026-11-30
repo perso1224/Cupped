@@ -36,6 +36,33 @@ const patches = [
     }
     _tabScreenControllers = nil;`,
   },
+  {
+    // iPad: dar ekran özelliğiyle alt menü tüm genişliğe yayılır (sekmeler solda, "+" en sağda kalır).
+    // Çubuğu iPhone genişliğine yakın, ortalanmış bir alana daraltır: menü ve "+" ekranın ortasında yan yana.
+    // Yalnızca iPad'de; iPhone'da hiçbir şey değişmez.
+    file: 'node_modules/react-native-screens/ios/tabs/host/RNSTabBarController.mm',
+    from: `  return self;
+}
+
+#pragma mark - Public API`,
+    to: `  return self;
+}
+
+- (void)viewDidLayoutSubviews
+{
+  [super viewDidLayoutSubviews];
+  if (UIDevice.currentDevice.userInterfaceIdiom != UIUserInterfaceIdiomPad) return;
+  CGFloat full = self.view.bounds.size.width;
+  CGFloat w = MIN(full, 500.0);
+  CGRect f = self.tabBar.frame;
+  if (fabs(f.size.width - w) < 0.5 && fabs(f.origin.x - (full - w) / 2.0) < 0.5) return;
+  f.origin.x = (full - w) / 2.0;
+  f.size.width = w;
+  self.tabBar.frame = f;
+}
+
+#pragma mark - Public API`,
+  },
 ];
 
 for (const p of patches) {

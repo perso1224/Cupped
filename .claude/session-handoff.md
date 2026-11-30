@@ -14,7 +14,7 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 - `scripts/patchDeps.mjs` (postinstall): Xcode düzeltmesi + iPad alt menü yaması (react-native-screens 4.30.1 sabit; yama tutmazsa kurulum hata verir).
 
 ## Mimari notlar
-- iPad: Apple alt menüsü (traitOverrides compact). Android tablet (≥700dp): `SideBar.tsx` yan menü + `tabletOrientation.ts` yön kilidi açma. Telefon: iOS NativeTabs, Android `TabBar.tsx`.
+- iPad: Apple alt menüsü (traitOverrides compact; çubuk 500pt ortalanmış, viewDidLayoutSubviews yaması). Android tablet (≥700dp): `SideBar.tsx` yan menü + `tabletOrientation.ts` yön kilidi açma. Telefon: iOS NativeTabs, Android `TabBar.tsx`.
 - Geniş ekran: `src/lib/contentWidth.ts` (CONTENT_MAX 640, `usePagePad`, `useContentSize`).
 - Logo: `LogoMark.tsx` (vektör; logo ve parmak izi halkaları sahibin isteğiyle ESKİ hâlinde kalacak). Rozetler eski PNG'ler (sahip yeniden yapacak). Özet slaytları ilk hâli.
 - Widget: iOS `targets/widget`, Android `modules/cupped-widget` (gece yarısı alarmı var).
