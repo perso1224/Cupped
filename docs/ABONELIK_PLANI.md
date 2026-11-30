@@ -19,7 +19,7 @@
 ## Sıradaki adımlar
 1. Sahip: App Store Connect'te abonelik grubu "Cupped Premium" + ürünler `cupped_premium_monthly`, `cupped_premium_annual` (fiyatlar yukarıda, Türkiye ayrı fiyat). Küçük İşletme Programı başvurusu.
 2. Sahip: RevenueCat hesabı, iOS uygulaması, App Store Connect bağlantısı (uygulama içi satın alma anahtarı), entitlement `premium`, offering `default` (annual + monthly paketleri). iOS public SDK anahtarını Claude'a ver.
-3. Claude: `react-native-purchases` kur, `purchases.ts`'i bağla, yeni derleme; sandbox hesabıyla test.
+3. Claude: `react-native-purchases` 11.1.0 kuruldu (30 Kas), `purchases.ts` bağlı (yalnız iOS; herhangi bir etkin yetki = abone). Sahip: RevenueCat Product catalog'da App Store ürünlerini içe aktar, Premium yetkisine ve default offering paketlerine (Monthly/Yearly) bağla; sonra sandbox testi.
 4. Yayın: `SUBSCRIPTION_LAUNCH` tarihini yaz, `PAYWALL_PREVIEW` kapat, App Store incelemesine abonelikle birlikte gönder.
 5. Android: Play Console hesabı, Play Store'a yükleme, Google ürünleri ve RevenueCat Android anahtarı.
 

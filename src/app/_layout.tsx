@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import * as Updates from 'expo-updates';
 import { Alert, Appearance, AppState, Platform, useWindowDimensions, View } from 'react-native';
 import { sidePad } from '../lib/contentWidth';
+import { refreshSubscription } from '../lib/purchases';
 import { unlockTabletOrientation } from '../lib/tabletOrientation';
 import { syncNavigationBar } from '../lib/systemBars';
 import { BrandIntro } from '../components/BrandIntro';
@@ -53,6 +54,11 @@ export default function RootLayout() {
   // Web (yalnızca test): sayfa dili Türkçe olsun (ekran okuyucu doğru sesle okusun)
   useEffect(() => {
     if (Platform.OS === 'web' && typeof document !== 'undefined') document.documentElement.lang = 'tr';
+  }, []);
+
+  // Abonelik durumunu oku (RevenueCat; satın alma olmayan derlemelerde hiçbir şey yapmaz)
+  useEffect(() => {
+    void refreshSubscription();
   }, []);
 
   // H4: uygulamanın açıldığı günleri kaydet; hatırlatmayı güncel tut.
