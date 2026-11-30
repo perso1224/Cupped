@@ -139,6 +139,9 @@ export default function SettingsScreen() {
       style={{ flex: 1, backgroundColor: colors.bg }}
       contentContainerStyle={{ paddingTop: insets.top + layout.topPad, paddingHorizontal: 16 + pagePad, paddingBottom: insets.bottom + 40 }}
       keyboardShouldPersistTaps="handled"
+      // iPhone: klavye alttaki yazı alanını örtmesin
+      automaticallyAdjustKeyboardInsets
+      keyboardDismissMode="interactive"
     >
       <BackSpacer />
       <Text accessibilityRole="header" style={styles.title}>{tr.settings.title}</Text>

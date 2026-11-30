@@ -87,6 +87,7 @@ export function OriginPicker({
           keyExtractor={(o) => `${o.kind}:${o.label}`}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
+          automaticallyAdjustKeyboardInsets
           stickySectionHeadersEnabled
           contentContainerStyle={{ paddingBottom: 40 + (Platform.OS === 'android' ? insets.bottom : 0) }}
           ListEmptyComponent={

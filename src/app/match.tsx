@@ -115,6 +115,9 @@ export default function MatchScreen() {
       style={{ flex: 1, backgroundColor: colors.bg }}
       contentContainerStyle={{ paddingTop: insets.top + layout.topPad, paddingHorizontal: layout.screenPad + pagePad, paddingBottom: insets.bottom + 40 }}
       keyboardShouldPersistTaps="handled"
+      // iPhone: klavye alttaki yazı alanını örtmesin
+      automaticallyAdjustKeyboardInsets
+      keyboardDismissMode="interactive"
     >
       <BackSpacer />
       <Text accessibilityRole="header" style={styles.title}>{tr.match.title}</Text>
