@@ -21,12 +21,12 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 
 ## Açık işler
 - Platform denetimleri bitti (30 Kas). iPhone: klavye alanları düzeltildi. Android tablet: yan menü/içerik genişliği/yatay kartlar sağlam; katlanır ekranda yön kilidi ekran değişince yeniden ayarlanıyor. Bilinen küçük risk: yatayda sol kenarda çentik olan tablette yan menü içeriğe biraz binebilir (denenmedi).
-- Cihazda doğrulanacak: iPad alt menüsü, iPad widget galerisi, Android bildirim simgesi, widget gece yarısı yenilemesi.
+- Cihazda doğrulanacak: iPad widget galerisi, Android bildirim simgesi, widget gece yarısı yenilemesi.
 - Karar bekleyen: OTA kod imzalama, production kanalı, Android kesin saatli hatırlatma.
 - Seri kurtarma (30 Kas): dün boşsa ana sayfada "Serini kurtar" kartı → /new?when=yesterday. Şimdilik herkese açık; sahibin briefindeki zorunlu abonelik gelince yalnız abonelere (abonelik henüz yok, RevenueCat planı YOL_HARITASI'nda).
 - Abonelik (30 Kas): plan `docs/ABONELIK_PLANI.md`. Kod hazır ama kapalı (SUBSCRIPTION_LAUNCH null). Paywall: koyu espresso + krema altını renkler (sahip istedi), düzen ve animasyonlar aynı; kullanıcının son 4 haftalık duvarı sırayla dolar, sayılar yükselir, son fotoğraflar düşer, plan kartı yaylanır; sonra her şey durur (sahip "yapay zekâ animasyonu" istemiyor: sonsuz döngü/parıltı/degrade yok). Deneme bölümünde (Sürüm 5 dokunuş) "Abonelik önizlemesi" ile durumlar cihazda denenir. ASC ürünleri + RevenueCat uygulaması hazır (appl_ anahtarı purchases.ts'te). react-native-purchases 11.1.0 bağlandı, iOS derlemesi alındı. Sıradaki: RevenueCat'te App Store ürünlerini yetki/offering'e bağlama, sandbox testi; Küçük İşletme onayı gelince RevenueCat'e tarih.
 - OTA düzeltmesi (30 Kas): expo-update.yml'de `eas update:configure` app.json'ı değiştirip parmak izini bozuyordu; kendi sunucu adımı önce `git checkout -- app.json eas.json` yapıyor. Doğrulama: updates dalındaki runtime = derlemedeki (IPA EXUpdates.bundle/fingerprint, APK assets/fingerprint).
-- iPad sekme çubuğu (30 Kas): ilk sekme seçiminde iki uca yayılıyordu; yama seçimden sonra da ortalıyor (patchDeps). Ad Hoc derleme başlatıldı, cihazda doğrulanacak.
+- iPad sekme çubuğu (30 Kas): ilk seçimde iki uca yayılma düzeltildi, sahip cihazda doğruladı (1 Ara).
 
 ## Derleme bekleyenler (sahip "derlemeyi gönder" demeden derleme başlatma)
 - (boş) 30 Kas: RevenueCat derlemesi gönderildi.
