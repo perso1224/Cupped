@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { accessState, trialStart, type Access } from './access';
+import { accessState, SUBSCRIPTION_LAUNCH, trialStart, type Access } from './access';
 import { cachedSubscribed, subscribeSubscribed } from './purchases';
 import { useEntries } from './useEntries';
 import { useMetrics } from './useMetrics';
@@ -49,7 +49,9 @@ export function useAccess(): Access | null {
   return useMemo(() => {
     if (pv) return previewAccess(pv);
     if (!entries || !metrics) return null;
+    // Abonelik durumu açılışta henüz okunmadıysa bekle (kimse yanlışlıkla engellenmesin)
+    if (subscribed === null && SUBSCRIPTION_LAUNCH) return null;
     const start = trialStart(metrics.trialStartedAt, entries.map((e) => e.createdAt));
-    return accessState({ start, subscribed });
+    return accessState({ start, subscribed: subscribed === true });
   }, [entries, metrics, subscribed, pv]);
 }

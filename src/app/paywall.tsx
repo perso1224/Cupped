@@ -10,7 +10,7 @@ import { PAYWALL_PREVIEW } from '../lib/access';
 import { CONTENT_MAX } from '../lib/contentWidth';
 import { computePalateTypeId, getPalateType } from '../lib/palate';
 import { addDays, currentStreak, dayKey, startOfDay } from '../lib/progress';
-import { buy, loadPlans, restorePurchases, type Plan, type PlanId } from '../lib/purchases';
+import { buy, loadPlans, purchasesAvailable, restorePurchases, type Plan, type PlanId } from '../lib/purchases';
 import { thumbUrl } from '../lib/storage';
 import type { CupEntry } from '../lib/types';
 import { useEntries } from '../lib/useEntries';
@@ -201,9 +201,15 @@ export default function Paywall() {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
 
-  useEffect(() => {
+  const available = purchasesAvailable();
+  function fetchPlans() {
     loadPlans().then(setPlans).catch(() => setPlans(null));
-  }, []);
+  }
+  useEffect(fetchPlans, []);
+  function retryPlans() {
+    setPlans(undefined);
+    fetchPlans();
+  }
 
   const model = useMemo(() => {
     const list = entries ?? [];
@@ -228,7 +234,9 @@ export default function Paywall() {
     };
   }, [entries]);
 
-  const shown = plans ?? (plans === null && PAYWALL_PREVIEW ? PREVIEW_PLANS : null);
+  // Satın almanın olmadığı sürümde (Android, eski derleme) önizleme fiyatları; mağazaya ulaşılamazsa "yeniden dene"
+  const shown = plans ?? (plans === null && !available && PAYWALL_PREVIEW ? PREVIEW_PLANS : null);
+  const chosen = plans?.find((p) => p.id === selected) ?? null;
   const live = !!plans;
   const sample = model.cups === 0;
 
@@ -240,19 +248,24 @@ export default function Paywall() {
     if (r === 'ok') {
       haptic.success();
       setDone(true);
-    } else if (r === 'error') Alert.alert(tr.premium.error);
+    } else if (r === 'pending') Alert.alert(tr.premium.pending);
+    else if (r === 'notActive') Alert.alert(tr.premium.notActive);
+    else if (r === 'network') Alert.alert(tr.premium.network);
+    else if (r === 'error') Alert.alert(tr.premium.error);
     else if (r === 'unavailable') Alert.alert(tr.premium.soon);
   }
 
   async function restore() {
     setBusy(true);
-    const r = await restorePurchases().catch(() => false);
+    const r = await restorePurchases().catch(() => 'error' as const);
     setBusy(false);
-    if (r === null) Alert.alert(tr.premium.soon);
-    else if (r) {
+    if (r === 'found') {
       haptic.success();
       setDone(true);
-    } else Alert.alert(tr.premium.restoreNone);
+    } else if (r === 'none') Alert.alert(tr.premium.restoreNone(Platform.OS === 'ios'));
+    else if (r === 'network') Alert.alert(tr.premium.network);
+    else if (r === 'error') Alert.alert(tr.premium.restoreError);
+    else Alert.alert(tr.premium.soon);
   }
 
   const topPad = (Platform.OS === 'android' ? insets.top : 0) + 16;
@@ -334,7 +347,18 @@ export default function Paywall() {
             </View>
 
             {shown === null ? (
-              <ActivityIndicator style={{ marginVertical: 24 }} color={P.gold} />
+              plans === undefined ? (
+                <ActivityIndicator style={{ marginVertical: 24 }} color={P.gold} />
+              ) : (
+                <View style={{ alignItems: 'center', gap: 10, marginVertical: 16 }}>
+                  <Text style={styles.previewNote}>{available ? tr.premium.loadError : tr.premium.soon}</Text>
+                  {available ? (
+                    <PressScale onPress={retryPlans} hitSlop={8} scaleTo={0.95} accessibilityRole="button">
+                      <Text style={styles.restore}>{tr.premium.retry}</Text>
+                    </PressScale>
+                  ) : null}
+                </View>
+              )
             ) : (
               <View style={{ gap: 12 }}>
                 {shown.map((p) => (
@@ -352,10 +376,10 @@ export default function Paywall() {
               </View>
             )}
 
-            <PressScale onPress={restore} hitSlop={8} scaleTo={0.95} accessibilityRole="button" style={{ alignSelf: 'center', marginTop: 22 }}>
+            <PressScale onPress={restore} disabled={busy} hitSlop={8} scaleTo={0.95} accessibilityRole="button" style={{ alignSelf: 'center', marginTop: 22 }}>
               <Text style={styles.restore}>{tr.premium.restore}</Text>
             </PressScale>
-            <Text style={styles.legal}>{tr.premium.legal}</Text>
+            <Text style={styles.legal}>{tr.premium.legal(Platform.OS === 'ios')}</Text>
             <View style={styles.legalLinks}>
               <Text style={styles.legalLink} onPress={() => Linking.openURL(TERMS_URL).catch(() => {})} accessibilityRole="link">
                 {tr.premium.terms}
@@ -369,7 +393,7 @@ export default function Paywall() {
           {/* Altta sabit: ana düğme, sayfa kaysa da görünür */}
           <View style={[styles.footer, { paddingBottom: insets.bottom + 12, paddingHorizontal: side }]}>
             <GoldButton label={tr.premium.cta} onPress={purchase} busy={busy} />
-            <Text style={styles.cancelNote}>{tr.premium.cancelAnytime}</Text>
+            <Text style={styles.cancelNote}>{chosen ? tr.premium.renewNote(chosen.id, chosen.price) : tr.premium.cancelAnytime}</Text>
           </View>
         </>
       )}

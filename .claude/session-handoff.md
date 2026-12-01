@@ -30,3 +30,4 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 
 ## Derleme bekleyenler (sahip "derlemeyi gönder" demeden derleme başlatma)
 - (boş) 30 Kas: RevenueCat derlemesi gönderildi.
+- Abonelik denetimi (1 Ara): düzeltildi: abone durumu telefonda saklanıyor (açılışta yanlış engel yok), satın alma/geri yükle hata mesajları ayrıldı, düğme altında fiyat + "otomatik yenilenir", geri yükle çift dokunma, planlar yüklenemezse "Yeniden dene", iPhone metinleri yalnız Apple. Sahibin kararı bekleyenler: deneme başlangıcı telefonda (veri silme/saat geri alma sıfırlar → RevenueCat'e bağlanabilir), yayından önce 1 fincanı olan herkes kurucu (1 yıl), seri kurtarma/geçmiş güne ekleme denemede de açık (plan "yalnız abone" diyor).

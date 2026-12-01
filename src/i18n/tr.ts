@@ -97,12 +97,21 @@ export const tr = {
     best: 'En avantajlı',
     cta: "Premium'a geç",
     restore: 'Satın alımları geri yükle',
-    restoreNone: 'Bu Apple/Google hesabında etkin bir abonelik bulunamadı.',
-    restoreOk: 'Aboneliğin geri yüklendi.',
+    restoreNone: (ios: boolean) => `Bu ${ios ? 'Apple' : 'Google'} hesabında etkin bir abonelik bulunamadı.`,
+    restoreError: 'Abonelik şu an kontrol edilemedi. Biraz sonra yeniden dene.',
     soon: 'Abonelik çok yakında. Şimdilik Cupped tamamen ücretsiz.',
     error: 'Satın alma tamamlanamadı. Daha sonra yeniden dene.',
-    legal:
-      'Abonelik, dönem bitiminden en az 24 saat önce iptal edilmezse otomatik yenilenir. Ödeme Apple ya da Google hesabından alınır. Aboneliği mağaza hesabının ayarlarından yönetebilir ve iptal edebilirsin.',
+    network: 'İnternet bağlantısı yok gibi görünüyor. Bağlanınca yeniden dene.',
+    pending: 'Ödemen onay bekliyor. Onaylanınca Premium kendiliğinden açılır.',
+    notActive: 'Ödemen alındı ama abonelik henüz görünmüyor. Birkaç dakika sonra "Satın alımları geri yükle"ye dokun.',
+    loadError: 'Planlar şu an yüklenemedi.',
+    retry: 'Yeniden dene',
+    renewNote: (id: 'annual' | 'monthly', price: string) =>
+      `${price} / ${id === 'annual' ? 'yıl' : 'ay'}, otomatik yenilenir. İstediğin zaman iptal edebilirsin.`,
+    legal: (ios: boolean) =>
+      ios
+        ? 'Abonelik, dönem bitiminden en az 24 saat önce iptal edilmezse otomatik yenilenir. Ödeme Apple hesabından alınır. Aboneliği iPhone Ayarlar > Apple Hesabı > Abonelikler bölümünden yönetebilir ve iptal edebilirsin.'
+        : 'Abonelik, dönem bitiminden en az 24 saat önce iptal edilmezse otomatik yenilenir. Ödeme Google Play hesabından alınır. Aboneliği Google Play > Ödemeler ve abonelikler bölümünden yönetebilir ve iptal edebilirsin.',
     terms: 'Kullanım Koşulları',
     privacy: 'Gizlilik Politikası',
     expiredTitle: 'Ücretsiz deneme süren bitti',

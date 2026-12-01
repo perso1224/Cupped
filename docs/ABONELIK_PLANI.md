@@ -11,7 +11,7 @@
 
 ## Kod (yapıldı)
 - `src/lib/access.ts`: kurallar. `SUBSCRIPTION_LAUNCH = null` iken abonelik kapalı (herkes ücretsiz). `PAYWALL_PREVIEW`: Ayarlar'da önizleme satırı.
-- `src/lib/purchases.ts`: satın alma köprüsü; RevenueCat paketi kurulana kadar "Yakında" döner.
+- `src/lib/purchases.ts`: RevenueCat köprüsü (yalnız iOS). Son abonelik durumu telefonda saklanır, açılışta durum bilinene kadar kimse engellenmez. Satın alma/geri yükleme sonuçları ayrı mesajlarla (beklemede, bağlantı yok, ödeme alındı ama görünmüyor).
 - `src/app/paywall.tsx`: abonelik sayfası (geri yükle, yenileme açıklaması, koşullar ve gizlilik bağlantıları).
 - Kapılar: `new.tsx` (deneme bitti → paywall), ana sayfa uyarı kartı, Ayarlar satırı.
 - `metrics.trialStartedAt`: deneme başlangıcı (ilk kayıt). Eski kullanıcıda en eski fincan.
