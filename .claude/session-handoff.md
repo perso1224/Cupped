@@ -41,3 +41,4 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 - Video: Remotion resmî skill'leri .claude/skills/ altına eklendi (best-practices, markup, render, captions, docs). Yeni film yapısı: kolay kullanım → damak tipi → 2. özellik → haftalık özet.
 - Film planı kesinleşti: docs/tanitim/FILM_PLANI.md (buradan sapma yok). Müzik adayları: docs/tanitim/muzik-adaylari.mp4 (Mixkit 1167,69,872,1141,738,1147,33,989,528,1077 sırasıyla 1-10).
 - Tanıtım filmi v1 (40 sn, Mixkit 527 Vocal Percussions 120 BPM, vuruş=15 kare): docs/tanitim/cupped-tanitim-filmi-v1.mp4; kaynak arac/remotion/Launch.tsx + launch_mix.py. Sahibin yorumu bekleniyor.
+- Tanıtım filmi v2 (38 sn, 3B telefon three.js, müzik kesintisiz, kart köşeleri saydam): docs/tanitim/cupped-tanitim-filmi-v2.mp4; kaynak arac/remotion/Launch2.tsx + three3d.tsx + launch2_mix.py. Render: --gl=swangle.
