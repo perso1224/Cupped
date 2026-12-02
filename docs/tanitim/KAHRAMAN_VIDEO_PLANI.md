@@ -20,3 +20,22 @@ Sabit yorum: Ben Köpük Muhafızıyım, köpüksüz fincanı geri yollarım. Se
 Hashtag: #kahve #türkkahvesi #kahvesever #kahvetutkunu #cupped
 Takvim: 1. hafta kahraman + tek tip videoları; 2. hafta "Bu fincan 60 aldı", Damak Uyumu, Damak Evrimi; 3. hafta seri. Ölçüm: 3 sn tutma, izlenme %, paylaşım/kaydetme, profil → takip.
 Kurallar: sahte sayı/yorum yok, kendi hesaplardan yorum tohumlama yok; fiyat/ücretsiz/tarih/Android/yapay zekâ yok.
+
+---
+# SON KURGU (2 Ara, stüdyo + yönetmen + stratejist birleşik)
+Dil: hikâye "Fincan Sicili" (krema grenli kâğıt %3 gren, köşede %8 kahve lekesi), gramer "damla → halka → damga". Koyu zemin yalnız desen kırmada. "Delil/parmak izi" kelimeleri ekranda YOK (gizlilik mesajıyla çelişmesin); halkalar logodan gelir. Gerçek uygulama ekranı/kartlar birebir; süsler (damga, kâğıt) kartın dışında. 104 BPM, kesmeler 35·104·138·208·277·346·398.
+
+| Kare | Sahne | Metin |
+|---|---|---|
+| 0-34 | Krema, üstten Türk kahvesi fincanı, köpük logo halkalarına döner | Açılış C (ana): "Köpüksüz Türk kahvesi içene" + GÜVENME damgası; A/B test |
+| 35-103 | Fincan ağzı iris açılır → kayıt polaroid (ölçek ≥0,9, ≤2°), gerçek hız, elle çizilmiş dokunuş daireleri, sayaç gerçek süre | "Fincanını kaydet." |
+| 104-137 | Skor sayarak (uygulamanın kendi konfetisi) | "Fincanların biriktikçe…" |
+| 138-207 | Fincan tabağa kapanır, ≤6 kare koyu sessiz ekran, kalkınca Köpük Muhafızı kartı + dışta ONAYLANDI damgası | küçük: "Fal değil, damak." · "Köpüksüz Türk kahvesi / senin için küçük bir skandal." |
+| 208-276 | Halka geçişi → Tatlı Dengeci, Damak Pasaportu vize damgası stili | "Hayat yeterince acı, / fincanın en azından tatlı olsun." |
+| 277-345 | Kafe Göçebesi, 3 boş vize damgası + "@" damgası (kafe adı yok) | "Aynı kafeye iki kez gitmek / neredeyse taahhüt." / "Böyle bir arkadaşını etiketle." |
+| 346-397 | 3 kart iskambil yelpaze | "Sen hangisisin? Yorumda yaz." |
+| 398-449 | Evrim kartı üst yarısı, ok çizilir, daireye kapanır = kare 0 fincan ağzı (döngü) | "Tipin değişebilir de…" · küçük "Cupped · yakında · takip et" |
+
+Atılanlar: kahve çekirdeği konfetisi, CupGauge/kilometre efektleri, uydurma kafe kartları, gizli 2 karelik "SEN?", ters fal silüeti (yalnız B kapağı), zımba/harf fikri.
+Ses: şimdilik sessiz (müzik platformda). Sahip kaşık/cezve/damga sesi kaydederse ikinci master: kahve sesli.
+Kapak: tip adı büyük, "DOSYA 0X" etiketi; ızgara kırpmasında test.
