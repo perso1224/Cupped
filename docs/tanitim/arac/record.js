@@ -10,10 +10,10 @@ const FPS = 30;
 const DT = 1000 / FPS;
 
 async function main() {
-  const seed = { fast: 'full', palate: 'evolve', rescue: 'rescue' }[name];
+  const seed = { hero: 'full', fast: 'full', palate: 'evolve', rescue: 'rescue' }[name];
   const { b, ctx, page } = await open(seed, { dsf: 2, lastEvolutionAt: null });
   // Dokunma halkası: sahte saatle oynayan rAF ile çizilir (kayıt hızıyla uyumlu)
-  await ctx.addInitScript(() => {
+  if (!process.env.NORIPPLE) await ctx.addInitScript(() => {
     const add = () => {
       document.addEventListener('pointerdown', (e) => {
         const d = document.createElement('div');
@@ -39,11 +39,17 @@ async function main() {
   await page.goto(URL + '/');
   for (let i = 0; i < 120; i++) await page.clock.runFor(DT); // açılış animasyonu kayda girmesin
   await page.mouse.move(380, 830);
+  if (name === 'hero') {
+    await page.goto(URL + '/new');
+    for (let i = 0; i < 60; i++) await page.clock.runFor(DT);
+    await page.locator('text="Fotoğrafsız devam et" >> visible=true').first().click();
+    for (let i = 0; i < 40; i++) await page.clock.runFor(DT);
+  }
 
   const dir = `${S}/rec/${name}`; fs.mkdirSync(dir, { recursive: true });
   for (const f of fs.readdirSync(dir)) fs.unlinkSync(`${dir}/${f}`);
   let n = 0;
-  const marks = {};
+  const marks = {}; const taps = [];
   const frame = async () => {
     await page.clock.runFor(DT);
     await page.screenshot({ path: `${dir}/f${String(++n).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 94 });
@@ -55,6 +61,7 @@ async function main() {
   const tap = async (loc, after = 450) => {
     const bx = await loc.boundingBox({ timeout: 5000 });
     await page.mouse.move(bx.x + bx.width / 2, bx.y + bx.height / 2);
+    taps.push({ f: n + 1, x: bx.x + bx.width / 2, y: bx.y + bx.height / 2 });
     await page.mouse.down(); await wait(100); await page.mouse.up();
     await wait(after);
   };
@@ -68,7 +75,14 @@ async function main() {
   };
   const plus = () => page.getByRole('button', { name: 'Fincan ekle', exact: true }).last();
 
-  if (name === 'fast') {
+  if (name === 'hero') {
+    await wait(600);
+    mark('start');
+    await tap(v('Türk kahvesi'), 380);
+    await tap(v('Kuzgun Kahve'), 420);
+    mark('stop');
+    await tap(v('Skoru gör'), 3200);
+  } else if (name === 'fast') {
     await wait(1500);
     mark('start');
     await tap(plus(), 600);
@@ -106,7 +120,7 @@ async function main() {
     await wait(2800);
   }
   marks.end = n;
-  fs.writeFileSync(`${dir}/marks.json`, JSON.stringify(marks));
+  fs.writeFileSync(`${dir}/marks.json`, JSON.stringify({ ...marks, taps }));
   console.log(name, 'kare', n, (n / FPS).toFixed(1) + ' sn', JSON.stringify(marks));
   await b.close();
 }
