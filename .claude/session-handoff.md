@@ -29,5 +29,5 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 - iPad sekme çubuğu (30 Kas): ilk seçimde iki uca yayılma düzeltildi, sahip cihazda doğruladı (1 Ara).
 
 ## Derleme bekleyenler (sahip "derlemeyi gönder" demeden derleme başlatma)
-- expo-secure-store 58.0.3 eklendi (2 Ara, iOS + Android). Parmak izi değişti: yeni derleme kurulana kadar mevcut telefonlara yeni güncelleme GİTMEZ. Android yedek kurallarında SecureStore.xml hariç.
+- (boş) 2 Ara: expo-secure-store derlemesi gönderildi (Ad Hoc + Android). Parmak izi değişti: yeni derleme kurulana kadar mevcut telefonlara yeni güncelleme GİTMEZ. Android yedek kurallarında SecureStore.xml hariç.
 - Abonelik denetimi (1 Ara): düzeltildi: abone durumu telefonda saklanıyor (açılışta yanlış engel yok), satın alma/geri yükle hata mesajları ayrıldı, düğme altında fiyat + "otomatik yenilenir", geri yükle çift dokunma, planlar yüklenemezse "Yeniden dene", iPhone metinleri yalnız Apple. Sahip onayıyla (2 Ara): kurucu = yayından önce ≥5 fincan (FOUNDER_MIN_CUPS), azsa deneme yayın gününde başlar; seri kurtarma denemede açık kalır; deneme başlangıcı + son görülen zaman Anahtar Zinciri'nde (`trialGuard.ts`, expo-secure-store; saat geri alma/veri silme denemeyi sıfırlamaz).
