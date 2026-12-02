@@ -16,5 +16,6 @@ export const Root = () => (
     <Composition id="Launch" component={Launch} durationInFrames={1200} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
     <Composition id="T3" component={T3} durationInFrames={30} fps={30} width={1080} height={1920} />
     <Composition id="Launch2" component={Launch2} durationInFrames={1140} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="Launch2HQ" component={Launch2} durationInFrames={2280} fps={60} width={1080} height={1920} defaultProps={{ audio: true }} />
   </>
 );

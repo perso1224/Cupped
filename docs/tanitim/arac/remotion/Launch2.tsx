@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AbsoluteFill, Audio, Img, continueRender, delayRender, staticFile, useCurrentFrame, Easing } from 'remotion';
+import { AbsoluteFill, Audio, Img, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig, Easing } from 'remotion';
 import { ThreeCanvas } from '@remotion/three';
 import { Phone3D, Card3D, Lights, useTextures } from './three3d';
 
@@ -65,13 +65,13 @@ const Head: React.FC<{ f: number; lines: Ln[]; color: string; out?: number; top?
 const Sub: React.FC<{ f: number; at: number; t: string; top: number; color?: string; out?: number }> = ({ f, at, t, top, color = MUTED, out }) => {
   if (f < at || (out != null && f >= out + 8)) return null;
   const o = clamp((f - at) / 8) * (out != null ? 1 - clamp((f - out) / 8) : 1);
-  return <div style={{ position: 'absolute', left: 72, right: 72, top, textAlign: 'center', fontFamily: SANS, fontWeight: 600, fontSize: 44, color, opacity: o, translate: `0 ${tw(f, at, at + 12, 20, 0)}px` }}>{t}</div>;
+  return <div style={{ position: 'absolute', left: 72, right: 72, top, textAlign: 'center', fontFamily: SANS, fontWeight: 600, fontSize: 48, color, opacity: o, translate: `0 ${tw(f, at, at + 12, 20, 0)}px` }}>{t}</div>;
 };
-const Pill: React.FC<{ f: number; at: number; t: string; top: number; bg: string; fg: string }> = ({ f, at, t, top, bg, fg }) => {
+const Pill: React.FC<{ f: number; at: number; t: string; top: number; bg: string; fg: string; big?: boolean }> = ({ f, at, t, top, bg, fg, big }) => {
   if (f < at) return null;
   return (
     <div style={{ position: 'absolute', left: 72, right: 72, top, display: 'flex', justifyContent: 'center' }}>
-      <div style={{ padding: '22px 46px', borderRadius: 60, background: bg, color: fg, fontFamily: SANS, fontWeight: 800, fontSize: 44, scale: String(tw(f, at, at + 12, 0.6, 1, BACK)), opacity: clamp((f - at + 1) / 3) }}>{t}</div>
+      <div style={{ padding: big ? '34px 72px' : '22px 46px', borderRadius: 80, background: bg, color: fg, fontFamily: SANS, fontWeight: 800, fontSize: big ? 56 : 44, scale: String(tw(f, at, at + 12, 0.6, 1, BACK)), opacity: clamp((f - at + 1) / 3) }}>{t}</div>
     </div>
   );
 };
@@ -91,7 +91,7 @@ const Hook: React.FC<{ f: number }> = ({ f }) => {
       </div>
       <Head f={f} color={INK} out={52} lines={[{ at: 0, t: 'Kahven seni' }, { at: 15, t: 'ele veriyor.', c: AMBER_D, i: true }]} />
       <Head f={f} color={INK} lines={[{ at: 60, t: 'Cupped' }]} />
-      <Sub f={f} at={75} t="Kahve günlüğün. Damak tipini çıkarır." top={390} />
+      <Sub f={f} at={75} t="Kahve günlüğün. Damak tipini çıkarır." top={396} color={INK} />
     </AbsoluteFill>
   );
 };
@@ -99,7 +99,7 @@ const Hook: React.FC<{ f: number }> = ({ f }) => {
 // ---------- 2) 120–270 Kolay: 3B telefon, dokunuşlar vuruşta, kamera skora yaklaşır ----------
 const R0 = 132; // kayıt karesi 1 → film karesi 132; dokunuşlar 150 / 164 / 180
 const Easy: React.FC<{ f: number }> = ({ f }) => {
-  const rf = clamp(f - R0 + 1, 1, 147);
+  const rf = clamp(Math.floor(f) - R0 + 1, 1, 147);
   const src = `rec/f${String(rf).padStart(5, '0')}.jpg`;
   useTextures([src]);
   const rise = tw(f, 120, 140, 0, 1);
@@ -135,8 +135,8 @@ const Identity: React.FC<{ f: number }> = ({ f }) => {
     <AbsoluteFill>
       <Bg c={ESP} />
       <Canvas>
-        <Phone3D src={LAST} position={[0, -0.8 - 4.5 * back, -1.6 * back]} rotation={[8 * D, -10 * D, -3 * D]} scale={1.5} dim={0.55 * back} />
-        {f >= 285 && <Card3D src="card-foam.png" w={cw} h={ch} position={[0, -0.55 + 0.05 * p, 0.02 + 1.4 * p]} rotation={[0, (-10 + 14 * p) * D + tw(f, 303, 390, 0, -6, SOFT) * D, 0]} scale={0.55 + 0.45 * p} />}
+        <Phone3D src={LAST} position={[0, -0.8 - 4.5 * back, -1.8 * back]} rotation={[8 * D, -10 * D, -3 * D]} scale={1.5} dim={0.55 * back} />
+        {f >= 285 && <Card3D src="card-foam.png" w={cw} h={ch} position={[0, -0.55 + 0.05 * p, 0.35 + 1.1 * p]} rotation={[0, (-10 + 14 * p) * D + tw(f, 303, 390, 0, -6, SOFT) * D, 0]} scale={0.55 + 0.45 * p} />}
       </Canvas>
       <Head f={f} color={CREAM} lines={[{ at: 270, t: 'Damak tipin' }, { at: 285, t: 'ortaya çıkar.', c: AMBER_T, i: true }]} />
     </AbsoluteFill>
@@ -160,7 +160,7 @@ const Types: React.FC<{ f: number }> = ({ f }) => {
         <Card3D src={flip < 0.5 ? 'card-foam.png' : 'evo.png'} w={cw} h={ch} position={[0, -0.2, 1.0 * (1 - spread) + 0.3 + 0.5 * away]} rotation={[0, (flip < 0.5 ? flip : flip - 1) * Math.PI, 0]} scale={1 + 0.3 * away} />
       </Canvas>
       <Head f={f} color={CREAM} out={442} lines={[{ at: 390, t: 'Sen' }, { at: 405, t: 'hangisisin?', c: AMBER_T, i: true }]} />
-      {f < 450 && <Pill f={f} at={420} t="Yorumlara yaz" top={1380} bg={AMBER} fg={ESP} />}
+      {f < 450 && <Pill f={f} at={420} t="Yorumlara yaz" top={1412} bg={AMBER} fg={ESP} />}
       <Head f={f} color={CREAM} lines={[{ at: 450, t: 'Ve zamanla' }, { at: 465, t: 'değişir.', c: AMBER_T, i: true }]} />
     </AbsoluteFill>
   );
@@ -176,11 +176,11 @@ const Match: React.FC<{ f: number }> = ({ f }) => {
       <Bg c={AMBER} />
       <Shadow x={540} y={1800} w={560} o={0.3 * rise * (1 - p)} />
       <Canvas>
-        <Phone3D src="scr/match.png" position={[0, -0.75 - 5 * (1 - rise) - 4.5 * p, -1.2 * p]} rotation={[8 * D, tw(f, 510, 560, -12, 6, SOFT) * D, -3 * D]} scale={1.45} dim={0.5 * p} />
-        {f >= 540 && <Card3D src="match-card.png" w={cw} h={ch} position={[0, -0.45, 0.05 + 1.1 * p]} rotation={[0, (-10 + 14 * p) * D + tw(f, 558, 630, 0, -5, SOFT) * D, 0]} scale={0.6 + 0.4 * p} />}
+        <Phone3D src="scr/match.png" position={[0, -0.75 - 5 * (1 - rise) - 4.5 * p, -1.8 * tw(f, 530, 544, 0, 1)]} rotation={[8 * D, tw(f, 510, 560, -12, 6, SOFT) * D, -3 * D]} scale={1.45} dim={0.5 * p} />
+        {f >= 540 && <Card3D src="match-card.png" w={cw} h={ch} position={[0, -0.45, 0.4 + 0.75 * p]} rotation={[0, (-10 + 14 * p) * D + tw(f, 558, 630, 0, -5, SOFT) * D, 0]} scale={0.6 + 0.4 * p} />}
       </Canvas>
-      <Head f={f} color={ESP} out={562} lines={[{ at: 510, t: 'Arkadaşınla' }, { at: 525, t: 'uyumunuz kaç?', c: CREAM, i: true }]} />
-      <Head f={f} color={ESP} lines={[{ at: 570, t: 'Zıt kutbunu' }, { at: 585, t: 'etiketle.', c: CREAM, i: true }]} />
+      <Head f={f} color={ESP} out={562} lines={[{ at: 510, t: 'Arkadaşınla' }, { at: 525, t: 'uyumunuz kaç?', c: INK, i: true }]} />
+      <Head f={f} color={ESP} lines={[{ at: 570, t: 'Zıt kutbunu' }, { at: 585, t: 'etiketle.', c: INK, i: true }]} />
     </AbsoluteFill>
   );
 };
@@ -276,10 +276,10 @@ const End: React.FC<{ f: number }> = ({ f }) => {
     <AbsoluteFill>
       <Bg c={PAPER} />
       <div style={{ position: 'absolute', inset: 0, scale: String(tw(f, 1020, 1140, 1, 1.04, SOFT)), transformOrigin: '540px 900px' }}>
-        <Img src={staticFile('icon.png')} style={{ position: 'absolute', left: 540 - 130, top: 480, width: 260, height: 260, borderRadius: 58, boxShadow: '0 30px 60px rgba(43,26,18,.22)', scale: String(s), opacity: clamp((f - 1020 + 1) / 2) }} />
-        <Head f={f} color={INK} top={800} size={144} lines={[{ at: 1035, t: 'Cupped' }]} />
-        <Sub f={f} at={1050} t="iPhone için kahve günlüğü" top={970} color={INK} />
-        <Pill f={f} at={1065} t="App Store’dan indir" top={1090} bg={INK} fg={CREAM} />
+        <Img src={staticFile('icon.png')} style={{ position: 'absolute', left: 540 - 150, top: 560, width: 300, height: 300, borderRadius: 67, boxShadow: '0 30px 60px rgba(43,26,18,.22)', scale: String(s), opacity: clamp((f - 1020 + 1) / 2) }} />
+        <Head f={f} color={INK} top={900} size={144} lines={[{ at: 1035, t: 'Cupped' }]} />
+        <Sub f={f} at={1050} t="iPhone için kahve günlüğü" top={1070} color={INK} />
+        <Pill f={f} at={1065} t="App Store’dan indir" top={1190} bg={INK} fg={CREAM} big />
       </div>
     </AbsoluteFill>
   );
@@ -289,7 +289,8 @@ const STATIC = ['card-foam.png', 'card-sweet.png', 'card-nomad.png', 'evo.png', 
 export const Launch2: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
   useFonts();
   useTextures(STATIC);
-  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const f = (useCurrentFrame() * 30) / fps; // zaman çizelgesi 30 fps karelerinde; 60 fps'de ara kareler akıcı
   return (
     <AbsoluteFill style={{ background: PAPER }}>
       {audio && <Audio src={staticFile('launch2-mix.wav')} />}
