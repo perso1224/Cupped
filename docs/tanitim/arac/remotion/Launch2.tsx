@@ -52,7 +52,7 @@ const Head: React.FC<{ f: number; lines: Ln[]; color: string; out?: number; top?
   if (out != null && f >= out + 8) return null;
   const o = out != null ? 1 - clamp((f - out) / 8) : 1;
   return (
-    <div style={{ position: 'absolute', left: 72, right: 140, top, textAlign: 'center', opacity: o }}>
+    <div style={{ position: 'absolute', left: 72, right: 72, top, textAlign: 'center', opacity: o }}>
       {lines.filter((l) => f >= l.at).map((l, k) => {
         const p = OUT(clamp((f - l.at) / 12));
         return (
@@ -65,12 +65,12 @@ const Head: React.FC<{ f: number; lines: Ln[]; color: string; out?: number; top?
 const Sub: React.FC<{ f: number; at: number; t: string; top: number; color?: string; out?: number }> = ({ f, at, t, top, color = MUTED, out }) => {
   if (f < at || (out != null && f >= out + 8)) return null;
   const o = clamp((f - at) / 8) * (out != null ? 1 - clamp((f - out) / 8) : 1);
-  return <div style={{ position: 'absolute', left: 72, right: 140, top, textAlign: 'center', fontFamily: SANS, fontWeight: 600, fontSize: 44, color, opacity: o, translate: `0 ${tw(f, at, at + 12, 20, 0)}px` }}>{t}</div>;
+  return <div style={{ position: 'absolute', left: 72, right: 72, top, textAlign: 'center', fontFamily: SANS, fontWeight: 600, fontSize: 44, color, opacity: o, translate: `0 ${tw(f, at, at + 12, 20, 0)}px` }}>{t}</div>;
 };
 const Pill: React.FC<{ f: number; at: number; t: string; top: number; bg: string; fg: string }> = ({ f, at, t, top, bg, fg }) => {
   if (f < at) return null;
   return (
-    <div style={{ position: 'absolute', left: 72, right: 140, top, display: 'flex', justifyContent: 'center' }}>
+    <div style={{ position: 'absolute', left: 72, right: 72, top, display: 'flex', justifyContent: 'center' }}>
       <div style={{ padding: '22px 46px', borderRadius: 60, background: bg, color: fg, fontFamily: SANS, fontWeight: 800, fontSize: 44, scale: String(tw(f, at, at + 12, 0.6, 1, BACK)), opacity: clamp((f - at + 1) / 3) }}>{t}</div>
     </div>
   );
@@ -116,7 +116,7 @@ const Easy: React.FC<{ f: number }> = ({ f }) => {
       </Canvas>
       <Head f={f} color={INK} out={202} lines={[{ at: 120, t: '3 dokunuşta' }, { at: 135, t: 'kaydet.', c: AMBER_D, i: true }]} />
       {f >= 140 && f < 210 && (
-        <div style={{ position: 'absolute', left: 72, right: 140, top: 400, display: 'flex', justifyContent: 'center', gap: 18, opacity: clamp((f - 140) / 8) * (1 - clamp((f - 202) / 8)) }}>
+        <div style={{ position: 'absolute', left: 72, right: 72, top: 400, display: 'flex', justifyContent: 'center', gap: 18, opacity: clamp((f - 140) / 8) * (1 - clamp((f - 202) / 8)) }}>
           {[150, 164, 180].map((t, i) => <div key={i} style={{ width: 28, height: 28, borderRadius: 14, background: f >= t ? AMBER : 'transparent', border: `3px solid ${f >= t ? AMBER : MUTED}`, scale: String(1 + 0.4 * pulse(f, t, 3)) }} />)}
         </div>
       )}
@@ -155,12 +155,12 @@ const Types: React.FC<{ f: number }> = ({ f }) => {
       <Bg c={ESP} />
       <Canvas>
         {cards.map(([src, side]) => (
-          <Card3D key={src} src={src} w={cw} h={ch} position={[side * (0.84 * spread + 3 * away), -0.35, 0.6 - 1.0 * spread]} rotation={[0, -side * 14 * D * spread, side * 2 * D]} scale={0.9 + 0.1 * spread} />
+          <Card3D key={src} src={src} w={cw} h={ch} position={[side * (0.84 * spread + 3 * away), -0.2, 0.6 - 1.0 * spread]} rotation={[0, -side * 14 * D * spread, side * 2 * D]} scale={0.9 + 0.1 * spread} />
         ))}
-        <Card3D src={flip < 0.5 ? 'card-foam.png' : 'evo.png'} w={cw} h={ch} position={[0, -0.35, 1.0 * (1 - spread) + 0.3 + 0.5 * away]} rotation={[0, (flip < 0.5 ? flip : flip - 1) * Math.PI, 0]} scale={1 + 0.3 * away} />
+        <Card3D src={flip < 0.5 ? 'card-foam.png' : 'evo.png'} w={cw} h={ch} position={[0, -0.2, 1.0 * (1 - spread) + 0.3 + 0.5 * away]} rotation={[0, (flip < 0.5 ? flip : flip - 1) * Math.PI, 0]} scale={1 + 0.3 * away} />
       </Canvas>
       <Head f={f} color={CREAM} out={442} lines={[{ at: 390, t: 'Sen' }, { at: 405, t: 'hangisisin?', c: AMBER_T, i: true }]} />
-      {f < 450 && <Pill f={f} at={420} t="Yorumlara yaz" top={1440} bg={AMBER} fg={ESP} />}
+      {f < 450 && <Pill f={f} at={420} t="Yorumlara yaz" top={1380} bg={AMBER} fg={ESP} />}
       <Head f={f} color={CREAM} lines={[{ at: 450, t: 'Ve zamanla' }, { at: 465, t: 'değişir.', c: AMBER_T, i: true }]} />
     </AbsoluteFill>
   );
@@ -203,10 +203,10 @@ const Pic: React.FC<{ src: string; fit?: 'cover' | 'contain'; pos?: string }> = 
 const Collect: React.FC<{ f: number }> = ({ f }) => (
   <AbsoluteFill>
     <Bg c={PAPER} />
-    <div style={{ position: 'absolute', inset: 0, scale: String(tw(f, 630, 750, 1, 1.03, SOFT)), transformOrigin: '506px 1000px' }}>
-      <Tile f={f} at={645} x={72} y={520} w={426} h={960} bg={INK}><Pic src="wall-card.png" fit="contain" pos="center" /></Tile>
-      <Tile f={f} at={660} x={514} y={520} w={426} h={472}><Pic src="t-passport.png" /></Tile>
-      <Tile f={f} at={675} x={514} y={1008} w={426} h={472}><Pic src="t-badges.png" /></Tile>
+    <div style={{ position: 'absolute', inset: 0, scale: String(tw(f, 630, 750, 1, 1.03, SOFT)), transformOrigin: '540px 1000px' }}>
+      <Tile f={f} at={645} x={72} y={520} w={460} h={960} bg="#33201F"><Pic src="wall-card.png" fit="contain" pos="center" /></Tile>
+      <Tile f={f} at={660} x={548} y={520} w={460} h={472}><Pic src="t-passport.png" /></Tile>
+      <Tile f={f} at={675} x={548} y={1008} w={460} h={472}><Pic src="t-badges.png" /></Tile>
     </div>
     <Head f={f} color={INK} lines={[{ at: 630, t: 'Her fincan' }, { at: 645, t: 'bir iz bırakır.', c: AMBER_D, i: true }]} />
   </AbsoluteFill>
@@ -242,39 +242,32 @@ const LockW: React.FC = () => (
 const Habit: React.FC<{ f: number }> = ({ f }) => (
   <AbsoluteFill>
     <Bg c={ESP} />
-    <div style={{ position: 'absolute', inset: 0, scale: String(tw(f, 750, 870, 1, 1.03, SOFT)), transformOrigin: '506px 1000px' }}>
-      <Tile f={f} at={765} x={72} y={520} w={426} h={426}><StreakW /></Tile>
-      <Tile f={f} at={780} x={514} y={520} w={426} h={426}><WeekW /></Tile>
-      <Tile f={f} at={795} x={72} y={962} w={868} h={190} bg="#000"><LockW /></Tile>
-      <Tile f={f} at={810} x={72} y={1168} w={868} h={312}><Pic src="t-rescue.png" fit="cover" pos="center" /></Tile>
+    <div style={{ position: 'absolute', inset: 0, scale: String(tw(f, 750, 870, 1, 1.03, SOFT)), transformOrigin: '540px 1000px' }}>
+      <Tile f={f} at={765} x={72} y={520} w={460} h={440}><StreakW /></Tile>
+      <Tile f={f} at={780} x={548} y={520} w={460} h={440}><WeekW /></Tile>
+      <Tile f={f} at={795} x={72} y={976} w={936} h={190} bg="#000"><LockW /></Tile>
+      <Tile f={f} at={810} x={72} y={1182} w={936} h={318}><Pic src="t-rescue.png" fit="cover" pos="center" /></Tile>
     </div>
     <Head f={f} color={CREAM} lines={[{ at: 750, t: 'Serini' }, { at: 765, t: 'bozma.', c: AMBER_T, i: true }]} />
   </AbsoluteFill>
 );
 
-// ---------- 8) 870–960 Haftalık özet: slaytlar vuruşta ----------
+// ---------- 8) 870–1020 Haftalık özet: slaytlar vuruşta, son slayta (damak tipi) yaklaşma ----------
 const Weekly: React.FC<{ f: number }> = ({ f }) => {
   const k = clamp(Math.floor((f - 885) / 15) + 2, 1, 7);
   const rise = tw(f, 870, 888, 0, 1);
+  const z = tw(f, 975, 1005, 0, 1, SOFT);
   return (
     <AbsoluteFill>
       <Bg c={PAPER} />
-      <Shadow x={540} y={1820} w={520} o={0.25 * rise} />
+      <Shadow x={540} y={1700} w={480} o={0.25 * rise * (1 - z)} />
       <Canvas>
-        <Phone3D src={`scr/week${k}.png`} position={[0, -0.72 - 5 * (1 - rise), 0]} rotation={[6 * D, tw(f, 870, 960, 10, -10, SOFT) * D, -3 * D]} scale={1.4 * (1 + 0.012 * pulse(f, 885 + (k - 2) * 15, 3))} />
+        <Phone3D src={`scr/week${k}.png`} position={[0, -0.62 - 5 * (1 - rise) - 0.35 * z, 0]} rotation={[6 * D * (1 - z), tw(f, 870, 975, 12, -10, SOFT) * D * (1 - z), -3 * D * (1 - z)]} scale={(1.22 + 0.45 * z) * (1 + 0.012 * pulse(f, 885 + (k - 2) * 15, 3))} />
       </Canvas>
       <Head f={f} color={INK} lines={[{ at: 870, t: 'Her hafta' }, { at: 885, t: 'özetin hazır.', c: AMBER_D, i: true }]} />
     </AbsoluteFill>
   );
 };
-
-// ---------- 9) 960–1020 Gizlilik ----------
-const Privacy: React.FC<{ f: number }> = ({ f }) => (
-  <AbsoluteFill>
-    <Bg c={ESP} />
-    <Head f={f} color={CREAM} top={700} lines={[{ at: 960, t: 'Hesap yok.' }, { at: 975, t: 'Verilerin', c: AMBER_T, i: true }, { at: 975, t: 'telefonunda.', c: AMBER_T, i: true }]} />
-  </AbsoluteFill>
-);
 
 // ---------- 10) 1020–1140 Kapanış (parçanın sakin bölümü) ----------
 const End: React.FC<{ f: number }> = ({ f }) => {
@@ -282,12 +275,11 @@ const End: React.FC<{ f: number }> = ({ f }) => {
   return (
     <AbsoluteFill>
       <Bg c={PAPER} />
-      <div style={{ position: 'absolute', inset: 0, scale: String(tw(f, 1020, 1140, 1, 1.04, SOFT)), transformOrigin: '506px 900px' }}>
-        <Img src={staticFile('icon.png')} style={{ position: 'absolute', left: 506 - 130, top: 480, width: 260, height: 260, borderRadius: 58, boxShadow: '0 30px 60px rgba(43,26,18,.22)', scale: String(s), opacity: clamp((f - 1020 + 1) / 2) }} />
+      <div style={{ position: 'absolute', inset: 0, scale: String(tw(f, 1020, 1140, 1, 1.04, SOFT)), transformOrigin: '540px 900px' }}>
+        <Img src={staticFile('icon.png')} style={{ position: 'absolute', left: 540 - 130, top: 480, width: 260, height: 260, borderRadius: 58, boxShadow: '0 30px 60px rgba(43,26,18,.22)', scale: String(s), opacity: clamp((f - 1020 + 1) / 2) }} />
         <Head f={f} color={INK} top={800} size={144} lines={[{ at: 1035, t: 'Cupped' }]} />
         <Sub f={f} at={1050} t="iPhone için kahve günlüğü" top={970} color={INK} />
-        <Sub f={f} at={1065} t="Yakında App Store’da" top={1040} />
-        <Pill f={f} at={1080} t="Takip et, ilk sen gör" top={1170} bg={INK} fg={CREAM} />
+        <Pill f={f} at={1065} t="App Store’dan indir" top={1090} bg={INK} fg={CREAM} />
       </div>
     </AbsoluteFill>
   );
@@ -308,8 +300,7 @@ export const Launch2: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
       {f >= 510 && f < 630 && <Match f={f} />}
       {f >= 630 && f < 750 && <Collect f={f} />}
       {f >= 750 && f < 870 && <Habit f={f} />}
-      {f >= 870 && f < 960 && <Weekly f={f} />}
-      {f >= 960 && f < 1020 && <Privacy f={f} />}
+      {f >= 870 && f < 1020 && <Weekly f={f} />}
       {f >= 1020 && <End f={f} />}
     </AbsoluteFill>
   );
