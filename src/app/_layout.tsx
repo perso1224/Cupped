@@ -13,6 +13,7 @@ import { Alert, Appearance, AppState, Platform, useWindowDimensions, View } from
 import { sidePad } from '../lib/contentWidth';
 import { refreshSubscription } from '../lib/purchases';
 import { loadTrialGuard } from '../lib/trialGuard';
+import { initCrashReport, withCrashReport } from '../lib/crashReport';
 import { unlockTabletOrientation } from '../lib/tabletOrientation';
 import { syncNavigationBar } from '../lib/systemBars';
 import { BrandIntro } from '../components/BrandIntro';
@@ -46,7 +47,9 @@ const SAFE_TO_RELOAD = new Set(['/', '/progress', '/passport', '/profile']);
 /** Aynı ekranın hızlı çift dokunuşla iki kez açılmasını engeller. */
 const single = { dangerouslySingular: true } as const;
 
-export default function RootLayout() {
+initCrashReport();
+
+function RootLayout() {
   const profile = useProfile();
   const reduceMotion = useReducedMotion();
   // Başlık yazı tipi. Yüklenemezse (hata) sistem yazı tipiyle devam edilir; uygulama beklemede kalmaz.
@@ -179,3 +182,5 @@ export default function RootLayout() {
     </>
   );
 }
+
+export default withCrashReport(RootLayout);

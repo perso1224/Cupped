@@ -1,0 +1,34 @@
+/**
+ * Çökme ve hata takibi (Sentry). Bir kullanıcıda uygulama çökerse ya da beklenmeyen bir hata olursa haberimiz olsun.
+ * - Kişisel veri gönderilmez (sendDefaultPii kapalı, ekran görüntüsü yok); fincan kayıtları ve fotoğraflar gitmez.
+ *   Giden: hata mesajı, hangi ekranda olduğu, cihaz modeli, işletim sistemi ve uygulama sürümü.
+ * - DSN boşken hiçbir şey kurulmaz ve hiçbir şey gönderilmez. DSN gizli değildir, kodda durabilir;
+ *   anlık güncellemeyle eklenebilir (yerel parça bu derlemeden sonraki derlemelerde var).
+ */
+import * as Sentry from '@sentry/react-native';
+import type { ComponentType } from 'react';
+import { Platform } from 'react-native';
+
+/** sentry.io → proje → Settings → Client Keys (DSN). */
+const SENTRY_DSN = '';
+
+const enabled = !!SENTRY_DSN && Platform.OS !== 'web' && !__DEV__;
+
+export function initCrashReport() {
+  if (!enabled) return;
+  try {
+    Sentry.init({
+      dsn: SENTRY_DSN,
+      sendDefaultPii: false,
+      attachScreenshot: false,
+      environment: 'production',
+    });
+  } catch {
+    // Yerel parça yoksa (eski derleme) takip kapalı kalır
+  }
+}
+
+/** Kök bileşeni sarar (yakalanmayan hatalar raporlanır). Kapalıyken bileşen olduğu gibi döner. */
+export function withCrashReport<P extends Record<string, unknown>>(Root: ComponentType<P>): ComponentType<P> {
+  return enabled ? Sentry.wrap(Root) : Root;
+}

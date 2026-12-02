@@ -710,6 +710,8 @@ export const tr = {
       ['Bildirimler.', 'Hatırlatma, telefonun kendi bildirimidir; telefonda planlanır ve dışarıya veri gönderilmez.'],
       ['Kullanım istatistikleri.', 'Birkaç kullanım sayısı (paylaşım sayısı, kayıt süresi gibi) yalnızca bu telefonda tutulur. Reklam ya da analitik aracı yok.'],
       ['Uygulama güncellemeleri.', 'Uygulama, yeni sürümü indirmek için güncelleme sunucusuna bağlanır. Bu bağlantıda yalnızca sürüm bilgisi, rastgele bir kurulum kimliği ve her internet bağlantısında olduğu gibi IP adresin gider; fincanların ve fotoğrafların gönderilmez.'],
+      ['Hata raporları.', 'Uygulama çökerse ya da beklenmeyen bir hata olursa, düzeltebilmemiz için hata raporu hizmetimize (Sentry) kısa bir rapor gider: hata mesajı, hangi ekranda olduğu, cihaz modeli, işletim sistemi ve uygulama sürümü. Fincanların, fotoğrafların ve adın gönderilmez.'],
+      ['Abonelik.', 'Cupped Premium satın alırsan ödeme Apple/Google üzerinden yapılır; biz kart bilgini görmeyiz. Aboneliğinin durumu, abonelik altyapımız (RevenueCat) üzerinden rastgele bir kullanıcı kimliğiyle kontrol edilir.'],
       ['Paylaştıkların.', 'Paylaşım kartları ve damak kodu yalnızca sen paylaşınca çıkar. Kartta takma adın, damak kodun ve seçtiğin fincan bilgileri (mekan adı, fotoğraf) görünebilir; konum bilgisi eklenmez. Damak kodu tat profilinin özetidir, fincanlarını ya da adını içermez.'],
       ['Silme ve taşıma.', 'Ayarlar\'dan tüm verilerini silebilir ya da dışa aktarıp yeni telefonuna taşıyabilirsin. Uygulamayı silmek de tüm verileri telefondan kaldırır.'],
     ] as [string, string][],
