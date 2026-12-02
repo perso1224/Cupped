@@ -4,7 +4,8 @@
 - Tek film, tüm özellikler, 35–45 sn, dikey 1080x1920. Gerçek çekim yok, yalnızca animasyon + uygulama ekran kayıtları.
 - Ekran kayıtları kalır; turuncu dokunma halkası YOK.
 - Ses: yapay/sentez ses YOK. Yalnızca webden gerçek kayıt müzik ve efekt (Mixkit lisansı). Arka planda Apple tarzı sürekli davul temposu.
-- Kurallar: sahte sayı/yorum yok, olmayan özellik yok; fiyat/"ücretsiz"/tarih/Android/"yapay zekâ" yok; parıltı/gradyan/sonsuz döngü yok. Açıklamaya "Ekranlar örnek verilerle hazırlandı".
+- Kurallar: sahte sayı/yorum yok, olmayan özellik yok; fiyat/"ücretsiz"/tarih/Android/"yapay zekâ" yok; parıltı/gradyan/sonsuz döngü yok.
+- Film uygulama YAYINLANDIKTAN sonra atılacak: "yakında" yok, çağrı "App Store'dan indir". Hesap sistemi gelecek: "Hesap yok / veriler telefonunda" yok. Açıklamaya "Ekranlar örnek verilerle hazırlandı".
 
 ## Tasarım dili (6 teknik)
 1. Telefon kahraman, kamera hareket eder (3B açı, yaklaşma; bekleyişte bile yavaş hareket).
@@ -24,7 +25,7 @@
 | Koleksiyon | Pasaport, rozetler, Fincan Duvarı |
 | Alışkanlık | Seri, serini kurtar, widget'lar |
 | Özet | Haftalık özet (aylık/yıllık da var) |
-| Kapanış | Gizlilik (veri telefonda) + logo, "Yakında App Store'da · Takip et" |
+| Kapanış | Logo, "iPhone için kahve günlüğü", "App Store'dan indir" |
 
 ## Açık adımlar
 1. Müzik seçimi: `muzik-adaylari.mp4` (10 aday, Mixkit) → sahip seçer.
