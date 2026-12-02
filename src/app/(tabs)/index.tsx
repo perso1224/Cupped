@@ -343,7 +343,7 @@ export default function Home() {
             </FadeIn>
           ) : null}
 
-          {/* Seri kurtarma: dün boş kaldıysa bugün dünkü fincan eklenerek seri sürer (Abonelik gelince yalnız abonelere) */}
+          {/* Seri kurtarma: dün boş kaldıysa bugün dünkü fincan eklenerek seri sürer (deneme ve abonelikte açık; deneme bitince yeni fincan zaten aboneliğe bağlı) */}
           {rescue > 0 ? (
             <FadeIn index={2}>
             <Card style={{ marginTop: 14 }}>

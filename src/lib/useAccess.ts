@@ -51,7 +51,8 @@ export function useAccess(): Access | null {
     if (!entries || !metrics) return null;
     // Abonelik durumu açılışta henüz okunmadıysa bekle (kimse yanlışlıkla engellenmesin)
     if (subscribed === null && SUBSCRIPTION_LAUNCH) return null;
-    const start = trialStart(metrics.trialStartedAt, entries.map((e) => e.createdAt));
-    return accessState({ start, subscribed: subscribed === true });
+    const entryDates = entries.map((e) => e.createdAt);
+    const start = trialStart(metrics.trialStartedAt, entryDates);
+    return accessState({ start, entryDates, subscribed: subscribed === true });
   }, [entries, metrics, subscribed, pv]);
 }

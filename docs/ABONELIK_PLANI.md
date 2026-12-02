@@ -3,9 +3,9 @@
 ## Kurallar
 - İlk fincandan itibaren 14 gün her şey ücretsiz, kart istenmez.
 - Süre bitince yeni fincan eklemek için abonelik gerekir (paywall, fincan eklerken çıkar). Geçmiş, yedek ve düzenleme açık kalır.
-- Tek paket: abonelik her şeyi açar (seri kurtarma, geriye tarihli ekleme, damak tipi, duvar, yıl özeti, widget, kartlar).
+- Tek paket: abonelik her şeyi açar (seri kurtarma, geriye tarihli ekleme, damak tipi, duvar, yıl özeti, widget, kartlar). 14 günlük deneme de hepsini açar (Premium'u tam denesin); deneme bitince yeni fincan (seri kurtarma dahil) aboneliğe bağlı.
+- Kurucu üye: yayından önce en az 5 fincan (FOUNDER_MIN_CUPS) → yayından itibaren 1 yıl ücretsiz. Daha az fincanı olanın 14 günlük denemesi yayın gününde başlar.
 - Deneme bitmeden 2 gün önce ana sayfada uyarı kartı.
-- Kurucu üyeler: abonelik yayın gününden önce fincan eklemeye başlayanlar, yayından itibaren 1 yıl ücretsiz.
 - Planlar: aylık ~79,99 TL, yıllık ~499,99 TL (varsayılan seçili). Diğer ülkeler 3,99 $ / 24,99 $. Haftalık ve ömür boyu yok.
 - Apple Küçük İşletme Programı (%15). Önce iPhone/iPad; Android Play Store'a taşınınca.
 
