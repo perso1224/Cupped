@@ -3,6 +3,8 @@ export const BRAND = {
   name: 'Cupped',
   // App Store linki yayından sonra doldurulacak.
   storeUrl: '',
+  // Ayarlar > Bize yaz ve gizlilik sayfasındaki destek adresi
+  supportEmail: 'beratyapar4@gmail.com',
 } as const;
 
 /**

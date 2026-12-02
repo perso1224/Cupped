@@ -5,13 +5,14 @@ import { File } from 'expo-file-system';
 import { router } from 'expo-router';
 import * as Updates from 'expo-updates';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Linking, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useChoice } from '../components/ChoiceSheet';
 import { ListRow, ListSection } from '../components/List';
 import { PAYWALL_PREVIEW, type Access } from '../lib/access';
 import { accessPreview, setAccessPreview, useAccess } from '../lib/useAccess';
 import { tr } from '../i18n/tr';
+import { BRAND } from '../config/brand';
 import { IS_STORE_BUILD } from '../lib/build';
 import { safely } from '../lib/safe';
 import type { PalateGoal } from '../lib/onboarding';
@@ -39,6 +40,13 @@ function confirm(title: string, body: string, ok: string, onOk: () => void) {
 
 /** Gizli deneme bölümü bu açılışta açıldı mı (ekrandan çıkıp girince kapanmasın). */
 let betaUnlocked = false;
+
+/** E-posta ile geri bildirim; altına sürüm ve cihaz bilgisi eklenir (sorunu anlamak için). */
+function sendFeedback() {
+  const info = `Sürüm ${versionLabel()} · ${Platform.OS === 'ios' ? (Platform.isPad ? 'iPad' : 'iPhone') : 'Android'} ${Platform.Version}`;
+  const url = `mailto:${BRAND.supportEmail}?subject=${encodeURIComponent(tr.settings.feedbackSubject)}&body=${encodeURIComponent(tr.settings.feedbackBody(info))}`;
+  Linking.openURL(url).catch(() => Alert.alert(tr.settings.feedback, tr.settings.feedbackNoMail(BRAND.supportEmail)));
+}
 
 /** Sürüm + yüklü anlık güncellemenin tarihi (hangi güncellemenin telefonda olduğu görülsün). */
 function versionLabel(): string {
@@ -332,6 +340,7 @@ export default function SettingsScreen() {
       ) : null}
 
       <ListSection title={tr.settings.about}>
+        <ListRow icon="mail-outline" tint={tint.sage} title={tr.settings.feedback} subtitle={tr.settings.feedbackSub} chevron onPress={sendFeedback} />
         <ListRow icon="lock-closed" tint={tint.espresso} title={tr.settings.privacy} chevron onPress={() => router.push('/privacy')} />
         <ListRow
           icon="information-circle"
