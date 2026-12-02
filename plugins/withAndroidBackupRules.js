@@ -5,7 +5,9 @@ const fs = require('fs');
 const path = require('path');
 const { AndroidConfig, withAndroidManifest, withDangerousMod } = require('expo/config-plugins');
 
-const EXCLUDE = '<exclude domain="file" path="cups/" />';
+// SecureStore (expo-secure-store) şifreli kayıtları da hariç: anahtarları cihaza bağlı, başka cihazda geri yüklenince okunamaz.
+const SECURE = '<exclude domain="sharedpref" path="SecureStore.xml" />';
+const EXCLUDE = `<exclude domain="file" path="cups/" />\n  ${SECURE}`;
 
 const FULL_BACKUP = `<?xml version="1.0" encoding="utf-8"?>
 <full-backup-content>
@@ -22,6 +24,7 @@ const DATA_EXTRACTION = `<?xml version="1.0" encoding="utf-8"?>
     <include domain="file" path="." />
     <include domain="database" path="." />
     <include domain="sharedpref" path="." />
+    ${SECURE}
   </device-transfer>
 </data-extraction-rules>
 `;

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { accessState, SUBSCRIPTION_LAUNCH, trialStart, type Access } from './access';
 import { cachedSubscribed, subscribeSubscribed } from './purchases';
+import { guardedNow, rememberTrialStart, subscribeTrialGuard, trialGuard } from './trialGuard';
 import { useEntries } from './useEntries';
 import { useMetrics } from './useMetrics';
 
@@ -40,19 +41,30 @@ export function useAccess(): Access | null {
   const [subscribed, setSubscribed] = useState(cachedSubscribed);
   const [pv, setPv] = useState(preview);
   useEffect(() => subscribeSubscribed(setSubscribed), []);
+  const [guard, setGuard] = useState(trialGuard);
+  useEffect(() => subscribeTrialGuard(() => setGuard(trialGuard())), []);
   useEffect(() => {
     previewListeners.add(setPv);
     return () => {
       previewListeners.delete(setPv);
     };
   }, []);
+  // Telefondaki deneme başlangıcı: ilk fincan ya da kayıtlı an
+  const localStart = useMemo(
+    () => (entries && metrics ? trialStart(metrics.trialStartedAt, entries.map((e) => e.createdAt)) : null),
+    [entries, metrics],
+  );
+  // Kalıcı kayda yaz (Anahtar Zinciri): veriler silinse de deneme baştan başlamasın
+  useEffect(() => {
+    if (guard && localStart) rememberTrialStart(localStart.toISOString());
+  }, [guard, localStart]);
   return useMemo(() => {
     if (pv) return previewAccess(pv);
     if (!entries || !metrics) return null;
-    // Abonelik durumu açılışta henüz okunmadıysa bekle (kimse yanlışlıkla engellenmesin)
-    if (subscribed === null && SUBSCRIPTION_LAUNCH) return null;
+    // Abonelik durumu ya da deneme kaydı açılışta henüz okunmadıysa bekle (kimse yanlışlıkla engellenmesin)
+    if (SUBSCRIPTION_LAUNCH && (subscribed === null || !guard)) return null;
     const entryDates = entries.map((e) => e.createdAt);
-    const start = trialStart(metrics.trialStartedAt, entryDates);
-    return accessState({ start, entryDates, subscribed: subscribed === true });
-  }, [entries, metrics, subscribed, pv]);
+    const start = trialStart(guard?.start, localStart ? [localStart.toISOString()] : []);
+    return accessState({ start, entryDates, subscribed: subscribed === true, now: guard ? guardedNow(guard) : undefined });
+  }, [entries, metrics, subscribed, pv, guard, localStart]);
 }

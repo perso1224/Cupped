@@ -12,6 +12,7 @@ import * as Updates from 'expo-updates';
 import { Alert, Appearance, AppState, Platform, useWindowDimensions, View } from 'react-native';
 import { sidePad } from '../lib/contentWidth';
 import { refreshSubscription } from '../lib/purchases';
+import { loadTrialGuard } from '../lib/trialGuard';
 import { unlockTabletOrientation } from '../lib/tabletOrientation';
 import { syncNavigationBar } from '../lib/systemBars';
 import { BrandIntro } from '../components/BrandIntro';
@@ -64,6 +65,7 @@ export default function RootLayout() {
   // H4: uygulamanın açıldığı günleri kaydet; hatırlatmayı güncel tut.
   useEffect(() => {
     const onActive = () => {
+      void loadTrialGuard();
       recordActiveDay().catch(() => {});
       refreshReminder();
     };
