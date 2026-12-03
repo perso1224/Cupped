@@ -114,8 +114,8 @@ export default function Wrapped() {
     }),
   );
 
-  // Slayt alanı: tam 9:16, ekrana sığan en büyük boyut.
-  const availH = height - insets.top - insets.bottom - 96;
+  // Slayt ekranın altına kadar uzanır; paylaşılan görsel (slideRef) yine tam 9:16.
+  const availH = height - insets.top - 8;
   const W = Math.min(width, (availH * 9) / 16);
   const H = (W * 16) / 9;
 
@@ -205,16 +205,19 @@ export default function Wrapped() {
   const slide = slides[index];
   const theme = THEME_BY_KIND[slide.kind];
   const isLast = index === slides.length - 1;
+  const lightSlide = theme.bg === '#F1E3CF'; // açık zeminde düğme koyu olur
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 8 }]} {...pan.panHandlers}>
+    <View style={[styles.screen, { paddingTop: insets.top + 8 }]} {...pan.panHandlers}>
       <StatusBar style="light" />
       <Animated.View
         style={{
-          width: W,
-          height: H,
-          alignSelf: 'center',
-          borderRadius: 18,
+          flex: 1,
+          alignSelf: 'stretch',
+          alignItems: 'center',
+          backgroundColor: theme.bg,
+          borderTopLeftRadius: 18,
+          borderTopRightRadius: 18,
           overflow: 'hidden',
           transform: [{ translateY: dragY }, { scale: dragY.interpolate({ inputRange: [0, 400], outputRange: [1, 0.85], extrapolate: 'clamp' }) }],
         }}
@@ -289,20 +292,22 @@ export default function Wrapped() {
         </View>
       </Animated.View>
 
+      {/* Alt kontroller slaytın üstünde havada durur */}
+      <View style={[styles.floating, { bottom: insets.bottom + 16 }]} pointerEvents="box-none">
       {index === 0 && !sr ? (
-        <Text style={styles.hint} pointerEvents="none">
+        <Text style={[styles.hint, { color: hexA(theme.fg, 0.7) }]} pointerEvents="none">
           {tr.wrapped.tapHint}
         </Text>
       ) : null}
       {/* Ekran okuyucu: önceki/sonraki kendi satırında (küçük ekranda paylaş düğmesiyle yan yana sığmıyordu) */}
       {sr ? (
         <View style={styles.navRow}>
-          <PressScale onPress={() => go(index - 1)} scaleTo={0.95} style={styles.navBtn} accessibilityRole="button" accessibilityLabel={tr.wrapped.prev} disabled={index === 0}>
-            <Icon name="chevron-back" size={22} color="#FAF8F5" />
+          <PressScale onPress={() => go(index - 1)} scaleTo={0.95} style={[styles.navBtn, { borderColor: hexA(theme.fg, 0.5) }]} accessibilityRole="button" accessibilityLabel={tr.wrapped.prev} disabled={index === 0}>
+            <Icon name="chevron-back" size={22} color={theme.fg} />
           </PressScale>
-          <Text style={styles.navText}>{tr.wrapped.slideOf(index + 1, slides.length)}</Text>
-          <PressScale onPress={() => go(index + 1)} scaleTo={0.95} style={styles.navBtn} accessibilityRole="button" accessibilityLabel={tr.wrapped.next} disabled={isLast}>
-            <Icon name="chevron-forward" size={22} color="#FAF8F5" />
+          <Text style={[styles.navText, { color: theme.fg }]}>{tr.wrapped.slideOf(index + 1, slides.length)}</Text>
+          <PressScale onPress={() => go(index + 1)} scaleTo={0.95} style={[styles.navBtn, { borderColor: hexA(theme.fg, 0.5) }]} accessibilityRole="button" accessibilityLabel={tr.wrapped.next} disabled={isLast}>
+            <Icon name="chevron-forward" size={22} color={theme.fg} />
           </PressScale>
         </View>
       ) : null}
@@ -314,12 +319,13 @@ export default function Wrapped() {
           </PressScale>
         ) : null}
         {/* iPhone iOS 26+: Liquid Glass kapsül (yazı slayt renginde); diğerlerinde açık renk kapsül */}
-        <PressScale onPress={share} scaleTo={0.95} style={[styles.shareBtn, { flexShrink: 1 }, GLASS && styles.shareClear]}>
+        <PressScale onPress={share} scaleTo={0.95} style={[styles.shareBtn, { flexShrink: 1 }, !GLASS && lightSlide && styles.shareDark, GLASS && styles.shareClear]}>
           {GLASS ? <GlassSurface style={styles.glassFill} interactive /> : null}
-          <Text style={[styles.shareText, GLASS && { color: theme.fg }]} numberOfLines={1}>
+          <Text style={[styles.shareText, !GLASS && lightSlide && { color: '#FAF8F5' }, GLASS && { color: theme.fg }]} numberOfLines={1}>
             {tr.wrapped.share}
           </Text>
         </PressScale>
+      </View>
       </View>
     </View>
   );
@@ -576,8 +582,9 @@ const styles = StyleSheet.create({
   bars: { position: 'absolute', top: 12, left: 12, right: 12, flexDirection: 'row', gap: 4 },
   bar: { flex: 1, height: 3, borderRadius: 2, overflow: 'hidden' },
   close: { position: 'absolute', top: 22, right: 12 },
-  hint: { color: '#CFC8BE', fontSize: 12, textAlign: 'center', marginTop: 6 },
-  bottomRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 12, marginTop: 12, paddingHorizontal: 24 },
+  hint: { color: '#CFC8BE', fontSize: 12, textAlign: 'center', marginBottom: 10 },
+  floating: { position: 'absolute', left: 0, right: 0 },
+  bottomRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 12, paddingHorizontal: 24 },
   closeBtn: {
     borderRadius: 999,
     paddingHorizontal: 24,
@@ -607,8 +614,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 28,
     height: 48,
     justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6,
   },
-  navRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16, marginTop: 10 },
+  shareDark: { backgroundColor: '#1E1410' },
+  navRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16, marginBottom: 10 },
   navText: { color: '#FAF8F5', fontSize: 14, fontWeight: '600' },
   pauseBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   navBtn: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, borderColor: 'rgba(250,248,245,0.5)', alignItems: 'center', justifyContent: 'center' },

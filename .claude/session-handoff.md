@@ -44,3 +44,4 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 - Tanıtım filmi v2 (38 sn, 3B telefon three.js, müzik kesintisiz, kart köşeleri saydam): docs/tanitim/cupped-tanitim-filmi-v2.mp4; kaynak arac/remotion/Launch2.tsx + three3d.tsx + launch2_mix.py. Render: --gl=swangle.
 - Film v3: ortalama düzeltildi, 'Hesap yok' ve 'yakında' çıktı, çağrı 'App Store'dan indir' (yayın sonrası atılacak): docs/tanitim/cupped-tanitim-filmi-v3.mp4
 - FİNAL: docs/tanitim/cupped-tanitim-filmi-final-1080p60.mp4 (1080x1920, 60 fps, 38 sn, -14 LUFS). Kaynak arac/remotion/Launch2.tsx (Launch2HQ = 60 fps). Açıklamaya: 'Ekranlar örnek verilerle hazırlandı.'
+- Haftalık/aylık özet (wrapped.tsx): slayt ekranın altına uzanır, paylaş düğmesi slaytın üstünde havada (açık slaytta koyu). tsconfig docs/tanitim/arac'ı hariç tutar (OTA).
