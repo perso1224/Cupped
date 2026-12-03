@@ -45,3 +45,4 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 - Film v3: ortalama düzeltildi, 'Hesap yok' ve 'yakında' çıktı, çağrı 'App Store'dan indir' (yayın sonrası atılacak): docs/tanitim/cupped-tanitim-filmi-v3.mp4
 - FİNAL: docs/tanitim/cupped-tanitim-filmi-final-1080p60.mp4 (1080x1920, 60 fps, 38 sn, -14 LUFS). Kaynak arac/remotion/Launch2.tsx (Launch2HQ = 60 fps). Açıklamaya: 'Ekranlar örnek verilerle hazırlandı.'
 - Haftalık/aylık özet (wrapped.tsx): slayt ekranın altına uzanır, paylaş düğmesi slaytın üstünde havada (açık slaytta koyu). tsconfig docs/tanitim/arac'ı hariç tutar (OTA).
+- FİNAL film: docs/tanitim/cupped-tanitim-filmi-FINAL.mp4 (1080x1920, 60 fps, 38 sn; iki platform kapanışı; yeni özet ekranıyla). Eski final silindi.

@@ -105,7 +105,7 @@ const Easy: React.FC<{ f: number }> = ({ f }) => {
   const rise = tw(f, 120, 140, 0, 1);
   const z = tw(f, 210, 240, 0, 1, SOFT); // skora yaklaşma
   const s = 1.5 + 0.7 * z;
-  const cy = (1 - rise) * -5 + (-0.85) * (1 - z) + (-1.6) * z;
+  const cy = (1 - rise) * -5 + (-1.12) * (1 - z) + (-1.6) * z;
   const bump = 0.015 * (pulse(f, 150, 4) + pulse(f, 164, 4) + pulse(f, 180, 4));
   return (
     <AbsoluteFill>
@@ -116,7 +116,7 @@ const Easy: React.FC<{ f: number }> = ({ f }) => {
       </Canvas>
       <Head f={f} color={INK} out={202} lines={[{ at: 120, t: '3 dokunuşta' }, { at: 135, t: 'kaydet.', c: AMBER_D, i: true }]} />
       {f >= 140 && f < 210 && (
-        <div style={{ position: 'absolute', left: 72, right: 72, top: 400, display: 'flex', justifyContent: 'center', gap: 18, opacity: clamp((f - 140) / 8) * (1 - clamp((f - 202) / 8)) }}>
+        <div style={{ position: 'absolute', left: 72, right: 72, top: 520, display: 'flex', justifyContent: 'center', gap: 18, opacity: clamp((f - 140) / 8) * (1 - clamp((f - 202) / 8)) }}>
           {[150, 164, 180].map((t, i) => <div key={i} style={{ width: 28, height: 28, borderRadius: 14, background: f >= t ? AMBER : 'transparent', border: `3px solid ${f >= t ? AMBER : MUTED}`, scale: String(1 + 0.4 * pulse(f, t, 3)) }} />)}
         </div>
       )}
@@ -136,7 +136,7 @@ const Identity: React.FC<{ f: number }> = ({ f }) => {
       <Bg c={ESP} />
       <Canvas>
         <Phone3D src={LAST} position={[0, -0.8 - 4.5 * back, -1.8 * back]} rotation={[8 * D, -10 * D, -3 * D]} scale={1.5} dim={0.55 * back} />
-        {f >= 285 && <Card3D src="card-foam.png" w={cw} h={ch} position={[0, -0.55 + 0.05 * p, 0.35 + 1.1 * p]} rotation={[0, (-10 + 14 * p) * D + tw(f, 303, 390, 0, -6, SOFT) * D, 0]} scale={0.55 + 0.45 * p} />}
+        {f >= 285 && <Card3D src="card-foam.png" w={cw} h={ch} position={[0, -0.55 + 0.05 * p, 0.35 + 1.1 * p]} rotation={[0, (-10 + 14 * p) * D + tw(f, 303, 360, 0, -6, SOFT) * D, 0]} scale={0.55 + 0.45 * p} />}
       </Canvas>
       <Head f={f} color={CREAM} lines={[{ at: 270, t: 'Damak tipin' }, { at: 285, t: 'ortaya çıkar.', c: AMBER_T, i: true }]} />
     </AbsoluteFill>
@@ -146,7 +146,7 @@ const Identity: React.FC<{ f: number }> = ({ f }) => {
 // ---------- 4) 390–510 Sen hangisisin? → üç tip yan yana; sonra evrim ----------
 const Types: React.FC<{ f: number }> = ({ f }) => {
   const cw = 0.8, ch = cw * 1906 / 1074;
-  const spread = tw(f, 390, 408, 0, 1, BACK);
+  const spread = tw(f, 360, 378, 0, 1, BACK);
   const away = tw(f, 450, 464, 0, 1);
   const flip = tw(f, 456, 476, 0, 1, SOFT);
   const cards: [string, number][] = [['card-sweet.png', -1], ['card-nomad.png', 1]];
@@ -159,8 +159,8 @@ const Types: React.FC<{ f: number }> = ({ f }) => {
         ))}
         <Card3D src={flip < 0.5 ? 'card-foam.png' : 'evo.png'} w={cw} h={ch} position={[0, -0.2, 1.0 * (1 - spread) + 0.3 + 0.5 * away]} rotation={[0, (flip < 0.5 ? flip : flip - 1) * Math.PI, 0]} scale={1 + 0.3 * away} />
       </Canvas>
-      <Head f={f} color={CREAM} out={442} lines={[{ at: 390, t: 'Sen' }, { at: 405, t: 'hangisisin?', c: AMBER_T, i: true }]} />
-      {f < 450 && <Pill f={f} at={420} t="Yorumlara yaz" top={1412} bg={AMBER} fg={ESP} />}
+      <Head f={f} color={CREAM} out={442} lines={[{ at: 360, t: 'Sen' }, { at: 375, t: 'hangisisin?', c: AMBER_T, i: true }]} />
+      {f < 450 && <Pill f={f} at={390} t="Yorumlara yaz" top={1412} bg={AMBER} fg={ESP} />}
       <Head f={f} color={CREAM} lines={[{ at: 450, t: 'Ve zamanla' }, { at: 465, t: 'değişir.', c: AMBER_T, i: true }]} />
     </AbsoluteFill>
   );
@@ -278,8 +278,15 @@ const End: React.FC<{ f: number }> = ({ f }) => {
       <div style={{ position: 'absolute', inset: 0, scale: String(tw(f, 1020, 1140, 1, 1.04, SOFT)), transformOrigin: '540px 900px' }}>
         <Img src={staticFile('icon.png')} style={{ position: 'absolute', left: 540 - 150, top: 560, width: 300, height: 300, borderRadius: 67, boxShadow: '0 30px 60px rgba(43,26,18,.22)', scale: String(s), opacity: clamp((f - 1020 + 1) / 2) }} />
         <Head f={f} color={INK} top={900} size={144} lines={[{ at: 1035, t: 'Cupped' }]} />
-        <Sub f={f} at={1050} t="iPhone için kahve günlüğü" top={1070} color={INK} />
-        <Pill f={f} at={1065} t="App Store’dan indir" top={1190} bg={INK} fg={CREAM} big />
+        <Sub f={f} at={1050} t="Kahve günlüğün, damak kimliğin." top={1070} color={INK} />
+        {f >= 1065 && (
+          <div style={{ position: 'absolute', left: 72, right: 72, top: 1190, display: 'flex', justifyContent: 'center', gap: 28 }}>
+            {['App Store', 'Google Play'].map((t, i) => (
+              <div key={t} style={{ padding: '30px 50px', borderRadius: 80, background: INK, color: CREAM, fontFamily: SANS, fontWeight: 800, fontSize: 50, scale: String(tw(f, 1065 + i * 8, 1077 + i * 8, 0.6, 1, BACK)), opacity: clamp((f - 1065 - i * 8 + 1) / 3) }}>{t}</div>
+            ))}
+          </div>
+        )}
+        <Sub f={f} at={1095} t="Şimdi indir." top={1350} />
       </div>
     </AbsoluteFill>
   );
@@ -296,8 +303,8 @@ export const Launch2: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
       {audio && <Audio src={staticFile('launch2-mix.wav')} />}
       {f < 120 && <Hook f={f} />}
       {f >= 120 && f < 270 && <Easy f={f} />}
-      {f >= 270 && f < 390 && <Identity f={f} />}
-      {f >= 390 && f < 510 && <Types f={f} />}
+      {f >= 270 && f < 360 && <Identity f={f} />}
+      {f >= 360 && f < 510 && <Types f={f} />}
       {f >= 510 && f < 630 && <Match f={f} />}
       {f >= 630 && f < 750 && <Collect f={f} />}
       {f >= 750 && f < 870 && <Habit f={f} />}
