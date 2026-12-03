@@ -30,7 +30,7 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 
 ## Derleme bekleyenler (sahip "derlemeyi gönder" demeden derleme başlatma)
 - @sentry/react-native 8.28.1 (2 Ara, iOS + Android; config plugin YOK, kaynak haritası yüklenmez). DSN eklendi (3 Ara, sentry.io org cupped-o5, AB bölgesi; yalnız Error monitoring). Parmak izi değişti: telefonlardaki 2 Ara öğle derlemesi (3b9d243) 2077b64 sonrası güncellemeleri ALMAZ (3 Ara özet ekranı dahil); yeni derleme kurulmalı.
-- Sahibin yapacakları: Meta App ID (`brand.ts` INSTAGRAM.appId, OTA), Küçük İşletme onay tarihi, "derlemeyi gönder".
+- Meta App ID eklendi (3 Ara, brand.ts). Sahibin yapacakları: Küçük İşletme onay tarihi, "derlemeyi gönder".
 - Abonelik denetimi (1 Ara): düzeltildi: abone durumu telefonda saklanıyor (açılışta yanlış engel yok), satın alma/geri yükle hata mesajları ayrıldı, düğme altında fiyat + "otomatik yenilenir", geri yükle çift dokunma, planlar yüklenemezse "Yeniden dene", iPhone metinleri yalnız Apple. Sahip onayıyla (2 Ara): kurucu = yayından önce ≥5 fincan (FOUNDER_MIN_CUPS), azsa deneme yayın gününde başlar; seri kurtarma denemede açık kalır; deneme başlangıcı + son görülen zaman Anahtar Zinciri'nde (`trialGuard.ts`, expo-secure-store; saat geri alma/veri silme denemeyi sıfırlamaz).
 - 2 Ara derlemesi (secure-store) iPhone + Android'e kuruldu, açılıyor. TestFlight otomatik derlemesi sahip isteğiyle açık kalıyor.
 - Yayın hazırlığı (2 Ara): Ayarlar > Bize yaz (mailto, BRAND.supportEmail). Gizlilik metinlerine Sentry + RevenueCat eklendi (uygulama + docs/gizlilik.html). github.io sayfası büyük olasılıkla main'den yayınlanıyor: yayından önce main'e birleştir. App Store gizlilik etiketleri: Çökme verisi, Satın alma geçmişi, Kimlikler.

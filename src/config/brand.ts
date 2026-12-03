@@ -14,7 +14,7 @@ export const BRAND = {
  * Bu bir sır değildir (her paylaşımda Instagram'a gönderilir); kodda durabilir ve anlık güncellemeyle değiştirilebilir.
  */
 export const INSTAGRAM = {
-  appId: '',
+  appId: '1343773407830648',
 } as const;
 
 /** Açılıp kapatılabilen bölümler. */
