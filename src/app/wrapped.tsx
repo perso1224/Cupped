@@ -180,6 +180,7 @@ export default function Wrapped() {
   async function share() {
     if (sharingRef.current) return;
     sharingRef.current = true;
+    const wasPaused = paused;
     setPaused(true);
     // Giriş animasyonu yarıdaysa bitir; bir kare bekle ki görsel tam yakalansın.
     enter.stopAnimation();
@@ -187,7 +188,8 @@ export default function Wrapped() {
     await new Promise((r) => requestAnimationFrame(() => r(null)));
     if ((await shareViewSafely(slideRef, 'wrapped')) === 'error') Alert.alert(tr.result.shareError);
     sharingRef.current = false;
-    setPaused(false);
+    // Kullanıcı durdurmuştu: paylaşımdan dönünce de durmuş kalsın
+    setPaused(wasPaused);
   }
 
   if (entries && slides.length === 0) {

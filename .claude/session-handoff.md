@@ -43,5 +43,9 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 - Remotion skill'leri `.claude/skills/` altında. tsconfig `docs/tanitim/arac` klasörünü hariç tutar.
 - Eski deneme videoları ve müzik aday videoları silindi (3 Ara); yalnızca final duruyor.
 
+## Ajan denetimi düzeltmeleri (3 Ara akşam, OTA)
+- Hata avı (9 bulgu hepsi): deneme = yalnız trialStartedAt (fincan tarihi değil); trialGuard ileri saat sıçramasını (>2 gün) yok sayar; satın alma yoksa (Android) erişim 'off'; ana sayfa AppState ile yenilenir; Android story geçici dosyası 2 dk sonra silinir; özet paylaşımı duraklatmayı korur; özet mekan adı matchChain; kayıt yazıldıysa sonraki hata "kaydedilemedi" demez; new.tsx try/finally.
+- UX (ilk kez kullanan ajanı, seçilenler): yıldızsız sonuçta ayrı açıklama, bildirim kartı 2. fincandan sonra, özette <3 fincanda yöntem/ev/mekan/keşif slaytı yok, kamera izni ekranında "Fotoğrafsız devam et". Sahibe sorulacak: formda "Kafe" seçeneği, puan/seviye anlatımı, saat ayarları tutarlılığı.
+
 ## Son uygulama değişikliği (3 Ara, OTA)
 - Özet ekranı (`src/app/wrapped.tsx`): slayt ekranın altına uzanır, "Bu slaytı paylaş" slaytın üstünde havada (krem slaytta koyu). Paylaşılan görsel yine 9:16. Cihazda denenecek: iPhone + Android alt boşluk, iOS 26 cam düğme.

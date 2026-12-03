@@ -29,9 +29,13 @@ export type Access =
 
 const DAY = 86400000;
 
-/** Deneme başlangıcı: kayıtlı an, yoksa (eski kullanıcı) en eski fincan. */
+/**
+ * Deneme başlangıcı: ilk fincanın kaydedildiği an. Fincanın üzerindeki tarih sayılmaz (geçmiş güne eklenen ilk fincan
+ * ya da yüklenen eski yedek denemeyi kısaltmasın). Kayıtlı an yoksa (eski kullanıcı) en eski fincan.
+ */
 export function trialStart(trialStartedAt: string | null | undefined, entryDates: string[]): Date | null {
-  const times = [trialStartedAt, ...entryDates].filter((x): x is string => !!x).map((x) => Date.parse(x)).filter((t) => !Number.isNaN(t));
+  if (trialStartedAt && !Number.isNaN(Date.parse(trialStartedAt))) return new Date(trialStartedAt);
+  const times = entryDates.filter((x): x is string => !!x).map((x) => Date.parse(x)).filter((t) => !Number.isNaN(t));
   return times.length ? new Date(Math.min(...times)) : null;
 }
 

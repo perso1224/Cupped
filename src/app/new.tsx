@@ -360,10 +360,14 @@ export default function NewCup() {
       console.warn('save slow at', saveStage.current);
       Alert.alert(tr.capture.saveSlow);
     }, 20000);
-    const r = await createCup(form(method, where));
-    clearTimeout(slow);
-    savingRef.current = false;
-    setSaving(false);
+    let r: Awaited<ReturnType<typeof createCup>> = { ok: false };
+    try {
+      r = await createCup(form(method, where));
+    } finally {
+      clearTimeout(slow);
+      savingRef.current = false;
+      setSaving(false);
+    }
     if (!r.ok) {
       Alert.alert(tr.capture.saveError);
       return;
@@ -411,6 +415,17 @@ export default function NewCup() {
             ) : (
               <PillButton label={tr.capture.openSettings} onPress={() => Linking.openSettings()} style={{ marginTop: 24, alignSelf: 'stretch' }} variant="onDark" />
             )}
+            <PressScale
+              onPress={() => {
+                haptic.select();
+                setStep('details');
+              }}
+              scaleTo={0.96}
+              accessibilityRole="button"
+              style={styles.permSkip}
+            >
+              <Text style={styles.permSkipText}>{tr.capture.skipPhoto}</Text>
+            </PressScale>
           </View>
         )}
         <Animated.View pointerEvents="none" style={[styles.flash, { opacity: flash }]} />
@@ -762,6 +777,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.35)',
   },
   sideBtn: { width: 96, alignItems: 'center' },
+  permSkip: { marginTop: 14, alignSelf: 'stretch', paddingVertical: 14, alignItems: 'center' },
+  permSkipText: { color: colors.onColor, fontSize: 16, fontWeight: '600', textDecorationLine: 'underline' },
   sideText: { color: colors.onColor, fontSize: 12, fontWeight: '600', textAlign: 'center', marginTop: 4 },
   shutter: { width: 78, height: 78, borderRadius: 39, borderWidth: 4, borderColor: colors.onColor, alignItems: 'center', justifyContent: 'center' },
   shutterInner: { width: 62, height: 62, borderRadius: 31, backgroundColor: colors.onColor },

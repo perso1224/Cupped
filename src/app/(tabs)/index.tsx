@@ -2,8 +2,8 @@ import { router, useFocusEffect } from 'expo-router';
 import { useContentSize, usePagePad } from '../../lib/contentWidth';
 import { TRIAL_WARN_DAYS } from '../../lib/access';
 import { useAccess } from '../../lib/useAccess';
-import { Fragment, useCallback, useMemo, useState } from 'react';
-import { Alert, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import { Alert, AppState, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CupRow } from '../../components/CupRow';
 import { Icon } from '../../components/Icon';
@@ -54,6 +54,13 @@ export default function Home() {
   // (fincan listesi bellekten aynı geldiği için başka türlü yeniden çizilmez)
   const [nowMs, setNowMs] = useState(0);
   useFocusEffect(useCallback(() => setNowMs(Date.now()), []));
+  // Ana sayfa açıkken uygulama arka plandan dönerse (ör. ertesi gün) de yenilensin
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'active') setNowMs(Date.now());
+    });
+    return () => sub.remove();
+  }, []);
   const todayKey = dayKey(new Date());
   const access = useAccess();
 
@@ -88,7 +95,7 @@ export default function Home() {
   const highlights = model.insights.filter((h) => settings.showCaffeine || h.id !== 'caffeine').slice(0, 3);
   const now = new Date();
   const type_ = model.typeId ? getPalateType(model.typeId) : profile ? getPalateType(profile.starterTypeId) : null;
-  const askReminder = !!metrics && metrics.reminderEnabled === null && list.length >= 1;
+  const askReminder = !!metrics && metrics.reminderEnabled === null && list.length >= 2;
   // Yedek hatırlatması: 10+ fincan ve 30 gündür yedek yok (hatırlatma sorusuyla aynı anda çıkmaz)
   const askBackup = !!metrics && !askReminder && needsBackupNudge(metrics, list.length, now);
   // Widget tanıtımı: yalnızca widget'ı olan derlemelerde, 3. fincandan sonra, bir kez (diğer sorularla aynı anda çıkmaz)

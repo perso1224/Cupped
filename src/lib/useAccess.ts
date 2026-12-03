@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { accessState, SUBSCRIPTION_LAUNCH, trialStart, type Access } from './access';
-import { cachedSubscribed, subscribeSubscribed } from './purchases';
+import { cachedSubscribed, purchasesAvailable, subscribeSubscribed } from './purchases';
 import { guardedNow, rememberTrialStart, subscribeTrialGuard, trialGuard } from './trialGuard';
 import { useEntries } from './useEntries';
 import { useMetrics } from './useMetrics';
@@ -61,6 +61,8 @@ export function useAccess(): Access | null {
   return useMemo(() => {
     if (pv) return previewAccess(pv);
     if (!entries || !metrics) return null;
+    // Bu sürümde satın alma yoksa (Android, eski derleme) kimse engellenmez: satın alamayacağı bir şey için kilitlenmesin
+    if (SUBSCRIPTION_LAUNCH && !purchasesAvailable()) return { kind: 'off' } as Access;
     // Abonelik durumu ya da deneme kaydı açılışta henüz okunmadıysa bekle (kimse yanlışlıkla engellenmesin)
     if (SUBSCRIPTION_LAUNCH && (subscribed === null || !guard)) return null;
     const entryDates = entries.map((e) => e.createdAt);

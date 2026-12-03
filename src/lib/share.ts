@@ -113,6 +113,8 @@ export async function shareViewAsImage(ref: RefObject<unknown>, source: ShareSou
   } finally {
     try {
       if (!keepFile) releaseCapture(uri);
+      // Instagram dosyayı okuduktan sonra sil (telefonda paylaşılan görseller birikmesin)
+      else setTimeout(() => { try { releaseCapture(uri); } catch {} }, 120000);
     } catch {
       // geçici dosya temizlenemese de sorun değil
     }

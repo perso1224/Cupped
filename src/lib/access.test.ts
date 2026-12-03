@@ -36,8 +36,11 @@ describe('accessState', () => {
 });
 
 describe('trialStart', () => {
-  it('kayıtlı an ile en eski fincanın erkenini alır', () => {
-    expect(trialStart('2026-12-05T00:00:00.000Z', ['2026-12-03T00:00:00.000Z'])?.toISOString()).toBe('2026-12-03T00:00:00.000Z');
+  it('kayıtlı anı alır; fincan tarihleri (geçmişe eklenen, yedekten gelen) denemeyi kısaltmaz', () => {
+    expect(trialStart('2026-12-05T00:00:00.000Z', ['2026-12-03T00:00:00.000Z'])?.toISOString()).toBe('2026-12-05T00:00:00.000Z');
+  });
+  it('kayıtlı an yoksa en eski fincan', () => {
+    expect(trialStart(null, ['2026-12-04T00:00:00.000Z', '2026-12-03T00:00:00.000Z'])?.toISOString()).toBe('2026-12-03T00:00:00.000Z');
     expect(trialStart(null, [])).toBeNull();
   });
 });

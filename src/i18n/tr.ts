@@ -234,7 +234,7 @@ export const tr = {
   },
   capture: {
     permissionTitle: 'Fincanının fotoğrafını çekelim',
-    permissionBody: 'Kamera izni sadece fincan fotoğrafı için kullanılır. Fotoğraflar yalnızca telefonunda kalır.',
+    permissionBody: 'Fotoğraf isteğe bağlı. Kamera izni sadece fincan fotoğrafı için kullanılır, fotoğraflar yalnızca telefonunda kalır.',
     allow: 'Kameraya izin ver',
     permissionDenied: 'Kamera izni kapalı. Ayarlar\'dan açabilir, galeriden seçebilir ya da fotoğrafsız devam edebilirsin.',
     openSettings: 'Ayarlar\'ı aç',
@@ -300,6 +300,7 @@ export const tr = {
     link: 'Skor nasıl hesaplanır?',
     ok: 'Anladım',
     oneLine: 'Yıldız: ne kadar beğendin. Skor: kahve yolculuğun.',
+    oneLineNoRating: 'Skor tadı değil, kahve yolculuğunu ölçer: emek, keşif ve derinlik.',
     title: 'Fincan Skoru',
     body:
       'Skor kahvenin tadını değil, kahve yolculuğunu ölçer. Kahveyi ne kadar beğendiğini yıldızlarla verirsin; yıldız skoru etkilemez.\n\n' +

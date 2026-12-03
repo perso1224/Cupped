@@ -27,6 +27,13 @@ describe('Damak Özeti', () => {
   it('fincan yoksa slayt yok', () => {
     expect(buildWrapped([], ...NOV)).toEqual([]);
   });
+  it('az fincanla alışkanlık slaytları (yöntem, ev, keşif) çıkmaz', () => {
+    const kinds = buildWrapped([cup(at(3)), cup(at(4))], ...NOV).map((x) => x.kind);
+    expect(kinds).not.toContain('method');
+    expect(kinds).not.toContain('home');
+    expect(kinds).not.toContain('discover');
+    expect(kinds).toContain('cups');
+  });
 
   it('dışarıda ağırlıklı ay: mekan slaytı, sırayla tüm slaytlar', () => {
     const e = [

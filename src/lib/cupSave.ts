@@ -79,6 +79,7 @@ export const saveStage = { current: 'başlamadı' };
 export async function createCup(f: CupForm): Promise<CreateResult> {
   let photoUri: string | null = null;
   let saved = false;
+  let savedId = '';
   try {
     // Geçmişi kaydetme anında taze oku: ekran açılır açılmaz kaydedilirse yanlış "keşif" puanı verilmesin.
     saveStage.current = 'geçmiş okunuyor';
@@ -115,6 +116,7 @@ export async function createCup(f: CupForm): Promise<CreateResult> {
     saveStage.current = 'fincan yazılıyor';
     await saveEntry(newEntry);
     saved = true;
+    savedId = id;
     saveStage.current = 'rozetler';
 
     const metrics = await loadMetrics();
@@ -139,6 +141,11 @@ export async function createCup(f: CupForm): Promise<CreateResult> {
   } catch {
     // Kayıt yazılamadıysa kopyalanan fotoğraf dosyası sahipsiz kalmasın
     if (photoUri && !saved) discardPhoto(photoUri);
+    // Fincan yazıldıysa sonraki adımlar (rozet, istatistik) aksasa da kayıt başarılıdır; yoksa yeniden denemede çift fincan olur
+    if (saved) {
+      refreshReminder();
+      return { ok: true, id: savedId, badges: '' };
+    }
     return { ok: false };
   }
 }

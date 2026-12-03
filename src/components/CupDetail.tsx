@@ -245,7 +245,7 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
                 {isFresh ? <CountUp value={entry.score} style={styles.scoreNumber} duration={1100} /> : <Text style={styles.scoreNumber}>{entry.score}</Text>}
                 <Text style={styles.scoreLabel}>{tr.card.cupScore}</Text>
                 <Text style={styles.scoreSub}>{partsSummary(entry.parts, tr.result.breakdown)}</Text>
-                <Text style={styles.scoreHint}>{tr.scoreHelp.oneLine}</Text>
+                <Text style={styles.scoreHint}>{entry.rating ? tr.scoreHelp.oneLine : tr.scoreHelp.oneLineNoRating}</Text>
               </View>
               <CupGauge size={104} fraction={entry.score / 100} animate={isFresh} />
             </Card>

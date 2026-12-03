@@ -10,6 +10,8 @@ import * as SecureStore from 'expo-secure-store';
 
 const START_KEY = 'cupped.trialStart';
 const SEEN_KEY = 'cupped.lastSeen';
+/** Son görülen zaman şimdiden en fazla bu kadar ileride olabilir (saat dilimi değişimi, küçük saat farkları). */
+const FORWARD_SLACK = 2 * 86400000;
 const OPTS: SecureStore.SecureStoreOptions = { keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK };
 
 type Guard = { start: string | null; lastSeen: number };
@@ -29,8 +31,11 @@ function write(key: string, value: string) {
 export function loadTrialGuard(): Promise<void> {
   loading ??= (async () => {
     const [start, seen] = await Promise.all([read(START_KEY), read(SEEN_KEY)]);
-    const stored = seen ? Number(seen) : 0;
-    const lastSeen = Math.max(Number.isFinite(stored) ? stored : 0, Date.now(), guard?.lastSeen ?? 0);
+    const now = Date.now();
+    // Kayıt şimdiden çok ilerideyse saat bir ara yanlışlıkla ileri alınmış (sonra düzeltilmiş) demektir: o kayda güvenilmez,
+    // yoksa deneme kalıcı olarak "bitti" sayılırdı. Geri alma koruması FORWARD_SLACK kadar esner.
+    const valid = (t: number) => (Number.isFinite(t) && t <= now + FORWARD_SLACK ? t : 0);
+    const lastSeen = Math.max(valid(seen ? Number(seen) : 0), now, valid(guard?.lastSeen ?? 0));
     write(SEEN_KEY, String(lastSeen));
     guard = { start: start ?? guard?.start ?? null, lastSeen };
     for (const fn of listeners) fn();

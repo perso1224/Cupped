@@ -39,6 +39,9 @@ function topBy<T>(items: T[], key: (t: T) => string): { item: T; count: number }
   return best;
 }
 
+/** Alışkanlık slaytları (yöntem, mekan, keşif) için haftada en az bu kadar fincan. */
+export const MIN_PATTERN_CUPS = 3;
+
 export function buildWrapped(entries: CupEntry[], start: Date, end: Date): WrappedSlide[] {
   const list = entries
     .filter((e) => inRange(e, start, end))
@@ -63,17 +66,19 @@ export function buildWrapped(entries: CupEntry[], start: Date, end: Date): Wrapp
     { kind: 'cups', cups, ml },
   ];
   // "En sadık olduğun yöntem": ancak bir yöntem gerçekten öndeyse (eşitlikte rastgele biri seçilmesin)
+  // Çok az fincanla "en sadık yöntemin (%100)", "keşif modu" gibi alışkanlık slaytları anlamsız: atlanır
+  const enough = cups >= MIN_PATTERN_CUPS;
   const methodCounts = [...new Set(list.map((e) => e.method))].map((m) => list.filter((e) => e.method === m).length).sort((a, b) => b - a);
-  if (methodCounts.length === 1 || methodCounts[0] > methodCounts[1]) {
+  if (enough && (methodCounts.length === 1 || methodCounts[0] > methodCounts[1])) {
     slides.push({ kind: 'method', method: method.item.method, count: method.count, pct: Math.round((method.count / cups) * 100) });
   }
-  if (homeCount / cups >= WRAPPED_RULES.homeShare) {
+  if (enough && homeCount / cups >= WRAPPED_RULES.homeShare) {
     slides.push({ kind: 'home', count: homeCount, pct: Math.round((homeCount / cups) * 100) });
-  } else if (place && place.count >= 2) {
+  } else if (enough && place && place.count >= 2) {
     slides.push({ kind: 'place', name: matchChain(place.item.placeName!) ?? place.item.placeName!, visits: place.count });
   }
   // Keşif yoksa (0 yeni mekan, 0 yeni yöntem) slayt hiç gösterilmez.
-  if (disc.places.length + disc.methods.length > 0) {
+  if (enough && disc.places.length + disc.methods.length > 0) {
     slides.push({ kind: 'discover', places: disc.places.length, methods: disc.methods.length });
   }
   slides.push(
@@ -85,7 +90,7 @@ export function buildWrapped(entries: CupEntry[], start: Date, end: Date): Wrapp
       kind: 'summary',
       typeId,
       method: method.item.method,
-      place: place ? place.item.placeName! : null,
+      place: place ? (matchChain(place.item.placeName!) ?? place.item.placeName!) : null,
       cups,
       avg,
       best: best.score,
