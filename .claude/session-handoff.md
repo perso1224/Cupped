@@ -48,7 +48,7 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 - UX (ilk kez kullanan ajanı, seçilenler): yıldızsız sonuçta ayrı açıklama, bildirim kartı 2. fincandan sonra, özette <3 fincanda yöntem/ev/mekan/keşif slaytı yok, kamera izni ekranında "Fotoğrafsız devam et". Sahibe sorulacak: formda "Kafe" seçeneği, puan/seviye anlatımı, saat ayarları tutarlılığı.
 
 ## Hesap ve giriş (3 Ara, planlandı)
-- Plan: `docs/GIRIS_PLANI.md` (zorunlu giriş, Apple + Google, Supabase AB, fotoğraflar da yüklenir, yalnız toplu istatistik). Supabase projesi açıldı: https://nmncminwyykxtljeareb.supabase.co, publishable anahtar sb_publishable_P16lwaP1etRZwuKXXCS--A_FiFy-5GH (gizli değil). Şema: supabase/migrations/0001_hesap.sql (sahip SQL Editor ile çalıştıracak). Bu ortamdan supabase.co erişilemiyor. docs.expo.dev bu ortamdan açılmıyor.
+- Plan: `docs/GIRIS_PLANI.md` (zorunlu giriş, Apple + Google, Supabase AB, fotoğraflar da yüklenir, yalnız toplu istatistik). Supabase projesi açıldı: https://nmncminwyykxtljeareb.supabase.co, publishable anahtar sb_publishable_P16lwaP1etRZwuKXXCS--A_FiFy-5GH (gizli değil). Şema: supabase/migrations/0001_hesap.sql (sahip SQL Editor ile çalıştıracak). Bu ortamdan supabase.co erişilemiyor. Apple: App ID yetkisi + Supabase Apple (Client ID com.perso1224.cupped) yapıldı. Android imza SHA-1: A1:42:F2:CE:55:DB:E5:E4:17:4D:C7:B8:4F:3B:8B:CC:49:4E:E9:16 (APK dan). docs.expo.dev bu ortamdan açılmıyor.
 
 ## Son uygulama değişikliği (3 Ara, OTA)
 - Özet ekranı (`src/app/wrapped.tsx`): slayt ekranın altına uzanır, "Bu slaytı paylaş" slaytın üstünde havada (krem slaytta koyu). Paylaşılan görsel yine 9:16. Cihazda denenecek: iPhone + Android alt boşluk, iOS 26 cam düğme.
