@@ -40,7 +40,7 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 - Yeniden üretim: kaynak `docs/tanitim/arac/remotion/` (Launch2.tsx, three3d.tsx = 3B telefon, launch2_mix.py). Çalışma kopyası scratchpad/promo (kaybolursa: Remotion + @remotion/three + three + drei kur, public/ içine kartlar, scr/, rec/ (record.js hero, NORIPPLE=1), week.js ile özet ekranları, Mixkit 527 müzik). Render: `npx remotion render src/index.ts Launch2HQ out.mp4 --gl=swangle --crf=14 --x264-preset=slow` + chrome-headless-shell yolu; ~40 dk. 4K 60 fps ~3 saat (ekran kartı yok).
 - Müzik: Mixkit 527 "Vocal Percussions" (120 BPM, vuruş 15 kare @30), kesintisiz; efektler Mixkit gerçek kayıt. Sentez ses YOK (sahip istemiyor). Ham sesler repoya konmaz.
 - Remotion skill'leri `.claude/skills/` altında. tsconfig `docs/tanitim/arac` klasörünü hariç tutar.
-- Eski denemeler (v1-v3, kahraman, 24 sn) `docs/tanitim/` altında duruyor; istenirse silinebilir.
+- Eski deneme videoları ve müzik aday videoları silindi (3 Ara); yalnızca final duruyor.
 
 ## Son uygulama değişikliği (3 Ara, OTA)
 - Özet ekranı (`src/app/wrapped.tsx`): slayt ekranın altına uzanır, "Bu slaytı paylaş" slaytın üstünde havada (krem slaytta koyu). Paylaşılan görsel yine 9:16. Cihazda denenecek: iPhone + Android alt boşluk, iOS 26 cam düğme.
