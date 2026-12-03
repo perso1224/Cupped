@@ -10,7 +10,7 @@ import type { ComponentType } from 'react';
 import { Platform } from 'react-native';
 
 /** sentry.io → proje → Settings → Client Keys (DSN). */
-const SENTRY_DSN = '';
+const SENTRY_DSN = 'https://e6012c6ea363b1120272b0a3cd8514f7@o4512537141641216.ingest.de.sentry.io/4512537174605904';
 
 const enabled = !!SENTRY_DSN && Platform.OS !== 'web' && !__DEV__;
 
