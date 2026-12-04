@@ -26,7 +26,6 @@ import { CuppedWidget } from '../../../modules/cupped-widget';
 import { timeLabel } from '../../lib/settings';
 import { exportAllData, updateMetrics } from '../../lib/storage';
 import { shareFile } from '../../lib/share';
-import { needsBackupNudge } from '../../lib/metrics';
 import { useEntries } from '../../lib/useEntries';
 import { useMetrics } from '../../lib/useMetrics';
 import { useProfile } from '../../lib/useProfile';
@@ -128,7 +127,8 @@ export default function Home() {
   const type_ = model.typeId ? getPalateType(model.typeId) : profile ? getPalateType(profile.starterTypeId) : null;
   const askReminder = !!metrics && metrics.reminderEnabled === null && list.length >= 2;
   // Yedek hatırlatması: 10+ fincan ve 30 gündür yedek yok (hatırlatma sorusuyla aynı anda çıkmaz)
-  const askBackup = !!metrics && !askReminder && needsBackupNudge(metrics, list.length, now);
+  // Yedek hatırlatması artık gerekmiyor: fincanlar hesapta saklanıyor
+  const askBackup = false;
   // Widget tanıtımı: yalnızca widget'ı olan derlemelerde, 3. fincandan sonra, bir kez (diğer sorularla aynı anda çıkmaz)
   const showWidgetPromo = !!CuppedWidget && !!metrics && !askReminder && !askBackup && !metrics.widgetPromoDone && list.length >= 3;
   async function closeWidgetPromo() {

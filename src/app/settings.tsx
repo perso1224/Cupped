@@ -76,6 +76,10 @@ function premiumStatus(a: Access): string {
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const session = useSession();
+  const provider = session?.user.app_metadata?.provider as string | undefined;
+  // Apple "e-postamı gizle" seçildiyse adres rastgele bir aktarma adresidir: kullanıcıya gösterilmez
+  const rawEmail = session?.user.email ?? '';
+  const accountEmail = !rawEmail || rawEmail.endsWith('@privaterelay.appleid.com') ? tr.account.emailHidden : rawEmail;
   const pagePad = usePagePad(); // tablette içerik ortada, kaydırma her yerden
   const access = useAccess();
   const [beta, setBeta] = useState(betaUnlocked);
@@ -355,7 +359,7 @@ export default function SettingsScreen() {
 
       <ListSection
         title={tr.settings.data}
-        footer={`${metrics?.lastBackupAt ? tr.settings.lastBackup(new Date(metrics.lastBackupAt).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })) : tr.settings.noBackup} ${tr.settings.dataFooter}`}
+        footer={tr.settings.dataFooter}
       >
         <ListRow icon="share-outline" tint={tint.sage} title={tr.profile.export} chevron onPress={doExport} />
         <ListRow icon="download-outline" tint={tint.sky} title={tr.settings.import} chevron onPress={doImport} />
@@ -403,14 +407,14 @@ export default function SettingsScreen() {
         />
       </ListSection>
 
-      <ListSection title={tr.account.section}>
+      <ListSection title={tr.account.section} footer={tr.account.footer}>
         <ListRow
-          icon="person-circle"
-          tint={tint.slate}
-          title={tr.account.signedInAs(session?.user.email ?? '')}
-          onPress={doSignOut}
-          value={tr.account.signOut}
+          icon={provider === 'apple' ? 'logo-apple' : provider === 'google' ? 'logo-google' : 'person-circle'}
+          tint={provider === 'google' ? tint.sky : tint.espresso}
+          title={provider === 'apple' ? tr.account.apple : provider === 'google' ? tr.account.google_ : tr.account.signedIn}
+          subtitle={accountEmail}
         />
+        <ListRow icon="log-out-outline" tint={tint.slate} title={tr.account.signOut} chevron onPress={doSignOut} />
       </ListSection>
 
       <ListSection>
