@@ -30,7 +30,7 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 
 ## Dış denetim önerileri (4 Ara, başka oturum; unutma)
 - YAPILDI (4 Ara akşam, OTA): giriş isteğe bağlı (anket → 'Son adım: hesabın' + 'Şimdilik hesapsız devam et'; Ayarlar/ana sayfa kartı → /account), eşitleme kısmi (lastPulled, server_now RPC), 0002_guvenlik.sql yazıldı (sahip çalıştıracak).
-- 0002 SQL çalıştırıldı, UPDATES_SIGNING_KEY eklendi (4 Ara 19:57). Son yayın (265d31c, 19:49) anahtardan ÖNCEYDİ: günlükte 'imzasız' uyarısı. Sonraki commit'ler [skip ci], yani imzalı yayın henüz yok; ilk [skip ci]'siz push'ta 'manifest imzalandı' kontrol et.
+- 0002 SQL çalıştırıldı, UPDATES_SIGNING_KEY eklendi. İMZA ÇALIŞIYOR (4 Ara 20:15 yayını: '20 manifest imzalandı'). Expo'ya yedek yayın adımı imza sertifikası yüzünden düşüyor (continue-on-error, zararsız; ileride adım kaldırılabilir).
 - expo-update.yml: iOS derlemesi artık YALNIZ ELLE (workflow_dispatch ios_build=true), sahip kararı 4 Ara. Sırada bekleyen 265d31c derlemesi eski ayarla çalışabilir.
 - Sahip kararı bekleyen: zorunlu giriş → isteğe bağlı mı (Apple 5.1.1 riski); deneme App Store tanıtım teklifine mi (kart ister; plan "kart istenmez" diyordu); Android abonelik; kapsamı dondurup 20+ kişiyle deneme.
 - Düşük öncelik: tema dinamik değil (theme.ts sabit, reloadAsync), büyük ekran dosyaları (new.tsx 818, index.tsx 760), skorun adı.
