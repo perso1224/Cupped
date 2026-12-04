@@ -2,6 +2,8 @@ import { router, useFocusEffect } from 'expo-router';
 import { useContentSize, usePagePad } from '../../lib/contentWidth';
 import { TRIAL_WARN_DAYS } from '../../lib/access';
 import { useAccess } from '../../lib/useAccess';
+import { needsBackupNudge } from '../../lib/metrics';
+import { useSession } from '../../lib/auth';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Tour, type TourStep } from '../../components/Tour';
 import { isTourPending, setTourPending } from '../../lib/survey';
@@ -24,8 +26,7 @@ import { addDays, currentStreak, dayKey, discoveriesIn, inRange, periodRange, st
 import { setReminderEnabled } from '../../lib/reminders';
 import { CuppedWidget } from '../../../modules/cupped-widget';
 import { timeLabel } from '../../lib/settings';
-import { exportAllData, updateMetrics } from '../../lib/storage';
-import { shareFile } from '../../lib/share';
+import { updateMetrics } from '../../lib/storage';
 import { useEntries } from '../../lib/useEntries';
 import { useMetrics } from '../../lib/useMetrics';
 import { useProfile } from '../../lib/useProfile';
@@ -63,6 +64,7 @@ export default function Home() {
     return () => sub.remove();
   }, []);
   const todayKey = dayKey(new Date());
+  const session = useSession();
   const access = useAccess();
 
   // Yeni kullanıcı (anket → giriş sonrası): ekran üstü ipuçları bir kez, sonra ilk fincan ekranı
@@ -128,7 +130,8 @@ export default function Home() {
   const askReminder = !!metrics && metrics.reminderEnabled === null && list.length >= 2;
   // Yedek hatırlatması: 10+ fincan ve 30 gündür yedek yok (hatırlatma sorusuyla aynı anda çıkmaz)
   // Yedek hatırlatması artık gerekmiyor: fincanlar hesapta saklanıyor
-  const askBackup = false;
+  // Hesapsız kullanan: 10+ fincandan sonra ayda en fazla bir kez "hesabında sakla" önerisi
+  const askBackup = !session && !!metrics && !askReminder && needsBackupNudge(metrics, list.length, now);
   // Widget tanıtımı: yalnızca widget'ı olan derlemelerde, 3. fincandan sonra, bir kez (diğer sorularla aynı anda çıkmaz)
   const showWidgetPromo = !!CuppedWidget && !!metrics && !askReminder && !askBackup && !metrics.widgetPromoDone && list.length >= 3;
   async function closeWidgetPromo() {
@@ -141,21 +144,11 @@ export default function Home() {
 
   async function answerBackup(yes: boolean) {
     animateLayout();
-    if (yes) {
-      try {
-        if (await shareFile(await exportAllData())) {
-          await updateMetrics((m) => {
-            m.lastBackupAt = new Date().toISOString();
-          });
-        }
-      } catch {
-        Alert.alert(tr.profile.exportError);
-      }
-    } else {
-      await updateMetrics((m) => {
-        m.backupNudgeAt = new Date().toISOString();
-      }).catch(() => {});
-    }
+    // Kart bir kez kapanır (giriş yapsa da yapmasa da bir ay sonra yeniden sorulur, giriş yaptıysa hiç)
+    await updateMetrics((m) => {
+      m.backupNudgeAt = new Date().toISOString();
+    }).catch(() => {});
+    if (yes) router.push('/account');
     reloadMetrics();
   }
   const dateLabel = upper(now.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' }));

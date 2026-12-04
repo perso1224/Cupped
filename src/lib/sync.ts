@@ -33,7 +33,8 @@ import { planMerge, type RemoteCup } from './syncMerge';
 import type { CupEntry } from './types';
 
 const STATE_KEY = 'cupped.sync.v1';
-type SyncState = { uid: string; known: Record<string, string>; photos: string[] };
+/** lastPulled: hesaptan son çekilen an (sunucu saati); yoksa ilk eşitleme, hepsi çekilir. */
+type SyncState = { uid: string; known: Record<string, string>; photos: string[]; lastPulled?: string };
 
 export type SyncResult = 'ok' | 'signedOut' | 'error';
 
@@ -45,7 +46,8 @@ const remotePath = (uid: string, p: string) => `${uid}/${photoName(p)}`;
 async function loadState(uid: string): Promise<SyncState> {
   try {
     const s = JSON.parse((await AsyncStorage.getItem(STATE_KEY)) ?? 'null');
-    if (s && s.uid === uid) return { uid, known: s.known ?? {}, photos: Array.isArray(s.photos) ? s.photos : [] };
+    if (s && s.uid === uid)
+      return { uid, known: s.known ?? {}, photos: Array.isArray(s.photos) ? s.photos : [], lastPulled: typeof s.lastPulled === 'string' ? s.lastPulled : undefined };
   } catch {
     // bozuksa baştan
   }
@@ -53,14 +55,24 @@ async function loadState(uid: string): Promise<SyncState> {
 }
 const saveState = (s: SyncState) => AsyncStorage.setItem(STATE_KEY, JSON.stringify(s));
 
-async function fetchRemoteCups(): Promise<RemoteCup[]> {
+/** Hesaptaki fincanlar; since verilirse yalnız o andan (5 dk payla) sonra değişenler. */
+async function fetchRemoteCups(since?: string): Promise<RemoteCup[]> {
   const out: RemoteCup[] = [];
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await supabase.from('cups').select('id,data,deleted').range(from, from + 999);
+  const from = since ? new Date(Date.parse(since) - 5 * 60000).toISOString() : null;
+  for (let i = 0; ; i += 1000) {
+    let q = supabase.from('cups').select('id,data,deleted');
+    if (from) q = q.gt('updated_at', from);
+    const { data, error } = await q.order('id').range(i, i + 999);
     if (error) throw error;
     out.push(...(data as RemoteCup[]));
     if (data.length < 1000) return out;
   }
+}
+
+/** Sunucu saati (0002 kurulmadıysa null: her seferinde hepsi çekilir). */
+async function serverNow(): Promise<string | null> {
+  const { data, error } = await supabase.rpc('server_now');
+  return error || typeof data !== 'string' ? null : data;
 }
 
 async function uploadPhotos(uid: string, entries: CupEntry[], state: SyncState) {
@@ -99,8 +111,10 @@ async function downloadMissingPhotos(uid: string, entries: CupEntry[], state: Sy
 
 async function syncCups(uid: string, state: SyncState) {
   const local = await loadEntries();
-  const remote = await fetchRemoteCups();
-  const plan = planMerge(local, remote, state.known);
+  const pulledAt = await serverNow();
+  const partial = !!state.lastPulled && !!pulledAt;
+  const remote = await fetchRemoteCups(partial ? state.lastPulled : undefined);
+  const plan = planMerge(local, remote, state.known, partial);
 
   // Önce fotoğraflar (fincan satırı fotoğrafı olmayan bir dosyayı göstermesin)
   await uploadPhotos(uid, plan.upload, state);
@@ -111,13 +125,16 @@ async function syncCups(uid: string, state: SyncState) {
     if (error) throw error;
   }
   if (plan.deleteRemote.length) {
-    const old = remote.filter((r) => plan.deleteRemote.includes(r.id)).map((r) => (r.data as { photoUri?: string | null })?.photoUri).filter(isLocalPhoto);
+    // Silinecek fincanların fotoğraf yolları (kısmi çekimde satır gelmemiş olabilir)
+    const { data: gone } = await supabase.from('cups').select('id,data').in('id', plan.deleteRemote);
+    const old = (gone ?? []).map((r) => (r.data as { photoUri?: string | null })?.photoUri).filter(isLocalPhoto);
     const { error } = await supabase.from('cups').update({ deleted: true, data: {}, updated_at: now }).in('id', plan.deleteRemote);
     if (error) throw error;
     if (old.length) await bucket().remove(old.map((p) => remotePath(uid, p)));
   }
   await applyRemoteEntries(plan.download, plan.deleteLocal);
   state.known = plan.known;
+  if (pulledAt) state.lastPulled = pulledAt;
   await saveState(state);
   await downloadMissingPhotos(uid, await loadEntries(), state);
 }

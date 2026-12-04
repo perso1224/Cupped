@@ -29,6 +29,7 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 - iPad sekme çubuğu (30 Kas): ilk seçimde iki uca yayılma düzeltildi, sahip cihazda doğruladı (1 Ara).
 
 ## Dış denetim önerileri (4 Ara, başka oturum; unutma)
+- YAPILDI (4 Ara akşam, OTA): giriş isteğe bağlı (anket → 'Son adım: hesabın' + 'Şimdilik hesapsız devam et'; Ayarlar/ana sayfa kartı → /account), eşitleme kısmi (lastPulled, server_now RPC), 0002_guvenlik.sql yazıldı (sahip çalıştıracak).
 - Yapılacak: (1) user_state RLS'de DELETE kapat (kullanıcı satırı silip denemeyi sıfırlayabiliyor) → 0002 SQL; (2) eşitleme yalnız değişenleri çeksin (updated_at > son eşitleme); (3) OTA kod imzalama (codeSigningCertificate, yeni derleme); (4) main'e birleştir (github.io gizlilik sayfası main'den); (5) README güncel değil; 27 MB tanıtım videosu ayrı yere; kişisel e-posta yerine destek adresi.
 - Sahip kararı bekleyen: zorunlu giriş → isteğe bağlı mı (Apple 5.1.1 riski); deneme App Store tanıtım teklifine mi (kart ister; plan "kart istenmez" diyordu); Android abonelik; kapsamı dondurup 20+ kişiyle deneme.
 - Düşük öncelik: tema dinamik değil (theme.ts sabit, reloadAsync), büyük ekran dosyaları (new.tsx 818, index.tsx 760), skorun adı.

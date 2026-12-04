@@ -407,6 +407,7 @@ export default function SettingsScreen() {
         />
       </ListSection>
 
+      {session ? (
       <ListSection title={tr.account.section} footer={tr.account.footer}>
         <ListRow
           icon={provider === 'apple' ? 'logo-apple' : provider === 'google' ? 'logo-google' : 'person-circle'}
@@ -416,10 +417,15 @@ export default function SettingsScreen() {
         />
         <ListRow icon="log-out-outline" tint={tint.slate} title={tr.account.signOut} chevron onPress={doSignOut} />
       </ListSection>
+      ) : (
+        <ListSection title={tr.account.section} footer={tr.account.localFooter}>
+          <ListRow icon="person-circle" tint={tint.espresso} title={tr.account.signInRow} subtitle={tr.account.signInRowSub} chevron onPress={() => router.push('/account')} />
+        </ListSection>
+      )}
 
       <ListSection>
         <ListRow title={tr.settings.deleteAll} destructive onPress={doDeleteAll} />
-        <ListRow title={tr.account.deleteAccount} destructive onPress={doDeleteAccount} />
+        {session ? <ListRow title={tr.account.deleteAccount} destructive onPress={doDeleteAccount} /> : null}
       </ListSection>
 
       <Text style={styles.signature}>{tr.settings.signature}</Text>

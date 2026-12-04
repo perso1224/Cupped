@@ -65,4 +65,14 @@ describe('planMerge', () => {
     expect(p.download).toEqual([]);
     expect(p.known.a).toBe(entryHash(a));
   });
+
+  it('kısmi çekim: değişmeyen fincan yeniden yüklenmez, değişen yüklenir, silinen hesapta da silinir', () => {
+    const a = cup('a');
+    const b = cup('b');
+    const known = { a: entryHash(a), b: entryHash(b), c: entryHash(cup('c')) };
+    const p = planMerge([a, cup('b', { note: 'yeni' })], [], known, true);
+    expect(p.upload.map((e) => e.id)).toEqual(['b']);
+    expect(p.deleteRemote).toEqual(['c']);
+    expect(p.known.a).toBe(known.a);
+  });
 });

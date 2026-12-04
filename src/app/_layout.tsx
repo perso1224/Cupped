@@ -69,8 +69,8 @@ function RootLayout() {
     void refreshSubscription();
   }, []);
 
-  // Hesap: giriş zorunlu. Girişten sonra telefonda profil yoksa (yeniden kurulum, yeni cihaz) önce hesaptaki
-  // veriler beklenir; hesapta da yoksa tanıtım başlar. Sonra değişiklikler kendiliğinden eşitlenir.
+  // Hesap isteğe bağlı. Girişten sonra telefonda profil yoksa (yeniden kurulum, yeni cihaz) önce hesaptaki
+  // veriler beklenir; hesapta da yoksa anket cevaplarıyla başlanır. Sonra değişiklikler kendiliğinden eşitlenir.
   const session = useSession();
   const uid = session?.user.id ?? null;
   const [restore, setRestore] = useState<{ uid: string; state: 'failed' | 'done' } | null>(null);
@@ -167,15 +167,15 @@ function RootLayout() {
 
   const ready = profile !== undefined && session !== undefined && survey !== undefined && (fontsLoaded || !!fontError);
   // Bildirime dokununca ilgili ekran (açılış ve profil hazır olunca)
-  useNotificationNavigation(ready && !!profile && !!uid);
+  useNotificationNavigation(ready && !!profile);
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
   }, [ready]);
   // Tema değişikliği için yeniden yüklendiyse kullanıcıyı kaldığı ekrana (Ayarlar) geri götür
   useEffect(() => {
-    if (!ready || !profile || !uid) return;
+    if (!ready || !profile) return;
     consumeReturnRoute().then((r) => r && router.push(r));
-  }, [ready, profile, uid]);
+  }, [ready, profile]);
   const intro = showIntro ? <BrandIntro ready={ready} onDone={endIntro} /> : null;
   const pad = sidePad(useWindowDimensions().width);
 
@@ -193,7 +193,7 @@ function RootLayout() {
       {/* iPad: sayfalar kaydırma alanında kendi yan boşluğunu verir (usePagePad); görsel ekranlar (kart, duvar, özet) aşağıda ortalanır */}
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, ...(reduceMotion ? { animation: 'fade' as const } : {}) }}>
         {/* Profil varsa uygulama, yoksa tanıtım. Profil silinince/oluşunca yığın temizce değişir. */}
-        <Stack.Protected guard={!!uid && !!profile}>
+        <Stack.Protected guard={!!profile}>
           <Stack.Screen name="(tabs)" />
           {/* Yığın ekranları: sağdan kayar, Geri ile döner */}
           <Stack.Screen name="cup/[id]" dangerouslySingular={(_, params) => String((params as { id?: string })?.id ?? '')} />
@@ -202,6 +202,7 @@ function RootLayout() {
           <Stack.Screen name="collection/places" {...single} />
           <Stack.Screen name="collection/methods" {...single} />
           <Stack.Screen name="settings" {...single} />
+          <Stack.Screen name="account" {...single} options={{ presentation: 'modal', contentStyle: { backgroundColor: colors.bg } }} />
           <Stack.Screen name="privacy" {...single} />
           <Stack.Screen name="paywall" {...single} options={{ presentation: 'modal', contentStyle: { backgroundColor: colors.bg } }} />
           <Stack.Screen name="stats" {...single} />
@@ -218,10 +219,10 @@ function RootLayout() {
             options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: '#000', paddingHorizontal: pad } }}
           />
         </Stack.Protected>
-        <Stack.Protected guard={(!uid && !profile && survey === null) || (!!uid && !profile && restored && !pendingProfile)}>
+        <Stack.Protected guard={!profile && ((!uid && survey === null) || (!!uid && restored && !pendingProfile))}>
           <Stack.Screen name="onboarding" options={{ gestureEnabled: false, animation: 'fade' }} />
         </Stack.Protected>
-        <Stack.Protected guard={(!uid && (!!profile || !!survey)) || restoring}>
+        <Stack.Protected guard={(!uid && !profile && !!survey) || restoring}>
           <Stack.Screen name="login" options={{ gestureEnabled: false, animation: 'fade' }} />
         </Stack.Protected>
       </Stack>

@@ -45,7 +45,11 @@ export function entryHash(e: CupEntry): string {
   return `${h.toString(36)}.${s.length.toString(36)}`;
 }
 
-export function planMerge(local: CupEntry[], remote: RemoteCup[], known: Record<string, string>): MergePlan {
+/**
+ * partial: hesaptan yalnız son eşitlemeden beri değişen satırlar geldi. Gelmeyen satır "son görüldüğü gibi"
+ * (known) sayılır: telefonda değişmediyse dokunulmaz, değiştiyse yüklenir; telefonda yoksa silinmiştir.
+ */
+export function planMerge(local: CupEntry[], remote: RemoteCup[], known: Record<string, string>, partial = false): MergePlan {
   const plan: MergePlan = { upload: [], deleteRemote: [], download: [], deleteLocal: [], known: {} };
   // İki taraf da aynı biçime getirilir (eksik alanlar null), yoksa aynı fincan "farklı" görünür
   const L = new Map(local.map((e) => [e.id, normalizeEntry(e) ?? e]));
@@ -56,13 +60,17 @@ export function planMerge(local: CupEntry[], remote: RemoteCup[], known: Record<
     if (!r.deleted && !entry) continue;
     R.set(r.id, { entry, deleted: r.deleted });
   }
-  for (const id of new Set([...L.keys(), ...R.keys()])) {
+  const ids = new Set([...L.keys(), ...R.keys()]);
+  // Kısmi çekimde: telefonda silinmiş ve hesapta değişmemiş (gelmemiş) fincanlar
+  if (partial) for (const id of Object.keys(known)) if (!L.has(id) && !R.has(id)) plan.deleteRemote.push(id);
+  for (const id of ids) {
     const l = L.get(id);
     const r = R.get(id);
     const k = known[id];
     if (l && !r) {
-      plan.upload.push(l);
-      plan.known[id] = entryHash(l);
+      const hl = entryHash(l);
+      if (!(partial && k === hl)) plan.upload.push(l);
+      plan.known[id] = hl;
     } else if (l && r?.deleted) {
       const hl = entryHash(l);
       // Başka cihazda silindi; burada son eşitlemeden beri değişmediyse burada da silinir
