@@ -82,15 +82,13 @@ jobs:
           if [ "${{ inputs.ios_build }}" = "true" ]; then
             echo "Elle istendi: yeni derleme yapılacak."; echo "build=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          # GitHub'da (Mac sunucusunda) bu parmak iziyle başarılı derleme yapıldı mı?
+          # Sahip kararı (4 Ara): iOS derlemesi yalnız elle (Actions > bu iş > Run workflow > ios_build).
           if git ls-remote --exit-code --tags origin "refs/tags/ios-fp-$FP" >/dev/null 2>&1; then
-            echo "Bu yerel hal GitHub'da zaten derlenmiş."; echo "build=false" >> "$GITHUB_OUTPUT"; exit 0
+            echo "Bu yerel hal GitHub'da zaten derlenmiş."
+          else
+            echo "::notice::Yerel kod değişti (parmak izi $FP); iOS derlemesi otomatik başlatılmaz, elle başlatın."
           fi
-          # Expo bulutunda bu parmak izine sahip, başarısız/iptal olmamış bir derleme var mı (sürüyor olanlar dahil)?
-          N=$(npx eas-cli@latest build:list --platform ios --build-profile testflight --fingerprint-hash "$FP" --limit 10 --json --non-interactive \
-            | jq '[.[] | select(.status != "ERRORED" and .status != "CANCELED")] | length')
-          echo "Expo'da eşleşen derleme sayısı: $N"
-          if [ "$N" = "0" ]; then echo "build=true" >> "$GITHUB_OUTPUT"; else echo "build=false" >> "$GITHUB_OUTPUT"; fi
+          echo "build=false" >> "$GITHUB_OUTPUT"
 
       - name: Güncelleme ayarlarını hazırla
         run: npx eas-cli@latest update:configure --platform all --environment preview --non-interactive
