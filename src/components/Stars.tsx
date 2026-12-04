@@ -1,10 +1,11 @@
 import { View } from 'react-native';
 import { tr } from '../i18n/tr';
-import { colors } from '../theme';
+import { colors, isDark } from '../theme';
 import { Icon } from './Icon';
 import { haptic, PressScale } from './motion';
 
-const STAR = '#E3A43A';
+// Yıldız rengi: açık zeminde okunur kehribar (3:1 üstü), koyu temada parlak kehribar
+const STAR = isDark ? '#E3A43A' : '#C47F1E';
 
 /** Yıldızları gösterir (salt okunur). value 1-5; yoksa hiçbir şey çizmez. */
 export function Stars({ value, size = 14 }: { value: number | null | undefined; size?: number }) {
@@ -12,7 +13,8 @@ export function Stars({ value, size = 14 }: { value: number | null | undefined; 
   return (
     <View style={{ flexDirection: 'row', gap: 1 }} accessible accessibilityLabel={tr.rating.label(value)}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <Icon key={i} name={i <= value ? 'star' : 'star-outline'} size={size} color={i <= value ? STAR : colors.tertiary} />
+        // Boş yıldız: ince kontur yerine sönük dolu yıldız (daha temiz)
+        <Icon key={i} name="star" size={size} color={i <= value ? STAR : colors.tertiary} />
       ))}
     </View>
   );

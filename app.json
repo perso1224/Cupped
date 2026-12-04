@@ -7,17 +7,36 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": false,
+      "supportsTablet": true,
+      "requireFullScreen": true,
       "bundleIdentifier": "com.perso1224.cupped",
       "infoPlist": {
         "RCTAsyncStorageExcludeFromBackup": false,
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleDevelopmentRegion": "tr",
+        "UISupportedInterfaceOrientations~ipad": [
+          "UIInterfaceOrientationPortrait",
+          "UIInterfaceOrientationPortraitUpsideDown",
+          "UIInterfaceOrientationLandscapeLeft",
+          "UIInterfaceOrientationLandscapeRight"
+        ],
         "NSPhotoLibraryAddUsageDescription": "Paylaşım kartını fotoğraflarına kaydedebilmen için gerekiyor.",
         "CFBundleLocalizations": [
           "tr"
         ]
-      }
+      },
+      "privacyManifests": {
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "CA92.1",
+              "1C8F.1"
+            ]
+          }
+        ]
+      },
+      "usesAppleSignIn": true
     },
     "android": {
       "adaptiveIcon": {
@@ -39,7 +58,7 @@
     "scheme": "cupped",
     "owner": "perso1224",
     "runtimeVersion": {
-      "policy": "appVersion"
+      "policy": "fingerprint"
     },
     "updates": {
       "url": "https://cupped-updates.beratyapar4.workers.dev/manifest",
@@ -71,6 +90,13 @@
     },
     "plugins": [
       "expo-router",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false,
+          "configureAndroidBackup": false
+        }
+      ],
       [
         "expo-camera",
         {
@@ -109,7 +135,22 @@
           ]
         }
       ],
-      "./plugins/withIosWidget"
+      "./plugins/withIosWidget",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#D98B2B"
+        }
+      ],
+      "./plugins/withAndroidBackupRules",
+      "expo-apple-authentication",
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.250110347197-12ke64693ms2qg5clk957knp0fmcg875"
+        }
+      ]
     ],
     "experiments": {
       "reactCompiler": true

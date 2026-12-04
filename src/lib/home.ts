@@ -132,9 +132,14 @@ export function dailyNudge(entries: CupEntry[], now: Date = new Date()): Nudge |
 
   if (!options.length) {
     const b = BADGES[now.getDate() % BADGES.length];
-    return { emoji: '☕', text: `Bugün için bir fikir: ${b.howTo.toLocaleLowerCase('tr-TR')}.` };
+    return { emoji: '☕', text: `Bugün için bir fikir: ${lowerFirst(b.howTo)}.` };
   }
   // Her gün farklı öneri (gün numarasına göre döner)
   const dayIndex = Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 86_400_000);
   return options[dayIndex % options.length];
+}
+
+/** Yalnızca ilk harfi küçültür: marka ve ekran adları (Starbucks, Geisha, Detay > Çekirdek) bozulmasın. */
+function lowerFirst(t: string): string {
+  return t ? t.charAt(0).toLocaleLowerCase('tr-TR') + t.slice(1) : t;
 }

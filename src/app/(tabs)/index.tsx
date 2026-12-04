@@ -1,6 +1,13 @@
 import { router, useFocusEffect } from 'expo-router';
-import { Fragment, useCallback, useMemo, useState } from 'react';
-import { Alert, Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useContentSize, usePagePad } from '../../lib/contentWidth';
+import { TRIAL_WARN_DAYS } from '../../lib/access';
+import { useAccess } from '../../lib/useAccess';
+import { needsBackupNudge } from '../../lib/metrics';
+import { useSession } from '../../lib/auth';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { Tour, type TourStep } from '../../components/Tour';
+import { isTourPending, setTourPending } from '../../lib/survey';
+import { Alert, AppState, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CupRow } from '../../components/CupRow';
 import { Icon } from '../../components/Icon';
@@ -15,14 +22,11 @@ import { tr, upper } from '../../i18n/tr';
 import { agoLabel, caffeineToday, dailyNudge, levelProgress, weekPartAverages } from '../../lib/home';
 import { insights } from '../../lib/insights';
 import { computePalateTypeId, getPalateType } from '../../lib/palate';
-import { addDays, currentStreak, dayKey, discoveriesIn, inRange, periodRange, startOfWeek, wallBanner, weekDots, weekStrip, longestStreak, noteShares, favorites } from '../../lib/progress';
+import { addDays, currentStreak, dayKey, discoveriesIn, inRange, periodRange, startOfWeek, wallBanner, weekDots, weekStrip, longestStreak, noteShares, favorites, rescuableStreak } from '../../lib/progress';
 import { setReminderEnabled } from '../../lib/reminders';
 import { CuppedWidget } from '../../../modules/cupped-widget';
 import { timeLabel } from '../../lib/settings';
-import { partsSummary } from '../../lib/scoring';
-import { exportAllData, updateMetrics } from '../../lib/storage';
-import { shareFile } from '../../lib/share';
-import { needsBackupNudge } from '../../lib/metrics';
+import { updateMetrics } from '../../lib/storage';
 import { useEntries } from '../../lib/useEntries';
 import { useMetrics } from '../../lib/useMetrics';
 import { useProfile } from '../../lib/useProfile';
@@ -36,7 +40,8 @@ import { useTabBarSpace, useTabScrollRef } from '../../components/TabBar';
  */
 export default function Home() {
   const insets = useSafeAreaInsets();
-  const { width: screenW } = useWindowDimensions();
+  const pagePad = usePagePad(); // tablette içerik ortada, kaydırma her yerden
+  const { width: screenW } = useContentSize();
   // Küçük ekranda iki düğme yan yana sığmıyor (yazı iki satıra kayıyordu): alt alta
   const narrow = screenW < 360;
   const tabSpace = useTabBarSpace();
@@ -51,7 +56,45 @@ export default function Home() {
   // (fincan listesi bellekten aynı geldiği için başka türlü yeniden çizilmez)
   const [nowMs, setNowMs] = useState(0);
   useFocusEffect(useCallback(() => setNowMs(Date.now()), []));
+  // Ana sayfa açıkken uygulama arka plandan dönerse (ör. ertesi gün) de yenilensin
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'active') setNowMs(Date.now());
+    });
+    return () => sub.remove();
+  }, []);
   const todayKey = dayKey(new Date());
+  const session = useSession();
+  const access = useAccess();
+
+  // Yeni kullanıcı (anket → giriş sonrası): ekran üstü ipuçları bir kez, sonra ilk fincan ekranı
+  const streakRef = useRef<ComponentRef<typeof View>>(null);
+  const weekRef = useRef<ComponentRef<typeof View>>(null);
+  const ctaRef = useRef<ComponentRef<typeof View>>(null);
+  const [tour, setTour] = useState(false);
+  useEffect(() => {
+    if (!introDone) return;
+    let alive = true;
+    // Kartlar yerleşsin (giriş animasyonu) sonra başlasın
+    const t = setTimeout(() => {
+      isTourPending().then((v) => alive && v && setTour(true));
+    }, 900);
+    return () => {
+      alive = false;
+      clearTimeout(t);
+    };
+  }, [introDone]);
+  const tourSteps: TourStep[] = [
+    { target: streakRef, title: tr.tour.streakTitle, body: tr.tour.streakBody },
+    { target: weekRef, title: tr.tour.weekTitle, body: tr.tour.weekBody },
+    { target: ctaRef, title: tr.tour.addTitle, body: tr.tour.addBody },
+    { title: tr.tour.menuTitle, body: tr.tour.menuBody },
+  ];
+  async function endTour(openNew: boolean) {
+    setTour(false);
+    await setTourPending(false).catch(() => {});
+    if (openNew) router.push('/new');
+  }
 
   // Tüm geçmişe bakan hesaplar yalnızca fincanlar ya da gün değişince yapılır (her çizimde değil;
   // binlerce fincanda ana sayfa akıcı kalsın).
@@ -64,6 +107,7 @@ export default function Home() {
       todays,
       bestToday: todays.reduce<(typeof todays)[number] | null>((b, e) => (!b || e.score > b.score ? e : b), null),
       streak: currentStreak(list, at),
+      rescue: rescuableStreak(list, at),
       weekEntries: list.filter((e) => inRange(e, ws, addDays(ws, 7))),
       discoveries: disc.places.length + disc.methods.length,
       parts: weekPartAverages(list, at),
@@ -78,14 +122,16 @@ export default function Home() {
       fav: favorites(list),
     };
   }, [list, todayKey]);
-  const { todays, bestToday, streak, weekEntries, discoveries, parts, caffeine, level, nudge, wall, longest, notesMap, fav } = model;
+  const { rescue, todays, bestToday, streak, weekEntries, discoveries, parts, caffeine, level, nudge, wall, longest, notesMap, fav } = model;
   const todayScore = bestToday?.score ?? 0;
   const highlights = model.insights.filter((h) => settings.showCaffeine || h.id !== 'caffeine').slice(0, 3);
   const now = new Date();
   const type_ = model.typeId ? getPalateType(model.typeId) : profile ? getPalateType(profile.starterTypeId) : null;
-  const askReminder = !!metrics && metrics.reminderEnabled === null && list.length >= 1;
+  const askReminder = !!metrics && metrics.reminderEnabled === null && list.length >= 2;
   // Yedek hatırlatması: 10+ fincan ve 30 gündür yedek yok (hatırlatma sorusuyla aynı anda çıkmaz)
-  const askBackup = !!metrics && !askReminder && needsBackupNudge(metrics, list.length, now);
+  // Yedek hatırlatması artık gerekmiyor: fincanlar hesapta saklanıyor
+  // Hesapsız kullanan: 10+ fincandan sonra ayda en fazla bir kez "hesabında sakla" önerisi
+  const askBackup = !session && !!metrics && !askReminder && needsBackupNudge(metrics, list.length, now);
   // Widget tanıtımı: yalnızca widget'ı olan derlemelerde, 3. fincandan sonra, bir kez (diğer sorularla aynı anda çıkmaz)
   const showWidgetPromo = !!CuppedWidget && !!metrics && !askReminder && !askBackup && !metrics.widgetPromoDone && list.length >= 3;
   async function closeWidgetPromo() {
@@ -98,21 +144,11 @@ export default function Home() {
 
   async function answerBackup(yes: boolean) {
     animateLayout();
-    if (yes) {
-      try {
-        if (await shareFile(await exportAllData())) {
-          await updateMetrics((m) => {
-            m.lastBackupAt = new Date().toISOString();
-          });
-        }
-      } catch {
-        Alert.alert(tr.profile.exportError);
-      }
-    } else {
-      await updateMetrics((m) => {
-        m.backupNudgeAt = new Date().toISOString();
-      }).catch(() => {});
-    }
+    // Kart bir kez kapanır (giriş yapsa da yapmasa da bir ay sonra yeniden sorulur, giriş yaptıysa hiç)
+    await updateMetrics((m) => {
+      m.backupNudgeAt = new Date().toISOString();
+    }).catch(() => {});
+    if (yes) router.push('/account');
     reloadMetrics();
   }
   const dateLabel = upper(now.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' }));
@@ -162,7 +198,7 @@ export default function Home() {
         <View style={{ flex: 1, marginLeft: 16 }}>
           <Text style={styles.boardKicker}>{upper(todays.length > 1 ? tr.home.todayBest : tr.home.todayScore)}</Text>
           <Text style={styles.boardScore}>{todays.length ? todayScore : '–'}</Text>
-          <Text style={styles.boardSub}>{bestToday ? partsSummary(bestToday.parts, tr.result.breakdown) : tr.home.noCupToday}</Text>
+          {bestToday ? null : <Text style={styles.boardSub}>{tr.home.noCupToday}</Text>}
         </View>
       </View>
       <View style={styles.boardRule} />
@@ -275,10 +311,10 @@ export default function Home() {
   const pages = [todayPage, ...(settings.showCaffeine ? [caffeinePage] : []), streakPage, tastePage, favPage];
 
   return (
-    <ScrollView
+    <ScrollView showsVerticalScrollIndicator={false}
       ref={scrollRef}
       style={{ flex: 1, backgroundColor: colors.bg }}
-      contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: 20, paddingBottom: tabSpace }}
+      contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: 20 + pagePad, paddingBottom: tabSpace }}
     >
       {/* Açılış logosu bitene kadar boş: sonra başlık ve kartlar sırayla süzülür */}
       {introDone ? (
@@ -290,7 +326,7 @@ export default function Home() {
           <Text style={styles.date}>{dateLabel}</Text>
           <Text accessibilityRole="header" style={styles.largeTitle}>{tr.home.summary}</Text>
         </View>
-        <View style={styles.streak} accessible accessibilityLabel={tr.a11y.streak(streak)}>
+        <View ref={streakRef} collapsable={false} style={styles.streak} accessible accessibilityLabel={tr.a11y.streak(streak)}>
           <Pop trigger={streak}>
             <Bean size={18} color={streak > 0 ? tint.espresso : colors.tertiary} />
           </Pop>
@@ -300,17 +336,21 @@ export default function Home() {
       </FadeIn>
 
       <FadeIn index={0}>
-        <WeekStrip days={weekStrip(list, now)} />
+        <View ref={weekRef} collapsable={false}>
+          <WeekStrip days={weekStrip(list, now)} />
+        </View>
       </FadeIn>
 
       {/* Kayıtlar okunana kadar (çok kısa) gövde çizilmez; böylece kartlar veriyle birlikte sırayla süzülür */}
       {entries === null ? null : list.length === 0 ? (
         <FadeIn index={1}>
+        <View ref={ctaRef} collapsable={false}>
         <Card style={[styles.ctaCard, { marginTop: 20 }]}>
           <Text style={styles.ctaTitle}>{tr.home.ctaTitle}</Text>
           <Text style={styles.ctaBody}>{type_ ? tr.home.ctaBodyWithType(type_.name) : tr.home.ctaBody}</Text>
           <PillButton label={tr.home.ctaButton} variant="light" onPress={() => router.push('/new')} style={{ marginTop: 16 }} />
         </Card>
+        </View>
         </FadeIn>
       ) : (
         <>
@@ -319,6 +359,40 @@ export default function Home() {
           <FadeIn index={1}>
             <Pager key={pages.length} width={pageW} pages={pages} />
           </FadeIn>
+
+          {/* Abonelik: deneme bitmek üzere ya da bitti (abonelik açıkken) */}
+          {access && (access.kind === 'expired' || (access.kind === 'trial' && access.until && access.daysLeft <= TRIAL_WARN_DAYS)) ? (
+            <FadeIn index={2}>
+            <Card style={{ marginTop: 14 }}>
+              <View style={styles.inlineTitle}>
+                <Icon name="sparkles" size={18} color={tint.amber} />
+                <Text style={styles.cardTitleDark}>
+                  {access.kind === 'trial' ? tr.premium.trialTitle(access.daysLeft) : tr.premium.expiredTitle}
+                </Text>
+              </View>
+              <Text style={styles.cardSub}>{access.kind === 'trial' ? tr.premium.trialBody : tr.premium.expiredBody}</Text>
+              <View style={styles.btnRow}>
+                <PillButton label={tr.premium.trialCta} onPress={() => router.push('/paywall')} style={narrow ? styles.btnFull : styles.btnPrimary} />
+              </View>
+            </Card>
+            </FadeIn>
+          ) : null}
+
+          {/* Seri kurtarma: dün boş kaldıysa bugün dünkü fincan eklenerek seri sürer (deneme ve abonelikte açık; deneme bitince yeni fincan zaten aboneliğe bağlı) */}
+          {rescue > 0 ? (
+            <FadeIn index={2}>
+            <Card style={{ marginTop: 14 }}>
+              <View style={styles.inlineTitle}>
+                <Bean size={18} color={tint.espresso} />
+                <Text style={styles.cardTitleDark}>{tr.streakRescue.title}</Text>
+              </View>
+              <Text style={styles.cardSub}>{tr.streakRescue.body(rescue)}</Text>
+              <View style={styles.btnRow}>
+                <PillButton label={tr.streakRescue.button} onPress={() => router.push('/new?when=yesterday')} style={narrow ? styles.btnFull : styles.btnPrimary} />
+              </View>
+            </Card>
+            </FadeIn>
+          ) : null}
 
           {askBackup ? (
             <FadeIn index={2}>
@@ -466,10 +540,10 @@ export default function Home() {
                 style={[styles.banner, { backgroundColor: tint.espresso }]}
               >
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.bannerTitle, { color: colors.onColor }]}>
+                  <Text style={[styles.bannerTitle, { color: colors.onEspresso }]}>
                     {wall.kind === 'building' ? tr.wall.bannerBuilding(wall.year) : tr.wall.bannerDone(wall.year)}
                   </Text>
-                  <Text style={[styles.bannerSub, { color: 'rgba(255,255,255,0.75)' }]}>
+                  <Text style={[styles.bannerSub, { color: colors.onEspresso, opacity: 0.78 }]}>
                     {wall.kind === 'building' ? tr.wall.bannerBuildingSub(wall.daysLeft) : tr.wall.bannerDoneSub}
                   </Text>
                 </View>
@@ -487,14 +561,14 @@ export default function Home() {
               <SectionHeader title={tr.home.highlights} />
                 <View style={styles.group}>
                   {nudge ? (
-                    <HighlightRow icon="bulb" color={tint.amber} title={tr.home.nudgeTitle} text={nudge.text} />
+                    <HighlightRow icon="bulb" color={colors.accent} title={tr.home.nudgeTitle} text={nudge.text} />
                   ) : null}
                   {highlights.map((h, i) => (
                     <Fragment key={h.id}>
                       {nudge || i > 0 ? <View style={styles.separator} /> : null}
                       <HighlightRow
                         icon={h.icon}
-                        color={h.icon === 'trending-down' ? tint.cherry : h.icon === 'trending-up' ? tint.sage : tint.slate}
+                        color={colors.muted}
                         title={h.title}
                         text={h.text}
                       />
@@ -519,7 +593,7 @@ export default function Home() {
               {list.slice(0, 5).map((e, i) => (
                 <Fragment key={e.id}>
                   {i > 0 ? <View style={[styles.separator, { marginLeft: 92 }]} /> : null}
-                  <CupRow entry={e} showParts plain />
+                  <CupRow entry={e} plain />
                 </Fragment>
               ))}
             </View>
@@ -528,6 +602,7 @@ export default function Home() {
       )}
         </>
       ) : null}
+      {tour && list.length === 0 ? <Tour steps={tourSteps} onDone={(last) => endTour(last)} /> : null}
     </ScrollView>
   );
 }
@@ -566,8 +641,9 @@ function SectionHeader({ title }: { title: string }) {
 function HighlightRow({ icon, color, title, text }: { icon: Parameters<typeof Icon>[0]['name']; color: string; title: string; text: string }) {
   return (
     <View style={styles.hlRow}>
-      <View style={[styles.hlIcon, { backgroundColor: color }]}>
-        <Icon name={icon} size={16} color="#fff" />
+      {/* Sade kutu: renk yalnızca simgede (kırmızı "düşüş" kutusu alarm gibi görünmesin) */}
+      <View style={styles.hlIcon}>
+        <Icon name={icon} size={17} color={color} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={styles.hlTitle}>{title}</Text>
@@ -604,8 +680,6 @@ const styles = StyleSheet.create({
     backgroundColor: BOARD.bg,
     borderRadius: 24,
     padding: 18,
-    borderWidth: isDark ? 1 : 0, // koyu temada zeminden ayrılsın
-    borderColor: 'rgba(246,235,221,0.12)',
     flex: 1, // kaydırmalı sayfalar aynı yükseklikte
     minHeight: 300,
     shadowColor: '#2B1A12',
@@ -670,7 +744,7 @@ const styles = StyleSheet.create({
   group: { backgroundColor: colors.card, borderRadius: 18, overflow: 'hidden' },
   separator: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line, marginLeft: 56 },
   hlRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 14, gap: 12 },
-  hlIcon: { width: 30, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  hlIcon: { width: 30, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
   hlTitle: { ...type.footnote, fontWeight: '600' },
   hlText: { ...type.subhead, color: colors.text, marginTop: 1, lineHeight: 20 },
   ctaCard: { backgroundColor: colors.black },

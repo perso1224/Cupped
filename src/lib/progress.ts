@@ -92,7 +92,18 @@ export function currentStreak(entries: CupEntry[], today: Date = new Date()): nu
   return streak;
 }
 
-export type StripDay = { date: Date; key: string; best: number | null; isToday: boolean; isFuture: boolean };
+/**
+ * Seri kurtarma: dün fincan yoksa ama önceki gün bir seri varsa, bugün bitmeden dünkü fincan eklenerek
+ * seri sürdürülebilir. Kurtarılabilecek serinin (dünden önce biten) gün sayısını döner; yoksa 0.
+ */
+export function rescuableStreak(entries: CupEntry[], today: Date = new Date()): number {
+  const yesterday = addDays(startOfDay(today), -1);
+  if (entries.some((e) => dayKey(new Date(e.createdAt)) === dayKey(yesterday))) return 0;
+  // Dünden önceki gün biten seri (dün boş olduğundan currentStreak'e "dün" gibi o günü veririz)
+  return currentStreak(entries, yesterday);
+}
+
+export type StripDay = { date: Date; key: string; best: number | null; avg: number | null; isToday: boolean; isFuture: boolean };
 
 /** Bu haftanın 7 günü (Pzt-Paz), her gün için en yüksek skor. */
 export function weekStrip(entries: CupEntry[], today: Date = new Date()): StripDay[] {
@@ -106,6 +117,7 @@ export function weekStrip(entries: CupEntry[], today: Date = new Date()): StripD
       date,
       key,
       best: scores.length ? Math.max(...scores) : null,
+      avg: scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : null,
       isToday: key === todayKey,
       isFuture: date.getTime() > startOfDay(today).getTime(),
     };

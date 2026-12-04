@@ -1,18 +1,37 @@
-import { Fraunces_600SemiBold, Fraunces_700Bold, Fraunces_800ExtraBold, useFonts } from '@expo-google-fonts/fraunces';
+// Yalnızca kullanılan 3 ağırlık pakete girsin (ana giriş 18 dosyanın hepsini ekliyor)
+import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
+import { Fraunces_700Bold } from '@expo-google-fonts/fraunces/700Bold';
+import { Fraunces_800ExtraBold } from '@expo-google-fonts/fraunces/800ExtraBold';
+import { useFonts } from '@expo-google-fonts/fraunces/useFonts';
 import { router, usePathname } from 'expo-router';
 import { Stack } from 'expo-router/stack';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as Updates from 'expo-updates';
-import { Alert, Appearance, AppState, Platform, View } from 'react-native';
+import { Alert, Appearance, AppState, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { sidePad } from '../lib/contentWidth';
+import { refreshSubscription } from '../lib/purchases';
+import { loadTrialGuard } from '../lib/trialGuard';
+import { initCrashReport, withCrashReport } from '../lib/crashReport';
+import { unlockTabletOrientation } from '../lib/tabletOrientation';
+import { syncNavigationBar } from '../lib/systemBars';
 import { BrandIntro } from '../components/BrandIntro';
 import { setIntroPlaying, useReducedMotion } from '../components/motion';
 import { refreshReminder, useNotificationNavigation } from '../lib/reminders';
-import { consumeRecoveryNotice, consumeReturnRoute, migratePalateTypes, recordActiveDay } from '../lib/storage';
+import { consumeRecoveryNotice, consumeReturnRoute, migratePalateTypes, recordActiveDay, saveProfile } from '../lib/storage';
 import { tr } from '../i18n/tr';
 import { useProfile } from '../lib/useProfile';
+import { useSession } from '../lib/auth';
+import { startAutoSync, syncNow } from '../lib/sync';
+import { RestoreScreen } from '../components/RestoreScreen';
+import { setSurvey, setTourPending, useSurvey } from '../lib/survey';
 import { colors, isDark, themePref } from '../theme';
+
+// Android tablette yatay ekran açık (telefonlar dikey kalır)
+unlockTabletOrientation();
+// Android alt çubuğu uygulamanın temasına uysun
+syncNavigationBar();
 
 /** Doğrudan bağlantıyla açılan ekranların altında her zaman sekmeler olsun (geri tuşu çıkmaza girmesin). */
 export const unstable_settings = { anchor: '(tabs)' };
@@ -32,7 +51,9 @@ const SAFE_TO_RELOAD = new Set(['/', '/progress', '/passport', '/profile']);
 /** Aynı ekranın hızlı çift dokunuşla iki kez açılmasını engeller. */
 const single = { dangerouslySingular: true } as const;
 
-export default function RootLayout() {
+initCrashReport();
+
+function RootLayout() {
   const profile = useProfile();
   const reduceMotion = useReducedMotion();
   // Başlık yazı tipi. Yüklenemezse (hata) sistem yazı tipiyle devam edilir; uygulama beklemede kalmaz.
@@ -43,9 +64,56 @@ export default function RootLayout() {
     if (Platform.OS === 'web' && typeof document !== 'undefined') document.documentElement.lang = 'tr';
   }, []);
 
+  // Abonelik durumunu oku (RevenueCat; satın alma olmayan derlemelerde hiçbir şey yapmaz)
+  useEffect(() => {
+    void refreshSubscription();
+  }, []);
+
+  // Hesap isteğe bağlı. Girişten sonra telefonda profil yoksa (yeniden kurulum, yeni cihaz) önce hesaptaki
+  // veriler beklenir; hesapta da yoksa anket cevaplarıyla başlanır. Sonra değişiklikler kendiliğinden eşitlenir.
+  const session = useSession();
+  const uid = session?.user.id ?? null;
+  const [restore, setRestore] = useState<{ uid: string; state: 'failed' | 'done' } | null>(null);
+  const restoringUid = useRef<string | null>(null);
+  const runRestore = useCallback((id: string) => {
+    if (restoringUid.current === id) return;
+    restoringUid.current = id;
+    syncNow().then((r) => {
+      restoringUid.current = null;
+      setRestore({ uid: id, state: r === 'error' ? 'failed' : 'done' });
+    });
+  }, []);
+  useEffect(() => {
+    if (uid && profile === null && restore?.uid !== uid) runRestore(uid);
+  }, [uid, profile, restore, runRestore]);
+  useEffect(() => {
+    startAutoSync();
+  }, []);
+  const restored = !!uid && restore?.uid === uid && restore.state === 'done';
+  // İlk açılış: anket → giriş → (hesaptan geri yükleme) → ipuçları. Anket cevapları girişe kadar bekler.
+  const survey = useSurvey();
+  const pendingProfile = survey && 'profile' in survey ? survey.profile : null;
+  useEffect(() => {
+    if (!restored) return;
+    if (profile) {
+      // Hesapta profil vardı (yeniden kurulum / yeni cihaz): anket cevapları gerekmez
+      if (survey) void setSurvey(null);
+      return;
+    }
+    if (pendingProfile) {
+      void (async () => {
+        await setTourPending(true);
+        await saveProfile(pendingProfile);
+        await setSurvey(null);
+      })();
+    }
+  }, [restored, profile, survey, pendingProfile]);
+  const restoring = !!uid && profile === null && !(restored && !pendingProfile);
+
   // H4: uygulamanın açıldığı günleri kaydet; hatırlatmayı güncel tut.
   useEffect(() => {
     const onActive = () => {
+      void loadTrialGuard();
       recordActiveDay().catch(() => {});
       refreshReminder();
     };
@@ -97,7 +165,7 @@ export default function RootLayout() {
     setIntroPlaying(false);
   }, []);
 
-  const ready = profile !== undefined && (fontsLoaded || !!fontError);
+  const ready = profile !== undefined && session !== undefined && survey !== undefined && (fontsLoaded || !!fontError);
   // Bildirime dokununca ilgili ekran (açılış ve profil hazır olunca)
   useNotificationNavigation(ready && !!profile);
   useEffect(() => {
@@ -109,6 +177,7 @@ export default function RootLayout() {
     consumeReturnRoute().then((r) => r && router.push(r));
   }, [ready, profile]);
   const intro = showIntro ? <BrandIntro ready={ready} onDone={endIntro} /> : null;
+  const pad = sidePad(useWindowDimensions().width);
 
   if (!ready)
     return (
@@ -121,6 +190,7 @@ export default function RootLayout() {
     <>
       <StatusBar style="auto" />
       {/* "Hareketi azalt" açıksa (telefon ya da uygulama ayarı) ekran geçişleri kayma yerine solma */}
+      {/* iPad: sayfalar kaydırma alanında kendi yan boşluğunu verir (usePagePad); görsel ekranlar (kart, duvar, özet) aşağıda ortalanır */}
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, ...(reduceMotion ? { animation: 'fade' as const } : {}) }}>
         {/* Profil varsa uygulama, yoksa tanıtım. Profil silinince/oluşunca yığın temizce değişir. */}
         <Stack.Protected guard={!!profile}>
@@ -132,27 +202,42 @@ export default function RootLayout() {
           <Stack.Screen name="collection/places" {...single} />
           <Stack.Screen name="collection/methods" {...single} />
           <Stack.Screen name="settings" {...single} />
+          <Stack.Screen name="account" {...single} options={{ presentation: 'modal', contentStyle: { backgroundColor: colors.bg } }} />
           <Stack.Screen name="privacy" {...single} />
+          <Stack.Screen name="paywall" {...single} options={{ presentation: 'modal', contentStyle: { backgroundColor: colors.bg } }} />
           <Stack.Screen name="stats" {...single} />
           <Stack.Screen name="match" {...single} />
-          {/* Modallar */}
-          <Stack.Screen name="new" {...single} options={{ presentation: 'fullScreenModal' }} />
-          <Stack.Screen name="result/[id]" {...single} options={{ presentation: 'modal', sheetGrabberVisible: true }} />
-          <Stack.Screen name="card" {...single} options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
-          <Stack.Screen name="wall" {...single} options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
-          <Stack.Screen name="evolution" {...single} options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
+          {/* Modallar (fincan sonucu iPad'de zaten dar bir sayfa olarak açılır: yan boşluk yok) */}
+          <Stack.Screen name="new" {...single} options={{ presentation: 'fullScreenModal', contentStyle: { backgroundColor: colors.bg } }} />
+          <Stack.Screen name="result/[id]" {...single} options={{ presentation: 'modal', sheetGrabberVisible: true, contentStyle: { backgroundColor: colors.bg } }} />
+          <Stack.Screen name="card" {...single} options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: colors.bg, paddingHorizontal: pad } }} />
+          <Stack.Screen name="wall" {...single} options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: colors.bg, paddingHorizontal: pad } }} />
+          <Stack.Screen name="evolution" {...single} options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: colors.bg, paddingHorizontal: pad } }} />
           <Stack.Screen
             name="wrapped"
             {...single}
-            options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: '#000' } }}
+            options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: '#000', paddingHorizontal: pad } }}
           />
         </Stack.Protected>
-        <Stack.Protected guard={!profile}>
+        <Stack.Protected guard={!profile && ((!uid && survey === null) || (!!uid && restored && !pendingProfile))}>
           <Stack.Screen name="onboarding" options={{ gestureEnabled: false, animation: 'fade' }} />
         </Stack.Protected>
+        <Stack.Protected guard={(!uid && !profile && !!survey) || restoring}>
+          <Stack.Screen name="login" options={{ gestureEnabled: false, animation: 'fade' }} />
+        </Stack.Protected>
       </Stack>
+      {restoring ? (
+        <View style={StyleSheet.absoluteFill}>
+          <RestoreScreen failed={restore?.uid === uid && restore.state === 'failed'} onRetry={() => {
+            setRestore(null);
+            if (uid) runRestore(uid);
+          }} />
+        </View>
+      ) : null}
       {/* Açılış animasyonu en üstte, uygulamanın üzerinden kaybolur */}
       {intro}
     </>
   );
 }
+
+export default withCrashReport(RootLayout);

@@ -30,7 +30,7 @@ export function WeekStrip({ days }: { days: StripDay[] }) {
                 d.isToday && (done ? styles.todayDone : styles.today),
               ]}
             >
-              <Text maxFontSizeMultiplier={1.2} style={[styles.num, done && { color: colors.onColor }, d.isFuture && { color: colors.muted }]}>{d.date.getDate()}</Text>
+              <Text maxFontSizeMultiplier={1.2} style={[styles.num, done && { color: colors.onEspresso }, d.isFuture && { color: colors.muted }]}>{d.date.getDate()}</Text>
             </View>
           </View>
         );

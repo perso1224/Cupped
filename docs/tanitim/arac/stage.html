@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:F;src:url(Fraunces_700Bold.ttf);font-weight:700}
+@font-face{font-family:F;src:url(Fraunces_800ExtraBold.ttf);font-weight:800}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#2B1A12}
+#bg{position:absolute;inset:0;background:radial-gradient(1200px 900px at 50% 62%,#3E2619 0%,#2B1A12 55%,#1E120C 100%)}
+#head{position:absolute;left:60px;right:60px;top:170px;height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.line{font:800 76px/1.08 F,serif;color:#F6E6D1;letter-spacing:-.5px;position:absolute;left:0;right:0;text-align:center}
+.line em{font-style:normal;color:#E9A75A}
+.sub{font:500 34px/1.3 Inter,sans-serif;color:rgba(246,230,209,.72);margin-top:16px}
+#timer{position:absolute;left:50%;top:432px;transform:translateX(-50%);padding:10px 26px;border-radius:40px;background:#D98B2B;color:#15110E;font:700 40px/1 Inter,sans-serif;font-variant-numeric:tabular-nums;display:none;align-items:center;gap:12px}
+#timer svg{width:34px;height:34px}
+#phoneWrap{position:absolute;left:240px;top:524px;width:600px;height:1299px;transform-origin:50% 50%}
+#phone{position:absolute;inset:-12px;border-radius:66px;background:#0E0806;box-shadow:0 40px 90px rgba(0,0,0,.55),0 0 0 2px rgba(246,230,209,.08)}
+#screen{position:absolute;left:0;top:0;width:600px;height:1299px;border-radius:54px;overflow:hidden;background:#FAF8F5}
+#screen img{width:600px;height:1299px;display:block}
+#end{position:absolute;inset:0;background:#2B1A12;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0}
+#end img{width:250px;height:250px;border-radius:58px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+#end .name{font:800 120px/1 F,serif;color:#F6E6D1;margin-top:54px;letter-spacing:-1px}
+#end .tag{font:700 44px/1.2 F,serif;color:#E9A75A;margin-top:22px}
+#end .soon{margin-top:70px;padding:18px 44px;border:2px solid rgba(246,230,209,.35);border-radius:60px;font:600 38px/1 Inter,sans-serif;color:#F6E6D1;letter-spacing:4px}
+</style></head><body>
+<div id="bg"></div>
+<div id="head"></div>
+<div id="timer"><svg viewBox="0 0 24 24" fill="none" stroke="#15110E" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span id="tt">0,0 sn</span></div>
+<div id="phoneWrap"><div id="phone"></div><div id="screen"><img id="shot"></div></div>
+<div id="end"><img src="icon.png"><div class="name">Cupped</div><div class="tag">Her fincan bir damak kimliği</div><div class="soon">YAKINDA</div></div>
+<script>
+const ease = (k) => k <= 0 ? 0 : k >= 1 ? 1 : 1 - Math.pow(1 - k, 3);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+let C, lineEls = [];
+window.setup = (cfg) => {
+  C = cfg;
+  const head = document.getElementById('head');
+  head.innerHTML = '';
+  lineEls = cfg.heads.map((h) => {
+    const d = document.createElement('div'); d.className = 'line';
+    d.innerHTML = h.html + (h.sub ? `<div class="sub">${h.sub}</div>` : '');
+    head.appendChild(d); return d;
+  });
+};
+// t: saniye. frame: gösterilecek kayıt karesi yolu
+window.draw = async (t, src) => {
+  const img = document.getElementById('shot');
+  if (src && img.getAttribute('src') !== src) { img.src = src; await img.decode(); }
+  // başlıklar: [from, to) aralığı; geçişte 0.25 sn kayarak gir / çık. İlk başlık 0. karede tam görünür (kanca).
+  C.heads.forEach((h, i) => {
+    const el = lineEls[i];
+    const inK = h.from === 0 ? 1 : ease((t - h.from) / 0.3);
+    const outK = h.to == null ? 0 : ease((t - h.to + 0.2) / 0.2);
+    const vis = t >= h.from - 0.001 && (h.to == null || t < h.to);
+    const o = vis ? inK * (1 - outK) : 0;
+    el.style.opacity = o;
+    el.style.transform = `translateY(calc(-50% + ${(1 - inK) * 26 - outK * 18}px))`;
+    el.style.top = '50%';
+  });
+  // sayaç
+  const tm = document.getElementById('timer');
+  if (C.timer && t >= C.timer.show) {
+    tm.style.display = 'flex';
+    const el = clamp(t - C.timer.start, 0, C.timer.stop - C.timer.start);
+    document.getElementById('tt').textContent = el.toFixed(1).replace('.', ',') + ' sn';
+    const done = t >= C.timer.stop;
+    tm.style.background = done ? '#F6E6D1' : '#D98B2B';
+    const pop = done ? 1 + 0.12 * Math.max(0, 1 - (t - C.timer.stop) / 0.35) : 1;
+    tm.style.transform = `translateX(-50%) scale(${pop})`;
+    tm.style.opacity = C.timer.hide && t > C.timer.hide ? Math.max(0, 1 - (t - C.timer.hide) / 0.25) : 1;
+  } else tm.style.display = 'none';
+  // yakınlaştırma: [{at, dur, z, x, y, until}] x,y = ekran üzerindeki odak (0-1)
+  let z = 1, ox = .5, oy = .5;
+  for (const zz of C.zooms || []) {
+    if (t < zz.at) continue;
+    const kin = ease((t - zz.at) / (zz.dur || 0.6));
+    const kout = zz.until != null ? ease((t - zz.until) / 0.5) : 0;
+    const k = kin * (1 - kout);
+    z = 1 + (zz.z - 1) * k; ox = zz.x; oy = zz.y;
+  }
+  const pw = document.getElementById('phoneWrap');
+  pw.style.transformOrigin = `${ox * 100}% ${oy * 100}%`;
+  pw.style.transform = `scale(${z})`;
+  // kapanış kartı
+  const e = document.getElementById('end');
+  const ek = C.endAt != null ? ease((t - C.endAt) / 0.45) : 0;
+  e.style.opacity = ek;
+  const ik = C.endAt != null ? ease((t - C.endAt - 0.15) / 0.6) : 0;
+  e.style.transform = `scale(${1.04 - 0.04 * ik})`;
+};
+</script></body></html>

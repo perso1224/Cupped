@@ -1,4 +1,5 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import { setDraftOpen } from '../lib/reminders';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -20,7 +21,9 @@ import {
   TextInput,
   View,
   type ScrollViewInstance,
+  useWindowDimensions,
 } from 'react-native';
+import { sidePad, usePagePad } from '../lib/contentWidth';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '../components/Icon';
 import { CLOSE_SIZE, CloseButton, FloatingClose, goBack } from '../components/NavButtons';
@@ -32,6 +35,8 @@ import { tr } from '../i18n/tr';
 import { placeNameKey } from '../lib/scoring';
 import { getEntry, knownPlaces, loadEntries, loadProfile, photoUrl, updateMetrics } from '../lib/storage';
 import { brewRatio, dayKey } from '../lib/progress';
+import { canAddCups } from '../lib/access';
+import { useAccess } from '../lib/useAccess';
 import { BACKFILL_DAYS, whenToDate, type When } from '../lib/when';
 import { createCup, editCup, parseNum, saveStage, type Where } from '../lib/cupSave';
 import { checkCoffeePhoto, coffeeCheckAvailable } from '../lib/coffeeCheckRunner';
@@ -46,9 +51,24 @@ const KB_DONE = 'cupped-kb-done';
 
 export default function NewCup() {
   const insets = useSafeAreaInsets();
+  const pagePad = usePagePad(); // tablette içerik ortada, kaydırma her yerden
+  const pad = sidePad(useWindowDimensions().width);
+  // Bu ekran açıkken bildirime dokunmak başka ekrana götürmesin (taslak kaybolmasın)
+  useEffect(() => {
+    setDraftOpen(true);
+    return () => setDraftOpen(false);
+  }, []);
   // ?edit=<id>: var olan fincanı düzenle (fotoğraf adımı atlanır, alanlar dolu gelir)
   // ?again=<id>: aynı fincandan bir tane daha (yöntem, mekan, menşei ve tarif dolu gelir; fotoğraf yeni)
-  const { edit, again } = useLocalSearchParams<{ edit?: string; again?: string }>();
+  // ?when=yesterday: seri kurtarma (ana sayfadaki karttan); tarih "Dün" seçili gelir
+  const { edit, again, when: whenParam } = useLocalSearchParams<{ edit?: string; again?: string; when?: string }>();
+  const startWhen: When = whenParam === 'yesterday' ? 'yesterday' : 'now';
+  // Ücretsiz deneme bittiyse yeni fincan yerine abonelik sayfası (düzenleme serbest)
+  const access = useAccess();
+  const blocked = !edit && !!access && !canAddCups(access);
+  useEffect(() => {
+    if (blocked) router.replace('/paywall');
+  }, [blocked]);
   const editId = typeof edit === 'string' && edit ? edit : null;
   const againId = !editId && typeof again === 'string' && again ? again : null;
   const [original, setOriginal] = useState<CupEntry | null>(null);
@@ -62,7 +82,7 @@ export default function NewCup() {
   const [step, setStep] = useState<'photo' | 'details'>(editId ? 'details' : 'photo');
   const [method, setMethod] = useState<Method | null>(null);
   // Düzenlemede 'keep' = fincanın kendi tarihi (değiştirilmedi)
-  const [when, setWhen] = useState<When | 'keep'>(editId ? 'keep' : 'now');
+  const [when, setWhen] = useState<When | 'keep'>(editId ? 'keep' : startWhen);
   const [where, setWhere] = useState<Where | null>(null);
   const [typed, setTyped] = useState('');
   const [history, setHistory] = useState<CupEntry[]>([]);
@@ -249,7 +269,7 @@ export default function NewCup() {
           (method && method !== prefill.current.method) ||
           (where && JSON.stringify(where) !== prefill.current.where) ||
           (typed.trim() && typed.trim() !== prefill.current.typed) ||
-          notes.length || origin.trim() || dose || water || grind || note.trim() || rating || when !== 'now');
+          notes.length || origin.trim() || dose || water || grind || note.trim() || rating || when !== startWhen);
     if (!dirty) return goBack();
     if (Platform.OS === 'web') {
       if (globalThis.confirm?.(original ? tr.capture.discardEditTitle : tr.capture.discardTitle)) goBack();
@@ -335,11 +355,19 @@ export default function NewCup() {
     savingRef.current = true;
     setSaving(true);
     // Teşhis: kayıt 20 sn'de bitmezse hangi adımda takıldığı gösterilir (ilk gerçek cihaz denemesinde bir kez takıldı)
-    const slow = setTimeout(() => Alert.alert(tr.capture.saveSlow, saveStage.current), 20000);
-    const r = await createCup(form(method, where));
-    clearTimeout(slow);
-    savingRef.current = false;
-    setSaving(false);
+    // Yavaş kayıt uyarısı: iç adım adları kullanıcıya gösterilmez (hata ayıklamada konsola yazılır)
+    const slow = setTimeout(() => {
+      console.warn('save slow at', saveStage.current);
+      Alert.alert(tr.capture.saveSlow);
+    }, 20000);
+    let r: Awaited<ReturnType<typeof createCup>> = { ok: false };
+    try {
+      r = await createCup(form(method, where));
+    } finally {
+      clearTimeout(slow);
+      savingRef.current = false;
+      setSaving(false);
+    }
     if (!r.ok) {
       Alert.alert(tr.capture.saveError);
       return;
@@ -369,6 +397,7 @@ export default function NewCup() {
   }
 
   // --- 1. adım: fotoğraf ---
+  // iPad: kamera tüm ekranı kaplar, düğmeler ve form ortadaki içerik genişliğinde kalır (telefonda 0)
   if (step === 'photo') {
     return (
       <View style={styles.cameraScreen}>
@@ -376,7 +405,7 @@ export default function NewCup() {
         {permission == null ? null : permission.granted ? (
           <CameraView ref={cameraRef} style={StyleSheet.absoluteFill} facing="back" onCameraReady={() => setCameraReady(true)} />
         ) : (
-          <View style={[styles.permission, { paddingTop: insets.top + 60 }]}>
+          <View style={[styles.permission, { paddingTop: insets.top + 60, paddingHorizontal: 28 + pad }]}>
             <Text accessibilityRole="header" style={styles.permTitle}>{tr.capture.permissionTitle}</Text>
             <Text style={styles.permBody}>
               {permission.canAskAgain ? tr.capture.permissionBody : tr.capture.permissionDenied}
@@ -386,6 +415,17 @@ export default function NewCup() {
             ) : (
               <PillButton label={tr.capture.openSettings} onPress={() => Linking.openSettings()} style={{ marginTop: 24, alignSelf: 'stretch' }} variant="onDark" />
             )}
+            <PressScale
+              onPress={() => {
+                haptic.select();
+                setStep('details');
+              }}
+              scaleTo={0.96}
+              accessibilityRole="button"
+              style={styles.permSkip}
+            >
+              <Text style={styles.permSkipText}>{tr.capture.skipPhoto}</Text>
+            </PressScale>
           </View>
         )}
         <Animated.View pointerEvents="none" style={[styles.flash, { opacity: flash }]} />
@@ -395,11 +435,11 @@ export default function NewCup() {
           </View>
         ) : null}
 
-        <View style={[styles.close, { top: insets.top + 8 }]}>
+        <View style={[styles.close, { top: insets.top + 8, left: 20 + pad }]}>
           <CloseButton dark onPress={closeNew} />
         </View>
 
-        <View style={[styles.cameraBar, { paddingBottom: insets.bottom + 20 }]}>
+        <View style={[styles.cameraBar, { paddingBottom: insets.bottom + 20, paddingHorizontal: 20 + pad }]}>
           <PressScale onPress={pickFromGallery} scaleTo={0.93} style={styles.sideBtn}>
             <Icon name="images-outline" size={24} color={colors.onColor} />
             <Text style={styles.sideText}>{tr.capture.fromGallery}</Text>
@@ -445,10 +485,10 @@ export default function NewCup() {
     <KeyboardAvoidingView behavior={Platform.OS === 'android' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.bg }}>
       {/* Fotoğraftan forma geçişte form yumuşakça belirir */}
       <FadeIn style={{ flex: 1 }}>
-      <ScrollView
+      <ScrollView showsVerticalScrollIndicator={false}
         ref={formScroll}
         style={{ flex: 1 }}
-        contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: 24 }}
+        contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 20 + pagePad, paddingBottom: 24 }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         automaticallyAdjustKeyboardInsets
@@ -687,11 +727,11 @@ export default function NewCup() {
           </FadeIn>
         ) : null}
       </ScrollView>
-      <FloatingClose onPress={closeNew} top={insets.top + 12} left={20} />
+      <FloatingClose onPress={closeNew} top={insets.top + 12} left={20 + pagePad} />
       </FadeIn>
 
       {kbOpen ? null : (
-        <View style={[styles.saveBar, { paddingBottom: insets.bottom + 12 }]}>
+        <View style={[styles.saveBar, { paddingBottom: insets.bottom + 12, paddingHorizontal: 20 + pagePad }]}>
           {/* Yöntem ve yer seçilip düğme hazır olunca hafifçe zıplar */}
           <Pop trigger={!!method && !!where} skipInitial>
             <PillButton
@@ -737,6 +777,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.35)',
   },
   sideBtn: { width: 96, alignItems: 'center' },
+  permSkip: { marginTop: 14, alignSelf: 'stretch', paddingVertical: 14, alignItems: 'center' },
+  permSkipText: { color: colors.onColor, fontSize: 16, fontWeight: '600', textDecorationLine: 'underline' },
   sideText: { color: colors.onColor, fontSize: 12, fontWeight: '600', textAlign: 'center', marginTop: 4 },
   shutter: { width: 78, height: 78, borderRadius: 39, borderWidth: 4, borderColor: colors.onColor, alignItems: 'center', justifyContent: 'center' },
   shutterInner: { width: 62, height: 62, borderRadius: 31, backgroundColor: colors.onColor },

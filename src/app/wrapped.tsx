@@ -1,4 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { descPad } from '../lib/descPad';
+import { useContentSize } from '../lib/contentWidth';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -11,7 +13,6 @@ import {
   Pressable,
   StyleSheet,
   Text,
-  useWindowDimensions,
   View,
   type GestureResponderEvent,
 } from 'react-native';
@@ -71,7 +72,7 @@ export default function Wrapped() {
   const offset = offsetParam === '-1' ? -1 : 0;
   const pw = periodWord(kind, offset);
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useContentSize();
   const entries = useEntries();
 
   const now = new Date();
@@ -113,8 +114,8 @@ export default function Wrapped() {
     }),
   );
 
-  // Slayt alanı: tam 9:16, ekrana sığan en büyük boyut.
-  const availH = height - insets.top - insets.bottom - 96;
+  // Slayt ekranın altına kadar uzanır; paylaşılan görsel (slideRef) yine tam 9:16.
+  const availH = height - insets.top - 8;
   const W = Math.min(width, (availH * 9) / 16);
   const H = (W * 16) / 9;
 
@@ -179,6 +180,7 @@ export default function Wrapped() {
   async function share() {
     if (sharingRef.current) return;
     sharingRef.current = true;
+    const wasPaused = paused;
     setPaused(true);
     // Giriş animasyonu yarıdaysa bitir; bir kare bekle ki görsel tam yakalansın.
     enter.stopAnimation();
@@ -186,7 +188,8 @@ export default function Wrapped() {
     await new Promise((r) => requestAnimationFrame(() => r(null)));
     if ((await shareViewSafely(slideRef, 'wrapped')) === 'error') Alert.alert(tr.result.shareError);
     sharingRef.current = false;
-    setPaused(false);
+    // Kullanıcı durdurmuştu: paylaşımdan dönünce de durmuş kalsın
+    setPaused(wasPaused);
   }
 
   if (entries && slides.length === 0) {
@@ -204,16 +207,19 @@ export default function Wrapped() {
   const slide = slides[index];
   const theme = THEME_BY_KIND[slide.kind];
   const isLast = index === slides.length - 1;
+  const lightSlide = theme.bg === '#F1E3CF'; // açık zeminde düğme koyu olur
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 8 }]} {...pan.panHandlers}>
+    <View style={[styles.screen, { paddingTop: insets.top + 8 }]} {...pan.panHandlers}>
       <StatusBar style="light" />
       <Animated.View
         style={{
-          width: W,
-          height: H,
-          alignSelf: 'center',
-          borderRadius: 18,
+          flex: 1,
+          alignSelf: 'stretch',
+          alignItems: 'center',
+          backgroundColor: theme.bg,
+          borderTopLeftRadius: 18,
+          borderTopRightRadius: 18,
           overflow: 'hidden',
           transform: [{ translateY: dragY }, { scale: dragY.interpolate({ inputRange: [0, 400], outputRange: [1, 0.85], extrapolate: 'clamp' }) }],
         }}
@@ -288,20 +294,22 @@ export default function Wrapped() {
         </View>
       </Animated.View>
 
+      {/* Alt kontroller slaytın üstünde havada durur */}
+      <View style={[styles.floating, { bottom: insets.bottom + 16 }]} pointerEvents="box-none">
       {index === 0 && !sr ? (
-        <Text style={styles.hint} pointerEvents="none">
+        <Text style={[styles.hint, { color: hexA(theme.fg, 0.7) }]} pointerEvents="none">
           {tr.wrapped.tapHint}
         </Text>
       ) : null}
       {/* Ekran okuyucu: önceki/sonraki kendi satırında (küçük ekranda paylaş düğmesiyle yan yana sığmıyordu) */}
       {sr ? (
         <View style={styles.navRow}>
-          <PressScale onPress={() => go(index - 1)} scaleTo={0.95} style={styles.navBtn} accessibilityRole="button" accessibilityLabel={tr.wrapped.prev} disabled={index === 0}>
-            <Icon name="chevron-back" size={22} color="#FAF8F5" />
+          <PressScale onPress={() => go(index - 1)} scaleTo={0.95} style={[styles.navBtn, { borderColor: hexA(theme.fg, 0.5) }]} accessibilityRole="button" accessibilityLabel={tr.wrapped.prev} disabled={index === 0}>
+            <Icon name="chevron-back" size={22} color={theme.fg} />
           </PressScale>
-          <Text style={styles.navText}>{tr.wrapped.slideOf(index + 1, slides.length)}</Text>
-          <PressScale onPress={() => go(index + 1)} scaleTo={0.95} style={styles.navBtn} accessibilityRole="button" accessibilityLabel={tr.wrapped.next} disabled={isLast}>
-            <Icon name="chevron-forward" size={22} color="#FAF8F5" />
+          <Text style={[styles.navText, { color: theme.fg }]}>{tr.wrapped.slideOf(index + 1, slides.length)}</Text>
+          <PressScale onPress={() => go(index + 1)} scaleTo={0.95} style={[styles.navBtn, { borderColor: hexA(theme.fg, 0.5) }]} accessibilityRole="button" accessibilityLabel={tr.wrapped.next} disabled={isLast}>
+            <Icon name="chevron-forward" size={22} color={theme.fg} />
           </PressScale>
         </View>
       ) : null}
@@ -313,12 +321,13 @@ export default function Wrapped() {
           </PressScale>
         ) : null}
         {/* iPhone iOS 26+: Liquid Glass kapsül (yazı slayt renginde); diğerlerinde açık renk kapsül */}
-        <PressScale onPress={share} scaleTo={0.95} style={[styles.shareBtn, { flexShrink: 1 }, GLASS && styles.shareClear]}>
+        <PressScale onPress={share} scaleTo={0.95} style={[styles.shareBtn, { flexShrink: 1 }, !GLASS && lightSlide && styles.shareDark, GLASS && styles.shareClear]}>
           {GLASS ? <GlassSurface style={styles.glassFill} interactive /> : null}
-          <Text style={[styles.shareText, GLASS && { color: theme.fg }]} numberOfLines={1}>
+          <Text style={[styles.shareText, !GLASS && lightSlide && { color: '#FAF8F5' }, GLASS && { color: theme.fg }]} numberOfLines={1}>
             {tr.wrapped.share}
           </Text>
         </PressScale>
+      </View>
       </View>
     </View>
   );
@@ -395,10 +404,6 @@ function SlideView({
   const footer = (
     <View style={[styles.footer, { paddingHorizontal: u * 7, paddingBottom: H * 0.16 }]}>
       <Text allowFontScaling={false} style={[styles.footerBrand, t, { fontSize: u * 5.5 }]}>{BRAND.name}</Text>
-      <Text allowFontScaling={false} style={[styles.footerQ, { color: hexA(theme.fg, 0.7), fontSize: u * 3.4, textAlign: 'right' }]}>
-        {tr.card.question}
-        {code ? `\n${tr.match.cardCode(code)}` : ''}
-      </Text>
     </View>
   );
 
@@ -412,7 +417,7 @@ function SlideView({
           <Kicker style={[styles.kicker, a, { fontSize: u * 4 }, rise(0)]}>
             {kind === 'week' ? tr.wrapped.weekTitle : kind === 'year' ? tr.wrapped.yearTitle : tr.wrapped.monthTitle}
           </Kicker>
-          <Animated.Text allowFontScaling={false} style={[styles.huge, t, { fontSize: u * 15, lineHeight: u * 16 }, rise(0.15)]}>{periodLabel}</Animated.Text>
+          <Animated.Text allowFontScaling={false} style={[styles.huge, t, { fontSize: u * 15, lineHeight: u * 16, ...descPad(u * 15) }, rise(0.15)]}>{periodLabel}</Animated.Text>
           <Animated.Text allowFontScaling={false} style={[styles.sub, t, { fontSize: u * 5, marginTop: u * 4 }, rise(0.35)]}>{tr.wrapped.introSub}</Animated.Text>
         </View>
       );
@@ -431,7 +436,7 @@ function SlideView({
       body = (
         <View style={[pad, { flex: 1, justifyContent: 'center' }]}>
           <Kicker style={[styles.kicker, a, { fontSize: u * 4 }, rise(0)]}>{tr.wrapped.methodTitle}</Kicker>
-          <Animated.Text allowFontScaling={false} style={[styles.huge, t, { fontSize: u * 17, lineHeight: u * 18 }, pop]} adjustsFontSizeToFit numberOfLines={2}>
+          <Animated.Text allowFontScaling={false} style={[styles.huge, t, { fontSize: u * 17, lineHeight: u * 18, ...descPad(u * 17) }, pop]} adjustsFontSizeToFit numberOfLines={2}>
             {tr.methods[slide.method]}
           </Animated.Text>
           <Animated.Text allowFontScaling={false} style={[styles.sub, t, { fontSize: u * 5.5, marginTop: u * 4 }, rise(0.35)]}>
@@ -447,7 +452,7 @@ function SlideView({
           <Kicker style={[styles.kicker, a, { fontSize: u * 4 }, rise(0)]}>
             {slide.kind === 'place' ? tr.wrapped.placeTitle : tr.wrapped.homeTitle}
           </Kicker>
-          <Animated.Text allowFontScaling={false} style={[styles.huge, t, { fontSize: u * 15, lineHeight: u * 16 }, pop]} adjustsFontSizeToFit numberOfLines={3}>
+          <Animated.Text allowFontScaling={false} style={[styles.huge, t, { fontSize: u * 15, lineHeight: u * 16, ...descPad(u * 15) }, pop]} adjustsFontSizeToFit numberOfLines={3}>
             {slide.kind === 'place' ? slide.name : tr.card.homeBrew}
           </Animated.Text>
           <Animated.Text allowFontScaling={false} style={[styles.sub, t, { fontSize: u * 5.5, marginTop: u * 4 }, rise(0.35)]}>
@@ -461,7 +466,7 @@ function SlideView({
         <View style={[pad, { flex: 1, justifyContent: 'center' }]}>
           <Kicker style={[styles.kicker, a, { fontSize: u * 4 }, rise(0)]}>{tr.wrapped.discoverTitle}</Kicker>
           {slide.places + slide.methods === 0 ? (
-            <Animated.Text allowFontScaling={false} style={[styles.huge, t, { fontSize: u * 9, lineHeight: u * 11 }, rise(0.15)]}>{tr.wrapped.discoverNone}</Animated.Text>
+            <Animated.Text allowFontScaling={false} style={[styles.huge, t, { fontSize: u * 9, lineHeight: u * 11, ...descPad(u * 9) }, rise(0.15)]}>{tr.wrapped.discoverNone}</Animated.Text>
           ) : (
             <>
               {slide.places > 0 ? (
@@ -515,7 +520,7 @@ function SlideView({
       body = (
         <View style={[pad, { flex: 1, justifyContent: 'center' }]}>
           <Animated.Text allowFontScaling={false} style={[styles.sub, t, { fontSize: u * 6 }, rise(0)]}>{tr.wrapped.typeTitle(pw)}</Animated.Text>
-          <Animated.Text allowFontScaling={false} style={[styles.huge, t, { fontSize: u * 17, lineHeight: u * 18, marginTop: u * 3 }, pop]} adjustsFontSizeToFit numberOfLines={3}>
+          <Animated.Text allowFontScaling={false} style={[styles.huge, t, { fontSize: u * 17, lineHeight: u * 18, ...descPad(u * 17), marginTop: u * 3 }, pop]} adjustsFontSizeToFit numberOfLines={3}>
             {type.name}
           </Animated.Text>
           <Animated.Text allowFontScaling={false} style={[styles.sub, t, { fontSize: u * 5.5, marginTop: u * 4 }, rise(0.45)]}>{type.tagline}</Animated.Text>
@@ -534,7 +539,7 @@ function SlideView({
           <Kicker style={[styles.kicker, a, { fontSize: u * 4 }, rise(0)]}>
             {tr.wrapped.summaryTitle} · {periodLabel}
           </Kicker>
-          <Animated.Text allowFontScaling={false} style={[styles.huge, t, { fontSize: u * 12, lineHeight: u * 13, marginTop: u * 3 }, rise(0.1)]} adjustsFontSizeToFit numberOfLines={2}>
+          <Animated.Text allowFontScaling={false} style={[styles.huge, t, { fontSize: u * 12, lineHeight: u * 13, ...descPad(u * 12), marginTop: u * 3 }, rise(0.1)]} adjustsFontSizeToFit numberOfLines={2}>
             {type.name}
           </Animated.Text>
           <Animated.View style={[styles.statRow, { marginTop: u * 7 }, rise(0.25)]}>
@@ -579,8 +584,9 @@ const styles = StyleSheet.create({
   bars: { position: 'absolute', top: 12, left: 12, right: 12, flexDirection: 'row', gap: 4 },
   bar: { flex: 1, height: 3, borderRadius: 2, overflow: 'hidden' },
   close: { position: 'absolute', top: 22, right: 12 },
-  hint: { color: '#CFC8BE', fontSize: 12, textAlign: 'center', marginTop: 6 },
-  bottomRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 12, marginTop: 12, paddingHorizontal: 24 },
+  hint: { color: '#CFC8BE', fontSize: 12, textAlign: 'center', marginBottom: 10 },
+  floating: { position: 'absolute', left: 0, right: 0 },
+  bottomRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 12, paddingHorizontal: 24 },
   closeBtn: {
     borderRadius: 999,
     paddingHorizontal: 24,
@@ -610,8 +616,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 28,
     height: 48,
     justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6,
   },
-  navRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16, marginTop: 10 },
+  shareDark: { backgroundColor: '#1E1410' },
+  navRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16, marginBottom: 10 },
   navText: { color: '#FAF8F5', fontSize: 14, fontWeight: '600' },
   pauseBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   navBtn: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, borderColor: 'rgba(250,248,245,0.5)', alignItems: 'center', justifyContent: 'center' },

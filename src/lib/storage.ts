@@ -12,8 +12,9 @@ import { placeNameKey } from './scoring';
 import { normalizeProfile, type Profile } from './onboarding';
 import type { CupEntry } from './types';
 import { clearThemePref } from '../theme';
+import { resetSurveyCache } from './survey';
 
-// Tüm veriler sadece telefonda tutulur (sunucu yok).
+// Veriler önce telefonda tutulur; giriş yapılmışsa hesapla eşitlenir (sync.ts).
 const COUNTERS_KEY = 'cupped.counters.v1';
 const PROFILE_KEY = 'cupped.profile.v1';
 const METRICS_KEY = 'cupped.metrics.v1';
@@ -37,10 +38,17 @@ function enqueue<T>(fn: () => Promise<T>): Promise<T> {
  * Yazmadan önce okuma: hata olursa FIRLATIR, böylece bozuk/okunamayan verinin üzerine yazılmaz.
  * Sadece yazma kuyruğunun (enqueue) içinden çağrılır; onarım da burada yapılır.
  */
+/**
+ * Bu sürümün okuyamadığı kayıtlar (eski bir sürüm, yeni sürümün kaydını görürse): ekranda gösterilmez ama
+ * her yazmada listeye geri eklenir, böylece güncelleme geri alınsa da veri silinmez.
+ */
+let carried: unknown[] = [];
+
 async function readEntriesStrict(): Promise<CupEntry[]> {
   const raw = await readRaw('main');
   try {
-    const { entries, dropped } = parseEntriesDetailed(raw);
+    const { entries, dropped, unreadable } = parseEntriesDetailed(raw);
+    carried = unreadable;
     // Bazı kayıtlar okunamadıysa (ör. gelecekteki bir sürümün yeni alanı), üzerine yazmadan önce ham hali sakla.
     if (dropped > 0 && raw) await keepCorrupt(raw);
     return entries;
@@ -99,7 +107,9 @@ export async function consumeRecoveryNotice(): Promise<boolean> {
 async function writeEntries(list: CupEntry[]): Promise<void> {
   const current = await readRaw('main');
   if (current) await writeRaw('backup', current); // son sağlam hali yedekle
-  await writeRaw('main', JSON.stringify(list));
+  const ids = new Set(list.map((e) => e.id));
+  const keep = carried.filter((x) => !ids.has((x as { id: string }).id));
+  await writeRaw('main', JSON.stringify(keep.length ? [...list, ...keep] : list));
   // Bellekteki liste de güncellenir (en yeni önce), ekranlar haberdar edilir
   setEntriesCache([...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
 }
@@ -185,6 +195,46 @@ export function deleteEntry(id: string): Promise<void> {
     await writeEntries(target ? rescoreAfter(rest, target.createdAt) : rest);
     if (target?.photoUri) deletePhoto(target.photoUri);
   });
+}
+
+/**
+ * Hesaptan gelen değişiklikleri uygular (eşitleme): indirilen fincanlar eklenir/güncellenir, silinenler kaldırılır.
+ * Skorlar kaynağında hesaplandığı için yeniden puanlanmaz.
+ */
+export function applyRemoteEntries(download: CupEntry[], deleteIds: string[]): Promise<void> {
+  if (!download.length && !deleteIds.length) return Promise.resolve();
+  return enqueue(async () => {
+    const list = await readEntriesStrict();
+    const drop = new Set([...deleteIds, ...download.map((e) => e.id)]);
+    const removed = list.filter((e) => deleteIds.includes(e.id));
+    const byId = new Map(list.map((e) => [e.id, e]));
+    await writeEntries([...download, ...list.filter((e) => !drop.has(e.id))]);
+    for (const e of removed) if (e.photoUri) deletePhoto(e.photoUri);
+    // Değişen fotoğrafın eskisi silinir
+    for (const e of download) {
+      const old = byId.get(e.id);
+      if (old?.photoUri && old.photoUri !== e.photoUri) deletePhoto(old.photoUri);
+    }
+  });
+}
+
+/** Telefondaki fotoğraf dosyası (göreli yoldan). */
+export function photoFile(stored: string): File {
+  return new File(Paths.document, stored);
+}
+
+/** İndirilen fotoğraf için klasörü hazırlar ve küçük kopyasını üretir. */
+export function photoTarget(stored: string): File {
+  const dir = new Directory(Paths.document, 'cups');
+  if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
+  return new File(Paths.document, stored);
+}
+export function preparePhotoThumb(stored: string): Promise<void> {
+  return makeThumb(stored).catch(() => {});
+}
+
+export async function setCounters(c: Counters): Promise<void> {
+  await AsyncStorage.setItem(COUNTERS_KEY, JSON.stringify({ cardsGenerated: Number(c.cardsGenerated) || 0, shares: Number(c.shares) || 0 }));
 }
 
 const PALATE_MIGRATION_KEY = 'cupped.migrated.palateStable';
@@ -424,6 +474,15 @@ export async function loadMetrics(): Promise<Metrics> {
   }
 }
 
+/** Ölçümlerin tamamını değiştirir (hesaptan geri yüklemede). */
+export function replaceMetrics(m: unknown): Promise<Metrics> {
+  return enqueue(async () => {
+    const next = normalizeMetrics(m);
+    await AsyncStorage.setItem(METRICS_KEY, JSON.stringify(next));
+    return next;
+  });
+}
+
 export function updateMetrics(fn: (m: Metrics) => void): Promise<Metrics> {
   return enqueue(async () => {
     const m = await loadMetrics();
@@ -585,6 +644,7 @@ export function importBackup(json: string): Promise<number> {
 /** Tüm verileri siler (fincanlar, fotoğraflar, profil, ölçümler, ayarlar). Geri alınamaz. */
 export function deleteAllData(): Promise<void> {
   return enqueue(async () => {
+    carried = [];
     // Tüm Cupped anahtarları (yedek ve bozuk-kopya anahtarları dahil)
     const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith('cupped.'));
     await AsyncStorage.multiRemove(keys);
@@ -595,10 +655,12 @@ export function deleteAllData(): Promise<void> {
     } catch {
       // fotoğraf klasörü silinemese de veriler silinmiş olur
     }
-    // Önbellekteki dışa aktarma dosyaları ve geçici fotoğraflar
+    // Önbellekteki dışa aktarma dosyaları ve geçici fotoğraflar; kamera, galeri ve kahve kontrolünün
+    // önbellek klasörlerindeki kopyalar da (Camera, ImagePicker, ImageManipulator)
     try {
       for (const item of Paths.cache.list()) {
-        if (item instanceof File && (item.name.startsWith('cupped-yedek-') || /\.(jpe?g|png)$/i.test(item.name))) item.delete();
+        if (item instanceof File && (item.name.startsWith('cupped-yedek-') || /\.(jpe?g|png|heic)$/i.test(item.name))) item.delete();
+        else if (item instanceof Directory && /^(Camera|ImagePicker|ImageManipulator)$/.test(item.name)) item.delete();
       }
     } catch {
       // önbellek temizlenemese de veriler silinmiş olur
@@ -607,6 +669,7 @@ export function deleteAllData(): Promise<void> {
     setEntriesCache([]);
     settingsCache = normalizeSettings(null);
     settingsListeners.forEach((fn) => fn(settingsCache));
+    resetSurveyCache();
     setProfileCache(null);
   });
 }

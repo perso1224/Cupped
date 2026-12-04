@@ -1,7 +1,9 @@
 import * as Brightness from 'expo-brightness';
+import { descPad } from '../lib/descPad';
+import { useContentSize } from '../lib/contentWidth';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, AppState, Platform, StyleSheet, Text, useWindowDimensions, View, type TextProps } from 'react-native';
+import { Alert, AppState, Platform, StyleSheet, Text, View, type TextProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { CardHandle } from '../components/ShareCard';
 import { BRAND } from '../config/brand';
@@ -24,7 +26,7 @@ import { colors, fonts, type } from '../theme';
 export default function PalateCard() {
   useKeepAwake();
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useContentSize();
   const entries = useEntries();
   const cardRef = useRef<CardHandle>(null);
   const [sharing, setSharing] = useState(false);
@@ -116,7 +118,7 @@ export default function PalateCard() {
             <View>
               {type ? (
                 <>
-                  <T style={[styles.typeName, { fontSize: u * 10.5, lineHeight: u * 11.5, color: th.fg }]} adjustsFontSizeToFit numberOfLines={2}>
+                  <T style={[styles.typeName, { fontSize: u * 10.5, lineHeight: u * 11.5, ...descPad(u * 10.5), color: th.fg }]} adjustsFontSizeToFit numberOfLines={2}>
                     {type.name}
                   </T>
                   <T style={[styles.tagline, { fontSize: u * 3.9, lineHeight: u * 5.4, marginTop: u * 2, color: th.muted }]} numberOfLines={3}>

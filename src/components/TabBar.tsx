@@ -1,4 +1,5 @@
 import { router, useScrollToTop } from 'expo-router';
+import { isWide, useContentSize } from '../lib/contentWidth';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, StyleSheet, Text, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
@@ -17,6 +18,9 @@ const ROW_PAD = 6;
 /** Sekme ekranlarının içeriği yüzen menünün altında kalmasın diye en alta bırakılacak boşluk. */
 export function useTabBarSpace() {
   const insets = useSafeAreaInsets();
+  const wide = isWide(useWindowDimensions().width);
+  // Tablette menü solda (kenar çubuğu): altta yalnızca biraz boşluk
+  if (wide) return insets.bottom + 32;
   if (Platform.OS === 'ios') {
     // iPhone'da Apple'ın kendi menüsü var. Alt güvenli alan menüyü zaten içeriyorsa (≥ 49) üstüne biraz boşluk;
     // içermiyorsa menünün yüksekliğini de ekle. İçerik camın arkasından akar, son satır menünün üstünde biter.
@@ -34,7 +38,9 @@ export function useTabScrollRef() {
   return ref;
 }
 
-const barBottom = (safeBottom: number) => Math.max(safeBottom - 10, GAP_BELOW + 4);
+// iPhone: ev çubuğunun bölgesine biraz girer. Android'de 3 düğmeli gezinme çubuğu (≥ 40dp) dokunmayı alır: üstünde dur.
+const barBottom = (safeBottom: number) =>
+  Platform.OS === 'android' && safeBottom >= 40 ? safeBottom + 8 : Math.max(safeBottom - 10, GAP_BELOW + 4);
 
 const TABS: Record<string, { icon: string; label: string }> = {
   index: { icon: 'home', label: tr.tabs.home },
@@ -108,7 +114,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
         style={styles.plusWrap}
       >
         <GlassSurface style={styles.plus} fallback={styles.plusSolid} tint={tint.espresso} interactive>
-          <Icon name="add" size={32} color={colors.onColor} />
+          <Icon name="add" size={32} color={colors.onEspresso} />
         </GlassSurface>
       </PressScale>
     </View>
@@ -117,7 +123,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
 
 function TabItem({ name, icon, label, focused, onPress }: { name: string; icon: string; label: string; focused: boolean; onPress: () => void }) {
   // Dar ekranda (ör. iPhone SE, küçük Android) etiketler birbirine değmesin
-  const compact = useWindowDimensions().width < 360;
+  const compact = useContentSize().width < 360;
   // Seçilince simge hafifçe zıplar (ilk açılışta değil, yalnızca sekme değişince)
   const [bump] = useState(() => new Animated.Value(1));
   const first = useRef(true);
@@ -158,7 +164,7 @@ function Avatar({ focused }: { focused: boolean }) {
   const initial = (profile?.nickname?.trim()?.[0] ?? 'C').toLocaleUpperCase('tr-TR');
   return (
     <View style={[styles.avatar, focused ? styles.avatarOn : null]}>
-      <Text style={[styles.avatarText, focused && { color: colors.onColor }]}>{initial}</Text>
+      <Text style={[styles.avatarText, focused && { color: colors.onEspresso }]}>{initial}</Text>
     </View>
   );
 }
@@ -187,3 +193,18 @@ const styles = StyleSheet.create({
   avatarOn: { backgroundColor: tint.espresso },
   avatarText: { fontSize: 11, fontWeight: '800', color: colors.text },
 });
+
+/**
+ * Menünün ekrandaki yaklaşık yeri (ipuçları için): Android telefonda bu dosyadaki yüzen menü, Android tablette
+ * soldaki kenar çubuğu, iPhone/iPad'de Apple'ın alt menüsü (ölçülemez; bilinen ölçülerle).
+ */
+export function menuRect(width: number, height: number, safeBottom: number): { x: number; y: number; w: number; h: number } {
+  if (isWide(width)) return { x: 16, y: height / 2 - 180, w: 78, h: 360 };
+  if (Platform.OS === 'ios') {
+    const modern = Number.parseFloat(String(Platform.Version)) >= 26;
+    const w = width >= 700 ? Math.min(width - 24, 520) : width - (modern ? 24 : 0);
+    const h = modern ? 62 : IOS_TAB_BAR;
+    return { x: (width - w) / 2, y: height - safeBottom - h - (modern ? 0 : 0), w, h: modern ? h : h + safeBottom };
+  }
+  return { x: 16, y: height - barBottom(safeBottom) - BAR_HEIGHT, w: width - 32, h: BAR_HEIGHT };
+}

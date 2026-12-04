@@ -1,7 +1,9 @@
 import { router } from 'expo-router';
 import { NativeTabs } from 'expo-router/native-tabs';
 import { Tabs } from 'expo-router/tabs';
-import { Platform } from 'react-native';
+import { Platform, useWindowDimensions } from 'react-native';
+import { SideBar } from '../../components/SideBar';
+import { InTabsContext, isWide } from '../../lib/contentWidth';
 import { TabBar } from '../../components/TabBar';
 import { haptic, useReducedMotion } from '../../components/motion';
 import { tr } from '../../i18n/tr';
@@ -11,6 +13,9 @@ import { colors } from '../../theme';
 const SEPARATE_PLUS = Platform.OS === 'ios' && Number.parseFloat(String(Platform.Version)) >= 26.1;
 
 export default function TabsLayout() {
+  // Android tablet: solda yüzen dikey menü; iPhone ve iPad: Apple'ın alt menüsü; Android telefon: kendi alt menümüz
+  const { width } = useWindowDimensions();
+  if (isWide(width)) return <CustomTabs sidebar />;
   return Platform.OS === 'ios' ? <IosTabs /> : <CustomTabs />;
 }
 
@@ -62,13 +67,19 @@ function IosTabs() {
 }
 
 /** Android (ve web): kendi çizdiğimiz yüzen menü (components/TabBar.tsx), ayrı "+" düğmesiyle. */
-function CustomTabs() {
+function CustomTabs({ sidebar = false }: { sidebar?: boolean }) {
   // Sekme değişince ekran yana hafifçe kayarak gelir; "hareketi azalt" açıksa anında değişir.
   const reduce = useReducedMotion();
   return (
+    // Sayfalar bu bağlamla tablette içeriği soldaki menünün altında bırakmaz (usePagePad)
+    <InTabsContext.Provider value>
     <Tabs
-      tabBar={(props) => <TabBar {...props} />}
-      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.bg }, animation: reduce ? 'none' : 'shift' }}
+      tabBar={(props) => (sidebar ? <SideBar {...props} /> : <TabBar {...props} />)}
+      screenOptions={{
+        headerShown: false,
+        sceneStyle: { backgroundColor: colors.bg },
+        animation: reduce ? 'none' : 'shift',
+      }}
       screenListeners={{ tabPress: () => haptic.select() }}
     >
       <Tabs.Screen name="index" options={{ title: tr.tabs.home }} />
@@ -78,5 +89,6 @@ function CustomTabs() {
       <Tabs.Screen name="passport" options={{ title: tr.tabs.passport }} />
       <Tabs.Screen name="profile" options={{ title: tr.tabs.profile }} />
     </Tabs>
+    </InTabsContext.Provider>
   );
 }

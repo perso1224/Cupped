@@ -1,9 +1,10 @@
-import { router } from 'expo-router';
 import { Icon } from '../components/Icon';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Animated, Easing, Image, KeyboardAvoidingView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Animated, BackHandler, Easing, KeyboardAvoidingView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PressScale, haptic, reduceMotionNow, screenReaderNow } from '../components/motion';
+import { LogoMark } from '../components/LogoMark';
+import { usePagePad } from '../lib/contentWidth';
 import { Chip, PillButton } from '../components/ui';
 import { BRAND } from '../config/brand';
 import { tr, upper } from '../i18n/tr';
@@ -16,13 +17,13 @@ import {
 } from '../lib/onboarding';
 import { getPalateType } from '../lib/palate';
 import { saveProfile } from '../lib/storage';
+import { currentSession } from '../lib/auth';
+import { setSurvey, setTourPending } from '../lib/survey';
 import { METHODS, NOTES, type TasteNote } from '../lib/types';
 import { colors, fonts } from '../theme';
 import { Emblem, monogram } from '../components/Emblem';
 import { cardTheme } from '../config/palateThemes';
 
-// Açılış logosundaki halkalar (şeffaf görsel)
-const RINGS = require('../../assets/intro-rings.png');
 
 const CUPS: CupsPerDay[] = ['one', 'few', 'many'];
 const PLACES: UsualPlace[] = ['home', 'cafe', 'office', 'mixed'];
@@ -36,6 +37,7 @@ const QUESTIONS = FLOW.length - 2;
 
 export default function Onboarding() {
   const insets = useSafeAreaInsets();
+  const pagePad = usePagePad();
   const [pos, setPos] = useState(0);
   const step = FLOW[pos];
   const next = () => setPos((p) => Math.min(FLOW.length - 1, p + 1));
@@ -50,6 +52,15 @@ export default function Onboarding() {
     clearAuto();
     setPos((p) => Math.max(0, p - 1));
   };
+  // Android geri tuşu: önceki soruya döner (ilk sayfada uygulamadan çıkış sistemin işi)
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (pos === 0) return false;
+      back();
+      return true;
+    });
+    return () => sub.remove();
+  });
   const [a, setA] = useState<Partial<OnboardingAnswers>>({ notes: [], nickname: '' });
   const [fade] = useState(() => new Animated.Value(1));
 
@@ -103,17 +114,21 @@ export default function Onboarding() {
   async function finish() {
     if (finishing.current) return; // çift dokunuş
     finishing.current = true;
-    // Profil kaydedilince gezinme kendiliğinden ana sayfaya geçer (_layout: Stack.Protected).
+    // Giriş yapılmadıysa cevaplar girişe kadar bekler (gezinme kendiliğinden giriş ekranına geçer); girişten sonra
+    // sorulduysa profil hemen kaydedilir ve ana sayfada ipuçları başlar (_layout: Stack.Protected).
+    const profile = { ...answers, starterTypeId, onboardedAt: new Date().toISOString() };
     try {
-      await saveProfile({ ...answers, starterTypeId, onboardedAt: new Date().toISOString() });
+      if (currentSession()) {
+        await setTourPending(true);
+        await saveProfile(profile);
+        await setSurvey(null);
+      } else await setSurvey({ profile });
     } catch {
       finishing.current = false; // tekrar denenebilsin
       Alert.alert(tr.onboarding.saveError);
       return;
     }
     haptic.success();
-    // Ana sayfa yerleştikten sonra ilk fincan ekranını aç
-    setTimeout(() => router.push('/new'), 450);
   }
 
   let content: React.ReactNode;
@@ -124,7 +139,9 @@ export default function Onboarding() {
       <View style={{ flex: 1, justifyContent: 'center' }}>
         {/* Açılış logosundaki halkalar: tanıtım da uygulamanın kahve kimliğiyle başlasın */}
         <View style={styles.hero}>
-          <Image source={RINGS} style={styles.heroRings} resizeMode="contain" />
+          <View style={styles.heroRings}>
+            <LogoMark size={120} color="#D98B2B" dot={false} />
+          </View>
           <View style={styles.heroDot} />
         </View>
         <Text style={styles.brand}>{BRAND.name}</Text>
@@ -132,7 +149,16 @@ export default function Onboarding() {
         <Text style={styles.body}>{tr.onboarding.welcomeBody}</Text>
       </View>
     );
-    footer = <PillButton label={tr.onboarding.start} onPress={next} />;
+    footer = (
+      <>
+        <PillButton label={tr.onboarding.start} onPress={next} />
+        {!currentSession() ? (
+          <PressScale onPress={() => setSurvey({ skip: true })} style={styles.haveAccount} accessibilityRole="button">
+            <Text style={styles.haveAccountText}>{tr.onboarding.haveAccount}</Text>
+          </PressScale>
+        ) : null}
+      </>
+    );
   } else if (step === 1) {
     content = (
       <Question title={tr.onboarding.cupsQ}>
@@ -234,7 +260,7 @@ export default function Onboarding() {
 
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: colors.bg }}>
-      <View style={{ flex: 1, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16, paddingHorizontal: 24 }}>
+      <View style={{ flex: 1, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16, paddingHorizontal: 24 + pagePad }}>
         {pos >= 1 && pos <= QUESTIONS ? (
           <View style={styles.topRow}>
             <PressScale onPress={back} hitSlop={12} scaleTo={0.9} accessibilityLabel={tr.settings.back}>
@@ -279,6 +305,8 @@ const styles = StyleSheet.create({
   welcomeTitle: { fontSize: 42, fontFamily: fonts.heavy, color: colors.text, lineHeight: 48, marginTop: 8 },
   body: { fontSize: 17, color: colors.muted, lineHeight: 25, marginTop: 16 },
   topRow: { flexDirection: 'row', alignItems: 'center' },
+  haveAccount: { alignSelf: 'center', paddingVertical: 14, paddingHorizontal: 16, marginTop: 4 },
+  haveAccountText: { fontSize: 15, fontWeight: '600', color: colors.muted, textDecorationLine: 'underline' },
   back: { fontSize: 36, fontWeight: '300', color: colors.text, marginTop: -6, width: 28 },
   progress: { flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.line, overflow: 'hidden', marginHorizontal: 12 },
   progressFill: { height: 6, backgroundColor: colors.black },

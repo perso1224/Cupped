@@ -1,6 +1,8 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
+import { descPad } from '../lib/descPad';
+import { useContentSize } from '../lib/contentWidth';
 import { useRef, useState } from 'react';
-import { Alert, StyleSheet, Text, useWindowDimensions, View, type TextProps } from 'react-native';
+import { Alert, StyleSheet, Text, View, type TextProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bean } from '../components/coffee';
 import { Icon } from '../components/Icon';
@@ -19,7 +21,7 @@ import { colors, fonts, type } from '../theme';
 export default function Evolution() {
   const { from, to } = useLocalSearchParams<{ from: string; to: string }>();
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useContentSize();
   const profile = useProfile();
   const cardRef = useRef<CardHandle>(null);
   const [sharing, setSharing] = useState(false);
@@ -65,14 +67,14 @@ export default function Evolution() {
               </View>
             </View>
             {/* Geçiş oku */}
-            <View style={[styles.arrow, { width: u * 16, height: u * 16, borderRadius: u * 8, marginLeft: -u * 8, marginTop: -u * 8, backgroundColor: tb.accent, borderColor: ta.bg }]}>
-              <Icon name="arrow-down" size={u * 8} color={tb.bg} />
+            <View style={[styles.arrow, { width: u * 13, height: u * 13, borderRadius: u * 6.5, marginLeft: -u * 6.5, marginTop: -u * 6.5, backgroundColor: tb.accent }]}>
+              <Icon name="arrow-down" size={u * 6.5} color={tb.bg} />
             </View>
             {/* Yeni tip */}
             <View style={{ flex: 1.3, backgroundColor: tb.bg, padding: u * 7, justifyContent: 'space-between' }}>
               <View style={{ marginTop: u * 8 }}>
                 <T style={{ color: tb.muted, fontSize: u * 3.6, fontWeight: '700', letterSpacing: 1 }}>{upper(tr.evolution.to)}</T>
-                <T style={{ color: tb.fg, fontSize: u * 11.5, lineHeight: u * 12.5, fontFamily: fonts.heavy }} numberOfLines={2} adjustsFontSizeToFit>
+                <T style={{ color: tb.fg, fontSize: u * 11.5, lineHeight: u * 12.5, ...descPad(u * 11.5), fontFamily: fonts.heavy }} numberOfLines={2} adjustsFontSizeToFit>
                   {b.name}
                 </T>
                 <T style={{ color: tb.muted, fontSize: u * 4, lineHeight: u * 5.6, marginTop: u * 2, fontStyle: 'italic' }} numberOfLines={3}>
@@ -105,5 +107,5 @@ const styles = StyleSheet.create({
   hint: { ...type.footnote, fontWeight: '600' },
   shareBtn: { height: 36, paddingHorizontal: 16 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  arrow: { position: 'absolute', left: '50%', top: '43.5%', zIndex: 2, alignItems: 'center', justifyContent: 'center', borderWidth: 4 },
+  arrow: { position: 'absolute', left: '50%', top: '43.5%', zIndex: 2, alignItems: 'center', justifyContent: 'center' },
 });

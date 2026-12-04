@@ -1,21 +1,26 @@
 import Constants from 'expo-constants';
+import { usePagePad } from '../lib/contentWidth';
 import { BackSpacer, FloatingBack } from '../components/NavButtons';
 import { File } from 'expo-file-system';
 import { router } from 'expo-router';
 import * as Updates from 'expo-updates';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Linking, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useChoice } from '../components/ChoiceSheet';
 import { ListRow, ListSection } from '../components/List';
+import { PAYWALL_PREVIEW, type Access } from '../lib/access';
+import { accessPreview, setAccessPreview, useAccess } from '../lib/useAccess';
 import { tr } from '../i18n/tr';
+import { BRAND } from '../config/brand';
 import { IS_STORE_BUILD } from '../lib/build';
 import { safely } from '../lib/safe';
 import type { PalateGoal } from '../lib/onboarding';
 import { cancelReminders, ensureNotificationPermission, refreshReminder, setReminderEnabled } from '../lib/reminders';
 import { CAFFEINE_REFS, REMINDER_TIMES, timeLabel, type Settings } from '../lib/settings';
 import { shareFile } from '../lib/share';
-import { deleteAllData, exportAllData, importBackup, saveProfile, setReturnRoute, updateMetrics, updateSettings } from '../lib/storage';
+import { deleteAccount, deleteAllDataEverywhere, forceSignOut, signOut, useSession } from '../lib/auth';
+import { exportAllData, importBackup, saveProfile, setReturnRoute, updateMetrics, updateSettings } from '../lib/storage';
 import { useMetrics } from '../lib/useMetrics';
 import { useProfile } from '../lib/useProfile';
 import { useSettings } from '../lib/useSettings';
@@ -37,6 +42,13 @@ function confirm(title: string, body: string, ok: string, onOk: () => void) {
 /** Gizli deneme bölümü bu açılışta açıldı mı (ekrandan çıkıp girince kapanmasın). */
 let betaUnlocked = false;
 
+/** E-posta ile geri bildirim; altına sürüm ve cihaz bilgisi eklenir (sorunu anlamak için). */
+function sendFeedback() {
+  const info = `Sürüm ${versionLabel()} · ${Platform.OS === 'ios' ? (Platform.isPad ? 'iPad' : 'iPhone') : 'Android'} ${Platform.Version}`;
+  const url = `mailto:${BRAND.supportEmail}?subject=${encodeURIComponent(tr.settings.feedbackSubject)}&body=${encodeURIComponent(tr.settings.feedbackBody(info))}`;
+  Linking.openURL(url).catch(() => Alert.alert(tr.settings.feedback, tr.settings.feedbackNoMail(BRAND.supportEmail)));
+}
+
 /** Sürüm + yüklü anlık güncellemenin tarihi (hangi güncellemenin telefonda olduğu görülsün). */
 function versionLabel(): string {
   const v = Constants.expoConfig?.version ?? '1.0.0';
@@ -45,8 +57,31 @@ function versionLabel(): string {
   return `${v} · ${at.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })} ${at.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}`;
 }
 
+function premiumStatus(a: Access): string {
+  const st = tr.premium.status;
+  switch (a.kind) {
+    case 'subscribed':
+      return st.subscribed;
+    case 'founder':
+      return st.founder(a.until.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }));
+    case 'trial':
+      return st.trial(a.daysLeft);
+    case 'expired':
+      return st.expired;
+    default:
+      return st.off;
+  }
+}
+
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
+  const session = useSession();
+  const provider = session?.user.app_metadata?.provider as string | undefined;
+  // Apple "e-postamı gizle" seçildiyse adres rastgele bir aktarma adresidir: kullanıcıya gösterilmez
+  const rawEmail = session?.user.email ?? '';
+  const accountEmail = !rawEmail || rawEmail.endsWith('@privaterelay.appleid.com') ? tr.account.emailHidden : rawEmail;
+  const pagePad = usePagePad(); // tablette içerik ortada, kaydırma her yerden
+  const access = useAccess();
   const [beta, setBeta] = useState(betaUnlocked);
   const versionTaps = useRef(0);
   // iPhone'da sistem penceresi; Android'de alttan liste (4-5 seçenek sığsın)
@@ -100,7 +135,8 @@ export default function SettingsScreen() {
 
   async function doImport() {
     const r = await safely(async () => {
-      const picked = await File.pickFileAsync({ mimeTypes: ['application/json'] });
+      // Yedek Drive vb. yerlerden farklı türle (text/plain, octet-stream) gelebilir: hepsi seçilebilsin, içerik zaten doğrulanıyor
+      const picked = await File.pickFileAsync({ mimeTypes: ['application/json', 'text/plain', 'application/octet-stream', '*/*'] });
       if (picked.canceled || !picked.result) return null;
       return importBackup(await picked.result.text());
     });
@@ -113,11 +149,22 @@ export default function SettingsScreen() {
     Alert.alert(tr.settings.importDone(r.value));
   }
 
+  /** Deneme: her şeyi (telefon + hesap) siler ve çıkış yapar; uygulama ilk indirilmiş gibi açılır (anket → giriş → ipuçları). */
+  function doFreshStart() {
+    confirm(tr.settings.freshStartTitle, tr.settings.freshStartBody, tr.settings.freshStartOk, async () => {
+      const r = await safely(async () => {
+        if (!(await deleteAllDataEverywhere())) throw new Error('remote');
+        await afterAccountGone();
+      });
+      if (!r.ok) Alert.alert(tr.settings.deleteAllError);
+    });
+  }
+
   function doDeleteAll() {
     confirm(tr.settings.deleteAllTitle, tr.settings.deleteAllBody, tr.settings.deleteAllOk, () =>
       confirm(tr.settings.deleteAllTitle2, tr.settings.deleteAllBody2, tr.settings.deleteAllOk, async () => {
         const r = await safely(async () => {
-          await deleteAllData();
+          if (!(await deleteAllDataEverywhere())) throw new Error('remote');
           await cancelReminders(); // gezinme kendiliğinden tanıtıma geçer
           // Tema tercihi de silindi: koyu/açık sabitlenmişse renkler ancak yeniden yüklemeyle telefona döner
           if (themePref !== 'system') {
@@ -130,15 +177,62 @@ export default function SettingsScreen() {
     );
   }
 
+  async function afterAccountGone() {
+    await cancelReminders();
+    if (themePref !== 'system') {
+      await saveThemePref('system');
+      await Updates.reloadAsync().catch(() => {});
+    }
+  }
+
+  function doSignOut() {
+    confirm(tr.account.signOutTitle, tr.account.signOutBody, tr.account.signOut, async () => {
+      if ((await signOut()) === 'syncFailed') {
+        confirm(tr.account.signOutTitle, tr.account.signOutSyncFailed, tr.account.signOutAnyway, async () => {
+          await forceSignOut();
+          await afterAccountGone();
+        });
+        return;
+      }
+      await afterAccountGone();
+    });
+  }
+
+  function doDeleteAccount() {
+    confirm(tr.account.deleteAccountTitle, tr.account.deleteAccountBody, tr.account.deleteAccount, async () => {
+      if (!(await deleteAccount())) {
+        Alert.alert(tr.account.deleteAccountFailed);
+        return;
+      }
+      await afterAccountGone();
+    });
+  }
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-    <ScrollView
+    <ScrollView showsVerticalScrollIndicator={false}
       style={{ flex: 1, backgroundColor: colors.bg }}
-      contentContainerStyle={{ paddingTop: insets.top + layout.topPad, paddingHorizontal: 16, paddingBottom: insets.bottom + 40 }}
+      contentContainerStyle={{ paddingTop: insets.top + layout.topPad, paddingHorizontal: 16 + pagePad, paddingBottom: insets.bottom + 40 }}
       keyboardShouldPersistTaps="handled"
+      // iPhone: klavye alttaki yazı alanını örtmesin
+      automaticallyAdjustKeyboardInsets
+      keyboardDismissMode="interactive"
     >
       <BackSpacer />
       <Text accessibilityRole="header" style={styles.title}>{tr.settings.title}</Text>
+
+      {access && (PAYWALL_PREVIEW || access.kind !== 'off') ? (
+        <ListSection>
+          <ListRow
+            icon="sparkles"
+            tint={tint.amber}
+            title={tr.premium.name}
+            subtitle={premiumStatus(access)}
+            chevron
+            onPress={() => router.push('/paywall')}
+          />
+        </ListSection>
+      ) : null}
 
       <ListSection title={tr.settings.profile}>
         <ListRow
@@ -241,7 +335,6 @@ export default function SettingsScreen() {
       </ListSection>
 
       <ListSection title={tr.settings.experience} footer={tr.settings.motionFooter}>
-        <ListRow icon="phone-portrait" tint={tint.sky} title={tr.settings.haptics} toggle={settings.haptics} onToggle={(v) => updateSettings({ haptics: v })} />
         <ListRow icon="sparkles" tint={tint.espresso} title={tr.settings.reduceMotion} toggle={settings.reduceMotion} onToggle={(v) => updateSettings({ reduceMotion: v })} />
       </ListSection>
 
@@ -266,7 +359,7 @@ export default function SettingsScreen() {
 
       <ListSection
         title={tr.settings.data}
-        footer={`${metrics?.lastBackupAt ? tr.settings.lastBackup(new Date(metrics.lastBackupAt).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })) : tr.settings.noBackup} ${tr.settings.dataFooter}`}
+        footer={tr.settings.dataFooter}
       >
         <ListRow icon="share-outline" tint={tint.sage} title={tr.profile.export} chevron onPress={doExport} />
         <ListRow icon="download-outline" tint={tint.sky} title={tr.settings.import} chevron onPress={doImport} />
@@ -275,11 +368,28 @@ export default function SettingsScreen() {
       {/* Deneme bölümü normal kullanıcıdan gizli: Sürüm satırına 5 kez dokununca açılır (uygulama açık kaldıkça) */}
       {beta ? (
         <ListSection title={tr.settings.beta}>
+          <ListRow icon="refresh" tint={tint.cherry} title={tr.settings.freshStart} chevron onPress={doFreshStart} />
           <ListRow icon="stats-chart" tint={tint.slate} title={tr.profile.testStats} chevron onPress={() => router.push('/stats')} />
+          <ListRow
+            icon="sparkles"
+            tint={tint.amber}
+            title={tr.premium.previewRow}
+            value={tr.premium.previewStates[accessPreview() ?? 'real']}
+            chevron
+            onPress={() =>
+              choose(
+                tr.premium.previewRow,
+                (['real', 'trialEnding', 'expired', 'founder', 'subscribed'] as const).map((k) => ({ label: tr.premium.previewStates[k], value: k })),
+                (k) => setAccessPreview(k === 'real' ? null : k),
+                accessPreview() ?? 'real',
+              )
+            }
+          />
         </ListSection>
       ) : null}
 
       <ListSection title={tr.settings.about}>
+        <ListRow icon="mail-outline" tint={tint.sage} title={tr.settings.feedback} subtitle={tr.settings.feedbackSub} chevron onPress={sendFeedback} />
         <ListRow icon="lock-closed" tint={tint.espresso} title={tr.settings.privacy} chevron onPress={() => router.push('/privacy')} />
         <ListRow
           icon="information-circle"
@@ -297,8 +407,25 @@ export default function SettingsScreen() {
         />
       </ListSection>
 
+      {session ? (
+      <ListSection title={tr.account.section} footer={tr.account.footer}>
+        <ListRow
+          icon={provider === 'apple' ? 'logo-apple' : provider === 'google' ? 'logo-google' : 'person-circle'}
+          tint={provider === 'google' ? tint.sky : tint.espresso}
+          title={provider === 'apple' ? tr.account.apple : provider === 'google' ? tr.account.google_ : tr.account.signedIn}
+          subtitle={accountEmail}
+        />
+        <ListRow icon="log-out-outline" tint={tint.slate} title={tr.account.signOut} chevron onPress={doSignOut} />
+      </ListSection>
+      ) : (
+        <ListSection title={tr.account.section} footer={tr.account.localFooter}>
+          <ListRow icon="person-circle" tint={tint.espresso} title={tr.account.signInRow} subtitle={tr.account.signInRowSub} chevron onPress={() => router.push('/account')} />
+        </ListSection>
+      )}
+
       <ListSection>
         <ListRow title={tr.settings.deleteAll} destructive onPress={doDeleteAll} />
+        {session ? <ListRow title={tr.account.deleteAccount} destructive onPress={doDeleteAccount} /> : null}
       </ListSection>
 
       <Text style={styles.signature}>{tr.settings.signature}</Text>

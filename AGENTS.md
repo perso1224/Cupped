@@ -50,3 +50,14 @@ Docs: https://docs.expo.dev/eas/index.md
 
 - After finishing work, keep the summary very short (a few lines: what changed, what to test on which phone).
 - Do not write long, detailed summaries of what was done; focus the reply on the suggested next step.
+
+## Token budget (owner decision)
+
+The owner's usage limit is shared by every session and subagent. Keep productivity, spend less:
+
+- **Start sessions from `.claude/session-handoff.md`** (short). Read `docs/OTURUM_GECMISI.md` only with grep for a specific question. Keep the handoff short; append one line per finished task, rewrite instead of growing it.
+- **Read narrowly**: `grep -n` / `sed -n` ranges instead of whole files; never re-read a file you just edited.
+- **Screenshots are expensive**: one montage image per check, at deviceScaleFactor 1, only for visual changes. Skip renders for logic/text-only changes.
+- **Subagents only when the owner asks**, at most 2 at a time, with a tool/screenshot budget in the prompt. Prefer `model: "sonnet"` for audits and searches.
+- **Builds**: batch native changes into one build; don't start overlapping builds. **Never start a build on your own** (owner decision): collect native changes, list them under "Derleme bekleyenler" in the handoff, and start one build only when the owner says to send it. Poll build status with one scheduled check near the expected end time, not repeatedly.
+- **Long sessions**: when the conversation gets long (or after a big task finishes), update the handoff and suggest the owner start a new session (`/clear`).

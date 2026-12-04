@@ -106,8 +106,15 @@ jobs:
         run: |
           set -euo pipefail
           W="$RUNNER_TEMP/upd"
-          RV=$(node -p "require('./app.json').expo.version")
-          CI=1 npx expo export --platform ios --platform android --output-dir "$RUNNER_TEMP/dist-upd"
+          # `eas update:configure` app.json'daki updates.url'i Expo adresine çeviriyor; bu, parmak izini (runtimeVersion)
+          # derlemelerdekinden farklı yapıyor ve telefonlar güncellemeyi almıyordu. Kendi sunucumuz için asıl ayara dön.
+          git checkout -- app.json eas.json
+          # runtimeVersion = parmak izi (her platform ayrı): güncelleme yalnızca aynı yerel koda sahip derlemelere gider
+          RV_IOS=$(npx expo-updates runtimeversion:resolve --platform ios | tail -1 | jq -r '.runtimeVersion')
+          RV_ANDROID=$(npx expo-updates runtimeversion:resolve --platform android | tail -1 | jq -r '.runtimeVersion')
+          RV="ios ${RV_IOS::7} / android ${RV_ANDROID::7}"
+          CI=1 npx expo export --platform ios --output-dir "$RUNNER_TEMP/dist-ios"
+          CI=1 npx expo export --platform android --output-dir "$RUNNER_TEMP/dist-android"
           npx expo config --type public --json > "$RUNNER_TEMP/expo-config.json"
           REMOTE="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           if git ls-remote --exit-code --heads origin updates >/dev/null 2>&1; then
@@ -115,8 +122,11 @@ jobs:
           else
             mkdir -p "$W" && git -C "$W" init -q -b updates && git -C "$W" remote add origin "$REMOTE"
           fi
-          node scripts/updateManifest.mjs "$RUNNER_TEMP/dist-upd" "$W" preview "$RV" \
-            "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/updates" "$RUNNER_TEMP/expo-config.json"
+          for P in ios android; do
+            if [ "$P" = ios ]; then PRV="$RV_IOS"; else PRV="$RV_ANDROID"; fi
+            node scripts/updateManifest.mjs "$RUNNER_TEMP/dist-$P" "$W" preview "$PRV" \
+              "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/updates" "$RUNNER_TEMP/expo-config.json"
+          done
           node scripts/updateManifest.mjs prune "$W"
           cd "$W"
           git config user.name "github-actions[bot]"

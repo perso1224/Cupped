@@ -21,6 +21,77 @@ const patches = [
       }
     }`,
   },
+  {
+    // iPad'de iPhone'daki alt menünün aynısı (WhatsApp'taki gibi): Apple'ın sekme çubuğu iPad'de normalde üstte
+    // durur. Sekme denetleyicisine "dar ekran" (compact) özelliği verilince iPhone'daki yüzen Liquid Glass alt menüyü
+    // çizer. Yalnızca iPad'de ve iOS 17+'da; iPhone'da hiçbir şey değişmez.
+    file: 'node_modules/react-native-screens/ios/tabs/host/RNSTabBarController.mm',
+    from: `  if (self = [super init]) {
+    _tabScreenControllers = nil;`,
+    to: `  if (self = [super init]) {
+    if (@available(iOS 17.0, *)) {
+      if (UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad) {
+        self.traitOverrides.horizontalSizeClass = UIUserInterfaceSizeClassCompact;
+      }
+    }
+    _tabScreenControllers = nil;`,
+  },
+  {
+    // iPad: dar ekran özelliğiyle alt menü tüm genişliğe yayılır (sekmeler solda, "+" en sağda kalır).
+    // Çubuğu iPhone genişliğine yakın, ortalanmış bir alana daraltır: menü ve "+" ekranın ortasında yan yana.
+    // Yalnızca iPad'de; iPhone'da hiçbir şey değişmez.
+    // İlk sekme seçiminde UIKit çubuğu denetleyicinin yerleşiminden sonra yeniden tam genişliğe yayıyordu;
+    // bu yüzden seçimden hemen sonra ve geçiş animasyonu bitince de yeniden ortalanır.
+    file: 'node_modules/react-native-screens/ios/tabs/host/RNSTabBarController.mm',
+    from: `  return self;
+}
+
+#pragma mark - Public API`,
+    to: `  return self;
+}
+
+- (void)viewDidLayoutSubviews
+{
+  [super viewDidLayoutSubviews];
+  [self cuppedCenterTabBar];
+}
+
+- (void)cuppedCenterTabBarSoon
+{
+  if (UIDevice.currentDevice.userInterfaceIdiom != UIUserInterfaceIdiomPad) return;
+  [self cuppedCenterTabBar];
+  __weak RNSTabBarController *weakSelf = self;
+  dispatch_async(dispatch_get_main_queue(), ^{ [weakSelf cuppedCenterTabBar]; });
+  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.35 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+    [weakSelf cuppedCenterTabBar];
+  });
+}
+
+- (void)cuppedCenterTabBar
+{
+  if (UIDevice.currentDevice.userInterfaceIdiom != UIUserInterfaceIdiomPad) return;
+  CGFloat full = self.view.bounds.size.width;
+  CGFloat w = MIN(full, 500.0);
+  CGRect f = self.tabBar.frame;
+  if (fabs(f.size.width - w) < 0.5 && fabs(f.origin.x - (full - w) / 2.0) < 0.5) return;
+  f.origin.x = (full - w) / 2.0;
+  f.size.width = w;
+  self.tabBar.frame = f;
+}
+
+#pragma mark - Public API`,
+  },
+  {
+    // iPad: sekme seçilince çubuğu yeniden ortala (yukarıdaki yamanın yardımcısı).
+    file: 'node_modules/react-native-screens/ios/tabs/host/RNSTabBarController.mm',
+    from: `  [self userDidSelectViewController:viewController];
+  _isHandlingExplicitSelectionUpdate = NO;
+}`,
+    to: `  [self userDidSelectViewController:viewController];
+  _isHandlingExplicitSelectionUpdate = NO;
+  [self cuppedCenterTabBarSoon];
+}`,
+  },
 ];
 
 for (const p of patches) {
@@ -35,6 +106,8 @@ for (const p of patches) {
     writeFileSync(p.file, src.replace(p.from, p.to));
     console.log(`[patchDeps] uygulandı: ${p.file}`);
   } else {
-    console.log(`[patchDeps] kaynak değişmiş, uygulanmadı: ${p.file}`);
+    // Kütüphane güncellenince yama sessizce düşmesin: kurulum hata verir, yama yeni sürüme uyarlanmalı
+    console.error(`[patchDeps] HATA: kaynak değişmiş, yama uygulanamadı: ${p.file}`);
+    process.exitCode = 1;
   }
 }

@@ -23,6 +23,7 @@ export type Metrics = {
   celebratedBadges: string[]; // kutlaması gösterilmiş rozetler (silip yeniden kazanınca tekrar kutlanmasın)
   lastEvolutionAt: string | null; // Damak Evrimi kutlamasının son gösterildiği zaman (sık çıkmasın)
   widgetPromoDone: boolean; // ana sayfadaki "widget ekle" tanıtımı kapatıldı
+  trialStartedAt: string | null; // ücretsiz deneme süresinin başladığı an (ilk kaydedilen fincan)
 };
 
 export const EMPTY_METRICS: Metrics = {
@@ -42,6 +43,7 @@ export const EMPTY_METRICS: Metrics = {
   celebratedBadges: [],
   lastEvolutionAt: null,
   widgetPromoDone: false,
+  trialStartedAt: null,
 };
 
 /** Bozuk/eksik veriyi güvenli varsayılanlarla birleştirir. */
@@ -72,6 +74,7 @@ export function normalizeMetrics(raw: unknown): Metrics {
     celebratedBadges: [...new Set(strArr(r.celebratedBadges))],
     lastEvolutionAt: typeof r.lastEvolutionAt === 'string' ? r.lastEvolutionAt : null,
     widgetPromoDone: r.widgetPromoDone === true,
+    trialStartedAt: typeof r.trialStartedAt === 'string' ? r.trialStartedAt : null,
   };
 }
 

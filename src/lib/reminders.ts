@@ -150,6 +150,8 @@ export function useNotificationNavigation(ready: boolean): void {
       if (handled.has(key)) return;
       handled.add(key);
       Notifications.clearLastNotificationResponse();
+      // Yeni fincan formu açıksa (taslak var) ekranı değiştirme: taslak sessizce kaybolmasın
+      if (draftOpen) return;
       const t = parseTarget(r.notification.request.content.data);
       if (!t || t.route === 'home') {
         router.navigate('/');
@@ -168,3 +170,9 @@ export function useNotificationNavigation(ready: boolean): void {
   }, [ready]);
 }
 const handled = new Set<string>();
+
+/** Yeni fincan ekranı açık mı (new.tsx bildirir): bildirime dokunmak taslağın üstüne gezinmesin. */
+let draftOpen = false;
+export function setDraftOpen(open: boolean) {
+  draftOpen = open;
+}

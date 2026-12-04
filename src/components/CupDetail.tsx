@@ -1,6 +1,7 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useContentSize, sidePad } from '../lib/contentWidth';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Animated, Image, Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Alert, Animated, Image, Platform, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { placeLabel, ShareCard, type CardHandle } from './ShareCard';
 import { CupGauge } from './coffee';
@@ -36,7 +37,9 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
     .map((b) => BADGES.find((x) => x.id === b))
     .filter((b): b is NonNullable<typeof b> => !!b);
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  // Tablette içerik ortada; kaydırma alanı tüm genişlikte (sayfanın kendi genişliğine göre: iPad'deki dar sayfada boşluk yok)
+  const [boxW, setBoxW] = useState(0);
+  const { width } = useContentSize();
   const cardRef = useRef<CardHandle>(null);
   const [entry, setEntry] = useState<CupEntry | null | undefined>(undefined);
   const [sharing, setSharing] = useState(false);
@@ -164,16 +167,17 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
     .join(' · ');
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg, overflow: 'hidden' }}>
+    <View style={{ flex: 1, backgroundColor: colors.bg, overflow: 'hidden' }} onLayout={(e) => setBoxW(e.nativeEvent.layout.width)}>
       {/* Düğmeler ağaçta önce: ekran okuyucu önce Geri/Paylaş'ı okusun (zIndex ile üstte çizilir). Arkalarında çubuk yok; sayfa kaysa da yalnızca düğmeler kalır */}
       {/* Fotoğrafın üstünde yüzen düğmeler: solda geri (detayda), sağda paylaş */}
-      <View style={[styles.topButtons, { top: (mode === 'detail' ? insets.top : 0) + 12 }]} pointerEvents="box-none">
+      <View style={[styles.topButtons, { top: (mode === 'detail' ? insets.top : 0) + 12, left: 16 + sidePad(boxW), right: 16 + sidePad(boxW) }]} pointerEvents="box-none">
         {mode === 'detail' ? <RoundButton icon="chevron-back" label={tr.settings.back} onPress={goBack} /> : <View />}
         <RoundButton icon="share-outline" label={tr.result.share} onPress={share} disabled={!shareReady} />
       </View>
 
       <Animated.ScrollView
-        contentContainerStyle={{ paddingBottom: mode === 'result' ? insets.bottom + 110 : insets.bottom + 40 }}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: mode === 'result' ? insets.bottom + 110 : insets.bottom + 40, paddingHorizontal: sidePad(boxW) }}
       >
         {/* Fotoğraf ekranın yıldızı: üstte tam genişlik. Fotoğraf yoksa sıcak bir yer tutucu. */}
         <View style={[styles.hero, { height: heroH }]}>
@@ -204,7 +208,7 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
           {evolvedFrom && evolvedTo ? (
             <Pop delay={1100} style={styles.newBadge}>
               <View style={[styles.evoIcon]}>
-                <Icon name="sparkles" size={22} color={colors.onColor} />
+                <Icon name="sparkles" size={22} color={colors.onAccent} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.newBadgeKicker}>{tr.evolution.kicker}</Text>
@@ -241,7 +245,7 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
                 {isFresh ? <CountUp value={entry.score} style={styles.scoreNumber} duration={1100} /> : <Text style={styles.scoreNumber}>{entry.score}</Text>}
                 <Text style={styles.scoreLabel}>{tr.card.cupScore}</Text>
                 <Text style={styles.scoreSub}>{partsSummary(entry.parts, tr.result.breakdown)}</Text>
-                <Text style={styles.scoreHint}>{tr.scoreHelp.oneLine}</Text>
+                <Text style={styles.scoreHint}>{entry.rating ? tr.scoreHelp.oneLine : tr.scoreHelp.oneLineNoRating}</Text>
               </View>
               <CupGauge size={104} fraction={entry.score / 100} animate={isFresh} />
             </Card>
@@ -250,9 +254,9 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
           {/* Skor nereden geldi: üç küçük kutu (ana sayfadakiyle aynı renkler) */}
           <FadeIn disabled={!isFresh} index={2}>
             <View style={styles.tiles}>
-              <MetricTile value={signed(entry.parts.effort)} label={tr.result.breakdown.effort} fraction={entry.parts.effort / PART_MAX.effort} color={tint.amber} icon="hand-left" />
-              <MetricTile value={signed(entry.parts.discovery)} label={tr.result.breakdown.discovery} fraction={entry.parts.discovery / PART_MAX.discovery} color={tint.cherry} icon="compass" />
-              <MetricTile value={signed(entry.parts.depth)} label={tr.result.breakdown.depth} fraction={entry.parts.depth / PART_MAX.depth} color={tint.espresso} icon="leaf" />
+              <MetricTile value={signed(entry.parts.effort)} label={tr.result.breakdown.effort} fraction={entry.parts.effort / PART_MAX.effort} color={tint.amber} icon="effort" />
+              <MetricTile value={signed(entry.parts.discovery)} label={tr.result.breakdown.discovery} fraction={entry.parts.discovery / PART_MAX.discovery} color={tint.cherry} icon="discovery" />
+              <MetricTile value={signed(entry.parts.depth)} label={tr.result.breakdown.depth} fraction={entry.parts.depth / PART_MAX.depth} color={tint.sage} icon="depth" />
             </View>
             <Text style={styles.extras}>{extras}</Text>
             {allEntries && newPlaceCapped(entry, allEntries) ? <Text style={styles.extras}>{tr.discoveryCapped}</Text> : null}
@@ -431,7 +435,7 @@ const styles = StyleSheet.create({
   },
   evoIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
   evoBtn: { alignSelf: 'flex-start', marginTop: 10, backgroundColor: colors.accent, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7 },
-  evoBtnText: { color: colors.onColor, fontWeight: '800', fontSize: 13 },
+  evoBtnText: { color: colors.onAccent, fontWeight: '800', fontSize: 13 },
   // Kart koyu temada açık renkli (mürekkep çifti): turuncu yazı orada koyu tonla okunur
   newBadgeKicker: { color: isDark ? '#8A5212' : colors.accent, fontSize: 12, fontWeight: '800', letterSpacing: 1 },
   newBadgeName: { color: colors.white, fontSize: 18, fontWeight: '900', marginTop: 2 },

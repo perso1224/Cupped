@@ -1,0 +1,167 @@
+/**
+ * Hesap girişi: iPhone/iPad'de Apple + Google, Android'de Google (docs/GIRIS_PLANI.md).
+ * Giriş belgesi (ID token) telefonda alınır, Supabase'e verilir; şifre yok.
+ */
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { Session } from '@supabase/supabase-js';
+import { useSyncExternalStore } from 'react';
+import { Platform } from 'react-native';
+import { ACCOUNT } from '../config/brand';
+import { linkPurchasesUser } from './purchases';
+import { deleteAllData } from './storage';
+import { supabase } from './supabase';
+import { removeAllRemotePhotos, syncNow, wipeRemoteData } from './sync';
+
+export type SignInResult = 'ok' | 'cancelled' | 'unavailable' | 'error';
+
+// ---------- Oturum durumu (undefined = henüz okunmadı) ----------
+
+let session: Session | null | undefined;
+const listeners = new Set<() => void>();
+function setSession(s: Session | null) {
+  const changedUser = (session?.user.id ?? null) !== (s?.user.id ?? null);
+  session = s;
+  listeners.forEach((fn) => fn());
+  if (changedUser) void linkPurchasesUser(s?.user.id ?? null);
+}
+supabase.auth
+  .getSession()
+  .then(({ data }) => setSession(data.session))
+  .catch(() => setSession(null));
+supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+
+export function useSession(): Session | null | undefined {
+  return useSyncExternalStore(subscribeSession, currentSession);
+}
+
+function subscribeSession(fn: () => void): () => void {
+  listeners.add(fn);
+  return () => {
+    listeners.delete(fn);
+  };
+}
+
+export function currentSession(): Session | null | undefined {
+  return session;
+}
+
+// ---------- Apple ----------
+
+export async function appleAvailable(): Promise<boolean> {
+  if (Platform.OS !== 'ios') return false;
+  try {
+    const Apple = await import('expo-apple-authentication');
+    return await Apple.isAvailableAsync();
+  } catch {
+    return false;
+  }
+}
+
+export async function signInWithApple(): Promise<SignInResult> {
+  try {
+    const Apple = await import('expo-apple-authentication');
+    const Crypto = await import('expo-crypto');
+    const rawNonce = Crypto.randomUUID();
+    const hashed = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, rawNonce);
+    const cred = await Apple.signInAsync({
+      requestedScopes: [Apple.AppleAuthenticationScope.EMAIL],
+      nonce: hashed,
+    });
+    if (!cred.identityToken) return 'error';
+    const { error } = await supabase.auth.signInWithIdToken({ provider: 'apple', token: cred.identityToken, nonce: rawNonce });
+    return error ? 'error' : 'ok';
+  } catch (e) {
+    if ((e as { code?: string })?.code === 'ERR_REQUEST_CANCELED') return 'cancelled';
+    if (__DEV__) console.warn('apple sign-in', e);
+    return 'error';
+  }
+}
+
+// ---------- Google ----------
+
+let googleConfigured = false;
+async function google() {
+  const mod = await import('@react-native-google-signin/google-signin');
+  if (!googleConfigured) {
+    mod.GoogleSignin.configure({ webClientId: ACCOUNT.googleWebClientId, iosClientId: ACCOUNT.googleIosClientId });
+    googleConfigured = true;
+  }
+  return mod;
+}
+
+export async function signInWithGoogle(): Promise<SignInResult> {
+  if (Platform.OS === 'web') return 'unavailable';
+  try {
+    const { GoogleSignin, isSuccessResponse } = await google();
+    if (Platform.OS === 'android') await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+    const res = await GoogleSignin.signIn();
+    if (!isSuccessResponse(res)) return 'cancelled';
+    const token = res.data.idToken;
+    if (!token) return 'error';
+    const { error } = await supabase.auth.signInWithIdToken({ provider: 'google', token });
+    return error ? 'error' : 'ok';
+  } catch (e) {
+    const code = (e as { code?: string })?.code;
+    if (code === 'SIGN_IN_CANCELLED' || code === '-5' || code === '12501') return 'cancelled';
+    if (__DEV__) console.warn('google sign-in', e);
+    return 'error';
+  }
+}
+
+async function googleSignOut() {
+  if (Platform.OS === 'web') return;
+  try {
+    const { GoogleSignin } = await google();
+    await GoogleSignin.signOut();
+  } catch {
+    // Google ile girilmediyse önemli değil
+  }
+}
+
+// ---------- Çıkış ve silme ----------
+
+/**
+ * Çıkış: önce son değişiklikler hesaba gönderilir; sonra bu telefondaki veriler silinir (hesapta kalır;
+ * başka biri giriş yaparsa önceki kullanıcının fincanlarını görmesin). Eşitleme başarısızsa çıkılmaz.
+ */
+export async function signOut(): Promise<'ok' | 'syncFailed'> {
+  if ((await syncNow()) === 'error') return 'syncFailed';
+  await supabase.auth.signOut().catch(() => {});
+  await googleSignOut();
+  await deleteAllData();
+  return 'ok';
+}
+
+/** Çıkış (eşitleme olmadan): kullanıcı "yine de çık" derse. */
+export async function forceSignOut(): Promise<void> {
+  await supabase.auth.signOut().catch(() => {});
+  await googleSignOut();
+  await deleteAllData();
+}
+
+/** "Verilerimi sil" (hesap kalır): hesaptaki fincanlar ve fotoğraflar da silinir, sonra telefondakiler; oturum kapanır. */
+export async function deleteAllDataEverywhere(): Promise<boolean> {
+  if (session && !(await wipeRemoteData())) return false;
+  await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+  await googleSignOut();
+  await deleteAllData();
+  return true;
+}
+
+/** Hesabı tamamen siler (Apple zorunluluğu): fotoğraflar, fincanlar, hesap; sonra telefondaki veriler. */
+export async function deleteAccount(): Promise<boolean> {
+  const uid = session?.user.id;
+  if (!uid) return false;
+  try {
+    await removeAllRemotePhotos(uid);
+    const { error } = await supabase.rpc('delete_my_account');
+    if (error) return false;
+  } catch {
+    return false;
+  }
+  await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+  await googleSignOut();
+  await AsyncStorage.removeItem('cupped.auth').catch(() => {});
+  await deleteAllData();
+  return true;
+}

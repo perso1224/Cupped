@@ -8,7 +8,7 @@ const { withDangerousMod, withEntitlementsPlist, withXcodeProject } = require('e
 
 const TARGET = 'CuppedWidget';
 const SOURCE_DIR = path.join(__dirname, '..', 'targets', 'widget');
-const FILES = ['CuppedWidget.swift', 'Info.plist', 'CuppedWidget.entitlements', 'Assets.xcassets'];
+const FILES = ['CuppedWidget.swift', 'Info.plist', 'CuppedWidget.entitlements', 'Assets.xcassets', 'PrivacyInfo.xcprivacy'];
 const DEPLOYMENT_TARGET = '16.4';
 
 const groupId = (config) => `group.${config.ios.bundleIdentifier}`;
@@ -65,7 +65,7 @@ function withWidgetTarget(config) {
     // Hedef (uygulama içine gömülür: "Copy Files" → PlugIns; uygulamaya bağımlılık da addTarget ile eklenir)
     const target = project.addTarget(TARGET, 'app_extension', TARGET, bundleId);
     project.addBuildPhase(['CuppedWidget.swift'], 'PBXSourcesBuildPhase', 'Sources', target.uuid);
-    project.addBuildPhase(['Assets.xcassets'], 'PBXResourcesBuildPhase', 'Resources', target.uuid);
+    project.addBuildPhase(['Assets.xcassets', 'PrivacyInfo.xcprivacy'], 'PBXResourcesBuildPhase', 'Resources', target.uuid);
     project.addBuildPhase([], 'PBXFrameworksBuildPhase', 'Frameworks', target.uuid);
     // Uzantının sürüm/derleme numarası uygulamanınkiyle aynı olmalı (App Store şartı):
     // derlemenin sonunda uygulamanın Info.plist'inden kopyalanır.
@@ -92,7 +92,7 @@ function withWidgetTarget(config) {
         CODE_SIGN_ENTITLEMENTS: `${TARGET}/${TARGET}.entitlements`,
         PRODUCT_BUNDLE_IDENTIFIER: `"${bundleId}"`,
         IPHONEOS_DEPLOYMENT_TARGET: DEPLOYMENT_TARGET,
-        TARGETED_DEVICE_FAMILY: '"1"',
+        TARGETED_DEVICE_FAMILY: '"1,2"', // iPhone ve iPad (iPad widget galerisinde de görünsün)
         SWIFT_VERSION: '5.0',
         SDKROOT: 'iphoneos',
         MARKETING_VERSION: c.version ?? '1.0.0',

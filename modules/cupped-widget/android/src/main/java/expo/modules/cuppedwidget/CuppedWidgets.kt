@@ -1,5 +1,6 @@
 package expo.modules.cuppedwidget
 
+import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -99,7 +100,31 @@ object CuppedWidgets {
     return v
   }
 
+  const val ACTION_MIDNIGHT = "expo.modules.cuppedwidget.MIDNIGHT"
+
+  /**
+   * Gece yarısından 1 dk sonra widget'ları yenile ("Bugün" sıfırlansın; uygulama açılmasa da).
+   * Uyandırmayan, kesin olmayan alarm: ek izin gerekmez, telefon uyanınca çalışır.
+   */
+  fun scheduleMidnight(context: Context) {
+    val next = Calendar.getInstance().apply {
+      add(Calendar.DAY_OF_YEAR, 1)
+      set(Calendar.HOUR_OF_DAY, 0)
+      set(Calendar.MINUTE, 1)
+      set(Calendar.SECOND, 0)
+      set(Calendar.MILLISECOND, 0)
+    }
+    val intent = Intent(context, CuppedStreakWidget::class.java).setAction(ACTION_MIDNIGHT)
+    val pi = PendingIntent.getBroadcast(context, 4201, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    try {
+      (context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager)?.set(AlarmManager.RTC, next.timeInMillis, pi)
+    } catch (_: Exception) {
+      // alarm kurulamazsa widget sistemin düzenli yenilemesiyle güncellenir
+    }
+  }
+
   fun updateAll(context: Context) {
+    scheduleMidnight(context)
     val manager = AppWidgetManager.getInstance(context)
     for ((cls, layout, wide) in listOf(
       Triple(CuppedStreakWidget::class.java, R.layout.cupped_widget_streak, false),
@@ -114,6 +139,16 @@ object CuppedWidgets {
 abstract class CuppedWidgetBase(private val layout: Int, private val wide: Boolean) : AppWidgetProvider() {
   override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
     for (id in ids) manager.updateAppWidget(id, CuppedWidgets.render(context, layout, wide))
+    CuppedWidgets.scheduleMidnight(context)
+  }
+
+  // Gece yarısı, saat ya da saat dilimi değişince tüm widget'lar yeniden çizilir
+  override fun onReceive(context: Context, intent: Intent) {
+    when (intent.action) {
+      CuppedWidgets.ACTION_MIDNIGHT, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_DATE_CHANGED ->
+        CuppedWidgets.updateAll(context)
+      else -> super.onReceive(context, intent)
+    }
   }
 }
 

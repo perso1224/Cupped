@@ -3,6 +3,7 @@ import {
   badgeProgress,
   brewRatio,
   currentStreak,
+  rescuableStreak,
   discoveriesIn,
   filterEntries,
   earnedBadges,
@@ -396,5 +397,20 @@ describe('Fincan Duvarı afişi', () => {
     expect(wallBanner(l, new Date(2027, 0, 9))).toBeNull();
     expect(wallBanner(l, new Date(2026, 10, 30))).toBeNull();
     expect(wallBanner([], new Date(2026, 11, 10))).toBeNull();
+  });
+});
+
+describe('rescuableStreak', () => {
+  const at = (d: string) => ({ createdAt: new Date(`${d}T10:00:00`).toISOString() }) as unknown as CupEntry;
+  const today = new Date('2026-11-30T09:00:00');
+  it('dün boş, öncesinde seri varsa seri uzunluğunu verir', () => {
+    expect(rescuableStreak([at('2026-11-27'), at('2026-11-28')], today)).toBe(2);
+  });
+  it('bugün fincan eklenmiş olsa da dün boşsa kurtarılabilir', () => {
+    expect(rescuableStreak([at('2026-11-28'), at('2026-11-30')], today)).toBe(1);
+  });
+  it('dün fincan varsa ya da önceki gün de boşsa 0', () => {
+    expect(rescuableStreak([at('2026-11-28'), at('2026-11-29')], today)).toBe(0);
+    expect(rescuableStreak([at('2026-11-27')], today)).toBe(0);
   });
 });

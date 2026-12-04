@@ -77,6 +77,8 @@ const LIGHT = {
   black: '#111111',
   white: '#FFFFFF',
   onColor: '#FFFFFF',
+  onAccent: '#15110E', // kehribar (accent) zemin üstündeki yazı/simge: beyaz orada okunmuyor (2.7:1)
+  onEspresso: '#FFFFFF', // tint.espresso zemin üstü (açık temada koyu kavrum)
   danger: '#C0392B',
   success: '#4A6A46', // yeşil metin açık yeşil zeminde ≥4.5:1
   successSoft: '#E8F0E6',
@@ -97,6 +99,8 @@ const DARK: typeof LIGHT = {
   black: '#F3ECE4',
   white: '#15110E',
   onColor: '#FFFFFF',
+  onAccent: '#15110E',
+  onEspresso: '#15110E', // koyu temada tint.espresso kehribardır
   danger: '#E0604F',
   success: '#9CC096',
   successSoft: '#22301F',
@@ -146,9 +150,11 @@ export const type = {
 /** iOS Ayarlar tarzı simge kutusu renkleri (marka paletinden). */
 export const tint = {
   amber: '#D98B2B',
-  espresso: isDark ? '#8A5A3B' : '#2B1A12', // koyu temada daha açık kavrum, zeminde kaybolmasın
+  // Koyu temada dolu yüzeyler (artı düğmesi, seri, dolu günler) çamurlu kahverengi değil, kehribar olur
+  espresso: isDark ? '#D98B2B' : '#2B1A12',
   cherry: '#B5402F',
   sage: '#5E7D5A',
-  slate: '#5B6470',
-  sky: '#3E7CB1',
+  // Marka dışı mavi/gri yerine sıcak tonlar (eski adlar korunuyor)
+  slate: '#8A7868', // sıcak taş
+  sky: '#A0673A', // karamel
 };

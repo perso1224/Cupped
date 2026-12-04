@@ -86,8 +86,8 @@ export function parseEntries(raw: string | null): CupEntry[] {
 }
 
 /** parseEntries + kaç kaydın okunamadığı (atlanan kayıtlar varsa ham veri yazmadan önce ayrıca saklanır). */
-export function parseEntriesDetailed(raw: string | null): { entries: CupEntry[]; dropped: number } {
-  if (raw == null || raw === '') return { entries: [], dropped: 0 };
+export function parseEntriesDetailed(raw: string | null): { entries: CupEntry[]; dropped: number; unreadable: unknown[] } {
+  if (raw == null || raw === '') return { entries: [], dropped: 0, unreadable: [] };
   let data: unknown;
   try {
     data = JSON.parse(raw);
@@ -98,17 +98,22 @@ export function parseEntriesDetailed(raw: string | null): { entries: CupEntry[];
   const seen = new Set<string>();
   const out: CupEntry[] = [];
   let dropped = 0;
+  // Bu sürümün okuyamadığı (ör. daha yeni bir sürümün yeni yöntemiyle eklenmiş) kayıtlar: gösterilmez ama saklanır
+  const unreadable: unknown[] = [];
   for (const item of data) {
     const e = normalizeEntry(item);
     // Kayıt okunamadıysa ya da bilinmeyen tat notu atıldıysa (ör. daha yeni bir sürümden) "kayıplı" say
     const lossyNotes =
       !!e && Array.isArray((item as { notes?: unknown }).notes) && (item as { notes: unknown[] }).notes.some((n) => !NOTES.includes(n as TasteNote));
     if (!e || lossyNotes) dropped++;
-    if (!e) continue;
+    if (!e) {
+      if (item && typeof item === 'object' && typeof (item as { id?: unknown }).id === 'string') unreadable.push(item);
+      continue;
+    }
     if (!seen.has(e.id)) {
       seen.add(e.id);
       out.push(e);
     }
   }
-  return { entries: out.sort((a, b) => b.createdAt.localeCompare(a.createdAt)), dropped };
+  return { entries: out.sort((a, b) => b.createdAt.localeCompare(a.createdAt)), dropped, unreadable };
 }
