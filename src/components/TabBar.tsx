@@ -193,3 +193,18 @@ const styles = StyleSheet.create({
   avatarOn: { backgroundColor: tint.espresso },
   avatarText: { fontSize: 11, fontWeight: '800', color: colors.text },
 });
+
+/**
+ * Menünün ekrandaki yaklaşık yeri (ipuçları için): Android telefonda bu dosyadaki yüzen menü, Android tablette
+ * soldaki kenar çubuğu, iPhone/iPad'de Apple'ın alt menüsü (ölçülemez; bilinen ölçülerle).
+ */
+export function menuRect(width: number, height: number, safeBottom: number): { x: number; y: number; w: number; h: number } {
+  if (isWide(width)) return { x: 16, y: height / 2 - 180, w: 78, h: 360 };
+  if (Platform.OS === 'ios') {
+    const modern = Number.parseFloat(String(Platform.Version)) >= 26;
+    const w = width >= 700 ? Math.min(width - 24, 520) : width - (modern ? 24 : 0);
+    const h = modern ? 62 : IOS_TAB_BAR;
+    return { x: (width - w) / 2, y: height - safeBottom - h - (modern ? 0 : 0), w, h: modern ? h : h + safeBottom };
+  }
+  return { x: 16, y: height - barBottom(safeBottom) - BAR_HEIGHT, w: width - 32, h: BAR_HEIGHT };
+}
