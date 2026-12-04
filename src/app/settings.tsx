@@ -19,7 +19,8 @@ import type { PalateGoal } from '../lib/onboarding';
 import { cancelReminders, ensureNotificationPermission, refreshReminder, setReminderEnabled } from '../lib/reminders';
 import { CAFFEINE_REFS, REMINDER_TIMES, timeLabel, type Settings } from '../lib/settings';
 import { shareFile } from '../lib/share';
-import { deleteAllData, exportAllData, importBackup, saveProfile, setReturnRoute, updateMetrics, updateSettings } from '../lib/storage';
+import { deleteAccount, deleteAllDataEverywhere, forceSignOut, signOut, useSession } from '../lib/auth';
+import { exportAllData, importBackup, saveProfile, setReturnRoute, updateMetrics, updateSettings } from '../lib/storage';
 import { useMetrics } from '../lib/useMetrics';
 import { useProfile } from '../lib/useProfile';
 import { useSettings } from '../lib/useSettings';
@@ -74,6 +75,7 @@ function premiumStatus(a: Access): string {
 
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
+  const session = useSession();
   const pagePad = usePagePad(); // tablette içerik ortada, kaydırma her yerden
   const access = useAccess();
   const [beta, setBeta] = useState(betaUnlocked);
@@ -147,7 +149,7 @@ export default function SettingsScreen() {
     confirm(tr.settings.deleteAllTitle, tr.settings.deleteAllBody, tr.settings.deleteAllOk, () =>
       confirm(tr.settings.deleteAllTitle2, tr.settings.deleteAllBody2, tr.settings.deleteAllOk, async () => {
         const r = await safely(async () => {
-          await deleteAllData();
+          if (!(await deleteAllDataEverywhere())) throw new Error('remote');
           await cancelReminders(); // gezinme kendiliğinden tanıtıma geçer
           // Tema tercihi de silindi: koyu/açık sabitlenmişse renkler ancak yeniden yüklemeyle telefona döner
           if (themePref !== 'system') {
@@ -158,6 +160,37 @@ export default function SettingsScreen() {
         if (!r.ok) Alert.alert(tr.settings.deleteAllError);
       }),
     );
+  }
+
+  async function afterAccountGone() {
+    await cancelReminders();
+    if (themePref !== 'system') {
+      await saveThemePref('system');
+      await Updates.reloadAsync().catch(() => {});
+    }
+  }
+
+  function doSignOut() {
+    confirm(tr.account.signOutTitle, tr.account.signOutBody, tr.account.signOut, async () => {
+      if ((await signOut()) === 'syncFailed') {
+        confirm(tr.account.signOutTitle, tr.account.signOutSyncFailed, tr.account.signOutAnyway, async () => {
+          await forceSignOut();
+          await afterAccountGone();
+        });
+        return;
+      }
+      await afterAccountGone();
+    });
+  }
+
+  function doDeleteAccount() {
+    confirm(tr.account.deleteAccountTitle, tr.account.deleteAccountBody, tr.account.deleteAccount, async () => {
+      if (!(await deleteAccount())) {
+        Alert.alert(tr.account.deleteAccountFailed);
+        return;
+      }
+      await afterAccountGone();
+    });
   }
 
   return (
@@ -358,8 +391,19 @@ export default function SettingsScreen() {
         />
       </ListSection>
 
+      <ListSection title={tr.account.section}>
+        <ListRow
+          icon="person-circle"
+          tint={tint.slate}
+          title={tr.account.signedInAs(session?.user.email ?? '')}
+          onPress={doSignOut}
+          value={tr.account.signOut}
+        />
+      </ListSection>
+
       <ListSection>
         <ListRow title={tr.settings.deleteAll} destructive onPress={doDeleteAll} />
+        <ListRow title={tr.account.deleteAccount} destructive onPress={doDeleteAccount} />
       </ListSection>
 
       <Text style={styles.signature}>{tr.settings.signature}</Text>

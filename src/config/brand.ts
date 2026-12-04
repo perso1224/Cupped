@@ -1,4 +1,7 @@
 // Marka adı tek yerden değişir.
+/** Gizlilik politikası (GitHub Pages, docs/gizlilik.html). */
+export const PRIVACY_URL = 'https://perso1224.github.io/Cupped/gizlilik.html';
+
 export const BRAND = {
   name: 'Cupped',
   // App Store linki yayından sonra doldurulacak.
@@ -21,4 +24,16 @@ export const INSTAGRAM = {
 export const FEATURES = {
   /** Cupped Kulüp tanıtım kartı (Profil). Kurucu kararıyla askıda (22 Kas). true yapınca geri gelir. */
   club: false,
+} as const;
+
+/**
+ * Hesap altyapısı (docs/GIRIS_PLANI.md). Hiçbiri sır değildir: yayımlanabilir anahtar ve OAuth istemci kimlikleri
+ * uygulamanın içinde durmak üzere tasarlanmıştır; güvenlik Supabase'teki satır kurallarıyla (RLS) sağlanır.
+ */
+export const ACCOUNT = {
+  supabaseUrl: 'https://nmncminwyykxtljeareb.supabase.co',
+  supabaseKey: 'sb_publishable_P16lwaP1etRZwuKXXCS--A_FiFy-5GH',
+  googleWebClientId: '250110347197-hgsm7n377b72kqk71t28t769tktr9lhv.apps.googleusercontent.com',
+  googleIosClientId: '250110347197-12ke64693ms2qg5clk957knp0fmcg875.apps.googleusercontent.com',
+  photoBucket: 'photos',
 } as const;

@@ -29,6 +29,7 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 - iPad sekme çubuğu (30 Kas): ilk seçimde iki uca yayılma düzeltildi, sahip cihazda doğruladı (1 Ara).
 
 ## Derleme bekleyenler (sahip "derlemeyi gönder" demeden derleme başlatma)
+- HESAP/GİRİŞ (4 Ara, push [skip ci], parmak izi değişti): expo-apple-authentication, @react-native-google-signin/google-signin 17, @supabase/supabase-js, expo-crypto; app.json usesAppleSignIn + iosUrlScheme. Kod: src/lib/{supabase,auth,sync,syncMerge}.ts, src/app/login.tsx, components/RestoreScreen.tsx, _layout kapıları (giriş → hesaptan geri yükleme → tanıtım), Ayarlar > Hesap (çıkış, hesabı sil; "Verilerimi sil" hesaptan da siler). Gizlilik metni + docs/gizlilik.html güncellendi. Denenecek: yeni kurulum, mevcut kullanıcı girişi (fincanlar yüklenir), sil-yeniden kur, iPhone↔Android eşitleme, internetsiz kayıt, çıkış, hesap silme. Kalan: App Store gizlilik etiketleri + Play veri formu (docs/APP_STORE.md), Android'de Apple girişi (2. aşama), web'de giriş yok.
 - (boş) 3 Ara f72b224 derlemesi (Sentry DSN, Meta App ID, özet ekranı, Bize yaz) iPhone + Android tamamlandı. Sonraki derleme: hesap/giriş (Apple + Google + Supabase) yerel kodu.
 - Abonelik/deneme koruması notları: trialGuard.ts (Anahtar Zinciri), FOUNDER_MIN_CUPS, sandbox tam alım testi bekliyor; Küçük İşletme onayı bekleniyor.
 

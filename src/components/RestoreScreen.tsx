@@ -1,0 +1,28 @@
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { tr } from '../i18n/tr';
+import { colors } from '../theme';
+import { PillButton } from './ui';
+
+/** Girişten hemen sonra: hesaptaki fincanlar telefona gelirken (yeniden kurulum / yeni cihaz). */
+export function RestoreScreen({ failed, onRetry }: { failed: boolean; onRetry: () => void }) {
+  return (
+    <View style={styles.center}>
+      {failed ? (
+        <>
+          <Text style={styles.body}>{tr.account.restoreFailed}</Text>
+          <PillButton label={tr.account.retry} onPress={onRetry} style={{ marginTop: 24, alignSelf: 'stretch' }} />
+        </>
+      ) : (
+        <>
+          <ActivityIndicator color={colors.text} />
+          <Text style={styles.body}>{tr.account.restoring}</Text>
+        </>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, backgroundColor: colors.bg },
+  body: { fontSize: 17, color: colors.muted, lineHeight: 25, marginTop: 16, textAlign: 'center' },
+});

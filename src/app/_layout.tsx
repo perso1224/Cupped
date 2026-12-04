@@ -9,7 +9,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as Updates from 'expo-updates';
-import { Alert, Appearance, AppState, Platform, useWindowDimensions, View } from 'react-native';
+import { Alert, Appearance, AppState, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { sidePad } from '../lib/contentWidth';
 import { refreshSubscription } from '../lib/purchases';
 import { loadTrialGuard } from '../lib/trialGuard';
@@ -22,6 +22,9 @@ import { refreshReminder, useNotificationNavigation } from '../lib/reminders';
 import { consumeRecoveryNotice, consumeReturnRoute, migratePalateTypes, recordActiveDay } from '../lib/storage';
 import { tr } from '../i18n/tr';
 import { useProfile } from '../lib/useProfile';
+import { useSession } from '../lib/auth';
+import { startAutoSync, syncNow } from '../lib/sync';
+import { RestoreScreen } from '../components/RestoreScreen';
 import { colors, isDark, themePref } from '../theme';
 
 // Android tablette yatay ekran açık (telefonlar dikey kalır)
@@ -64,6 +67,29 @@ function RootLayout() {
   useEffect(() => {
     void refreshSubscription();
   }, []);
+
+  // Hesap: giriş zorunlu. Girişten sonra telefonda profil yoksa (yeniden kurulum, yeni cihaz) önce hesaptaki
+  // veriler beklenir; hesapta da yoksa tanıtım başlar. Sonra değişiklikler kendiliğinden eşitlenir.
+  const session = useSession();
+  const uid = session?.user.id ?? null;
+  const [restore, setRestore] = useState<{ uid: string; state: 'failed' | 'done' } | null>(null);
+  const restoringUid = useRef<string | null>(null);
+  const runRestore = useCallback((id: string) => {
+    if (restoringUid.current === id) return;
+    restoringUid.current = id;
+    syncNow().then((r) => {
+      restoringUid.current = null;
+      setRestore({ uid: id, state: r === 'error' ? 'failed' : 'done' });
+    });
+  }, []);
+  useEffect(() => {
+    if (uid && profile === null && restore?.uid !== uid) runRestore(uid);
+  }, [uid, profile, restore, runRestore]);
+  useEffect(() => {
+    startAutoSync();
+  }, []);
+  const restored = !!uid && restore?.uid === uid && restore.state === 'done';
+  const restoring = !!uid && profile === null && !restored;
 
   // H4: uygulamanın açıldığı günleri kaydet; hatırlatmayı güncel tut.
   useEffect(() => {
@@ -120,17 +146,17 @@ function RootLayout() {
     setIntroPlaying(false);
   }, []);
 
-  const ready = profile !== undefined && (fontsLoaded || !!fontError);
+  const ready = profile !== undefined && session !== undefined && (fontsLoaded || !!fontError);
   // Bildirime dokununca ilgili ekran (açılış ve profil hazır olunca)
-  useNotificationNavigation(ready && !!profile);
+  useNotificationNavigation(ready && !!profile && !!uid);
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
   }, [ready]);
   // Tema değişikliği için yeniden yüklendiyse kullanıcıyı kaldığı ekrana (Ayarlar) geri götür
   useEffect(() => {
-    if (!ready || !profile) return;
+    if (!ready || !profile || !uid) return;
     consumeReturnRoute().then((r) => r && router.push(r));
-  }, [ready, profile]);
+  }, [ready, profile, uid]);
   const intro = showIntro ? <BrandIntro ready={ready} onDone={endIntro} /> : null;
   const pad = sidePad(useWindowDimensions().width);
 
@@ -148,7 +174,7 @@ function RootLayout() {
       {/* iPad: sayfalar kaydırma alanında kendi yan boşluğunu verir (usePagePad); görsel ekranlar (kart, duvar, özet) aşağıda ortalanır */}
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, ...(reduceMotion ? { animation: 'fade' as const } : {}) }}>
         {/* Profil varsa uygulama, yoksa tanıtım. Profil silinince/oluşunca yığın temizce değişir. */}
-        <Stack.Protected guard={!!profile}>
+        <Stack.Protected guard={!!uid && !!profile}>
           <Stack.Screen name="(tabs)" />
           {/* Yığın ekranları: sağdan kayar, Geri ile döner */}
           <Stack.Screen name="cup/[id]" dangerouslySingular={(_, params) => String((params as { id?: string })?.id ?? '')} />
@@ -173,10 +199,21 @@ function RootLayout() {
             options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: '#000', paddingHorizontal: pad } }}
           />
         </Stack.Protected>
-        <Stack.Protected guard={!profile}>
+        <Stack.Protected guard={!!uid && !profile && restored}>
           <Stack.Screen name="onboarding" options={{ gestureEnabled: false, animation: 'fade' }} />
         </Stack.Protected>
+        <Stack.Protected guard={!uid || restoring}>
+          <Stack.Screen name="login" options={{ gestureEnabled: false, animation: 'fade' }} />
+        </Stack.Protected>
       </Stack>
+      {restoring ? (
+        <View style={StyleSheet.absoluteFill}>
+          <RestoreScreen failed={restore?.uid === uid && restore.state === 'failed'} onRetry={() => {
+            setRestore(null);
+            if (uid) runRestore(uid);
+          }} />
+        </View>
+      ) : null}
       {/* Açılış animasyonu en üstte, uygulamanın üzerinden kaybolur */}
       {intro}
     </>

@@ -13,7 +13,7 @@ import { normalizeProfile, type Profile } from './onboarding';
 import type { CupEntry } from './types';
 import { clearThemePref } from '../theme';
 
-// Tüm veriler sadece telefonda tutulur (sunucu yok).
+// Veriler önce telefonda tutulur; giriş yapılmışsa hesapla eşitlenir (sync.ts).
 const COUNTERS_KEY = 'cupped.counters.v1';
 const PROFILE_KEY = 'cupped.profile.v1';
 const METRICS_KEY = 'cupped.metrics.v1';
@@ -194,6 +194,46 @@ export function deleteEntry(id: string): Promise<void> {
     await writeEntries(target ? rescoreAfter(rest, target.createdAt) : rest);
     if (target?.photoUri) deletePhoto(target.photoUri);
   });
+}
+
+/**
+ * Hesaptan gelen değişiklikleri uygular (eşitleme): indirilen fincanlar eklenir/güncellenir, silinenler kaldırılır.
+ * Skorlar kaynağında hesaplandığı için yeniden puanlanmaz.
+ */
+export function applyRemoteEntries(download: CupEntry[], deleteIds: string[]): Promise<void> {
+  if (!download.length && !deleteIds.length) return Promise.resolve();
+  return enqueue(async () => {
+    const list = await readEntriesStrict();
+    const drop = new Set([...deleteIds, ...download.map((e) => e.id)]);
+    const removed = list.filter((e) => deleteIds.includes(e.id));
+    const byId = new Map(list.map((e) => [e.id, e]));
+    await writeEntries([...download, ...list.filter((e) => !drop.has(e.id))]);
+    for (const e of removed) if (e.photoUri) deletePhoto(e.photoUri);
+    // Değişen fotoğrafın eskisi silinir
+    for (const e of download) {
+      const old = byId.get(e.id);
+      if (old?.photoUri && old.photoUri !== e.photoUri) deletePhoto(old.photoUri);
+    }
+  });
+}
+
+/** Telefondaki fotoğraf dosyası (göreli yoldan). */
+export function photoFile(stored: string): File {
+  return new File(Paths.document, stored);
+}
+
+/** İndirilen fotoğraf için klasörü hazırlar ve küçük kopyasını üretir. */
+export function photoTarget(stored: string): File {
+  const dir = new Directory(Paths.document, 'cups');
+  if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
+  return new File(Paths.document, stored);
+}
+export function preparePhotoThumb(stored: string): Promise<void> {
+  return makeThumb(stored).catch(() => {});
+}
+
+export async function setCounters(c: Counters): Promise<void> {
+  await AsyncStorage.setItem(COUNTERS_KEY, JSON.stringify({ cardsGenerated: Number(c.cardsGenerated) || 0, shares: Number(c.shares) || 0 }));
 }
 
 const PALATE_MIGRATION_KEY = 'cupped.migrated.palateStable';
@@ -431,6 +471,15 @@ export async function loadMetrics(): Promise<Metrics> {
   } catch {
     return normalizeMetrics(null);
   }
+}
+
+/** Ölçümlerin tamamını değiştirir (hesaptan geri yüklemede). */
+export function replaceMetrics(m: unknown): Promise<Metrics> {
+  return enqueue(async () => {
+    const next = normalizeMetrics(m);
+    await AsyncStorage.setItem(METRICS_KEY, JSON.stringify(next));
+    return next;
+  });
 }
 
 export function updateMetrics(fn: (m: Metrics) => void): Promise<Metrics> {

@@ -35,7 +35,8 @@
             ]
           }
         ]
-      }
+      },
+      "usesAppleSignIn": true
     },
     "android": {
       "adaptiveIcon": {
@@ -142,7 +143,14 @@
           "color": "#D98B2B"
         }
       ],
-      "./plugins/withAndroidBackupRules"
+      "./plugins/withAndroidBackupRules",
+      "expo-apple-authentication",
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.250110347197-12ke64693ms2qg5clk957knp0fmcg875"
+        }
+      ]
     ],
     "experiments": {
       "reactCompiler": true

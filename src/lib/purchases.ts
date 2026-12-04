@@ -189,3 +189,15 @@ export async function restorePurchases(): Promise<RestoreResult> {
     return code === '10' || code === '35' ? 'network' : 'error';
   }
 }
+
+/** Hesaba bağla: abonelik hesapla birlikte taşınır (yeni cihaz / yeniden kurulum). Çıkışta anonime döner. */
+export async function linkPurchasesUser(uid: string | null): Promise<void> {
+  const p = sdk();
+  if (!p) return;
+  try {
+    if (uid) setSubscribed(isActive((await p.logIn(uid)).customerInfo));
+    else if (!(await p.isAnonymous())) await p.logOut();
+  } catch {
+    // ağ yoksa sonraki açılışta yeniden denenir
+  }
+}
