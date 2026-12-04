@@ -20,7 +20,7 @@ import { Bean } from '../components/coffee';
 import { cardTheme, type CardTheme } from '../config/palateThemes';
 import { CloseButton } from '../components/NavButtons';
 import { PillButton } from '../components/ui';
-import { colors, fonts, type } from '../theme';
+import { colors, fonts, type, themed } from '../theme';
 
 /** "Göster" modu: tam ekran Damak Kartı. Parlaklık artar, ekran kapanmaz. */
 export default function PalateCard() {
@@ -179,7 +179,7 @@ function Stat({ u, th, value, label, divider }: { u: number; th: CardTheme; valu
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
   hint: { ...type.footnote, fontWeight: '600' },
@@ -198,4 +198,4 @@ const styles = StyleSheet.create({
   since: { fontWeight: '600' },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   brand: { fontFamily: fonts.heavy },
-});
+}));

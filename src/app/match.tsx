@@ -18,7 +18,7 @@ import { computePalateTypeId, getPalateType } from '../lib/palate';
 import { shareViewSafely } from '../lib/share';
 import { useEntries } from '../lib/useEntries';
 import { useProfile } from '../lib/useProfile';
-import { colors, fonts, layout, type } from '../theme';
+import { colors, fonts, layout, type, themed } from '../theme';
 
 /** Damak Uyumu: kendi kodun + arkadaşının kodu → telefonda hesaplanan uyum kartı (sunucu yok). */
 export default function MatchScreen() {
@@ -291,7 +291,7 @@ function T(props: TextProps) {
   return <Text allowFontScaling={false} {...props} />;
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   title: { ...type.largeTitle, marginTop: 6 },
   sub: { ...type.subhead, marginTop: 6, lineHeight: 21 },
   box: { backgroundColor: colors.card, borderRadius: 20, padding: 18, marginTop: 18 },
@@ -319,4 +319,4 @@ const styles = StyleSheet.create({
     color: colors.text,
     marginTop: 8,
   },
-});
+}));

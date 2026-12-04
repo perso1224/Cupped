@@ -1,4 +1,5 @@
 import { File, Paths } from 'expo-file-system';
+import { useSyncExternalStore } from 'react';
 import { Appearance, Platform } from 'react-native';
 
 /** Görünüm tercihi: telefonu izle, hep açık ya da hep koyu. */
@@ -48,17 +49,23 @@ export function clearThemePref() {
   }
 }
 
-export const themePref = readThemePref();
+/** Görünüm tercihi (Ayarlar > Görünüm). Değişince renkler yeniden yükleme olmadan, anında değişir. */
+export let themePref: ThemePref = readThemePref();
 // Sistem bileşenleri (anahtarlar, uyarılar, klavye, cam) da aynı temayı kullansın.
-try {
-  Appearance.setColorScheme(themePref === 'system' ? 'auto' : themePref);
-} catch {
-  // eski sürümlerde 'auto' yoksa sistemde kalır
+function applyNativeScheme() {
+  try {
+    Appearance.setColorScheme(themePref === 'system' ? 'unspecified' : themePref);
+  } catch {
+    // eski sürümlerde sistemde kalır
+  }
 }
+applyNativeScheme();
 
 /**
- * Renkler telefonun görünüm ayarını izler (Açık / Koyu). Tema uygulama açılırken seçilir;
- * telefon görünümü değişince kökteki _layout uygulamayı yeniden yükler.
+ * Renkler telefonun görünüm ayarını izler (Açık / Koyu). Tema değişince `colors`, `type`, `tint`, `isDark`
+ * yeni değerleri gösterir (ES modül canlı bağı), `themed()` ile kurulan stiller yeniden kurulur ve
+ * ekranlar `useThemeKey()` anahtarıyla yeniden çizilir (ThemeScope). Modül düzeyinde renk okuyan
+ * her sabit/stil `themed()` içinde olmalı; yoksa eski temada kalır.
  * black/white "mürekkep" çiftidir: koyu temada tersine döner (koyu düğme açık olur, yazısı koyu).
  * onColor ise her temada beyazdır: renkli zemin, fotoğraf ve kamera üstündeki simge/yazı için.
  */
@@ -106,8 +113,11 @@ const DARK: typeof LIGHT = {
   successSoft: '#22301F',
 };
 
-export const isDark = themePref === 'system' ? Appearance.getColorScheme() === 'dark' : themePref === 'dark';
-export const colors = isDark ? DARK : LIGHT;
+function wantsDark() {
+  return themePref === 'system' ? Appearance.getColorScheme() === 'dark' : themePref === 'dark';
+}
+export let isDark = wantsDark();
+export let colors = isDark ? DARK : LIGHT;
 
 export const radius = {
   card: 22,
@@ -133,28 +143,103 @@ export const fonts = {
 };
 
 /** Yazı ölçeği (Apple'ın Dynamic Type sıralamasına benzer). */
-export const type = {
-  largeTitle: { fontSize: 34, fontFamily: fonts.display, color: colors.text },
-  title2: { fontSize: 22, fontFamily: fonts.display, color: colors.text },
-  title3: { fontSize: 20, fontWeight: '700' as const, color: colors.text },
-  headline: { fontSize: 17, fontWeight: '600' as const, color: colors.text },
-  body: { fontSize: 17, fontWeight: '400' as const, color: colors.text },
-  subhead: { fontSize: 15, fontWeight: '400' as const, color: colors.muted },
-  footnote: { fontSize: 13, fontWeight: '400' as const, color: colors.muted },
-  caption: { fontSize: 12, fontWeight: '500' as const, color: colors.muted },
-  sectionHeader: { fontSize: 13, fontWeight: '600' as const, color: colors.muted, letterSpacing: 0.4 },
-  display: { fontSize: 48, fontFamily: fonts.heavy, color: colors.text },
-  stat: { fontSize: 28, fontFamily: fonts.display, color: colors.text },
-};
+function makeType(colors: typeof LIGHT) {
+  return {
+    largeTitle: { fontSize: 34, fontFamily: fonts.display, color: colors.text },
+    title2: { fontSize: 22, fontFamily: fonts.display, color: colors.text },
+    title3: { fontSize: 20, fontWeight: '700' as const, color: colors.text },
+    headline: { fontSize: 17, fontWeight: '600' as const, color: colors.text },
+    body: { fontSize: 17, fontWeight: '400' as const, color: colors.text },
+    subhead: { fontSize: 15, fontWeight: '400' as const, color: colors.muted },
+    footnote: { fontSize: 13, fontWeight: '400' as const, color: colors.muted },
+    caption: { fontSize: 12, fontWeight: '500' as const, color: colors.muted },
+    sectionHeader: { fontSize: 13, fontWeight: '600' as const, color: colors.muted, letterSpacing: 0.4 },
+    display: { fontSize: 48, fontFamily: fonts.heavy, color: colors.text },
+    stat: { fontSize: 28, fontFamily: fonts.display, color: colors.text },
+  };
+}
+export let type = makeType(colors);
 
 /** iOS Ayarlar tarzı simge kutusu renkleri (marka paletinden). */
-export const tint = {
-  amber: '#D98B2B',
-  // Koyu temada dolu yüzeyler (artı düğmesi, seri, dolu günler) çamurlu kahverengi değil, kehribar olur
-  espresso: isDark ? '#D98B2B' : '#2B1A12',
-  cherry: '#B5402F',
-  sage: '#5E7D5A',
-  // Marka dışı mavi/gri yerine sıcak tonlar (eski adlar korunuyor)
-  slate: '#8A7868', // sıcak taş
-  sky: '#A0673A', // karamel
-};
+function makeTint(isDark: boolean) {
+  return {
+    amber: '#D98B2B',
+    // Koyu temada dolu yüzeyler (artı düğmesi, seri, dolu günler) çamurlu kahverengi değil, kehribar olur
+    espresso: isDark ? '#D98B2B' : '#2B1A12',
+    cherry: '#B5402F',
+    sage: '#5E7D5A',
+    // Marka dışı mavi/gri yerine sıcak tonlar (eski adlar korunuyor)
+    slate: '#8A7868', // sıcak taş
+    sky: '#A0673A', // karamel
+  };
+}
+export let tint = makeTint(isDark);
+
+// ---- Canlı tema değişimi ----
+const rebuilders: (() => void)[] = [];
+const listeners = new Set<() => void>();
+let version = 0;
+
+/**
+ * Modül düzeyinde renk kullanan stil ve sabitler için: nesne şimdi kurulur, tema değişince aynı nesnenin
+ * içi yeni renklerle yeniden doldurulur (kullanan kod aynı nesneyi okumaya devam eder).
+ * Örnek: `const styles = themed(() => StyleSheet.create({ ... colors.text ... }))`
+ */
+export function themed<T extends object>(build: () => T): T {
+  const obj = build();
+  rebuilders.push(() => {
+    const next = build() as Record<string, unknown>;
+    const target = obj as Record<string, unknown>;
+    for (const k of Object.keys(target)) delete target[k];
+    Object.assign(target, next);
+  });
+  return obj;
+}
+
+function applyScheme() {
+  const dark = wantsDark();
+  if (dark === isDark) return;
+  isDark = dark;
+  colors = dark ? DARK : LIGHT;
+  type = makeType(colors);
+  tint = makeTint(dark);
+  for (const r of rebuilders) r();
+  version++;
+}
+
+function notify() {
+  for (const l of listeners) l();
+}
+
+/** Telefonun görünümü değişince (kökteki _layout çağırır). */
+export function syncSystemScheme() {
+  if (themePref !== 'system') return;
+  applyScheme();
+  notify();
+}
+
+/** Ayarlar > Görünüm: kaydeder ve renkleri hemen değiştirir. */
+export async function setThemePref(p: ThemePref): Promise<void> {
+  themePref = p;
+  applyNativeScheme();
+  applyScheme();
+  notify();
+  await saveThemePref(p);
+}
+
+function subscribe(l: () => void) {
+  listeners.add(l);
+  return () => {
+    listeners.delete(l);
+  };
+}
+
+/** Tema değişince artan sayı: ekranlar bunu `key` yapıp yeni renklerle yeniden çizilir. */
+export function useThemeKey(): number {
+  return useSyncExternalStore(subscribe, () => version);
+}
+
+/** Tercih değişimini izler (Ayarlar ekranındaki metin için). */
+export function useThemePref(): ThemePref {
+  return useSyncExternalStore(subscribe, () => themePref);
+}

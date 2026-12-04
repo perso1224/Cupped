@@ -12,7 +12,7 @@ import { PALATE_TYPES } from '../config/scoring.config';
 import { tr } from '../i18n/tr';
 import { badgeProgress, passport } from '../lib/progress';
 import { useEntries } from '../lib/useEntries';
-import { colors, fonts, tint, type } from '../theme';
+import { colors, fonts, tint, type, themed } from '../theme';
 import type { Method } from '../lib/types';
 import { useTabBarSpace, useTabScrollRef } from './TabBar';
 
@@ -103,7 +103,7 @@ export function PassportView({ header }: { header: ReactNode }) {
 const RING = 58;
 /** Her damganın hafif farklı eğikliği (elle basılmış gibi; her açılışta aynı; en fazla ±3°). */
 const STAMP_TILT = [-3, 2, -2, 3, -1];
-const VISA_INK = [tint.cherry, colors.text, tint.sage, tint.amber];
+const VISA_INK = themed(() => [tint.cherry, colors.text, tint.sage, tint.amber]);
 
 /** Yöntem damgası: yuvarlak çift çizgili damga; içinde simge ve fincan sayısı. Kazanılmadıysa ince çizgili boş yer. */
 function MethodStamp({ method, cups, index, top }: { method: Method; cups: number; index: number; top: boolean }) {
@@ -192,7 +192,7 @@ function EarnedVisa({ label, ink, tilt, index }: { label: string; ink: string; t
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   summary: { ...type.headline, color: colors.accentText, marginTop: 4 },
   section: { ...type.title2, marginTop: 28, marginBottom: 12 },
   stamps: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -226,4 +226,4 @@ const styles = StyleSheet.create({
   placeStampTop: { borderWidth: 1.5, borderColor: colors.accent },
   placeName: { ...type.headline, fontSize: 15 },
   placeMeta: { ...type.caption, marginTop: 2 },
-});
+}));

@@ -11,7 +11,7 @@ import { tr, upper } from '../i18n/tr';
 import { useEntries } from '../lib/useEntries';
 import { filterEntries } from '../lib/progress';
 import type { CupEntry, Method } from '../lib/types';
-import { colors, layout, radius, type } from '../theme';
+import { colors, layout, radius, type, themed } from '../theme';
 
 function groupByDay(list: CupEntry[]) {
   const groups: { label: string; items: CupEntry[] }[] = [];
@@ -77,11 +77,11 @@ export default function History() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   title: { ...type.largeTitle },
   day: { ...type.sectionHeader, marginTop: 22, marginBottom: 6, marginLeft: 4 },
   group: { backgroundColor: colors.card, borderRadius: radius.group, overflow: 'hidden' },
   separator: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line, marginLeft: 92 },
   empty: { ...type.subhead, marginTop: 24, textAlign: 'center' },
   summary: { ...type.headline, color: colors.accentText, marginTop: 4 },
-});
+}));

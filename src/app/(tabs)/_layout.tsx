@@ -7,7 +7,8 @@ import { InTabsContext, isWide } from '../../lib/contentWidth';
 import { TabBar } from '../../components/TabBar';
 import { haptic, useReducedMotion } from '../../components/motion';
 import { tr } from '../../i18n/tr';
-import { colors } from '../../theme';
+import { ThemeScope } from '../../components/ThemeScope';
+import { colors, useThemeKey } from '../../theme';
 
 /** iOS 26.1+: "+" sekmesi Apple'ın ayrı duran yuvarlak sekmesi olarak (menünün sağında, ayrı cam daire). */
 const SEPARATE_PLUS = Platform.OS === 'ios' && Number.parseFloat(String(Platform.Version)) >= 26.1;
@@ -25,6 +26,8 @@ export default function TabsLayout() {
  * "+" bir sekme gibi görünür ama seçilmez: dokununca yeni fincan ekranı açılır.
  */
 function IosTabs() {
+  'use no memo'; // renkler tema değişince yeniden okunsun
+  useThemeKey();
   return (
     <NativeTabs
       tintColor={colors.accentText}
@@ -68,13 +71,15 @@ function IosTabs() {
 
 /** Android (ve web): kendi çizdiğimiz yüzen menü (components/TabBar.tsx), ayrı "+" düğmesiyle. */
 function CustomTabs({ sidebar = false }: { sidebar?: boolean }) {
+  'use no memo'; // renkler tema değişince yeniden okunsun
+  useThemeKey();
   // Sekme değişince ekran yana hafifçe kayarak gelir; "hareketi azalt" açıksa anında değişir.
   const reduce = useReducedMotion();
   return (
     // Sayfalar bu bağlamla tablette içeriği soldaki menünün altında bırakmaz (usePagePad)
     <InTabsContext.Provider value>
     <Tabs
-      tabBar={(props) => (sidebar ? <SideBar {...props} /> : <TabBar {...props} />)}
+      tabBar={(props) => <ThemeScope>{sidebar ? <SideBar {...props} /> : <TabBar {...props} />}</ThemeScope>}
       screenOptions={{
         headerShown: false,
         sceneStyle: { backgroundColor: colors.bg },

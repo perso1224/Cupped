@@ -33,7 +33,7 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 - 0002 SQL çalıştırıldı, UPDATES_SIGNING_KEY eklendi. İMZA ÇALIŞIYOR (4 Ara 20:15 yayını: '20 manifest imzalandı'). Expo'ya yedek yayın adımı imza sertifikası yüzünden düşüyor (continue-on-error, zararsız; ileride adım kaldırılabilir).
 - expo-update.yml: iOS derlemesi artık YALNIZ ELLE (workflow_dispatch ios_build=true), sahip kararı 4 Ara. Sırada bekleyen 265d31c derlemesi eski ayarla çalışabilir.
 - Sahip kararı bekleyen: zorunlu giriş → isteğe bağlı mı (Apple 5.1.1 riski); deneme App Store tanıtım teklifine mi (kart ister; plan "kart istenmez" diyordu); Android abonelik; kapsamı dondurup 20+ kişiyle deneme.
-- Düşük öncelik: tema dinamik değil (theme.ts sabit, reloadAsync), büyük ekran dosyaları (new.tsx 818, index.tsx 760), skorun adı.
+- Tema CANLI (4 Ara, OTA): theme.ts `export let colors/type/tint/isDark` + `themed(() => StyleSheet.create(...))` (modül düzeyinde renk okuyan her şey themed içinde olmalı) + ThemeScope (kök Stack screenLayout, sekme ekranları withThemeScope, TabBar/SideBar). Ayarlar ve telefon görünümü yeniden yüklemesiz. Değişince ekran içi yeniden kurulur (form yazısı kaybolabilir). Expo'ya yedek yayın adımı kaldırıldı. Düşük öncelik: büyük ekran dosyaları, skorun adı, yayını main'e taşıma.
 
 ## Derleme bekleyenler (sahip "derlemeyi gönder" demeden derleme başlatma)
 - OTA KOD İMZALAMA: DERLEME BAŞLATILDI 4 Ara ~20:25 (adhoc + android, HEAD imzalı). Eski not: app.json updates.codeSigningCertificate ./certs/certificate.pem (keyid main). Altyapı (signManifests.mjs, worker expo-signature) yayında. DERLEMEDEN ÖNCE sahip GitHub gizli değeri UPDATES_SIGNING_KEY'i eklemeli (özel anahtar sahipte); yoksa imzalı derlemeye güncelleme gitmez.

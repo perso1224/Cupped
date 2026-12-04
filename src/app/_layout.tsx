@@ -3,12 +3,11 @@ import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
 import { Fraunces_700Bold } from '@expo-google-fonts/fraunces/700Bold';
 import { Fraunces_800ExtraBold } from '@expo-google-fonts/fraunces/800ExtraBold';
 import { useFonts } from '@expo-google-fonts/fraunces/useFonts';
-import { router, usePathname } from 'expo-router';
+import { router } from 'expo-router';
 import { Stack } from 'expo-router/stack';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import * as Updates from 'expo-updates';
 import { Alert, Appearance, AppState, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { sidePad } from '../lib/contentWidth';
 import { refreshSubscription } from '../lib/purchases';
@@ -26,7 +25,8 @@ import { useSession } from '../lib/auth';
 import { startAutoSync, syncNow } from '../lib/sync';
 import { RestoreScreen } from '../components/RestoreScreen';
 import { setSurvey, setTourPending, useSurvey } from '../lib/survey';
-import { colors, isDark, themePref } from '../theme';
+import { ThemeScope } from '../components/ThemeScope';
+import { colors, syncSystemScheme, useThemeKey } from '../theme';
 
 // Android tablette yatay ekran açık (telefonlar dikey kalır)
 unlockTabletOrientation();
@@ -46,7 +46,6 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 SplashScreen.setOptions({ fade: true, duration: 150 });
 
 /** Tema değişince yeniden yüklemenin güvenli olduğu ekranlar (yarım kalan giriş yok): ana sekmeler. */
-const SAFE_TO_RELOAD = new Set(['/', '/progress', '/passport', '/profile']);
 
 /** Aynı ekranın hızlı çift dokunuşla iki kez açılmasını engeller. */
 const single = { dangerouslySingular: true } as const;
@@ -54,6 +53,7 @@ const single = { dangerouslySingular: true } as const;
 initCrashReport();
 
 function RootLayout() {
+  'use no memo'; // renkler tema değişince yeniden okunsun
   const profile = useProfile();
   const reduceMotion = useReducedMotion();
   // Başlık yazı tipi. Yüklenemezse (hata) sistem yazı tipiyle devam edilir; uygulama beklemede kalmaz.
@@ -126,28 +126,19 @@ function RootLayout() {
     return () => sub.remove();
   }, []);
 
-  // Karanlık mod: renkler açılışta seçilir. Telefonun görünümü değişirse uygulama yeniden yüklenir; ama
-  // yalnızca öndeyken VE bir ana sekmedeyken. Fincan eklerken/düzenlerken yeniden yükleme yazılanları siler,
-  // o yüzden kullanıcı bir sekmeye dönene kadar beklenir.
-  // (iOS arka plana geçerken iki temada ekran görüntüsü alır ve görünümü kısa süre değiştirir; o an yüklemeyiz.)
-  const pathname = usePathname();
-  const pathRef = useRef(pathname);
-  const checkRef = useRef<() => void>(() => {});
-  useEffect(() => {
-    pathRef.current = pathname;
-    checkRef.current(); // sekmeye dönüldüyse bekleyen tema değişikliğini şimdi uygula
-  }, [pathname]);
+  // Karanlık mod: telefonun görünümü değişince renkler anında değişir (ekranlar ThemeScope ile yeniden çizilir).
+  // Yalnızca öndeyken: iOS arka plana geçerken iki temada ekran görüntüsü alır ve görünümü kısa süre değiştirir.
+  useThemeKey(); // kök de (arka plan, başlık seçenekleri) yeni renkleri okusun
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const check = () => {
       clearTimeout(timer);
       timer = setTimeout(() => {
-        if (AppState.currentState !== 'active' || themePref !== 'system') return;
-        if (!SAFE_TO_RELOAD.has(pathRef.current)) return;
-        if ((Appearance.getColorScheme() === 'dark') !== isDark) Updates.reloadAsync().catch(() => {});
+        if (AppState.currentState !== 'active') return;
+        syncSystemScheme();
+        syncNavigationBar();
       }, 400);
     };
-    checkRef.current = check;
     const a = Appearance.addChangeListener(check);
     const b = AppState.addEventListener('change', (s) => s === 'active' && check());
     return () => {
@@ -191,7 +182,10 @@ function RootLayout() {
       <StatusBar style="auto" />
       {/* "Hareketi azalt" açıksa (telefon ya da uygulama ayarı) ekran geçişleri kayma yerine solma */}
       {/* iPad: sayfalar kaydırma alanında kendi yan boşluğunu verir (usePagePad); görsel ekranlar (kart, duvar, özet) aşağıda ortalanır */}
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, ...(reduceMotion ? { animation: 'fade' as const } : {}) }}>
+      <Stack
+        // Tema değişince her ekranın içi yeni renklerle yeniden çizilir; sekmeler kendi ekranlarını sarar (konum korunur)
+        screenLayout={({ route, children }) => (route.name === '(tabs)' ? children : <ThemeScope>{children}</ThemeScope>)}
+        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, ...(reduceMotion ? { animation: 'fade' as const } : {}) }}>
         {/* Profil varsa uygulama, yoksa tanıtım. Profil silinince/oluşunca yığın temizce değişir. */}
         <Stack.Protected guard={!!profile}>
           <Stack.Screen name="(tabs)" />
@@ -228,10 +222,12 @@ function RootLayout() {
       </Stack>
       {restoring ? (
         <View style={StyleSheet.absoluteFill}>
+          <ThemeScope>
           <RestoreScreen failed={restore?.uid === uid && restore.state === 'failed'} onRetry={() => {
             setRestore(null);
             if (uid) runRestore(uid);
           }} />
+          </ThemeScope>
         </View>
       ) : null}
       {/* Açılış animasyonu en üstte, uygulamanın üzerinden kaybolur */}

@@ -8,7 +8,7 @@ import { BRAND, PRIVACY_URL } from '../config/brand';
 import { tr } from '../i18n/tr';
 import { appleAvailable, signInWithApple, signInWithGoogle, type SignInResult } from '../lib/auth';
 import { usePagePad } from '../lib/contentWidth';
-import { colors, fonts, isDark } from '../theme';
+import { colors, fonts, isDark, themed } from '../theme';
 
 /**
  * Apple / Google ile giriş görünümü (giriş isteğe bağlı). Anketten sonra (app/login) ve Ayarlar'dan (app/account)
@@ -79,7 +79,7 @@ function AppleButton({ onPress, disabled }: { onPress: () => void; disabled?: bo
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   hero: { width: 120, height: 120, alignItems: 'center', justifyContent: 'center', marginBottom: 28 },
   heroRings: { position: 'absolute', width: 120, height: 120 },
   heroDot: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.text },
@@ -89,4 +89,4 @@ const styles = StyleSheet.create({
   skip: { alignSelf: 'center', paddingVertical: 14, paddingHorizontal: 16, marginTop: 4 },
   skipText: { fontSize: 16, fontWeight: '600', color: colors.text, textDecorationLine: 'underline' },
   legal: { fontSize: 13, color: colors.muted, textAlign: 'center', marginTop: 16, textDecorationLine: 'underline' },
-});
+}));

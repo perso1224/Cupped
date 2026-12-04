@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Animated, ScrollView, StyleSheet, Text, View, type ColorValue, type ScrollViewInstance } from 'react-native';
-import { colors, fonts } from '../theme';
+import { colors, fonts, themed } from '../theme';
 import { Glyph, type GlyphName } from './Glyph';
 import { GrowBar, haptic } from './motion';
 import { tr } from '../i18n/tr';
@@ -109,7 +109,7 @@ export function Pager({ pages, width: inner, bleed = 20 }: { pages: ReactNode[];
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   tile: {
     flex: 1,
     backgroundColor: colors.card,
@@ -129,4 +129,4 @@ const styles = StyleSheet.create({
   tileLabel: { fontSize: 12, fontWeight: '600', color: colors.muted, marginTop: 1 },
   dots: { flexDirection: 'row', justifyContent: 'center', marginTop: -8, gap: 6 },
   dot: { height: 6, borderRadius: 3, backgroundColor: colors.text },
-});
+}));

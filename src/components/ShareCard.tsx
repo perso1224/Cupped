@@ -5,7 +5,7 @@ import { tr, upper } from '../i18n/tr';
 import { getPalateType } from '../lib/palate';
 import { photoUrl } from '../lib/storage';
 import type { CupEntry } from '../lib/types';
-import { colors, fonts } from '../theme';
+import { colors, fonts, themed } from '../theme';
 import Svg, { Circle } from 'react-native-svg';
 import { MethodGlyph } from './Glyph';
 import { ScoreRing } from './ScoreRing';
@@ -116,7 +116,7 @@ export function ShareCard({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   card: { backgroundColor: colors.bg, overflow: 'hidden' },
   noPhoto: { flex: 1, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   badge: {
@@ -137,4 +137,4 @@ const styles = StyleSheet.create({
   question: { fontFamily: fonts.display, color: colors.text, textAlign: 'center' },
   brandLine: { color: colors.muted, marginTop: 4, fontWeight: '600', textAlign: 'center' },
   brand: { fontFamily: fonts.heavy, color: colors.text },
-});
+}));

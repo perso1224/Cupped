@@ -3,7 +3,7 @@ import { usePagePad } from '../lib/contentWidth';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tr } from '../i18n/tr';
-import { colors, type } from '../theme';
+import { colors, type, themed } from '../theme';
 
 /** Gizlilik: verilerin nerede tutulduğunu sade bir dille anlatır. */
 export default function Privacy() {
@@ -29,10 +29,10 @@ export default function Privacy() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   back: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', marginLeft: -6 },
   backText: { fontSize: 17, color: colors.accent },
   title: { ...type.largeTitle, marginTop: 6, marginBottom: 12 },
   p: { ...type.body, lineHeight: 25, marginTop: 14 },
   h: { fontWeight: '700' },
-});
+}));

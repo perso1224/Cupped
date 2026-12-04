@@ -3,7 +3,7 @@ import { CONTENT_MAX } from '../lib/contentWidth';
 import { Alert, Modal, Platform, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tr } from '../i18n/tr';
-import { colors, type } from '../theme';
+import { colors, type, themed } from '../theme';
 import { haptic } from './motion';
 
 type Choice<T> = { title: string; options: { label: string; value: T }[]; onPick: (v: T) => void };
@@ -67,7 +67,7 @@ function ChoiceSheet({ choice, onClose }: { choice: Choice<unknown> | null; onCl
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   // iPad/tablet: panel ortada, en fazla içerik genişliğinde (satırlar ekran boyu uzamasın)
   backdrop: { flex: 1, justifyContent: 'flex-end', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.4)' },
   sheet: { width: '100%', maxWidth: CONTENT_MAX, backgroundColor: colors.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 18, overflow: 'hidden' },
@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
   rowText: { ...type.body },
   cancel: { marginTop: 6 },
   body: { ...type.body, lineHeight: 24, color: colors.text },
-});
+}));
 
 /**
  * Bilgi paneli: alttan açılır, uzun açıklamalar için (sistem uyarısında 5 paragraf okunmuyor; web'de de çalışır).

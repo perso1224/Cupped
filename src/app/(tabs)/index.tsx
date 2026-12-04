@@ -1,4 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
+import { withThemeScope } from '../../components/ThemeScope';
 import { useContentSize, usePagePad } from '../../lib/contentWidth';
 import { TRIAL_WARN_DAYS } from '../../lib/access';
 import { useAccess } from '../../lib/useAccess';
@@ -31,14 +32,16 @@ import { useEntries } from '../../lib/useEntries';
 import { useMetrics } from '../../lib/useMetrics';
 import { useProfile } from '../../lib/useProfile';
 import { useSettings } from '../../lib/useSettings';
-import { colors, fonts, isDark, tint, type } from '../../theme';
+import { colors, fonts, isDark, tint, type, themed } from '../../theme';
 import { useTabBarSpace, useTabScrollRef } from '../../components/TabBar';
 
 /**
  * Ana sayfa "Özet". Bugün kafe menü tahtası gibi tek kartta (skor + noktalı satırlar).
  * Bugün · Bu Hafta · Öne Çıkanlar · Son Fincanlar
  */
-export default function Home() {
+export default withThemeScope(Home);
+
+function Home() {
   const insets = useSafeAreaInsets();
   const pagePad = usePagePad(); // tablette içerik ortada, kaydırma her yerden
   const { width: screenW } = useContentSize();
@@ -204,7 +207,7 @@ export default function Home() {
       <View style={styles.boardRule} />
       <MenuLine color={tint.amber} label={tr.home.effortWeek} value={`+${parts.effort.avg}`} />
       <MenuLine color={tint.cherry} label={tr.home.discoveryWeek} value={`+${parts.discovery.avg}`} />
-      <MenuLine color={SAGE_ON_DARK} label={tr.home.depthWeek} value={`+${parts.depth.avg}`} />
+      <MenuLine color={sageOnDark()} label={tr.home.depthWeek} value={`+${parts.depth.avg}`} />
     </View>
   );
 
@@ -303,7 +306,7 @@ export default function Home() {
       <MenuLine color={tint.cherry} label={tr.home.board.place} value={fav.place ?? '—'} />
       {fav.loved ? <MenuLine color={STAR_COLOR} label={tr.home.board.loved} value={`${fav.loved.name} ${tr.rating.avg(fav.loved.avg)}`} /> : null}
       <MenuLine color={tint.amber} label={tr.home.board.method} value={fav.method ? tr.methods[fav.method] : '—'} />
-      <MenuLine color={SAGE_ON_DARK} label={tr.home.board.bean} value={fav.origin ?? '—'} />
+      <MenuLine color={sageOnDark()} label={tr.home.board.bean} value={fav.origin ?? '—'} />
       <MenuLine color={BOARD.muted} label={tr.home.board.hour} value={fav.hour !== null ? `${String(fav.hour).padStart(2, '0')}:00` : '—'} />
     </View>
   );
@@ -612,10 +615,10 @@ export default function Home() {
  * Tahta renkleri: açık temada beyaz kart + koyu yazı (eski açık görünüm),
  * koyu temada koyu kahve zemin + krem yazı.
  */
-const BOARD = isDark
+const BOARD = themed(() => isDark
   ? { bg: '#2B1A12', text: '#F6EBDD', muted: '#CDBBA6', rule: 'rgba(246,235,221,0.18)', track: 'rgba(246,235,221,0.14)', faint: 'rgba(246,235,221,0.25)', bean: '#7A4A2A' }
-  : { bg: colors.card, text: colors.text, muted: colors.muted, rule: colors.line, track: colors.line, faint: colors.line, bean: tint.espresso };
-const SAGE_ON_DARK = isDark ? '#8FB08A' : tint.sage;
+  : { bg: colors.card, text: colors.text, muted: colors.muted, rule: colors.line, track: colors.line, faint: colors.line, bean: tint.espresso });
+const sageOnDark = () => (isDark ? '#8FB08A' : tint.sage);
 const STAR_COLOR = '#E3A43A';
 const NOTE_COLORS = ['#D98B2B', '#C9604C', '#8FB08A', '#B99A7A'];
 
@@ -653,7 +656,7 @@ function HighlightRow({ icon, color, title, text }: { icon: Parameters<typeof Ic
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   btnRow: { flexDirection: 'row', marginTop: 12, gap: 8 },
   btnCol: { marginTop: 12, gap: 8, flexDirection: 'column-reverse' },
   btnSecondary: { flex: 1, height: 46 },
@@ -750,4 +753,4 @@ const styles = StyleSheet.create({
   ctaCard: { backgroundColor: colors.black },
   ctaTitle: { fontSize: 22, fontWeight: '800', color: colors.white },
   ctaBody: { fontSize: 15, color: colors.mutedOnDark, marginTop: 6, lineHeight: 21 },
-});
+}));

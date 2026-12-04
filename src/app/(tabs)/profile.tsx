@@ -1,4 +1,5 @@
 import { FEATURES } from '../../config/brand';
+import { withThemeScope } from '../../components/ThemeScope';
 import { usePagePad } from '../../lib/contentWidth';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
@@ -16,11 +17,13 @@ import { updateMetrics } from '../../lib/storage';
 import { useEntries } from '../../lib/useEntries';
 import { useMetrics } from '../../lib/useMetrics';
 import { useProfile } from '../../lib/useProfile';
-import { colors, radius, tint, type } from '../../theme';
+import { colors, radius, tint, type, themed } from '../../theme';
 import { GlassIconButton } from '../../components/NavButtons';
 import { useTabBarSpace, useTabScrollRef } from '../../components/TabBar';
 
-export default function Profile() {
+export default withThemeScope(Profile);
+
+function Profile() {
   const insets = useSafeAreaInsets();
   const pagePad = usePagePad(); // tablette içerik ortada, kaydırma her yerden
   const tabSpace = useTabBarSpace();
@@ -154,7 +157,7 @@ function Meta({ icon, text }: { icon: 'podium' | 'flag'; text: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   reason: { ...type.footnote, color: colors.accentText, marginTop: 8, fontWeight: '600' },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   largeTitle: { ...type.largeTitle },
@@ -180,4 +183,4 @@ const styles = StyleSheet.create({
   clubIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   clubTitle: { color: colors.white, fontSize: 16, fontWeight: '700' },
   clubBody: { color: colors.mutedOnDark, fontSize: 14, marginTop: 10, lineHeight: 20 },
-});
+}));

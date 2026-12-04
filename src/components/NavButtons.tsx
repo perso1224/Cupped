@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { StyleSheet, Text, View, type ColorValue, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tr } from '../i18n/tr';
-import { colors, layout, type } from '../theme';
+import { colors, layout, type, themed } from '../theme';
 import { GLASS, GlassSurface } from './Glass';
 import { Icon, type IconName } from './Icon';
 import { haptic, PressScale } from './motion';
@@ -170,7 +170,7 @@ export function CloseButton({ onPress, dark, tint }: { onPress?: () => void; dar
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   back: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', marginLeft: -6, marginBottom: 2 },
   backText: { ...type.body, color: colors.accentText },
   glassCircle: { width: GLASS_BTN, height: GLASS_BTN, borderRadius: GLASS_BTN / 2, alignItems: 'center', justifyContent: 'center' },
@@ -197,4 +197,4 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     elevation: 4,
     width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-});
+}));

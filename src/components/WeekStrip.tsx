@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { tr } from '../i18n/tr';
 import type { StripDay } from '../lib/progress';
-import { colors, tint } from '../theme';
+import { colors, tint, themed } from '../theme';
 
 const SIZE = 36;
 
@@ -39,7 +39,7 @@ export function WeekStrip({ days }: { days: StripDay[] }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between' },
   day: { alignItems: 'center' },
   label: { fontSize: 12, fontWeight: '600', color: colors.muted, marginBottom: 6 },
@@ -51,4 +51,4 @@ const styles = StyleSheet.create({
   today: { borderWidth: 2, borderColor: colors.accent, borderStyle: 'dashed' },
   todayDone: { borderWidth: 2.5, borderColor: colors.accent },
   num: { fontSize: 13, fontWeight: '700', color: colors.text },
-});
+}));

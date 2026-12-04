@@ -15,7 +15,7 @@ import { tr, upper } from '../i18n/tr';
 import { getPalateType } from '../lib/palate';
 import { shareViewSafely } from '../lib/share';
 import { useProfile } from '../lib/useProfile';
-import { colors, fonts, type } from '../theme';
+import { colors, fonts, type, themed } from '../theme';
 
 /** Damak Evrimi kartı: üst yarı eski tipin renginde, alt yarı yeni tipin renginde; 9:16 paylaşılabilir. */
 export default function Evolution() {
@@ -101,11 +101,11 @@ function T(props: TextProps) {
   return <Text allowFontScaling={false} {...props} />;
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
   hint: { ...type.footnote, fontWeight: '600' },
   shareBtn: { height: 36, paddingHorizontal: 16 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   arrow: { position: 'absolute', left: '50%', top: '43.5%', zIndex: 2, alignItems: 'center', justifyContent: 'center' },
-});
+}));

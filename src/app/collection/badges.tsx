@@ -5,7 +5,7 @@ import { FadeIn } from '../../components/motion';
 import { tr } from '../../i18n/tr';
 import { badgeProgress } from '../../lib/progress';
 import { useEntries } from '../../lib/useEntries';
-import { type } from '../../theme';
+import { type, themed } from '../../theme';
 
 /** Profil > Koleksiyon > Rozetler: kazanılanlar üstte, sıradakiler en yakın olandan başlayarak. */
 export default function Badges() {
@@ -40,8 +40,8 @@ export default function Badges() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   bar: { marginTop: 14 },
   section: { ...type.title2, marginTop: 28, marginBottom: 12 },
   empty: { ...type.subhead, marginBottom: 4 },
-});
+}));

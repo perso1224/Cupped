@@ -20,7 +20,7 @@ import { saveProfile } from '../lib/storage';
 import { currentSession } from '../lib/auth';
 import { setSurvey, setTourPending } from '../lib/survey';
 import { METHODS, NOTES, type TasteNote } from '../lib/types';
-import { colors, fonts } from '../theme';
+import { colors, fonts, themed } from '../theme';
 import { Emblem, monogram } from '../components/Emblem';
 import { cardTheme } from '../config/palateThemes';
 
@@ -297,7 +297,7 @@ function Option({ label, selected, onPress }: { label: string; selected: boolean
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   hero: { width: 120, height: 120, alignItems: 'center', justifyContent: 'center', marginBottom: 28 },
   heroRings: { position: 'absolute', width: 120, height: 120 },
   heroDot: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.text },
@@ -342,4 +342,4 @@ const styles = StyleSheet.create({
   revealNick: { fontSize: 16, fontWeight: '700', marginTop: 8 },
   revealName: { fontSize: 34, fontFamily: fonts.heavy, lineHeight: 40, textAlign: 'center' },
   revealTagline: { fontSize: 16, lineHeight: 23, marginTop: 10, textAlign: 'center' },
-});
+}));

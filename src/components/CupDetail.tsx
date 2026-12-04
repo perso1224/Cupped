@@ -24,7 +24,7 @@ import { newPlaceCapped, partsSummary } from '../lib/scoring';
 import { useEntries } from '../lib/useEntries';
 import { bumpCounter, deleteEntry, getEntry, photoUrl } from '../lib/storage';
 import type { CupEntry } from '../lib/types';
-import { colors, fonts, layout, tint, type, isDark } from '../theme';
+import { colors, fonts, layout, tint, type, isDark, themed } from '../theme';
 
 /**
  * Fincan ekranı. mode='result': yeni kayıttan sonra alttan sayfa (Tamam + Paylaş).
@@ -380,7 +380,7 @@ function DetailLine({ label, value }: { label: string; value: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   hero: { width: '100%', backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   sheet: {
     marginTop: -28,
@@ -461,4 +461,4 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     backgroundColor: colors.bg,
   },
-});
+}));

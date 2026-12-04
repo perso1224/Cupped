@@ -3,7 +3,7 @@ import { Animated, StyleSheet, Text, View, type StyleProp, type ViewStyle } from
 import { GLASS, GlassSurface } from './Glass';
 import { Icon, type IconName } from './Icon';
 import { haptic, PressScale, reduceMotionNow } from './motion';
-import { colors, radius } from '../theme';
+import { colors, radius, themed } from '../theme';
 
 export function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
   return (
@@ -139,7 +139,7 @@ export function Card({ children, style }: { children: React.ReactNode; style?: S
   return <View style={[styles.card, style]}>{children}</View>;
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   segment: { flexDirection: 'row', backgroundColor: colors.line, borderRadius: 10, padding: 2 },
   segmentItem: { flex: 1, height: 36, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   segmentOn: { position: 'absolute', top: 2, left: 2, height: 36, borderRadius: 8, backgroundColor: colors.card, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
@@ -182,4 +182,4 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     elevation: 2, // Android gölgesi (iOS yok sayar)
   },
-});
+}));

@@ -3,7 +3,7 @@ import { Modal, Platform, SectionList, StyleSheet, Text, TextInput, View } from 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { applyOrigin, filterOrigins, originOptions, type OriginOption } from '../config/origins';
 import { tr, upper } from '../i18n/tr';
-import { colors, layout, type } from '../theme';
+import { colors, layout, type, themed } from '../theme';
 import { Icon } from './Icon';
 import { CloseButton } from './NavButtons';
 import { haptic, PressScale } from './motion';
@@ -121,7 +121,7 @@ export function OriginPicker({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   done: { fontSize: 16, fontWeight: '800', color: colors.accentText, minWidth: 36, textAlign: 'right' },
   screen: { flex: 1, backgroundColor: colors.bg },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: layout.screenPad, paddingTop: 16 },
@@ -166,4 +166,4 @@ const styles = StyleSheet.create({
   rowText: { ...type.body },
   countryText: { fontWeight: '600' },
   rowSub: { ...type.caption, marginTop: 1 },
-});
+}));

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg';
 import type { TrendPoint } from '../lib/progress';
-import { colors, type } from '../theme';
+import { colors, type, themed } from '../theme';
 import { haptic } from './motion';
 
 const H = 170;
@@ -168,9 +168,9 @@ export function TrendChart({ points, weekly = false }: { points: TrendPoint[]; w
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   axis: { ...type.caption, fontSize: 11 },
   bubble: { position: 'absolute', top: 0, height: BUBBLE_H, justifyContent: 'center', backgroundColor: colors.black, borderRadius: 10, alignItems: 'center' },
   bubbleValue: { color: colors.white, fontSize: 13, fontWeight: '700' },
   bubbleDate: { color: colors.mutedOnDark, fontSize: 11 },
-});
+}));

@@ -1,7 +1,7 @@
 import { Children, Fragment, type ReactNode } from 'react';
 import { Platform, StyleSheet, Switch, Text, View, type ColorValue } from 'react-native';
 import { upper } from '../i18n/tr';
-import { colors, isDark, type } from '../theme';
+import { colors, isDark, type, themed } from '../theme';
 import { Glyph, type GlyphName } from './Glyph';
 import { Icon, type IconName } from './Icon';
 import { haptic, PressScale } from './motion';
@@ -108,7 +108,7 @@ export function ListRow({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   section: { marginTop: 24 },
   header: { ...type.sectionHeader, marginLeft: 16, marginBottom: 6 },
   footer: { ...type.footnote, marginHorizontal: 16, marginTop: 6, lineHeight: 18 },
@@ -120,4 +120,4 @@ const styles = StyleSheet.create({
   subtitle: { ...type.footnote, marginTop: 1 },
   valueBelow: { color: colors.accentText, fontWeight: '600' },
   value: { ...type.body, color: colors.muted, flexShrink: 1, textAlign: 'right' },
-});
+}));

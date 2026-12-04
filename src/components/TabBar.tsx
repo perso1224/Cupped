@@ -6,7 +6,7 @@ import { Animated, Platform, StyleSheet, Text, useWindowDimensions, View, type S
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tr } from '../i18n/tr';
 import { useProfile } from '../lib/useProfile';
-import { colors, isDark, tint } from '../theme';
+import { colors, isDark, tint, themed } from '../theme';
 import { GLASS, GlassSurface } from './Glass';
 import { Icon, type IconName } from './Icon';
 import { haptic, PressScale, reduceMotionNow } from './motion';
@@ -177,7 +177,7 @@ const shadow = {
   elevation: 8,
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   wrap: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', alignItems: 'center', gap: 12 },
   pill: { flex: 1, height: BAR_HEIGHT, borderRadius: BAR_HEIGHT / 2 },
   // Koyu temada kartlarla aynı renk olmasın: biraz daha açık zemin + ince çerçeve
@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
   avatar: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.line },
   avatarOn: { backgroundColor: tint.espresso },
   avatarText: { fontSize: 11, fontWeight: '800', color: colors.text },
-});
+}));
 
 /**
  * Menünün ekrandaki yaklaşık yeri (ipuçları için): Android telefonda bu dosyadaki yüzen menü, Android tablette

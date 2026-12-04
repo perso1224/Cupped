@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 import { tr } from '../i18n/tr';
 import { useProfile } from '../lib/useProfile';
-import { colors, isDark, tint } from '../theme';
+import { colors, isDark, tint, themed } from '../theme';
 import { GLASS, GlassSurface } from './Glass';
 import { Icon, type IconName } from './Icon';
 import { haptic, PressScale, reduceMotionNow } from './motion';
@@ -115,7 +115,7 @@ const shadow = {
   elevation: 8,
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   // Solda, dikeyde ortada
   wrap: { position: 'absolute', left: 16, top: 0, bottom: 0, justifyContent: 'center', alignItems: 'center', gap: 12 },
   pill: { width: BAR_W, borderRadius: BAR_W / 2 },
@@ -143,4 +143,4 @@ const styles = StyleSheet.create({
   avatar: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.line },
   avatarOn: { backgroundColor: tint.espresso },
   avatarText: { fontSize: 11, fontWeight: '800', color: colors.text },
-});
+}));

@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tr } from '../i18n/tr';
 import type { BadgeProgress } from '../lib/progress';
 import { METHODS, type Method } from '../lib/types';
-import { colors, layout, type } from '../theme';
+import { colors, layout, type, themed } from '../theme';
 import { BadgeArt } from './BadgeArt';
 import { BackSpacer, FloatingBack } from './NavButtons';
 import { Card } from './ui';
@@ -67,7 +67,7 @@ export function BadgeCard({ progress: { badge: b, current, target, earned } }: {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   title: { ...type.largeTitle, marginTop: 2 },
   summary: { ...type.headline, color: colors.accentText, marginTop: 4 },
@@ -78,4 +78,4 @@ const styles = StyleSheet.create({
   badgeDesc: { ...type.footnote, marginTop: 2 },
   progressRow: { flexDirection: 'row', alignItems: 'center', marginTop: 8 },
   progressText: { ...type.caption, fontWeight: '700' },
-});
+}));

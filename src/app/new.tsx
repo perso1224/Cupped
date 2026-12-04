@@ -43,7 +43,7 @@ import { checkCoffeePhoto, coffeeCheckAvailable } from '../lib/coffeeCheckRunner
 import { safely } from '../lib/safe';
 import { useProfile } from '../lib/useProfile';
 import { GRINDS, METHODS, NOTES, type CupEntry, type Grind, type Method, type TasteNote } from '../lib/types';
-import { colors, fonts, type } from '../theme';
+import { colors, fonts, type, themed } from '../theme';
 
 /** Klavyenin üstündeki "Bitti" çubuğu (sayı klavyesinde ve notta Return tuşu yok). */
 const KB_DONE = 'cupped-kb-done';
@@ -756,7 +756,7 @@ export default function NewCup() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   cameraScreen: { flex: 1, backgroundColor: '#000' },
   flash: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#fff' },
   capturing: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.25)' },
@@ -815,4 +815,4 @@ const styles = StyleSheet.create({
   saveBar: { paddingHorizontal: 20, paddingTop: 12, backgroundColor: colors.bg, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   kbBar: { flexDirection: 'row', justifyContent: 'flex-end', backgroundColor: colors.surface, paddingHorizontal: 16, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   kbDone: { fontSize: 16, fontWeight: '800', color: colors.accentText },
-});
+}));

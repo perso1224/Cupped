@@ -16,7 +16,7 @@ import { shareViewSafely } from '../lib/share';
 import { thumbUrl } from '../lib/storage';
 import { useDamakCode } from '../lib/useDamakCode';
 import { useEntries } from '../lib/useEntries';
-import { colors, fonts, type } from '../theme';
+import { colors, fonts, type, themed } from '../theme';
 
 const MONTHS = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
 
@@ -155,7 +155,7 @@ function T(props: TextProps) {
   return <Text allowFontScaling={false} {...props} />;
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
   hint: { ...type.footnote, fontWeight: '600' },
@@ -163,4 +163,4 @@ const styles = StyleSheet.create({
   stats: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 10 },
   stat: { flex: 1, alignItems: 'center' },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-});
+}));

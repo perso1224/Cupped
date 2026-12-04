@@ -11,7 +11,7 @@ import { clearProfile } from '../lib/storage';
 import { useEntries } from '../lib/useEntries';
 import { useMetrics } from '../lib/useMetrics';
 import { useProfile } from '../lib/useProfile';
-import { colors, layout, tint, type } from '../theme';
+import { colors, layout, tint, type, themed } from '../theme';
 
 const pct = (x: number | null) => (x === null ? tr.stats.none : `%${Math.round(x * 100)}`);
 const yn = (b: boolean) => (b ? tr.stats.yes : tr.stats.no);
@@ -89,7 +89,7 @@ function StatsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   title: { ...type.largeTitle },
   intro: { ...type.footnote, lineHeight: 19, marginTop: 8 },
-});
+}));

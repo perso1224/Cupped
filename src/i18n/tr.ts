@@ -698,7 +698,7 @@ export const tr = {
     appearanceFixed: 'Telefonun ayarı ne olursa olsun bu görünüm kullanılır.',
     theme: 'Tema',
     themes: { system: 'Telefonu izle', light: 'Açık', dark: 'Koyu' },
-    themeRestart: 'Tema kaydedildi. Uygulamayı kapatıp açınca geçerli olur.',
+    themeRestart: 'Tema kaydedilemedi. Lütfen yeniden dene.',
     deleteAllError: 'Veriler silinemedi. Lütfen tekrar dene.',
     title: 'Ayarlar',
     back: 'Geri',

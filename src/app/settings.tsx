@@ -20,11 +20,11 @@ import { cancelReminders, ensureNotificationPermission, refreshReminder, setRemi
 import { CAFFEINE_REFS, REMINDER_TIMES, timeLabel, type Settings } from '../lib/settings';
 import { shareFile } from '../lib/share';
 import { deleteAccount, deleteAllDataEverywhere, forceSignOut, signOut, useSession } from '../lib/auth';
-import { exportAllData, importBackup, saveProfile, setReturnRoute, updateMetrics, updateSettings } from '../lib/storage';
+import { exportAllData, importBackup, saveProfile, updateMetrics, updateSettings } from '../lib/storage';
 import { useMetrics } from '../lib/useMetrics';
 import { useProfile } from '../lib/useProfile';
 import { useSettings } from '../lib/useSettings';
-import { colors, saveThemePref, themePref, tint, type, layout } from '../theme';
+import { colors, setThemePref, tint, type, layout, themed, useThemePref } from '../theme';
 
 const GOALS: PalateGoal[] = ['explore', 'brew', 'taste', 'log'];
 
@@ -75,6 +75,7 @@ function premiumStatus(a: Access): string {
 
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
+  const themePref = useThemePref();
   const session = useSession();
   const provider = session?.user.app_metadata?.provider as string | undefined;
   // Apple "e-postamı gizle" seçildiyse adres rastgele bir aktarma adresidir: kullanıcıya gösterilmez
@@ -166,11 +167,8 @@ export default function SettingsScreen() {
         const r = await safely(async () => {
           if (!(await deleteAllDataEverywhere())) throw new Error('remote');
           await cancelReminders(); // gezinme kendiliğinden tanıtıma geçer
-          // Tema tercihi de silindi: koyu/açık sabitlenmişse renkler ancak yeniden yüklemeyle telefona döner
-          if (themePref !== 'system') {
-            await saveThemePref('system');
-            await Updates.reloadAsync().catch(() => {});
-          }
+          // Tema tercihi de silindi: koyu/açık sabitlenmişse renkler telefona döner
+          if (themePref !== 'system') await setThemePref('system');
         });
         if (!r.ok) Alert.alert(tr.settings.deleteAllError);
       }),
@@ -179,10 +177,7 @@ export default function SettingsScreen() {
 
   async function afterAccountGone() {
     await cancelReminders();
-    if (themePref !== 'system') {
-      await saveThemePref('system');
-      await Updates.reloadAsync().catch(() => {});
-    }
+    if (themePref !== 'system') await setThemePref('system');
   }
 
   function doSignOut() {
@@ -320,12 +315,9 @@ export default function SettingsScreen() {
               (['system', 'light', 'dark'] as const).map((t) => ({ label: tr.settings.themes[t], value: t })),
               (t) => {
                 if (t === themePref) return;
-                // Renkler uygulama açılırken seçilir: hemen yeniden yüklenir. Önce yazılan takma ad kaydedilir ve
-                // yeniden açılınca bu ekrana dönülür (kullanıcı nerede kaldığını kaybetmesin).
+                // Renkler anında değişir ve ekran yeniden çizilir: önce yazılan takma ad kaydedilsin
                 saveNick()
-                  .then(() => saveThemePref(t))
-                  .then(() => setReturnRoute('/settings'))
-                  .then(() => Updates.reloadAsync())
+                  .then(() => setThemePref(t))
                   .catch(() => Alert.alert(tr.settings.themeRestart));
               },
               themePref,
@@ -436,10 +428,10 @@ export default function SettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   back: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', marginLeft: -6 },
   backText: { fontSize: 17, color: colors.accent },
   title: { ...type.largeTitle, marginTop: 6, marginLeft: 4 },
   input: { ...type.body, color: colors.muted, textAlign: 'right', paddingVertical: 0 },
   signature: { ...type.footnote, textAlign: 'center', marginTop: 28 },
-});
+}));

@@ -3,7 +3,7 @@ import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
 import { tr } from '../i18n/tr';
 import type { StripDay } from '../lib/progress';
-import { colors, type } from '../theme';
+import { colors, type, themed } from '../theme';
 import { reduceMotionNow } from './motion';
 
 const H = 120;
@@ -71,11 +71,11 @@ export function WeekChart({ days, avg: avgProp }: { days: StripDay[]; avg?: numb
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   bars: { flexDirection: 'row', alignItems: 'flex-end', height: H, gap: 10 },
   col: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: H },
   bar: { width: '100%', maxWidth: 18, borderTopLeftRadius: 4, borderTopRightRadius: 4 },
   empty: { width: 6, height: 3, borderRadius: 1.5, backgroundColor: colors.tertiary, opacity: 0.6 },
   labels: { flexDirection: 'row', gap: 10, marginTop: 8 },
   label: { ...type.caption, flex: 1, textAlign: 'center' },
-});
+}));

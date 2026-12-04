@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { tr } from '../i18n/tr';
-import { colors, type } from '../theme';
+import { colors, type, themed } from '../theme';
 import { Icon, type IconName } from './Icon';
 import { PillButton } from './ui';
 
@@ -19,9 +19,9 @@ export function EmptyState({ icon = 'cafe-outline', title, body, cta = true }: {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   box: { alignItems: 'center', backgroundColor: colors.card, borderRadius: 22, padding: 24, marginTop: 24 },
   iconCircle: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
   title: { ...type.headline, textAlign: 'center' },
   body: { ...type.subhead, textAlign: 'center', marginTop: 6, lineHeight: 21 },
-});
+}));

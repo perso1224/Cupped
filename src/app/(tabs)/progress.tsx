@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { withThemeScope } from '../../components/ThemeScope';
 import { usePagePad } from '../../lib/contentWidth';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -15,10 +16,12 @@ import { getPalateType } from '../../lib/palate';
 import { levelProgress } from '../../lib/home';
 import { addDays, currentStreak, inRange, periodRange, periodReport, scoreTrend, startOfMonth, startOfWeek, weekDots, yearWrappedFor, type TrendRange } from '../../lib/progress';
 import { useEntries } from '../../lib/useEntries';
-import { colors, fonts, layout, tint, type } from '../../theme';
+import { colors, fonts, layout, tint, type, themed } from '../../theme';
 import { useTabBarSpace, useTabScrollRef } from '../../components/TabBar';
 
-export default function Progress() {
+export default withThemeScope(Progress);
+
+function Progress() {
   const insets = useSafeAreaInsets();
   const pagePad = usePagePad(); // tablette içerik ortada, kaydırma her yerden
   const tabSpace = useTabBarSpace();
@@ -225,7 +228,7 @@ function Stat({ value, label }: { value: number; label: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   title: { ...type.largeTitle, marginBottom: 14 },
   lift: { shadowColor: '#2B1A12', shadowOpacity: 0.08, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 4 },
   topRow: { flexDirection: 'row', gap: 12 },
@@ -260,4 +263,4 @@ const styles = StyleSheet.create({
   statLabel: { ...type.footnote },
   section: { ...type.title2, marginTop: 28, marginBottom: 12 },
   empty: { ...type.subhead, marginTop: 16, textAlign: 'center' },
-});
+}));

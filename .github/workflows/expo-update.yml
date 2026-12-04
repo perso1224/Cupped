@@ -90,25 +90,15 @@ jobs:
           fi
           echo "build=false" >> "$GITHUB_OUTPUT"
 
-      - name: Güncelleme ayarlarını hazırla
-        run: npx eas-cli@latest update:configure --platform all --environment preview --non-interactive
-
-      - name: Yayınla
-        # Expo'ya yayın yalnız yedek (telefonlar kendi sunucumuzdan alıyor). app.json'da kod imzalama sertifikası olduğu için
-        # EAS özel anahtar istiyor ve düşüyor; bu, kendi sunucumuza yayını durdurmasın.
-        continue-on-error: true
-        run: npx eas-cli@latest update --branch preview --message "$COMMIT_MESSAGE" --platform all --environment preview --non-interactive
-
       # Kendi güncelleme sunucumuz: paket GitHub'daki `updates` dalına konur (tek commit, geçmiş tutulmaz),
-      # Cloudflare'deki sunucu (updates-server/) telefonlara oradan verir. Geçiş süresince Expo'ya da yayınlanıyor.
+      # Cloudflare'deki sunucu (updates-server/) telefonlara oradan verir.
       - name: Kendi güncelleme sunucumuza yayınla (GitHub `updates` dalı)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           W="$RUNNER_TEMP/upd"
-          # `eas update:configure` app.json'daki updates.url'i Expo adresine çeviriyor; bu, parmak izini (runtimeVersion)
-          # derlemelerdekinden farklı yapıyor ve telefonlar güncellemeyi almıyordu. Kendi sunucumuz için asıl ayara dön.
+          # app.json/eas.json asıl hâlinde kalmalı: değişirse parmak izi (runtimeVersion) derlemelerdekinden farklı olur
           git checkout -- app.json eas.json
           # runtimeVersion = parmak izi (her platform ayrı): güncelleme yalnızca aynı yerel koda sahip derlemelere gider
           RV_IOS=$(npx expo-updates runtimeversion:resolve --platform ios | tail -1 | jq -r '.runtimeVersion')

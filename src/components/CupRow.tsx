@@ -7,7 +7,7 @@ import { PressScale } from './motion';
 import { tr } from '../i18n/tr';
 import { thumbUrl } from '../lib/storage';
 import type { CupEntry } from '../lib/types';
-import { colors, type } from '../theme';
+import { colors, type, themed } from '../theme';
 import { placeLabel } from './ShareCard';
 import { Card } from './ui';
 
@@ -61,7 +61,7 @@ export function CupRow({ entry, timeOnly, plain }: { entry: CupEntry; timeOnly?:
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   plainRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 14 },
   row: { flexDirection: 'row', alignItems: 'center', padding: 12, marginBottom: 12 },
   thumb: { width: 64, height: 64, borderRadius: 14 },
@@ -71,4 +71,4 @@ const styles = StyleSheet.create({
   timeRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
   rowTime: { fontSize: 12, color: colors.muted },
   rowScore: { ...type.stat, minWidth: 44, textAlign: 'right', marginLeft: 8 },
-});
+}));
