@@ -145,6 +145,17 @@ export default function SettingsScreen() {
     Alert.alert(tr.settings.importDone(r.value));
   }
 
+  /** Deneme: her şeyi (telefon + hesap) siler ve çıkış yapar; uygulama ilk indirilmiş gibi açılır (anket → giriş → ipuçları). */
+  function doFreshStart() {
+    confirm(tr.settings.freshStartTitle, tr.settings.freshStartBody, tr.settings.freshStartOk, async () => {
+      const r = await safely(async () => {
+        if (!(await deleteAllDataEverywhere())) throw new Error('remote');
+        await afterAccountGone();
+      });
+      if (!r.ok) Alert.alert(tr.settings.deleteAllError);
+    });
+  }
+
   function doDeleteAll() {
     confirm(tr.settings.deleteAllTitle, tr.settings.deleteAllBody, tr.settings.deleteAllOk, () =>
       confirm(tr.settings.deleteAllTitle2, tr.settings.deleteAllBody2, tr.settings.deleteAllOk, async () => {
@@ -353,6 +364,7 @@ export default function SettingsScreen() {
       {/* Deneme bölümü normal kullanıcıdan gizli: Sürüm satırına 5 kez dokununca açılır (uygulama açık kaldıkça) */}
       {beta ? (
         <ListSection title={tr.settings.beta}>
+          <ListRow icon="refresh" tint={tint.cherry} title={tr.settings.freshStart} chevron onPress={doFreshStart} />
           <ListRow icon="stats-chart" tint={tint.slate} title={tr.profile.testStats} chevron onPress={() => router.push('/stats')} />
           <ListRow
             icon="sparkles"
