@@ -30,7 +30,7 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 
 ## Dış denetim önerileri (4 Ara, başka oturum; unutma)
 - YAPILDI (4 Ara akşam, OTA): giriş isteğe bağlı (anket → 'Son adım: hesabın' + 'Şimdilik hesapsız devam et'; Ayarlar/ana sayfa kartı → /account), eşitleme kısmi (lastPulled, server_now RPC), 0002_guvenlik.sql yazıldı (sahip çalıştıracak).
-- Kalan: 0002 SQL'i sahip çalıştıracak; UPDATES_SIGNING_KEY gizli değeri; 27 MB video ayrı yere (Release oluşturma izni reddedildi); destek e-postası (sahip açacak). main 4 Ara'da birleştirildi, README yenilendi.
+- 0002 SQL çalıştırıldı, UPDATES_SIGNING_KEY eklendi (4 Ara). İlk imzalı yayında günlükte 'manifest imzalandı' kontrol et. Kalan: 27 MB video ayrı yere (Release oluşturma izni reddedildi); destek e-postası (sahip açacak). main 4 Ara'da birleştirildi, README yenilendi.
 - Sahip kararı bekleyen: zorunlu giriş → isteğe bağlı mı (Apple 5.1.1 riski); deneme App Store tanıtım teklifine mi (kart ister; plan "kart istenmez" diyordu); Android abonelik; kapsamı dondurup 20+ kişiyle deneme.
 - Düşük öncelik: tema dinamik değil (theme.ts sabit, reloadAsync), büyük ekran dosyaları (new.tsx 818, index.tsx 760), skorun adı.
 
