@@ -12,6 +12,7 @@ import { placeNameKey } from './scoring';
 import { normalizeProfile, type Profile } from './onboarding';
 import type { CupEntry } from './types';
 import { clearThemePref } from '../theme';
+import { resetSurveyCache } from './survey';
 
 // Veriler önce telefonda tutulur; giriş yapılmışsa hesapla eşitlenir (sync.ts).
 const COUNTERS_KEY = 'cupped.counters.v1';
@@ -668,6 +669,7 @@ export function deleteAllData(): Promise<void> {
     setEntriesCache([]);
     settingsCache = normalizeSettings(null);
     settingsListeners.forEach((fn) => fn(settingsCache));
+    resetSurveyCache();
     setProfileCache(null);
   });
 }

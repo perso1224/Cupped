@@ -2,7 +2,9 @@ import { router, useFocusEffect } from 'expo-router';
 import { useContentSize, usePagePad } from '../../lib/contentWidth';
 import { TRIAL_WARN_DAYS } from '../../lib/access';
 import { useAccess } from '../../lib/useAccess';
-import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { Tour, type TourStep } from '../../components/Tour';
+import { isTourPending, setTourPending } from '../../lib/survey';
 import { Alert, AppState, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CupRow } from '../../components/CupRow';
@@ -63,6 +65,35 @@ export default function Home() {
   }, []);
   const todayKey = dayKey(new Date());
   const access = useAccess();
+
+  // Yeni kullanıcı (anket → giriş sonrası): ekran üstü ipuçları bir kez, sonra ilk fincan ekranı
+  const streakRef = useRef<ComponentRef<typeof View>>(null);
+  const weekRef = useRef<ComponentRef<typeof View>>(null);
+  const ctaRef = useRef<ComponentRef<typeof View>>(null);
+  const [tour, setTour] = useState(false);
+  useEffect(() => {
+    if (!introDone) return;
+    let alive = true;
+    // Kartlar yerleşsin (giriş animasyonu) sonra başlasın
+    const t = setTimeout(() => {
+      isTourPending().then((v) => alive && v && setTour(true));
+    }, 900);
+    return () => {
+      alive = false;
+      clearTimeout(t);
+    };
+  }, [introDone]);
+  const tourSteps: TourStep[] = [
+    { target: streakRef, title: tr.tour.streakTitle, body: tr.tour.streakBody },
+    { target: weekRef, title: tr.tour.weekTitle, body: tr.tour.weekBody },
+    { target: ctaRef, title: tr.tour.addTitle, body: tr.tour.addBody },
+    { title: tr.tour.menuTitle, body: tr.tour.menuBody },
+  ];
+  async function endTour(openNew: boolean) {
+    setTour(false);
+    await setTourPending(false).catch(() => {});
+    if (openNew) router.push('/new');
+  }
 
   // Tüm geçmişe bakan hesaplar yalnızca fincanlar ya da gün değişince yapılır (her çizimde değil;
   // binlerce fincanda ana sayfa akıcı kalsın).
@@ -302,7 +333,7 @@ export default function Home() {
           <Text style={styles.date}>{dateLabel}</Text>
           <Text accessibilityRole="header" style={styles.largeTitle}>{tr.home.summary}</Text>
         </View>
-        <View style={styles.streak} accessible accessibilityLabel={tr.a11y.streak(streak)}>
+        <View ref={streakRef} collapsable={false} style={styles.streak} accessible accessibilityLabel={tr.a11y.streak(streak)}>
           <Pop trigger={streak}>
             <Bean size={18} color={streak > 0 ? tint.espresso : colors.tertiary} />
           </Pop>
@@ -312,17 +343,21 @@ export default function Home() {
       </FadeIn>
 
       <FadeIn index={0}>
-        <WeekStrip days={weekStrip(list, now)} />
+        <View ref={weekRef} collapsable={false}>
+          <WeekStrip days={weekStrip(list, now)} />
+        </View>
       </FadeIn>
 
       {/* Kayıtlar okunana kadar (çok kısa) gövde çizilmez; böylece kartlar veriyle birlikte sırayla süzülür */}
       {entries === null ? null : list.length === 0 ? (
         <FadeIn index={1}>
+        <View ref={ctaRef} collapsable={false}>
         <Card style={[styles.ctaCard, { marginTop: 20 }]}>
           <Text style={styles.ctaTitle}>{tr.home.ctaTitle}</Text>
           <Text style={styles.ctaBody}>{type_ ? tr.home.ctaBodyWithType(type_.name) : tr.home.ctaBody}</Text>
           <PillButton label={tr.home.ctaButton} variant="light" onPress={() => router.push('/new')} style={{ marginTop: 16 }} />
         </Card>
+        </View>
         </FadeIn>
       ) : (
         <>
@@ -574,6 +609,7 @@ export default function Home() {
       )}
         </>
       ) : null}
+      {tour && list.length === 0 ? <Tour steps={tourSteps} onDone={(last) => endTour(last)} /> : null}
     </ScrollView>
   );
 }

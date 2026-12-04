@@ -19,12 +19,13 @@ import { syncNavigationBar } from '../lib/systemBars';
 import { BrandIntro } from '../components/BrandIntro';
 import { setIntroPlaying, useReducedMotion } from '../components/motion';
 import { refreshReminder, useNotificationNavigation } from '../lib/reminders';
-import { consumeRecoveryNotice, consumeReturnRoute, migratePalateTypes, recordActiveDay } from '../lib/storage';
+import { consumeRecoveryNotice, consumeReturnRoute, migratePalateTypes, recordActiveDay, saveProfile } from '../lib/storage';
 import { tr } from '../i18n/tr';
 import { useProfile } from '../lib/useProfile';
 import { useSession } from '../lib/auth';
 import { startAutoSync, syncNow } from '../lib/sync';
 import { RestoreScreen } from '../components/RestoreScreen';
+import { setSurvey, setTourPending, useSurvey } from '../lib/survey';
 import { colors, isDark, themePref } from '../theme';
 
 // Android tablette yatay ekran açık (telefonlar dikey kalır)
@@ -89,7 +90,25 @@ function RootLayout() {
     startAutoSync();
   }, []);
   const restored = !!uid && restore?.uid === uid && restore.state === 'done';
-  const restoring = !!uid && profile === null && !restored;
+  // İlk açılış: anket → giriş → (hesaptan geri yükleme) → ipuçları. Anket cevapları girişe kadar bekler.
+  const survey = useSurvey();
+  const pendingProfile = survey && 'profile' in survey ? survey.profile : null;
+  useEffect(() => {
+    if (!restored) return;
+    if (profile) {
+      // Hesapta profil vardı (yeniden kurulum / yeni cihaz): anket cevapları gerekmez
+      if (survey) void setSurvey(null);
+      return;
+    }
+    if (pendingProfile) {
+      void (async () => {
+        await setTourPending(true);
+        await saveProfile(pendingProfile);
+        await setSurvey(null);
+      })();
+    }
+  }, [restored, profile, survey, pendingProfile]);
+  const restoring = !!uid && profile === null && !(restored && !pendingProfile);
 
   // H4: uygulamanın açıldığı günleri kaydet; hatırlatmayı güncel tut.
   useEffect(() => {
@@ -146,7 +165,7 @@ function RootLayout() {
     setIntroPlaying(false);
   }, []);
 
-  const ready = profile !== undefined && session !== undefined && (fontsLoaded || !!fontError);
+  const ready = profile !== undefined && session !== undefined && survey !== undefined && (fontsLoaded || !!fontError);
   // Bildirime dokununca ilgili ekran (açılış ve profil hazır olunca)
   useNotificationNavigation(ready && !!profile && !!uid);
   useEffect(() => {
@@ -199,10 +218,10 @@ function RootLayout() {
             options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: '#000', paddingHorizontal: pad } }}
           />
         </Stack.Protected>
-        <Stack.Protected guard={!!uid && !profile && restored}>
+        <Stack.Protected guard={(!uid && !profile && survey === null) || (!!uid && !profile && restored && !pendingProfile)}>
           <Stack.Screen name="onboarding" options={{ gestureEnabled: false, animation: 'fade' }} />
         </Stack.Protected>
-        <Stack.Protected guard={!uid || restoring}>
+        <Stack.Protected guard={(!uid && (!!profile || !!survey)) || restoring}>
           <Stack.Screen name="login" options={{ gestureEnabled: false, animation: 'fade' }} />
         </Stack.Protected>
       </Stack>

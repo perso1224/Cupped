@@ -613,6 +613,20 @@ export const tr = {
     tapHint: 'Dokun: ileri · Sol kenar: geri',
     empty: 'Bu dönemde henüz fincan yok. Özetin ilk fincanla başlar.',
   },
+  tour: {
+    count: (i: number, n: number) => `${i} / ${n}`,
+    skip: 'Geç',
+    next: 'İleri',
+    done: 'İlk fincanımı ekle',
+    streakTitle: 'Serin',
+    streakBody: 'Her gün en az bir fincan ekledikçe büyür.',
+    weekTitle: 'Bu haftan',
+    weekBody: 'Fincan eklediğin günler burada dolar.',
+    addTitle: 'Fincan ekle',
+    addBody: 'Buradan ya da menüdeki + düğmesiyle eklersin. Fotoğraf isteğe bağlı; birkaç dokunuş yeter.',
+    menuTitle: 'Menü',
+    menuBody: 'İlerleme\'de skorun ve seviyen, Pasaport\'ta rozetlerin ve mekanların, Profil\'de damak tipin.',
+  },
   account: {
     title: 'Her fincan bir damak kimliği.',
     body: 'Fincanların hesabında saklanır: telefon değişse de, uygulamayı silip yeniden kursan da kaybolmaz.',
@@ -637,6 +651,7 @@ export const tr = {
     deleteAccountFailed: 'Hesap silinemedi. İnternet bağlantını kontrol edip yeniden dene.',
   },
   onboarding: {
+    haveAccount: 'Zaten hesabım var: giriş yap',
     saveError: 'Kaydedilemedi. Lütfen tekrar dene.',
     welcomeTitle: 'Her fincan bir damak kimliği.',
     welcomeBody: 'Fincanını çek, birkaç dokunuşta kaydet, skorunu ve damak tipini gör. Sonra arkadaşlarına sor: senin damak tipin ne?',
