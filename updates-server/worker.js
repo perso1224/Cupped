@@ -83,10 +83,16 @@ export async function handle(request, fetchManifest) {
   // Telefon zaten bu güncellemedeyse boşuna indirmesin
   if (h.get('expo-current-update-id') && h.get('expo-current-update-id') === manifest.id) return noUpdate();
 
-  return new Response(JSON.stringify(manifest), {
-    status: 200,
-    headers: { ...PROTOCOL_HEADERS, 'content-type': 'application/expo+json; charset=utf-8' },
-  });
+  // Kod imzalama: imzalı derleme imza ister (expo-expect-signature); manifest AYNEN (aynı baytlar) verilir.
+  const headers = { ...PROTOCOL_HEADERS, 'content-type': 'application/expo+json; charset=utf-8' };
+  if (h.get('expo-expect-signature')) {
+    const sigRes = await fetchManifest(`${RAW_BASE}/${channel}/${runtimeVersion}/${platform}/manifest.sig`);
+    const sig = sigRes.ok ? (await sigRes.text()).trim() : '';
+    // İmza yoksa güncelleme verilmez (telefon zaten reddederdi; boşuna indirmesin)
+    if (!/^[A-Za-z0-9+/=]+$/.test(sig)) return noUpdate();
+    headers['expo-signature'] = `sig="${sig}", keyid="main"`;
+  }
+  return new Response(body, { status: 200, headers });
 }
 
 export default {

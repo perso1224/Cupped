@@ -128,6 +128,8 @@ jobs:
               "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/updates" "$RUNNER_TEMP/expo-config.json"
           done
           node scripts/updateManifest.mjs prune "$W"
+          # Kod imzalama: telefon yalnız bizim özel anahtarımızla imzalanmış güncellemeyi kurar (certs/certificate.pem)
+          UPDATES_SIGNING_KEY="${{ secrets.UPDATES_SIGNING_KEY }}" node scripts/signManifests.mjs "$W"
           cd "$W"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { createVerify, generateKeyPairSync } from 'node:crypto';
 import { RAW_BASE, handle } from './worker.js';
+import { signBody } from '../scripts/signManifests.mjs';
 
 const manifest = { id: 'abc', runtimeVersion: '1.0.0', launchAsset: {}, assets: [] };
 const req = (headers = {}, path = '/manifest') => new Request(`https://u.example${path}`, { headers });
@@ -9,6 +11,25 @@ const okFetch = (seen) => async (u) => {
 };
 
 describe('güncelleme sunucusu', () => {
+  it('imza istenirse manifest aynen ve expo-signature ile verilir; imza doğrulanır', async () => {
+    const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+    const body = JSON.stringify(manifest, null, 2);
+    const sig = signBody(body, privateKey.export({ type: 'pkcs8', format: 'pem' }));
+    const files = { 'manifest.json': body, 'manifest.sig': sig + '\n' };
+    const fetcher = async (u) => new Response(files[u.split('/').pop()], { status: 200 });
+    const res = await handle(req({ 'expo-platform': 'ios', 'expo-runtime-version': '1.0.0', 'expo-expect-signature': 'sig, keyid="main"' }), fetcher);
+    expect(await res.text()).toBe(body);
+    const m = /^sig="([^"]+)", keyid="main"$/.exec(res.headers.get('expo-signature') ?? '');
+    expect(m).not.toBeNull();
+    const v = createVerify('RSA-SHA256');
+    v.update(body, 'utf8');
+    expect(v.verify(publicKey, m[1], 'base64')).toBe(true);
+  });
+  it('imza istenip imza dosyası yoksa güncelleme verilmez (204)', async () => {
+    const fetcher = async (u) => (u.endsWith('.sig') ? new Response('', { status: 404 }) : new Response(JSON.stringify(manifest), { status: 200 }));
+    const res = await handle(req({ 'expo-platform': 'ios', 'expo-runtime-version': '1.0.0', 'expo-expect-signature': 'sig' }), fetcher);
+    expect(res.status).toBe(204);
+  });
   it('manifesti protokol başlıklarıyla döner, doğru dosyayı okur', async () => {
     const seen = [];
     const res = await handle(req({ 'expo-platform': 'ios', 'expo-runtime-version': '1.0.0', 'expo-channel-name': 'preview' }), okFetch(seen));
