@@ -23,6 +23,8 @@ Beyaz yaka koşusunu Strava'da, maçını padel grubunda paylaşıyor; ikisi de 
 
 **Duygu:** açık övünme değil, **gizli rekabet**. İş arkadaşının kartı seninkinden havalı; onun serisi 40 gün, seninki 12. Bu kıskançlık, indirmenin sebebi. Mizah her zaman kendine gülen tonda (alay değil, "hepimiz böyleyiz").
 
+> 🔒 **Bu bölüm iç strateji, kullanıcıya söylenmez.** Videolarda, biyografide, açıklamalarda "statü", "hava at", "kıskan", "rekabet", "popüler ol" kelimeleri **hiç geçmez**. Kural: **göster, söyleme.** İzleyici sahneyi görür (iş arkadaşının 41 günlük serisi, masaya kayan kartlar) ve duyguyu kendisi hisseder. Videolar gündelik bir an anlatır; Cupped o anın doğal parçası olarak görünür. Tek amaç izleyicinin "bu benim" ya da "bende de olsun" demesi; bunu ona biz söylemeyiz.
+
 **Hedef kitle**
 1. **Ana kitle:** 24–35 yaş beyaz yaka; İstanbul (Levent, Maslak, Ataşehir, Kozyatağı plazaları), Ankara, İzmir. Sabah kahvesini plazanın altındaki 3. dalga kafeden alan, LinkedIn'de aktif, Strava/padel/pilates çevresinde.
 2. **İkinci halka:** son sınıf ve yeni mezunlar (o hayata özenen kitle; özenti de bir motor).
@@ -43,8 +45,8 @@ Beyaz yaka koşusunu Strava'da, maçını padel grubunda paylaşıyor; ikisi de 
 - [ ] **TikTok: İşletme hesabı** (analiz, bio linki, ileride reklam). İşletme hesabı yalnız **ticari müzik kütüphanesini** kullanabilir → sesi yüklerken o kütüphaneden seçeceğiz (Claude her video için 2 ses önerisi yazar).
 - [ ] **Instagram: Profesyonel hesap** (kategori: Uygulama). Reels sesinde "ticari kullanıma uygun" olanlar.
 - [ ] Profil fotoğrafı: uygulama ikonu. Biyografi:
-  `Kahven de bir statü. ☕`
-  `Serini tut, kartını göster.`
+  `Her fincan bir damak kimliği ☕`
+  `Kahveni kaydet, damak tipini bul.`
   `👇 İlk üyelerden ol`
 - [ ] **Bio linki:** tanıtım sayfası (BRAND.storeUrl). Yayın öncesi **bekleme listesi formu** olmalı; link hiçbir zaman ölü sayfaya gitmez.
 - [ ] Hesabı açtıktan sonra 3–5 gün yalnız kahve + plaza/beyaz yaka mizahı içerikleri izle/beğen (algoritma kitleyi öğrensin). Takipçi/beğeni **asla satın alma**.
@@ -56,11 +58,11 @@ Beyaz yaka koşusunu Strava'da, maçını padel grubunda paylaşıyor; ikisi de 
 
 **Görsel tarz:** son haftalarda yaygınlaşan kodla üretilen animasyonlu kısa videolar gibi hızlı ve sürekli hareketli. Kamera kayar, 3 boyutlu sahne olur, yaklaşık her saniye bir kesme gelir. Karakter yerine **3 boyutlu nesneler** (fincan, kart, telefon, plaza masası, toplantı odası) ve uygulamanın **gerçek kartları** kullanılır. Araçlar: Remotion + 3 boyutlu sahne (tanıtım filmiyle aynı), uygulamanın web sürümünden gerçek ekranlar.
 
-### A) "Kartını göster" — statü ve gizli rekabet (%35) ⭐ ana motor
-1. **"Toplantı başlamadan herkes kartını çıkarıyor"** — 3 boyutlu toplantı masası, kartlar tek tek masaya kayıyor, en sonuncusu "No. 0012". Yazı: *"Erken üye olmak da bir statü."*
+### A) "Kartını göster" — gündelik anlar, gizli rekabet alttan (%35) ⭐ ana motor
+1. **"Toplantı başlamadan herkes kartını çıkarıyor"** — 3 boyutlu toplantı masası, kartlar tek tek masaya kayıyor, en sonuncusu "No. 0012"; kamera ona yaklaşır, masada kısa bir sessizlik. Yazı yok, yorum yok; anlamı izleyici çıkarır.
 2. **"İş arkadaşımın serisi 41 gün. Benimki 3."** — iki telefon yan yana, seri ateşleri; kamera yavaşça seninkine dönüyor. Kendine gülen ton.
 3. **"Pazartesi 09.04: herkes hafta sonu ne içtiğini anlatıyor"** — kafe adları, damgalar, pasaport sayfaları hızla dönüyor.
-4. **"Koşu kartı paylaşanlar, padel grubu kuranlar, ve…"** — üç kart yan yana: koşu rotası, padel skoru (genel çizimler, marka yok), sonra Cupped fincan kartı. *"Yeni hava atma biçimi."*
+4. **"Koşu kartı paylaşanlar, padel grubu kuranlar, ve…"** — üç kart yan yana: koşu rotası, padel skoru (genel çizimler, marka yok), sonra Cupped fincan kartı. Yazı yalnız: *"Pazartesi sabahı paylaşımları."*
 5. **"LinkedIn'e yazmadığım tek başarı"** — "28 günlük seri" bir terfi duyurusu gibi.
 6. **"Damak Pasaportumda 9 damga var, seninkinde?"** — sayfalar çevriliyor, damgalar basılıyor (tatmin edici ses).
 
@@ -86,7 +88,7 @@ Format: "Sen bir ___'sın eğer…" (3–4 işaret, her işaretin kendi 3 boyutl
 
 ### E) Kısa kahve bilgisi — "toplantıda bilmen gerekenler" (%10)
 - "Toplantıda 'natural process' denince ne demek?", "V60 ile Chemex farkı 10 saniyede", "Menüde 'single origin' görünce ne sormalısın?"
-- Bilgi = kültürel sermaye = hava atma malzemesi. Kaydetme toplar. ⚠️ Sağlık iddiası yok.
+- (İç not: bilgi, sohbette öne çıkma malzemesi; videoda bu söylenmez.) Kaydetme toplar. ⚠️ Sağlık iddiası yok.
 
 ### F) Mevsimsel / fırsat (%10)
 - **Aralık: "Kahve Wrapped'ın nerede?"** — yıl özeti ve Fincan Duvarı (deneme verisiyle, "örnek" yazılır). Aralık bitmeden.
@@ -183,7 +185,8 @@ Format: "Sen bir ___'sın eğer…" (3–4 işaret, her işaretin kendi 3 boyutl
 11. Takipçi/etkileşim satın alma, takip-bırak oyunları yok.
 12. Yapay zekâ ile üretilmiş "gerçek insan" görüntüsü kullanılmaz (güven kaybı + platform etiketleme kuralları).
 13. Başka uygulamaların (Strava vb.) adı/logosu videoda yok; gerçek kişi, şirket ya da plaza adı/logosu yok.
-14. Hava atma mizahı **kendine güler**; kimseyi küçümsemez (ofis kahvesi içenle, Türk kahvesi sevenle alay yok).
+14. Strateji kelimeleri (statü, hava atma, kıskançlık, rekabet) hiçbir kullanıcıya görünen metinde geçmez; göster, söyleme.
+15. Mizah **kendine güler**; kimseyi küçümsemez (ofis kahvesi içenle, Türk kahvesi sevenle alay yok).
 
 ---
 
@@ -192,10 +195,10 @@ Format: "Sen bir ___'sın eğer…" (3–4 işaret, her işaretin kendi 3 boyutl
 | # | Video | Kanca (ilk ekran yazısı) |
 |---|---|---|
 | 1 | Kahve Wrapped | "Herkes yılını paylaşıyor. Kahvelerin nerede?" |
-| 2 | Kartını göster (toplantı masası) | "Toplantıdan önce herkes kartını çıkardı." |
+| 2 | Toplantı masası | "Pazartesi, 09.02." (kartlar masaya kayar, yorum yok) |
 | 3 | Plazada: Saf Yoğunluk | "Toplantıyı 4 dakikada bitiren kişi sensen…" |
-| 4 | Seri kıskançlığı | "İş arkadaşımın serisi 41 gün. Benimki 3." |
-| 5 | Üç kart yan yana | "Koşu kartı, padel skoru ve yeni hava atma biçimi." |
+| 4 | Seri karşılaştırması | "İş arkadaşımın serisi 41 gün. Benimki 3." |
+| 5 | Üç kart yan yana | "Pazartesi sabahı paylaşımları." |
 | 6 | Plazada: Yulaf Sütü Diplomatı | "Her toplantıda 'ikisi de olur' diyen sensen…" |
 | 7 | 5 saniyede kaydet | "Kahveni 5 saniyede kaydet, kartın konuşsun." |
 | 8 | Ekip damak uyumu | "Ekibimle damak uyumumuza baktık." |
@@ -204,7 +207,7 @@ Format: "Sen bir ___'sın eğer…" (3–4 işaret, her işaretin kendi 3 boyutl
 | 11 | Plazada: Kafe Göçebesi | "'Hibrit çalışıyorum' deyip her gün başka kafede." |
 | 12 | LinkedIn parodisi | "LinkedIn'e yazmadığım tek başarı." |
 | 13 | Plazada: Gece Vardiyası | "Sprint bitimi, 23.40, üçüncü espresso." |
-| 14 | Erken üyelik | "Erken üye olmak da bir statü. İlk üyelerden ol." |
+| 14 | Erken üyelik | "Kartının numarası kaç?" (küçük numaralar = erken üye; söylenmez, gösterilir) |
 
 ---
 
