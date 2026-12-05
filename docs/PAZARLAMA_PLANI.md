@@ -5,6 +5,15 @@
 
 ---
 
+## 0. Brifle uyum (ilk hipotez ve brif dosyasından, uygulamadan önce yazıldı)
+
+- **Satılan şey skor değil, kimlik ve sohbet açıcı:** *"Benim damak tipim X, seninki ne?"* Her video bu soruya bağlanır.
+- **Ton:** keşif + hafif kahve snobu öz-ironisi. Utandırma yok. Hava atma ve etkileme söylemi **kullanılmaz, yalnız ima edilir** (cringe riski).
+- **Büyüme motoru, kullanıcının kendi paylaşımıdır** (Instagram Story, WhatsApp durumu, masada telefonu uzatıp Damak Kartı'nı göstermek). Bizim hesabın görevi: Damak Kartı'nı **tanınan ve istenen bir nesne** yapmak; insanlar kendi kartını paylaşmak istesin.
+- **Kitle:** önce üniversiteliler + genç beyaz yakalılar, **tek şehir** (İstanbul) odaklı; sonra genişler.
+- **Kısıtlar:** bütçe yok, sahibin zamanı haftada ~8–10 saat (pazarlamaya ~20 dk). Plan sıfır bütçeyle çalışır; ücretli adımlar (reklam, ücretli işbirliği) yalnız ileride bütçe olursa.
+- **Ölçüm hipotezleri:** H1 "damak tipi içeriği ilgi çeker" (kart başına belirgin kaydet/paylaş/yorum; ilk 2 haftada **50+ bekleme listesi**), H2 "kart üretenlerin %30'undan fazlası paylaşır". Karar süresi 3 ay.
+
 ## 1. Konumlandırma
 
 **"Kahvenin Strava'sı": içtiğin kahve artık bir statü.**
@@ -25,12 +34,12 @@ Beyaz yaka koşusunu Strava'da, maçını padel grubunda paylaşıyor; ikisi de 
 
 > 🔒 **Bu bölüm iç strateji, kullanıcıya söylenmez.** Videolarda, biyografide, açıklamalarda "statü", "hava at", "kıskan", "rekabet", "popüler ol" kelimeleri **hiç geçmez**. Kural: **göster, söyleme.** İzleyici sahneyi görür (iş arkadaşının 41 günlük serisi, masaya kayan kartlar) ve duyguyu kendisi hisseder. Videolar gündelik bir an anlatır; Cupped o anın doğal parçası olarak görünür. Tek amaç izleyicinin "bu benim" ya da "bende de olsun" demesi; bunu ona biz söylemeyiz.
 
-**Hedef kitle**
-1. **Ana kitle:** 24–35 yaş beyaz yaka; İstanbul (Levent, Maslak, Ataşehir, Kozyatağı plazaları), Ankara, İzmir. Sabah kahvesini plazanın altındaki 3. dalga kafeden alan, LinkedIn'de aktif, Strava/padel/pilates çevresinde.
-2. **İkinci halka:** son sınıf ve yeni mezunlar (o hayata özenen kitle; özenti de bir motor).
+**Hedef kitle** (önce yalnız İstanbul)
+1. **Ana kitle:** 19–35 yaş, üniversiteliler ve genç beyaz yaka; İstanbul (Levent, Maslak, Ataşehir, Kozyatağı plazaları), Ankara, İzmir. Sabah kahvesini plazanın altındaki 3. dalga kafeden alan, LinkedIn'de aktif, Strava/padel/pilates çevresinde.
+2. **Kampüs:** üniversite öğrencileri (sınav haftası, kütüphane, kampüs kafeleri); plaza hayatına özenen kitle.
 3. Kahve meraklısı ev baristaları (içerikleri kaydeder, uygulamayı en derin kullanır).
 
-**Ton:** sade, premium, kendinden emin; plaza mizahı. Görsel dil: koyu espresso + krema altını, temiz veri kartları (Strava'nın sadeliği), "üyelik kartı" ağırlığı. Çocuksu/sevimli değil.
+**Ton:** sade, premium; hafif kahve snobu öz-ironisi, plaza ve kampüs mizahı. Görsel dil: koyu espresso + krema altını, temiz veri kartları (Strava'nın sadeliği), "üyelik kartı" ağırlığı. Çocuksu/sevimli değil.
 
 > ⚠️ Marka adı kuralı: Strava gibi başka uygulamaların adı ve logosu **videolarda kullanılmaz** (karşılaştırmalı reklam ve marka hakkı riski). İçerikte "koşu uygulaması", "padel grubu" denir; padel bir spor dalı, serbest. "Kahvenin Strava'sı" ifadesi yalnız iç konumlandırma cümlesidir.
 
@@ -148,8 +157,8 @@ Format: "Sen bir ___'sın eğer…" (3–4 işaret, her işaretin kendi 3 boyutl
 ### Evre 3 — Büyüme (yayın + 1–3 ay)
 - **Yorum → yanıt videosu döngüsü** haftada en az 3.
 - **Kullanıcı paylaşımları:** Damak Kartı'nı hikâyesinde paylaşanları (etiketlerse, izinle) yeniden paylaş; ayda bir "Ayın Damak Tipi" (gerçek dağılımdan).
-- **Mikro içerik üreticileri** (5–50 bin takipçi, kahve/öğrenci hesapları): ücretsiz Premium + küçük ücret, "kendi damak tipini öğren, gerçek tepkini çek". ⚠️ Her ücretli/hediyeli işbirliğinde **#reklam / #işbirliği** zorunlu (Reklam Kurulu etkileyici kılavuzu) + platformun "ücretli ortaklık" etiketi.
-- **Reklam:** yalnız organik kazanan videoları küçük bütçeyle büyüt (TikTok Spark Ads / Instagram öne çıkar).
+- **(Bütçe olursa)** **Mikro içerik üreticileri** (5–50 bin takipçi, kahve/öğrenci hesapları): ücretsiz Premium + küçük ücret, "kendi damak tipini öğren, gerçek tepkini çek". ⚠️ Her ücretli/hediyeli işbirliğinde **#reklam / #işbirliği** zorunlu (Reklam Kurulu etkileyici kılavuzu) + platformun "ücretli ortaklık" etiketi.
+- **(Bütçe olursa) Reklam:** yalnız organik kazanan videoları küçük bütçeyle büyüt (TikTok Spark Ads / Instagram öne çıkar).
 
 ---
 
@@ -161,7 +170,8 @@ Format: "Sen bir ___'sın eğer…" (3–4 işaret, her işaretin kendi 3 boyutl
 | Tamamlanma oranı | Video sıkıyor mu | %40+ |
 | (Paylaşım + kaydetme) / izlenme | Yayılır mı | %2+ |
 | Profil ziyareti → link tıklama | İlgi dönüşüyor mu | izle |
-| Bekleme listesi / indirme | Gerçek sonuç | haftalık artış |
+| Bekleme listesi / indirme | Gerçek sonuç (H1) | ilk 2 haftada 50+ |
+| Kart üretenlerin paylaşma oranı (uygulama içi sayaç) | Büyüme motoru çalışıyor mu (H2) | %30+ |
 
 - Format **3 denemede** ortalamanın altındaysa → bırak.
 - Video ortalamanın **5 katını** geçerse → 48 saat içinde aynı kancayla 3–5 varyasyon.
