@@ -101,45 +101,47 @@ Format: "Sen bir ___'sın eğer…" (3–4 işaret, her işaretin kendi 3 boyutl
 
 ### F) Mevsimsel / fırsat (%10)
 - **Aralık: "Kahve Wrapped'ın nerede?"** — yıl özeti ve Fincan Duvarı (deneme verisiyle, "örnek" yazılır). Aralık bitmeden.
-- Yeni yıl hedefi videoları ("2027'de 365 günlük seri"), Pazartesi sabahları, çeyrek sonu/performans dönemi esprileri, 5 Aralık Dünya Türk Kahvesi Günü, 1 Ekim Uluslararası Kahve Günü.
+- Yeni yıl hedefi videoları ("2027'de 365 günlük seri"), Pazartesi sabahları, çeyrek sonu/performans dönemi esprileri, 1 Ekim Uluslararası Kahve Günü.
 
 ---
 
-## 3★ İkonik seriler: hesabın "imzası" olacak 4 fikir
+## 3★ İkonik seriler: dünya popüler kültürünün çarkı
 
-Sıradan içerik hesabı büyütmez; insanların **adıyla andığı, taklit ettiği, her hafta beklediği** bir format büyütür. Aşağıdaki dört fikir Türkiye'nin kendi popüler kültürüne dayanıyor ve her biri Cupped'a ait olabilecek bir ritüel. Video takviminin en az yarısı bunlardan oluşur.
+Bu çark dünyanın her yerinde aynı işliyor: insanlar yaptıkları sıradan şeyi **kaydediyor, sayıyor, seri yapıyor, yıl sonunda özetini paylaşıyor ve bir "tip"e ait olduğunu gösteriyor**. Koşu (Strava), film (Letterboxd), restoran (Beli), dil (Duolingo serisi), müzik (Spotify Wrapped), kişilik (MBTI). Kahvede bunun yaygın bir karşılığı henüz yok; Cupped o boşluğu dolduruyor. Videolar bu **küresel formatları** kullanır; yerel/geleneksel motif (Türk kahvesi ritüeli, fal, lokum, yerel dizi/haber klişesi) **kullanılmaz**. Dil Türkçe kalır (uygulama Türkçe), format evrenseldir; uygulama başka dillere açılırsa aynı videolar çevrilip kullanılır.
 
-### 1) "Haftalık Damak Falı" — her Pazartesi 08.30 ⭐⭐⭐ en güçlü fikir
-Türkiye'nin en ikonik kahve ritüeli fal, en çok tüketilen içeriği de burç yorumu. İkisini birleştiriyoruz: **burç yerine damak tipi, telve yerine bu haftanın kahve kehaneti.**
-- 3 boyutlu sahne: Türk kahvesi fincanı ters çevrilir, telve şekilleri belirir (kuş, yol, kalp), kamera fincanın içine dalar.
-- Her hafta 13 damak tipine birer cümlelik, kendine gülen kehanet: *"Asit Romantikleri: bu hafta biri sana 'bu kahve ekşi' diyecek. Sabret."* · *"Gece Vardiyası: Perşembe gecesi bir deadline ve bir doppio görüyorum."*
-- Neden ikonik: her hafta aynı saatte gelir (ritüel), herkes kendi tipini arar (izlenme süresi), arkadaşına "seninkini okudun mu" diye atar (paylaşım), damak tipini bilmeyen merak eder (indirme). Kimse "uygulamamızı indir" demez.
-- Uygulamayla bağ: "Fal Hazır" rozeti zaten var. Fal tamamen eğlencedir; açıklamada "eğlence amaçlıdır" yazar.
-- Instagram'da 13 tipin falı karusel olarak da yayınlanır (kaydetme toplar).
+### 1) "Kaydetmediysen içmedin." — kayıt kültürü ⭐⭐⭐ hesabın imzası
+Dünyanın her yerindeki "uygulamaya yüklemediysen koşmadın / izlemedin" esprisinin kahve hâli.
+- Mini seri: kusursuz bir latte art, yağmurlu kafe camı, V60 akışı, havaalanında sabah 6 espressosu… son karede tek satır: *"Kaydetmediysen içmedin."*
+- Zamanla takipçiler bu cümleyi yorumlarda birbirine yazar; hesabın imzası olur. İleride bardak etiketi, kafe masa kartı bu cümleyle.
 
-### 2) "Kaydetmediysen içmedin." — hesabın sloganı ve iç şakası
-Koşucular arasındaki "uygulamaya yüklemediysen koşmadın" esprisinin kahve hâli. Söylenmez, **yaşatılır**:
-- Mini seri: güzel bir latte art, yağmurlu bir kafe camı, mükemmel bir V60 akışı… ve son karede tek satır: *"Kaydetmediysen içmedin."*
-- Zamanla yorumlarda takipçiler bunu birbirine yazar; hesabın "imzası" olur. Tişört, bardak etiketi, kafe masası kartı ileride bu cümleyle yapılır.
+### 2) Seri kültürü — "Serin tehlikede" ⭐⭐⭐
+Dil uygulamalarının seri paniği dünya çapında bir mizah türü. Kahve versiyonu:
+- 3 boyutlu telefon, saat **23.58**, ekranda seri sayacı titriyor; kamera hızla mutfağa, kahve makinesine, kayıt ekranına… 23.59'da kayıt, sayaç 42'ye çıkar. Yazı yok, yalnız saat ve sayı.
+- *"42 günlük seri, bir filtre kahveyle kurtarıldı."* gibi tek satırlar.
+- Uygulamada gerçek karşılığı var: günlük seri, hatırlatma bildirimi, **"Serini kurtar"** kartı.
 
-### 3) "Kahve Bülteni" — son dakika haber formatı
-Türk haber kanallarının kırmızı "SON DAKİKA" bandı, ciddi spiker müziği yerine ekrana yazı, absürt kahve haberleri (format genel bir şablon; hiçbir kanalın adı, logosu, sunucusu kullanılmaz):
-- *"SON DAKİKA: Levent'te bir plazada yulaf sütü bitti. Yetkililer sakin olunması çağrısında bulundu."*
-- *"SON DAKİKA: 41 günlük seri, 23.58'de alınan bir filtre kahveyle kurtarıldı."*
-- *"SON DAKİKA: Ofisteki Demleme Filozofu terazisini toplantıya getirdi. Toplantı 40 dakika uzadı."*
-- Neden ikonik: Türk Twitter/TikTok'unun en çok paylaşılan mizah dili; her haber bir damak tipine ya da uygulama özelliğine (seri, kart, pasaport) bağlanır.
+### 3) "Wrapped" ve photo dump — her ayın 1'i ritüeli ⭐⭐
+Yıl sonu özetleri ve "ay sonu fotoğraf dökümü" (photo dump) dünya çapında en çok paylaşılan formatlar.
+- Her ayın 1'inde: *"Kasım dökümü, ama sadece kahveler."* Fincan Duvarı'ndaki fotoğraflar karusel/hızlı kurgu olarak, sonunda aylık **Damak Özeti** ekranı.
+- Aralıkta yıl özeti: *"Herkes yılını paylaşıyor. Kahvelerin nerede?"*
+- Uygulamada gerçek karşılığı var: Fincan Duvarı, haftalık/aylık Damak Özeti, yıl özeti. (Videoda gösterilen veriler örnek veri ise "örnek" yazılır.)
 
-### 4) "Dizi zoomu" — Türk dizisi dramı, kahveyle
-Türk dizilerinin herkesin bildiği klişesi: ağır çekim, sert yakınlaştırma, dramatik müzik, üç farklı açıdan aynı tepki. Kahramanlar bu kez nesneler:
-- Köpüksüz gelen Türk kahvesi → üç açıdan sert zoom → *"Köpük Muhafızı bunu affetmeyecek."*
-- Seri sayacı 0'a düşer → yağmur, ağır çekim → *"Serini kurtar"* kartı belirir (uygulamada gerçekten var).
-- Damak Uyumu %12 çıkar → üç açıdan zoom → *"Bu ilişki V60 ile French press kadar uyumsuz."*
-- Müzik videoya gömülmez: yüklerken platformun ticari kütüphanesinden dramatik bir ses seçilir.
+### 4) Kişilik tipi + "red flag / green flag" + eşleşme ⭐⭐
+MBTI ve "red flag" formatları dünyanın her yerinde aynı dili konuşuyor.
+- **"Damak tipine göre red flag'ler":** *"Red flag: her gün aynı kafe, aynı sipariş, 'deneyimli' olduğunu söylüyor."* · *"Green flag: kafeyi o seçiyor ve hep haklı çıkıyor."*
+- **Eşleşme ekranı (flört uygulaması estetiği, marka yok):** iki Damak Kartı yan yana kayar, ekranda **"It's a match"** yerine *"Damak uyumu: %87"*. Ya da %12 çıkar ve kartlar yavaşça ayrılır.
+- **"Bana tipini söylemeden tipini anlat"** (tell me without telling me): ekranda üç ipucu, yorumlarda herkes tahmin eder.
+> ⚠️ Videoda yüzde verilecekse uygulamanın gerçek Damak Uyumu hesabından üretilir.
+
+### 5) Kafe gezginliği ve pasaport ⭐
+Dünya şehirlerinde kafe dolaşmak (café hopping) başlı başına bir seyahat estetiği.
+- *"Bu yıl pasaportuma 14 kafe damgası bastım."* Sayfalar çevrilir, damgalar basılır (tatmin edici ses), şehir ve kafe adları yerine damga ikonları.
+- Damak Pasaportu'nun gerçek görünümüyle.
 
 ### Kullanıcıyı içeri alan mekanik: Instagram "Seninkini ekle" zinciri
-Instagram hikâyelerindeki **"Seninkini ekle" (Add Yours)** çıkartmasıyla zincir başlatılır: *"Damak Kartını göster"*. Hesap kendi örnek kartını koyar; insanlar kendi Damak Kartlarını ekledikçe zincir kendiliğinden yayılır. Brifteki asıl büyüme motoru (kullanıcının kendi kartını paylaşması) bu mekanikle doğrudan beslenir. Sıfır bütçe.
+Instagram hikâyelerindeki **"Seninkini ekle" (Add Yours)** çıkartmasıyla *"Damak Kartını göster"* zinciri başlatılır; insanlar kendi kartlarını ekledikçe zincir yayılır. Brifteki asıl büyüme motoru (kullanıcının kendi kartını paylaşması) bu mekanikle beslenir. Sıfır bütçe.
 
-> ⚠️ Popüler kültür kullanımında sınır: **format ve klişe serbest, eser değil.** Dizi adı, sahne, karakter, oyuncu, kanal logosu, yarışma programı adı, şarkı sözü kullanılmaz. Gerçek kişiler (ünlüler dahil) videoda yer almaz.
+> ⚠️ Popüler kültürde sınır: **format ve klişe serbest, eser değil.** Başka uygulamaların (Strava, Letterboxd, Duolingo, Spotify, Tinder vb.) adı, logosu, maskotu, arayüz kopyası, şarkı, film/dizi sahnesi ve ünlüler **kullanılmaz**; formatı ima eden genel tasarım kullanılır.
 
 ---
 
@@ -236,7 +238,8 @@ Instagram hikâyelerindeki **"Seninkini ekle" (Add Yours)** çıkartmasıyla zin
 14. Strateji kelimeleri (statü, hava atma, kıskançlık, rekabet) hiçbir kullanıcıya görünen metinde geçmez; göster, söyleme.
 15. Damak Kartı'ndaki "No." numarası **rastgele** (kayıt sırası değil): "küçük numara = erken üye" gibi bir anlam asla yüklenmez.
 16. Popüler kültürden **format ve klişe** alınır, **eser** alınmaz (dizi/kanal/program adı, logo, sahne, şarkı, ünlü yok).
-17. Mizah **kendine güler**; kimseyi küçümsemez (ofis kahvesi içenle, Türk kahvesi sevenle alay yok).
+17. Yerel/geleneksel motif (Türk kahvesi ritüeli, fal, lokum, yerel dizi/haber klişesi) **kullanılmaz**; formatlar dünya popüler kültüründen.
+18. Mizah **kendine güler**; kimseyi küçümsemez (ofis kahvesi içenle, Türk kahvesi sevenle alay yok).
 
 ---
 
@@ -244,7 +247,7 @@ Instagram hikâyelerindeki **"Seninkini ekle" (Add Yours)** çıkartmasıyla zin
 
 | # | Video | Kanca (ilk ekran yazısı) |
 |---|---|---|
-| 1 | Haftalık Damak Falı #1 (Pazartesi 08.30) | "Bu haftanın damak falı. Tipini bul." |
+| 1 | Kaydetmediysen içmedin #1 | Kusursuz kahve anları, son karede: "Kaydetmediysen içmedin." |
 | 1b | Kahve Wrapped | "Herkes yılını paylaşıyor. Kahvelerin nerede?" |
 | 2 | Toplantı masası | "Pazartesi, 09.02." (kartlar masaya kayar, yorum yok) |
 | 3 | Plazada: Saf Yoğunluk | "Toplantıyı 4 dakikada bitiren kişi sensen…" |
@@ -253,14 +256,14 @@ Instagram hikâyelerindeki **"Seninkini ekle" (Add Yours)** çıkartmasıyla zin
 | 6 | Plazada: Yulaf Sütü Diplomatı | "Her toplantıda 'ikisi de olur' diyen sensen…" |
 | 7 | 5 saniyede kaydet | "Kahveni 5 saniyede kaydet, kartın konuşsun." |
 | 8 | Ekip damak uyumu | "Ekibimle damak uyumumuza baktık." |
-| 9 | Kahve Bülteni #1 | "SON DAKİKA: Levent'te bir plazada yulaf sütü bitti." |
+| 9 | Serin tehlikede | "23.58" (saat ve seri sayacı, yazı yok) |
 | 9b | Toplantıda bilmen gereken | "'Natural process' denince başını sallama." |
 | 10 | Pasaport damgaları | "Damak Pasaportumda 9 damga var. Seninkinde?" |
 | 11 | Plazada: Kafe Göçebesi | "'Hibrit çalışıyorum' deyip her gün başka kafede." |
 | 12 | LinkedIn parodisi | "LinkedIn'e yazmadığım tek başarı." |
-| 13 | Dizi zoomu #1 | Köpüksüz Türk kahvesi, üç açıdan zoom. |
+| 13 | Damak tipi red flag'leri | "Damak tipine göre red flag'ler" |
 | 13b | Plazada: Gece Vardiyası | "Sprint bitimi, 23.40, üçüncü espresso." |
-| 14 | Kaydetmediysen içmedin | Güzel kahve anları, son karede tek satır: "Kaydetmediysen içmedin." |
+| 14 | Eşleşme ekranı | İki kart yan yana: "Damak uyumu: %87" |
 
 ---
 
