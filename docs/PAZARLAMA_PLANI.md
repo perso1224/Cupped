@@ -31,7 +31,7 @@ Bu eksen kamerasız üretime de en uygun eksen: karakterler, kartlar, sıralamal
   `👇 İlk kullanıcılardan ol`
 - [ ] **Bio linki:** tanıtım sayfası (BRAND.storeUrl). Yayın öncesi **bekleme listesi formu** olmalı; link hiçbir zaman ölü sayfaya gitmez.
 - [ ] Hesabı açtıktan sonra 3–5 gün yalnız kahve içerikleri izle/beğen (algoritma konuyu öğrensin). Takipçi/beğeni **asla satın alma**.
-- [ ] Sabitlenmiş 3 gönderi: ① "13 damak tipi — hangisisin?" ② "3 soruda kahve burcun" testi ③ en iyi performans gösteren video.
+- [ ] Sabitlenmiş 3 gönderi: ① **tanıtım filmi** (hazır, `perso1224/Video`) ② "13 damak tipi — hangisisin?" ③ "3 soruda kahve burcun" testi (sonra en iyi performans gösteren videoyla değişir).
 
 ---
 
@@ -125,7 +125,8 @@ Her videonun son ekranı: **"Seninki hangisi? Yorumlara yaz."** (indir yazmıyor
 - Hedef: 300+ bekleme listesi, 50+ aktif deneyen.
 
 ### Evre 2 — Yayın haftası
-- Gün 1: "Cupped yayında: kahve burcunu öğren" (13 karakter tek videoda) + karusel.
+- Gün 1: **tanıtım filmi** (hazır; olduğu gibi, değiştirilmeden) + "Cupped yayında: kahve burcunu öğren" karuseli.
+- Tanıtım filmi ilk organik videolardan iyi giderse aynı zamanda ilk reklam görseli olur (Spark Ads / öne çıkar).
 - Bekleme listesine "Yayındayız" e-postası. Bio linki mağaza linkine döner; **yayın günü iPhone ve Android'de tıklayıp dene**.
 
 ### Evre 3 — Büyüme (yayın + 1–3 ay)
