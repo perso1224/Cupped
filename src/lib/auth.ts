@@ -154,7 +154,8 @@ export async function deleteAccount(): Promise<boolean> {
   const uid = session?.user.id;
   if (!uid) return false;
   try {
-    await removeAllRemotePhotos(uid);
+    // Fotoğraflar silinemezse hesap silinmez (sahipsiz fotoğraf kalmasın); kullanıcı yeniden dener
+    if (!(await removeAllRemotePhotos(uid))) return false;
     const { error } = await supabase.rpc('delete_my_account');
     if (error) return false;
   } catch {

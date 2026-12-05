@@ -36,15 +36,9 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 - Tema CANLI (4 Ara, OTA): theme.ts `export let colors/type/tint/isDark` + `themed(() => StyleSheet.create(...))` (modül düzeyinde renk okuyan her şey themed içinde olmalı) + ThemeScope (kök Stack screenLayout, sekme ekranları withThemeScope, TabBar/SideBar). Ayarlar ve telefon görünümü yeniden yüklemesiz. Değişince ekran içi yeniden kurulur (form yazısı kaybolabilir). Yazı girilen ekranlarda (/new, /onboarding, /login) telefon teması ekran kapanınca uygulanır (_layout FORM_ROUTES). Expo'ya yedek yayın adımı kaldırıldı.
 - 5 Ara: skor adı 'Tadım Puanı' (tr.ts, widget metinleri, mağaza/README). Ekranlar bölündü: ana sayfa tahtası components/HomeBoard.tsx, fincan formu ayrıntı bölümü components/CupDetailFields.tsx (formStyles, KB_DONE). Web'de duman testi geçti.
 
-## 7 uzman denetimi (5 Ara, başka oturum; ortalama 6.6) — SIRADAKİ İŞ
-Önce 1-4 (veri kaybı / yanlış puan):
-1. KRİTİK: eşitleme sürerken fincan ekleyip çıkış → fincan yüklenmeden siliniyor (auth.ts:126, sync.ts:172).
-2. Fincan dosyası okunamazsa boş liste (storage.ts:143-149) → eşitleme buluttaki her şeyi siliyor.
-3. 5 MB üstü tek fotoğraf eşitlemeyi kalıcı durduruyor.
-4. Zincir eşleşmesi yanlış: "Costa Rica Kahvecisi", "Gloria Pastanesi", "Nero Roastery" zincir sayılıyor (matchChain).
-Orta: "Verilerimi sil" diğer cihazlara yansımıyor / düzenlenince geri yükleniyor; hesap silmede fotoğraf silme hatası yutuluyor; match.tsx arkadaş kodu tema değişince siliniyor (FORM_ROUTES'a /match ekle); eşitleme sonrası widget/hatırlatma yenilenmiyor.
-Yayın öncesi: APP_STORE.md eski ('hesap yok'), gizlilik etiketine Supabase/Sentry/RevenueCat; Apple ile girişte hesap silinince Apple jetonu iptal (revoke); paylaşım kartlarında storeUrl boş; UPDATES_SIGNING_KEY imzalamayı npm kurulumu olmayan ayrı işe taşı.
-Ayrıca: geri alma (rollback) yok; 4 ayrı puan sistemi kafa karıştırıyor; ödeme ekranı denemeden sonra zaten açık özellikleri satıyor; tanıtım büyük yazıda kaydırılamıyor.
+## 7 uzman denetimi (5 Ara; ortalama 6.6) — YAPILANLAR ve KALANLAR
+- YAPILDI (5 Ara, OTA): çıkışta taze eşitleme + hasUnsyncedCups doğrulaması; eşitleme loadEntriesForSync (okunamazsa hata; telefonda 0 fincan + known≥3 ise hesaptakiler silinmez, yeniden iner); 5 MB üstü fotoğraf küçültülür/atlanır (photoBytesForUpload); zincir: 'gloria'/'nero' takma adları kaldırıldı, Costa 'costa rica' istisnası; "Verilerimi sil" satırları deleted işaretler (diğer cihazlar da siler), fotoğraf silinemezse hesap/veri silme durur; eşitleme sonrası widget+hatırlatma yenilenir; FORM_ROUTES'a /match ve /settings; paylaşım linki BRAND.storeUrl = tanıtım sayfası (arkadaş kodu mesajı + iPhone görsel paylaşımı); APP_STORE.md gizlilik tablosu ve inceleme notu güncel, index.html; imzalama ayrı 'sign' işinde (npm yok).
+- KALAN: Apple ile girişte hesap silinince Apple jetonu iptali (sunucu tarafı gerekir: Supabase Edge Function + Apple .p8 anahtarı, sahipten); geri alma (rollback) yok; 4 ayrı puan sistemi (tadım puanı, kahve puanı/seviye, yıldız, haftalık) sadeleşmeli; ödeme ekranı denemeden sonra açık kalan özellikleri satıyor; tanıtım büyük yazıda kaydırılamıyor; soluk renk kontrastı; ekran testleri yok; eşitleme/ödeme kodu testsiz.
 
 ## Derleme bekleyenler (sahip "derlemeyi gönder" demeden derleme başlatma)
 - Widget açıklama metinleri (bir sonraki derlemeyle birlikte yap; şimdi yapılırsa parmak izi değişir ve kurulu sürümlere güncelleme gitmez): CuppedWidget.swift 'Son fincanının fotoğrafı ve skoru.' → 've tadım puanı.'; cupped_widget.xml 'ortalama skorun.' → 'ortalama tadım puanın.'

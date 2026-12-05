@@ -4,8 +4,9 @@ export const PRIVACY_URL = 'https://perso1224.github.io/Cupped/gizlilik.html';
 
 export const BRAND = {
   name: 'Cupped',
-  // App Store linki yayından sonra doldurulacak.
-  storeUrl: '',
+  // Paylaşımlardaki indirme linki: tanıtım sayfası (docs/index.html). Mağaza linkleri yayından sonra oraya konur;
+  // böylece paylaşılmış eski mesajlar da doğru yere gider (iPhone ve Android için tek link).
+  storeUrl: 'https://perso1224.github.io/Cupped/',
   // Ayarlar > Bize yaz ve gizlilik sayfasındaki destek adresi
   supportEmail: 'beratyapar4@gmail.com',
 } as const;

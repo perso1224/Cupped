@@ -42,6 +42,7 @@ jobs:
     outputs:
       build: ${{ steps.native.outputs.build }}
       fp: ${{ steps.native.outputs.fp }}
+      rv: ${{ steps.publish.outputs.rv }}
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
       COMMIT_MESSAGE: ${{ github.event.head_commit.message || 'Elle başlatıldı' }}
@@ -92,7 +93,8 @@ jobs:
 
       # Kendi güncelleme sunucumuz: paket GitHub'daki `updates` dalına konur (tek commit, geçmiş tutulmaz),
       # Cloudflare'deki sunucu (updates-server/) telefonlara oradan verir.
-      - name: Kendi güncelleme sunucumuza yayınla (GitHub `updates` dalı)
+      - name: Güncellemeyi hazırla (GitHub `updates` dalının yeni hâli)
+        id: publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -119,16 +121,56 @@ jobs:
               "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/updates" "$RUNNER_TEMP/expo-config.json"
           done
           node scripts/updateManifest.mjs prune "$W"
+          echo "rv=$RV" >> "$GITHUB_OUTPUT"
+          rm -rf "$W/.git"
+
+      # İmzalama ayrı, temiz bir makinede yapılır (aşağıdaki "sign" işi): bu işte npm paketleri çalıştı;
+      # ele geçirilmiş bir paket imza anahtarına erişemesin.
+      - name: Hazırlanan güncellemeyi imzalamaya gönder
+        uses: actions/upload-artifact@v4
+        with:
+          name: updates-tree
+          path: ${{ runner.temp }}/upd
+          include-hidden-files: true
+          retention-days: 1
+
+  # Güncelleme imzası + yayın: npm kurulumu YOK, yalnız imza betiği (node:crypto). Anahtar sadece bu işte.
+  sign:
+    needs: update
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/signManifests.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: updates-tree
+          path: ${{ runner.temp }}/upd
+
+      - name: İmzala ve kendi sunucumuza yayınla (GitHub `updates` dalı)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPDATES_SIGNING_KEY: ${{ secrets.UPDATES_SIGNING_KEY }}
+          RV: ${{ needs.update.outputs.rv }}
+        run: |
+          set -euo pipefail
+          W="$RUNNER_TEMP/upd"
           # Kod imzalama: telefon yalnız bizim özel anahtarımızla imzalanmış güncellemeyi kurar (certs/certificate.pem)
-          UPDATES_SIGNING_KEY="${{ secrets.UPDATES_SIGNING_KEY }}" node scripts/signManifests.mjs "$W"
+          node scripts/signManifests.mjs "$W"
+          unset UPDATES_SIGNING_KEY
           cd "$W"
+          git init -q -b updates
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # Tek commit: eski güncellemeler depoda birikmesin
-          git checkout -q --orphan fresh
           git add -A
           git commit -qm "Güncelleme: preview / $RV / ${GITHUB_SHA::7}"
-          git push -q -f origin HEAD:updates
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:updates
           echo "::notice::Kendi sunucumuza yayınlandı (preview, runtime $RV)."
 
   # Yeni iOS derlemesi: varsayılan Expo bulutu; IOS_BUILDER=github-mac ise GitHub Mac sunucusu.

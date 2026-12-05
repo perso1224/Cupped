@@ -29,6 +29,7 @@ import {
   updateMetrics,
   updateSettings,
 } from './storage';
+import { refreshReminder } from './reminders';
 import { normalizeSettings } from './settings';
 import { supabase } from './supabase';
 import { entryHash, planMerge, type RemoteCup } from './syncMerge';
@@ -106,6 +107,7 @@ async function downloadMissingPhotos(uid: string, entries: CupEntry[], state: Sy
       try {
         await File.downloadFileAsync(url, photoTarget(chunk[j]), { idempotent: true });
         await preparePhotoThumb(chunk[j]);
+        changedLocally = true;
         if (!state.photos.includes(chunk[j])) state.photos.push(chunk[j]);
       } catch {
         // sonraki eşitlemede yeniden denenir
@@ -144,6 +146,7 @@ async function syncCups(uid: string, state: SyncState) {
     if (old.length) await bucket().remove(old.map((p) => remotePath(uid, p)));
   }
   await applyRemoteEntries(plan.download, plan.deleteLocal);
+  if (plan.download.length || plan.deleteLocal.length) changedLocally = true;
   state.known = plan.known;
   if (pulledAt) state.lastPulled = pulledAt;
   await saveState(state);
@@ -161,6 +164,7 @@ async function syncUserState(uid: string) {
     if (remote.counters) await setCounters(remote.counters);
     const p = remote.profile ? normalizeProfile(remote.profile) : null;
     if (p) await saveProfile(p); // en son: profil gelince ana ekrana geçilir
+    changedLocally = true;
     return;
   }
   const [metrics, settings, counters] = await Promise.all([loadMetrics(), loadSettings(), loadCounters()]);
@@ -179,6 +183,9 @@ async function syncUserState(uid: string) {
   }
 }
 
+/** Eşitleme telefondaki fincanları/ayarları değiştirdiyse widget ve hatırlatmalar yenilenir. */
+let changedLocally = false;
+
 let running: Promise<SyncResult> | null = null;
 let again = false;
 
@@ -194,8 +201,13 @@ export function syncNow(): Promise<SyncResult> {
       const uid = data.session?.user.id;
       if (!uid) return 'signedOut';
       const state = await loadState(uid);
-      await syncCups(uid, state);
-      await syncUserState(uid);
+      changedLocally = false;
+      try {
+        await syncCups(uid, state);
+        await syncUserState(uid);
+      } finally {
+        if (changedLocally) void refreshReminder();
+      }
       return 'ok';
     } catch (e) {
       if (__DEV__) console.warn('sync failed', e);
@@ -260,14 +272,16 @@ export function startAutoSync() {
   scheduleSync(0);
 }
 
-/** Hesaptaki tüm fotoğrafları siler (hesap silme ve "Verilerimi sil" için). */
-export async function removeAllRemotePhotos(uid: string) {
-  for (;;) {
+/** Hesaptaki tüm fotoğrafları siler (hesap silme ve "Verilerimi sil" için). Silinemeyen kalırsa false. */
+export async function removeAllRemotePhotos(uid: string): Promise<boolean> {
+  for (let round = 0; round < 50; round++) {
     const { data, error } = await bucket().list(uid, { limit: 1000 });
-    if (error || !data?.length) return;
+    if (error) return false;
+    if (!data?.length) return true;
     const { error: e2 } = await bucket().remove(data.map((f) => `${uid}/${f.name}`));
-    if (e2) return;
+    if (e2) return false;
   }
+  return false;
 }
 
 /** "Verilerimi sil": hesaptaki fincanlar ve fotoğraflar da silinir (hesap kalır). */
@@ -275,11 +289,13 @@ export async function wipeRemoteData(): Promise<boolean> {
   const { data } = await supabase.auth.getSession();
   const uid = data.session?.user.id;
   if (!uid) return true;
-  const { error } = await supabase.from('cups').delete().eq('user_id', uid);
+  // Satırlar silinmez, "silindi" işaretlenir: diğer cihazlar eşitlemede bunu görüp kendi kopyalarını da siler
+  // (satır tamamen silinseydi diğer cihaz hiçbir şey görmez, bir fincanı düzenleyince hepsini geri yüklerdi).
+  const { error } = await supabase.from('cups').update({ deleted: true, data: {}, updated_at: new Date().toISOString() }).eq('user_id', uid);
   if (error) return false;
   // Satır silinmez, içi boşaltılır: deneme başlangıcı kalsın ("Verilerimi sil" denemeyi sıfırlamasın)
   await supabase.from('user_state').update({ profile: null, metrics: null, settings: null, counters: null }).eq('user_id', uid);
-  await removeAllRemotePhotos(uid);
+  if (!(await removeAllRemotePhotos(uid))) return false;
   await AsyncStorage.removeItem(STATE_KEY);
   return true;
 }

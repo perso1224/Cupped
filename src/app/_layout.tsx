@@ -49,7 +49,7 @@ SplashScreen.setOptions({ fade: true, duration: 150 });
 
 /** Aynı ekranın hızlı çift dokunuşla iki kez açılmasını engeller. */
 /** Yazı girilen ekranlar: telefonun teması bunlar açıkken değil, kapanınca değişir. */
-const FORM_ROUTES = new Set(['/new', '/onboarding', '/login']);
+const FORM_ROUTES = new Set(['/new', '/onboarding', '/login', '/match', '/settings']);
 
 const single = { dangerouslySingular: true } as const;
 
@@ -131,7 +131,7 @@ function RootLayout() {
 
   // Karanlık mod: telefonun görünümü değişince renkler anında değişir (ekranlar ThemeScope ile yeniden çizilir).
   // Yalnızca öndeyken: iOS arka plana geçerken iki temada ekran görüntüsü alır ve görünümü kısa süre değiştirir.
-  // Yazı girilen ekranlarda (fincan formu, tanıtım, giriş) yeniden çizim yazılanları silerdi: değişim ekran
+  // Yazı girilen ekranlarda (fincan formu, tanıtım, giriş, arkadaş kodu, takma ad) yeniden çizim yazılanları silerdi: değişim ekran
   // kapanınca uygulanır.
   useThemeKey(); // kök de (arka plan, başlık seçenekleri) yeni renkleri okusun
   const pathname = usePathname();

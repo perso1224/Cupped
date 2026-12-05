@@ -2,7 +2,7 @@ import type { RefObject } from 'react';
 import * as Sharing from 'expo-sharing';
 import { Alert, Linking, PixelRatio, Platform, Share } from 'react-native';
 import { captureRef, releaseCapture } from 'react-native-view-shot';
-import { INSTAGRAM } from '../config/brand';
+import { BRAND, INSTAGRAM } from '../config/brand';
 import { tr } from '../i18n/tr';
 import { colors } from '../theme';
 import type { ShareSource } from './metrics';
@@ -148,6 +148,7 @@ async function shareFileUrl(url: string, mimeType: string): Promise<{ shared: bo
     await Sharing.shareAsync(url, { mimeType });
     return { shared: true, activityType: null };
   }
-  const res = await Share.share({ url });
+  // Görsellerde indirme linki de gider (alan uygulama destekliyorsa görselin yanında metin olarak)
+  const res = await Share.share(mimeType.startsWith('image/') ? { url, message: tr.imageShareMessage(BRAND.storeUrl) } : { url });
   return { shared: res.action === Share.sharedAction, activityType: res.activityType };
 }

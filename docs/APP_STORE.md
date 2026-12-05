@@ -35,7 +35,7 @@ Bu beta sürümünde:
 • Damak Kartı ve paylaşım kartları
 • Damak Uyumu: arkadaşınla damak kodunu karşılaştır
 
-Hesap açman gerekmez. Tüm verilerin yalnızca telefonunda saklanır.
+Hesap açmak isteğe bağlı: istersen Apple ya da Google ile giriş yapıp fincanlarını hesabında saklarsın, yeni telefonda geri gelir.
 ```
 
 **Neyi test etmeli? (4000)**
@@ -63,13 +63,13 @@ Hata ya da garip bir şey görürsen ekran görüntüsü alıp TestFlight'taki "
 | Alan | Değer |
 |---|---|
 | İletişim adı, telefonu, e-postası | `[kurucunun bilgileri]` |
-| Giriş gerekli mi? | Hayır (hesap yok) |
+| Giriş gerekli mi? | Hayır (giriş isteğe bağlı; Apple ve Google ile giriş var) |
 | İnceleme notu | aşağıda |
 
 ```
-Cupped hesap gerektirmez; açılışta üç kısa soru sorulur, ardından uygulama kullanılabilir. Tüm veriler cihazda saklanır, sunucumuz yoktur. Kamera yalnızca fincan fotoğrafı için kullanılır; kamera izni verilmezse "Fotoğrafsız devam et" ile kayıt yapılabilir.
+Cupped hesap gerektirmez; açılışta üç kısa soru sorulur, ardından "Şimdilik hesapsız devam et" ile uygulama tamamen kullanılabilir. İsteyen Apple ya da Google ile giriş yapar; fincanlar ve fotoğraflar hesapta (Supabase, AB) saklanır ve başka cihazda geri gelir. Hesap Ayarlar > Hesap > "Hesabı sil" ile uygulama içinden silinir. Kamera yalnızca fincan fotoğrafı için kullanılır; kamera izni verilmezse "Fotoğrafsız devam et" ile kayıt yapılabilir.
 
-English: Cupped requires no account or login. On first launch it asks three short questions, then the app is fully usable. All data (cups, photos, settings) is stored only on the device; we run no server. The camera is used only to photograph your coffee; if camera access is denied, tap "Fotoğrafsız devam et" (continue without photo) to log a cup. The UI is in Turkish.
+English: Login is optional. After three short onboarding questions, tap "Şimdilik hesapsız devam et" (continue without an account) to use the full app. Users can optionally sign in with Apple or Google to back up and sync their cups and photos (stored in Supabase, EU region). Account deletion is available in-app: Ayarlar (Settings) > Hesap (Account) > Hesabı sil (Delete account). The camera is used only to photograph your coffee; if camera access is denied, tap "Fotoğrafsız devam et" (continue without photo). The UI is in Turkish.
 ```
 
 ---
@@ -112,7 +112,7 @@ PAYLAŞ
 Fincan kartını, Damak Kartı'nı ya da özetini paylaşım menüsünden Instagram, WhatsApp ve diğer uygulamalarda paylaş. Damak kodunla arkadaşlarınla Damak Uyumu'na bak.
 
 GİZLİLİK ÖNCE
-Hesap açman gerekmez. Fincanların, fotoğrafların ve ayarların yalnızca telefonunda saklanır; sunucumuz yok. İstediğin zaman verilerini dışa aktarabilir ya da tamamen silebilirsin.
+Hesap açmak isteğe bağlı. Hesapsız kullanırsan her şey telefonunda kalır; giriş yaparsan fincanların ve fotoğrafların yalnız sana açık hesabında saklanır. Reklam yok, verin satılmaz. İstediğin zaman verilerini dışa aktarabilir, silebilir ya da hesabını kapatabilirsin.
 ```
 
 **Anahtar kelimeler (100)** (virgülle, boşluksuz; adda geçen kelimeler tekrar edilmez)
@@ -136,27 +136,27 @@ espresso,filtre,türk,kafe,barista,tadım,latte,v60,demleme,çekirdek,rozet,seri
 
 ### Uygulama gizliliği (App Privacy anketi)
 
-Fincanlar, fotoğraflar, ayarlar ve kullanım sayıları cihazda kalır. Hesap, reklam ve analitik aracı yok.
-Tek istisna: uygulama güncellemeleri (expo-updates) her açılışta Expo'nun güncelleme sunucusuna rastgele bir **kurulum kimliği** gönderir.
-Bu kimlik kişiyle ilişkilendirilmez, ama Apple'ın tanımına göre "Cihaz Kimliği" sayılabilir. Bu yüzden ihtiyatlı cevap:
+Güncel durum (5 Ara 2026): giriş isteğe bağlı (Apple/Google + Supabase), hata raporu (Sentry), abonelik (RevenueCat), kendi güncelleme sunucumuz (Cloudflare). Reklam ve izleme yok. Kod değişirse bu tablo da güncellenmeli.
 
-- **"Bu uygulamadan veri topluyor musunuz?" → Evet.**
-- Veri türü: **Tanımlayıcılar → Cihaz Kimliği**
-  - Amaç: **Uygulama İşlevselliği**
-  - Kullanıcının kimliğine bağlı mı? **Hayır**
-  - İzleme (tracking) için mi? **Hayır**
-- Başka hiçbir veri türü işaretlenmez.
+- **"Bu uygulamadan veri topluyor musunuz?" → Evet.** İzleme (tracking) için kullanılan veri: **yok**.
 
-App Store sayfasında "Kimliğinize Bağlı Olmayan Veriler: Tanımlayıcılar" olarak görünür. Bu, "Veri Toplanmıyor" demekten daha doğru ve güvenlidir.
+| Apple veri türü | Neden / nereye | Kimliğe bağlı mı | Amaç |
+|---|---|---|---|
+| İletişim Bilgileri → E-posta Adresi | Apple/Google girişi (Supabase hesabı; Apple'da gizli aktarma adresi olabilir) | Evet | Uygulama İşlevselliği |
+| Kullanıcı İçeriği → Fotoğraflar veya Videolar | Fincan fotoğrafları (yalnız giriş yapanlarda hesaba yüklenir) | Evet | Uygulama İşlevselliği |
+| Kullanıcı İçeriği → Diğer Kullanıcı İçeriği | Fincan kayıtları: yöntem, mekan adı, tat notları, notlar | Evet | Uygulama İşlevselliği |
+| Tanımlayıcılar → Kullanıcı Kimliği | Hesap kimliği (Supabase), abonelik eşleşmesi (RevenueCat) | Evet | Uygulama İşlevselliği |
+| Tanımlayıcılar → Cihaz Kimliği | Güncelleme sunucusuna giden rastgele kurulum kimliği; RevenueCat'in anonim kimliği | Hayır | Uygulama İşlevselliği |
+| Satın Alımlar → Satın Alma Geçmişi | Abonelik durumu (RevenueCat) | Evet | Uygulama İşlevselliği |
+| Kullanım Verileri → Ürün Etkileşimi | Kullanım sayıları (eşitlenen ölçümler; yalnız toplu istatistik) | Evet | Analiz, Uygulama İşlevselliği |
+| Tanılama → Çökme Verileri, Performans Verileri | Sentry (kişisel veri gönderimi kapalı, ekran görüntüsü yok) | Hayır | Uygulama İşlevselliği |
 
 **Google Play "Veri güvenliği" formu:**
-- Veri toplanıyor mu? Evet.
-  - Tür: **Cihaz veya diğer kimlikler**.
-  - Amaç: Uygulama işlevselliği.
-  - Paylaşılıyor mu? Hayır.
-- Aktarımda şifreli mi? Evet.
-- Kullanıcı silme isteyebilir mi? Evet, uygulama içinde "Tüm verileri sil" var.
-- İleride analitik, hesap ya da sunucu eklenirse bu cevaplar güncellenmeli.
+- Toplanan: Kişisel bilgiler (e-posta adresi, kullanıcı kimliği), Fotoğraflar, Uygulama etkinliği (uygulama içi işlemler, kullanıcı içeriği), Uygulama bilgileri ve performansı (kilitlenme günlükleri), Cihaz veya diğer kimlikler, Finansal bilgiler (satın alma geçmişi; Android'de abonelik açılınca).
+- Amaç: Uygulama işlevselliği (+ analiz: kullanım sayıları). Reklam yok.
+- Paylaşılıyor mu? Hayır (Supabase, Sentry, RevenueCat ve Cloudflare hizmet sağlayıcısıdır; Google'ın tanımına göre "paylaşım" sayılmaz).
+- Aktarımda şifreli mi? Evet. Kullanıcı silme isteyebilir mi? Evet: uygulama içinde "Verilerimi sil" ve "Hesabı sil".
+- Hesapsız kullananlarda yalnız cihaz kimliği ve çökme verisi gider; formda "isteğe bağlı" işaretlenebilir.
 
 ### Ekran görüntüleri
 

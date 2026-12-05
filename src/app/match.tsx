@@ -141,7 +141,7 @@ export default function MatchScreen() {
               glass
               variant="light"
               icon="share-outline"
-              onPress={() => Share.share({ message: tr.match.shareMessage(myCode) }).catch(() => {})}
+              onPress={() => Share.share({ message: tr.match.shareMessage(myCode, BRAND.storeUrl) }).catch(() => {})}
               style={{ marginTop: 12, height: 46 }}
             />
           </>

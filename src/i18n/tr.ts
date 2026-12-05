@@ -38,6 +38,8 @@ const LEVEL_DATIVE: Record<string, string> = {
 
 /** Arayüzdeki tüm Türkçe metinler. */
 export const tr = {
+  /** Görsel paylaşımına eklenen kısa metin (iPhone; Android görselle metin göndermez). */
+  imageShareMessage: (link: string) => `Cupped ile kaydettim ☕ ${link}`,
   tabs: {
     home: 'Ana sayfa',
     progress: 'İlerleme',
@@ -506,7 +508,7 @@ export const tr = {
     myCode: 'Senin damak kodun',
     noCode: 'İlk fincanından sonra damak kodun oluşur.',
     shareCode: 'Kodumu gönder',
-    shareMessage: (code: string) => `Cupped damak kodum: ${code}\nCupped'ta Profil > Damak Uyumu'na bu kodu gir, ne kadar uyumluyuz görelim.`,
+    shareMessage: (code: string, link: string) => `Cupped damak kodum: ${code}\nCupped'ta Profil > Damak Uyumu'na bu kodu gir, ne kadar uyumluyuz görelim.\nCupped: ${link}`,
     qrHint: 'Arkadaşın bu QR kodu telefonunun kamerasıyla ya da Cupped\'taki "QR okut" ile okutsun; uyumunuz hemen çıkar.',
     scan: 'QR okut',
     scanTitle: "Arkadaşının Damak Uyumu QR kodunu çerçeveye getir",
