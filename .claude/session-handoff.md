@@ -73,3 +73,4 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 - Sahip kararı bekleyen: deneme başlangıcı (Android + Ad Hoc iPhone), ücretsiz deneme türü, Android abonelik, puan sistemlerini sadeleştirme, Android kesin saatli hatırlatma.
 - Sahibin yapacakları: cihaz denemeleri (giriş/çıkış/eşitleme, canlı tema, Apple ile hesap silme), destek e-postası, Apple talebine beta sözleşmesi cümlesi, rozet resimleri.
 - Bekleyen derleme yok (widget metni değişikliği bir sonraki derlemeyle).
+- 5 Ara: pazarlama planı docs/PAZARLAMA_PLANI.md (IG+TikTok; 'kahve burcun' = 13 damak tipi ekseni, 100 Kafe serisi, kurucu hesabı, Kurucu 100). Sahip kararları bölüm 10'da.
