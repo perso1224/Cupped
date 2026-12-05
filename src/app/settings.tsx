@@ -195,7 +195,9 @@ export default function SettingsScreen() {
 
   function doDeleteAccount() {
     confirm(tr.account.deleteAccountTitle, tr.account.deleteAccountBody, tr.account.deleteAccount, async () => {
-      if (!(await deleteAccount())) {
+      const r = await deleteAccount();
+      if (r === 'cancelled') return; // Apple onayı iptal edildi: hesap silinmedi
+      if (!r) {
         Alert.alert(tr.account.deleteAccountFailed);
         return;
       }

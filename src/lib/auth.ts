@@ -149,10 +149,32 @@ export async function deleteAllDataEverywhere(): Promise<boolean> {
   return true;
 }
 
+/**
+ * Apple'dan taze yetki kodu alır (Face ID onayı) ve sunucudaki apple-revoke fonksiyonuyla jetonu iptal ettirir.
+ * Sunucuya ulaşılamazsa silme yine sürer (kullanıcı hesabını silemez durumda kalmasın).
+ */
+async function revokeApple(): Promise<'ok' | 'cancelled' | 'failed'> {
+  try {
+    const Apple = await import('expo-apple-authentication');
+    const cred = await Apple.signInAsync({ requestedScopes: [] });
+    if (!cred.authorizationCode) return 'failed';
+    const { data, error } = await supabase.functions.invoke('apple-revoke', { body: { code: cred.authorizationCode } });
+    return !error && data?.ok ? 'ok' : 'failed';
+  } catch (e) {
+    if ((e as { code?: string })?.code === 'ERR_REQUEST_CANCELED') return 'cancelled';
+    return 'failed';
+  }
+}
+
 /** Hesabı tamamen siler (Apple zorunluluğu): fotoğraflar, fincanlar, hesap; sonra telefondaki veriler. */
-export async function deleteAccount(): Promise<boolean> {
+export async function deleteAccount(): Promise<boolean | 'cancelled'> {
   const uid = session?.user.id;
   if (!uid) return false;
+  // Apple ile girildiyse önce Apple'daki bağlantı koparılır (Apple zorunluluğu). Kullanıcı onayı iptal ederse silinmez.
+  if (Platform.OS === 'ios' && session?.user.app_metadata?.provider === 'apple') {
+    const r = await revokeApple();
+    if (r === 'cancelled') return 'cancelled';
+  }
   try {
     // Fotoğraflar silinemezse hesap silinmez (sahipsiz fotoğraf kalmasın); kullanıcı yeniden dener
     if (!(await removeAllRemotePhotos(uid))) return false;
