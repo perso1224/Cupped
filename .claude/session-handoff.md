@@ -73,4 +73,4 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 - Sahip kararı bekleyen: deneme başlangıcı (Android + Ad Hoc iPhone), ücretsiz deneme türü, Android abonelik, puan sistemlerini sadeleştirme, Android kesin saatli hatırlatma.
 - Sahibin yapacakları: cihaz denemeleri (giriş/çıkış/eşitleme, canlı tema, Apple ile hesap silme), destek e-postası, Apple talebine beta sözleşmesi cümlesi, rozet resimleri.
 - Bekleyen derleme yok (widget metni değişikliği bir sonraki derlemeyle).
-- 5 Ara: pazarlama planı v2 docs/PAZARLAMA_PLANI.md: tek marka hesabı, kurucu hesabı/süreç anlatımı YOK, sahip çekim yapmaz, tüm videoları Claude üretir (Remotion, 13 fincan karakteri, gerçek uygulama ekranları); sahip yalnız yükler. Kararlar bölüm 10.
+- 5 Ara: pazarlama planı v3 docs/PAZARLAMA_PLANI.md: brif ekseni beyaz yaka gizli rekabet/hava atma (Strava, padel tarzı; videoda marka adı yok). Kurucu hesabı yok, sahip çekmez, tüm videolar Claude (Remotion + 3B nesne, hızlı kesme, gerçek Damak Kartı; çizgi karakter yok). Deneme videosu kaynağı scratchpad'de (sade, sahip 'vasat' dedi). Sıradaki: 3B hızlı tarzda 1 örnek video (onay bekliyor).

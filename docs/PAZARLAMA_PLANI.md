@@ -1,82 +1,96 @@
-# Cupped — Instagram + TikTok İçerik Planı (v2)
+# Cupped — Instagram + TikTok İçerik Planı (v3)
 
-> Güncelleme: 5 Aralık 2026. **Sahip kararları:** kurucu hesabı yok, "uygulamayı yapma süreci" anlatılmayacak, sahip çekim yapmayacak. **Videoların tamamını Claude üretir** (yüzsüz, kamerasız). Sahibin işi: hazır videoyu telefondan yüklemek (video başına ~2 dk).
+> Güncelleme: 5 Aralık 2026. **Sahip kararları:** kurucu hesabı yok, "uygulamayı yapma süreci" anlatılmayacak, sahip çekim yapmaz, **videoların tamamını Claude üretir** (kamerasız). Çocuksu çizgi karakter yok. **Brif ekseni (v3):** beyaz yaka arasında gizli rekabet ve hava atma; Strava ve padel gibi "popüler olana uyma" havası.
 > Uygulama henüz mağazada genel yayında değil (iOS TestFlight Apple hatası bekliyor, Android APK var). Plan buna göre 3 evreli.
 
 ---
 
 ## 1. Konumlandırma
 
-**"Kahve burcun var: Cupped içtiklerinden damak tipini bulur."**
+**"Kahvenin Strava'sı": içtiğin kahve artık bir statü.**
 
-Türkiye'de en çok paylaşılan içeriklerden biri "sen hangisisin" türü (burç, MBTI). Uygulamada karşılığı hazır: **13 damak tipi**, her birinin esprili sloganı, paylaşılabilir **Damak Kartı**, arkadaşla **Damak Uyumu**. Pazarlamanın merkezi "günlük" değil **kimlik**: insanlar günlük indirmez, kendini anlatan bir şey indirir.
+Beyaz yaka koşusunu Strava'da, maçını padel grubunda paylaşıyor; ikisi de aslında **sessiz bir hava atma** ve "ben de bu kültürün içindeyim" işareti. Kahve bu dünyanın en gündelik ama en görünür statü nesnesi: elindeki fincan, gittiğin kafe, "V60 mı Chemex mi" bilgisi. Cupped bunu **ölçülebilir ve gösterilebilir** yapıyor:
 
-Bu eksen kamerasız üretime de en uygun eksen: karakterler, kartlar, sıralamalar, testler tamamen animasyonla yapılır.
+| Hava atma aracı | Uygulamadaki karşılığı |
+|---|---|
+| Strava'daki koşu kartı | **Fincan kartı / Damak Özeti** paylaşımı |
+| "Bu hafta 4 kez koştum" serisi | **Günlük seri** ("28 günlük seri") |
+| Kişisel rekor | **Tadım Puanı**, seviye, rozetler |
+| Gittiğin şehirler/parkurlar | **Damak Pasaportu** (mekan ve yöntem damgaları) |
+| Padel kulübü üyeliği | **Damak Kartı** ("No. 4358", Damak Kimliği): cüzdandan çıkarılan üyelik kartı gibi. Uygulamanın kendi cümlesi: *"Telefonunu uzat, kartını göster."* |
+| "Kiminle oynuyorsun?" | **Damak Uyumu** (iş arkadaşıyla karşılaştır) |
+| Yıl sonu özeti | **Fincan Duvarı**, yıl özeti |
 
-**Hedef kitle:** 19–30 yaş, büyükşehirde 3. dalga kafeye giden öğrenci/yeni çalışan; evde V60/French press deneyen "ev baristası"; Türk kahvesi sevenler (geniş kitle, mizah).
+**Duygu:** açık övünme değil, **gizli rekabet**. İş arkadaşının kartı seninkinden havalı; onun serisi 40 gün, seninki 12. Bu kıskançlık, indirmenin sebebi. Mizah her zaman kendine gülen tonda (alay değil, "hepimiz böyleyiz").
+
+**Hedef kitle**
+1. **Ana kitle:** 24–35 yaş beyaz yaka; İstanbul (Levent, Maslak, Ataşehir, Kozyatağı plazaları), Ankara, İzmir. Sabah kahvesini plazanın altındaki 3. dalga kafeden alan, LinkedIn'de aktif, Strava/padel/pilates çevresinde.
+2. **İkinci halka:** son sınıf ve yeni mezunlar (o hayata özenen kitle; özenti de bir motor).
+3. Kahve meraklısı ev baristaları (içerikleri kaydeder, uygulamayı en derin kullanır).
+
+**Ton:** sade, premium, kendinden emin; plaza mizahı. Görsel dil: koyu espresso + krema altını, temiz veri kartları (Strava'nın sadeliği), "üyelik kartı" ağırlığı. Çocuksu/sevimli değil.
+
+> ⚠️ Marka adı kuralı: Strava gibi başka uygulamaların adı ve logosu **videolarda kullanılmaz** (karşılaştırmalı reklam ve marka hakkı riski). İçerikte "koşu uygulaması", "padel grubu" denir; padel bir spor dalı, serbest. "Kahvenin Strava'sı" ifadesi yalnız iç konumlandırma cümlesidir.
 
 ---
 
 ## 2. Hesaplar
 
-**Tek marka hesabı, iki platformda aynı ad:** `@cupped` (alınamazsa `@cupped.app` / `@cuppedapp`). Yüz yok, ses yok; marka **karakterleri** konuşur (13 damak tipi).
+**Tek marka hesabı, iki platformda aynı ad:** `@cupped` (alınamazsa `@cupped.app` / `@cuppedapp`). Yüz yok, ses yok; videolar animasyon ve uygulamanın gerçek kartlarıyla.
 
 **Kurulum kontrol listesi**
-- [ ] Ad iki platformda müsait mi? Aynı gün ikisini de al. Facebook/X/YouTube'da da aynı adı rezerve et.
-- [ ] **TikTok: İşletme hesabı** (analiz, bio linki, ileride reklam). İşletme hesabı yalnız **ticari müzik kütüphanesini** kullanabilir → her videoda sesi yüklerken o kütüphaneden seçeceğiz (Claude her video için 2 ses önerisi yazar).
+- [ ] Ad iki platformda müsait mi? Aynı gün ikisini de al. Facebook/X/YouTube/LinkedIn'de de aynı adı rezerve et (beyaz yaka kitlesi için LinkedIn ileride ikinci kanal olabilir).
+- [ ] **TikTok: İşletme hesabı** (analiz, bio linki, ileride reklam). İşletme hesabı yalnız **ticari müzik kütüphanesini** kullanabilir → sesi yüklerken o kütüphaneden seçeceğiz (Claude her video için 2 ses önerisi yazar).
 - [ ] **Instagram: Profesyonel hesap** (kategori: Uygulama). Reels sesinde "ticari kullanıma uygun" olanlar.
 - [ ] Profil fotoğrafı: uygulama ikonu. Biyografi:
-  `Kahve burcun var ☕ 13 damak tipinden hangisisin?`
-  `Fincanını kaydet → damak tipini bul`
-  `👇 İlk kullanıcılardan ol`
+  `Kahven de bir statü. ☕`
+  `Serini tut, kartını göster.`
+  `👇 İlk üyelerden ol`
 - [ ] **Bio linki:** tanıtım sayfası (BRAND.storeUrl). Yayın öncesi **bekleme listesi formu** olmalı; link hiçbir zaman ölü sayfaya gitmez.
-- [ ] Hesabı açtıktan sonra 3–5 gün yalnız kahve içerikleri izle/beğen (algoritma konuyu öğrensin). Takipçi/beğeni **asla satın alma**.
-- [ ] Sabitlenmiş 3 gönderi: ① **tanıtım filmi** (hazır, `perso1224/Video`) ② "13 damak tipi — hangisisin?" ③ "3 soruda kahve burcun" testi (sonra en iyi performans gösteren videoyla değişir).
+- [ ] Hesabı açtıktan sonra 3–5 gün yalnız kahve + plaza/beyaz yaka mizahı içerikleri izle/beğen (algoritma kitleyi öğrensin). Takipçi/beğeni **asla satın alma**.
+- [ ] Sabitlenmiş 3 gönderi: ① **tanıtım filmi** (hazır, `perso1224/Video`) ② "Kartını göster" videosu ③ en iyi performans gösteren video.
 
 ---
 
 ## 3. Video formatları (hepsi kamerasız)
 
-Claude'un üretim araçları: **Remotion** (animasyon, tanıtım filmi de böyle yapıldı; kaynak `perso1224/Video`), **uygulamanın gerçek ekranları** (web sürümünden telefon boyunda kayıt, gerçek arayüz), kodla çizilen **karakter illüstrasyonları**, isteğe bağlı **lisanslı stok görüntü** (Pexels: ticari kullanım serbest, kaynak gösterme gerekmez).
+**Görsel tarz:** son haftalarda yaygınlaşan kodla üretilen animasyonlu kısa videolar gibi hızlı ve sürekli hareketli. Kamera kayar, 3 boyutlu sahne olur, yaklaşık her saniye bir kesme gelir. Karakter yerine **3 boyutlu nesneler** (fincan, kart, telefon, plaza masası, toplantı odası) ve uygulamanın **gerçek kartları** kullanılır. Araçlar: Remotion + 3 boyutlu sahne (tanıtım filmiyle aynı), uygulamanın web sürümünden gerçek ekranlar.
 
-### A) "Kahve Burcun" karakter serisi (%35) ⭐ ana motor
-13 damak tipi = 13 **fincan karakteri** (her biri kendi rengi, yüz ifadesi, aksesuarı: Gece Vardiyası'nın göz altı torbaları, Köpük Muhafızı'nın kalkanı, Yulaf Sütü Diplomatı'nın beyaz bayrağı…). Karakterler bir kez tasarlanır, bütün videolarda aynı kalır (marka tanınırlığı).
-1. **"Sen bir Asit Romantiği'sin eğer…"** — karakter + 5 işaret, hızlı yazı geçişleri. 13 video.
-2. **Karakter diyalogları (mesajlaşma ekranı formatı):** "Damak tipleri grup sohbetinde" — Klasik Usta "Türk kahvesi, orta" yazar, Demleme Filozofu su sıcaklığını sorar, Kafe Göçebesi "ben başka kafedeyim" der. Yüzsüz hesapların en çok izlenen formatlarından.
-3. **"Kafede sipariş veren damak tipleri"** — karakter animasyonu, her tip 2 sn.
-4. **Tip kapışmaları:** "Köpük Muhafızı vs Soğuk Kafalı: kış ortasında buzlu latte."
-5. **Instagram karuseli:** 13 karakter kartı, "hangisi sensin, etiketle". Kaydetme + etiketleme için en güçlü format.
+### A) "Kartını göster" — statü ve gizli rekabet (%35) ⭐ ana motor
+1. **"Toplantı başlamadan herkes kartını çıkarıyor"** — 3 boyutlu toplantı masası, kartlar tek tek masaya kayıyor, en sonuncusu "No. 0012". Yazı: *"Erken üye olmak da bir statü."*
+2. **"İş arkadaşımın serisi 41 gün. Benimki 3."** — iki telefon yan yana, seri ateşleri; kamera yavaşça seninkine dönüyor. Kendine gülen ton.
+3. **"Pazartesi 09.04: herkes hafta sonu ne içtiğini anlatıyor"** — kafe adları, damgalar, pasaport sayfaları hızla dönüyor.
+4. **"Koşu kartı paylaşanlar, padel grubu kuranlar, ve…"** — üç kart yan yana: koşu rotası, padel skoru (genel çizimler, marka yok), sonra Cupped fincan kartı. *"Yeni hava atma biçimi."*
+5. **"LinkedIn'e yazmadığım tek başarı"** — "28 günlük seri" bir terfi duyurusu gibi.
+6. **"Damak Pasaportumda 9 damga var, seninkinde?"** — sayfalar çevriliyor, damgalar basılıyor (tatmin edici ses).
 
-Her videonun son ekranı: **"Seninki hangisi? Yorumlara yaz."** (indir yazmıyoruz; reklam gibi durmasın).
+### B) "Plazada damak tipleri" (%20)
+13 damak tipi, beyaz yaka hayatının tipleri olarak:
+- **Gece Vardiyası:** sprint bitimi 23.40'ta üçüncü espresso.
+- **Yulaf Sütü Diplomatı:** her toplantıda "ikisi de olur" diyen.
+- **Saf Yoğunluk:** toplantıyı 4 dakikada bitiren, tek shot.
+- **Demleme Filozofu:** ofise kendi terazisini getiren.
+- **Üçüncü Dalga Gezgini:** öğle arasında 2 km yürüyüp "o kafeye" giden.
+- **Kafe Göçebesi:** "hibrit çalışıyorum" deyip her gün başka kafede.
+Format: "Sen bir ___'sın eğer…" (3–4 işaret, her işaretin kendi 3 boyutlu sahnesi) → gerçek Damak Kartı → *"Seninki hangisi?"*
 
-### B) Etkileşimli test videoları (%20) ⭐
-- **"3 soruda kahve burcun":** soru ekranda, 3 şık, "durdur ve seç", sonra cevap anahtarı. İnsanlar durdurur, geri sarar, sonucu yorum yazar → izlenme süresi + yorum.
-- **"Durdurduğun yerdeki kahve senin enerjin"** (hızlı akan 13 karakter — klasik "stop" formatı).
-- **"Doğum ayına göre damak tipin"** (eğlence amaçlı; açıklamada "şaka" diye belirtilir, uygulamanın gerçek sonucu fincanlardan gelir).
+### C) Damak Uyumu — ekip içi (%15)
+- **"Ekibimle damak uyumumuza baktık"**: ekip üyeleri isimsiz (Yönetici, Stajyer, Satış…), uyum tablosu animasyonu.
+- **"Yöneticinle damak uyumun yüksekse terfi yakın (değil)"** — ironik.
+- **Yorum → yanıt videosu:** "@… sordu: Saf Yoğunluk ile Demleme Filozofu aynı ekipte çalışabilir mi?" Yorumları sahip iletir, Claude yanıt videosunu üretir.
+> ⚠️ Videoda yüzde verilecekse uygulamanın gerçek hesaplama kuralından üretilir; değilse yüzde yazılmaz.
 
-### C) Damak Uyumu (%15)
-- **"Hangi damak tipleri anlaşamaz?"** uyum tablosu animasyonu: "Asit Romantiği + Klasik Usta = kavga garantili".
-- **"Sevgilinle kahve uyumun"** — 13×13 eşleşmeden seçmeler, seri halinde ("Gece Vardiyası + Tatlı Dengeci").
-- **Yorum cevabı videoları:** "@... sordu: Çiçek Avcısı ile Saf Yoğunluk anlaşır mı?" → TikTok'un "videoyla yanıtla" özelliği. Yorumları sen iletirsin, Claude yanıt videosunu üretir. Bu döngü hesabı en hızlı büyüten şeydir.
+### D) Uygulama gösterimi (%10)
+- **"Kahveni 5 saniyede kaydet"**: gerçek ekran, 3 boyutlu telefon içinde; fotoğraf → yöntem → Tadım Puanı → damak tipi.
+- **Tatmin edici klipler:** pasaport damgası basılıyor, Fincan Duvarı doluyor, seri sayacı artıyor.
 
-> ⚠️ Uygulamadaki gerçek Damak Uyumu hesabı ile videodaki "eğlence uyum tablosu" karıştırılmamalı. Videolarda yüzde verilecekse uygulamanın gerçek hesaplama kuralından üretilir; değilse yüzde yazılmaz.
+### E) Kısa kahve bilgisi — "toplantıda bilmen gerekenler" (%10)
+- "Toplantıda 'natural process' denince ne demek?", "V60 ile Chemex farkı 10 saniyede", "Menüde 'single origin' görünce ne sormalısın?"
+- Bilgi = kültürel sermaye = hava atma malzemesi. Kaydetme toplar. ⚠️ Sağlık iddiası yok.
 
-### D) Uygulama gösterimi — "5 saniyede kaydet" (%10)
-- Gerçek uygulama ekranı, telefon çerçevesi içinde: fotoğraf → yöntem → kayıt → Tadım Puanı → damak tipi açılışı. Hızlı, tatmin edici (ASMR tıklama sesi).
-- **Pasaport damgaları dolarken**, **Fincan Duvarı dolarken**, **seri ateşi** — kısa "tatmin edici" klipler.
-- Veriler deneme hesabından; ekranda "örnek veri" etiketi gerekmez ama **kişisel veri asla** görünmez.
-
-### E) Sıralamalar ve kısa bilgi (%15) — kaydetme toplar
-- **Tier list:** "Kahve yöntemlerini sıraladık" (S: V60 … D: soğumuş filtre), "Türk kahvesi içme ritüelleri".
-- **3 maddede bilgi:** "Filtre kahven neden ekşi?", "Menüde 'natural' ne demek?", "V60 vs French press 15 saniyede". Animasyonlu çizimler.
-- ⚠️ Sağlık iddiası yok.
-
-### F) Mizah / POV — metin + stok görüntü (%5)
-- "POV: serini bozmamak için 23.58'de kahve içiyorsun", "Barista 'notları alabildin mi' dediğinde". Lisanslı stok kahve görüntüsü + ekran yazısı; tanınır yüz ve marka logosu olan görüntü seçilmez.
-
-### G) Mevsimsel
-- **Aralık: "Kahve Wrapped'ın nerede?"** — Spotify Wrapped dönemi. Uygulamanın yıl özeti ekranları + Fincan Duvarı animasyonu (deneme verisiyle; "örnek" yazılır). Aralık bitmeden yayınlanmalı.
-- 5 Aralık Dünya Türk Kahvesi Günü (her yıl Köpük Muhafızı videosu), 1 Ekim Uluslararası Kahve Günü, vize/final haftaları, Pazartesi sabahları.
+### F) Mevsimsel / fırsat (%10)
+- **Aralık: "Kahve Wrapped'ın nerede?"** — yıl özeti ve Fincan Duvarı (deneme verisiyle, "örnek" yazılır). Aralık bitmeden.
+- Yeni yıl hedefi videoları ("2027'de 365 günlük seri"), Pazartesi sabahları, çeyrek sonu/performans dönemi esprileri, 5 Aralık Dünya Türk Kahvesi Günü, 1 Ekim Uluslararası Kahve Günü.
 
 ---
 
@@ -89,7 +103,7 @@ Her videonun son ekranı: **"Seninki hangisi? Yorumlara yaz."** (indir yazmıyor
 5. **Müzik videoya gömülmez** → sen yüklerken platformun ticari kütüphanesinden seçersin (telif güvenli + trend ses avantajı). Claude her videoya 2 ses önerisi ve ses yoksa da çalışan bir kurgu verir. Yalnız tıklama/efekt sesleri (lisanssız, kendi üretimimiz) gömülü olabilir.
 6. **Filigran yok**, iki platforma aynı ham dosya.
 7. **Tutarlı marka dili:** Tadım Puanı, Damak Tipi, Damak Kartı, Damak Uyumu, Damak Pasaportu, Fincan Duvarı, Damak Özeti (uygulamadakiyle birebir); 13 tipin adı ve sloganı `src/config/scoring.config.ts`'ten alınır.
-8. **Renkler ve yazı tipi uygulamayla aynı** (espresso/krema paleti), karakterler hep aynı çizim.
+8. **Renkler ve yazı tipi uygulamayla aynı** (espresso/krema paleti); 3 boyutlu nesneler ve kart görünümü her videoda aynı.
 9. Her video kontrolü: tek montaj görüntüsü (bütçe kuralı), yazım + taşma + güvenli alan.
 
 ---
@@ -103,7 +117,7 @@ Her videonun son ekranı: **"Seninki hangisi? Yorumlara yaz."** (indir yazmıyor
 2. Her gün önerilen saatte yükle: videoyu seç → sesi ekle → metni yapıştır → paylaş. (Instagram'a aynı dosya, aynı metin.)
 3. Pazartesi: platformların analiz ekranından ekran görüntüsü at ya da 5 rakamı yaz (bölüm 7) + ilginç yorumları ilet → Claude yanıt videolarını ve sonraki haftayı ona göre yapar.
 
-**Sıklık:** TikTok günde 1 (en az haftada 5); Instagram haftada 4 Reels + 2 karusel. Hikâyeler isteğe bağlı (karakter kartları hazır verilir).
+**Sıklık:** TikTok günde 1 (en az haftada 5); Instagram haftada 4 Reels + 2 karusel. Hikâyeler isteğe bağlı (damak kartları hazır verilir).
 **Saatler (TR):** 08.00–09.30, 12.30–13.30, 20.30–22.30; ilk ay dene, sonra en iyisine sabitle.
 **Yedek:** her zaman 7 günlük hazır video havuzu.
 
@@ -115,7 +129,7 @@ Her videonun son ekranı: **"Seninki hangisi? Yorumlara yaz."** (indir yazmıyor
 
 ### Evre 0 — Hazırlık (şimdi → ~10 gün)
 - Hesapları aç ve ısıt (bölüm 2).
-- Claude: 13 karakterin tasarımı (onaya sunulur — onaysız seri başlamaz), video şablonları, **ilk 21 videoluk havuz**.
+- Claude: 3 boyutlu tarzda 1 örnek video (onaya sunulur — onaysız seri başlamaz), video şablonları, **ilk 21 videoluk havuz**.
 - Tanıtım sayfasına bekleme listesi formu.
 - "Kahve Wrapped" videosu Aralık içinde.
 
@@ -165,9 +179,11 @@ Her videonun son ekranı: **"Seninki hangisi? Yorumlara yaz."** (indir yazmıyor
 7. **Sağlık iddiası** ve aşırı kafein özendirme yok.
 8. İşbirliklerinde **#reklam** ibaresi eksik olmaz.
 9. Ekran kayıtlarında **kişisel veri** (e-posta, bildirim, gerçek isim) görünmez; deneme hesabı kullanılır.
-10. Karakterler ve terimler **her videoda aynı**; seri başlatıp bırakma (önce 7 günlük yedek).
+10. Görsel dil ve terimler **her videoda aynı**; seri başlatıp bırakma (önce 7 günlük yedek).
 11. Takipçi/etkileşim satın alma, takip-bırak oyunları yok.
-12. Yapay zekâ ile üretilmiş "gerçek insan" görüntüsü kullanılmaz (güven kaybı + platform etiketleme kuralları); karakterler açıkça çizim.
+12. Yapay zekâ ile üretilmiş "gerçek insan" görüntüsü kullanılmaz (güven kaybı + platform etiketleme kuralları).
+13. Başka uygulamaların (Strava vb.) adı/logosu videoda yok; gerçek kişi, şirket ya da plaza adı/logosu yok.
+14. Hava atma mizahı **kendine güler**; kimseyi küçümsemez (ofis kahvesi içenle, Türk kahvesi sevenle alay yok).
 
 ---
 
@@ -175,26 +191,25 @@ Her videonun son ekranı: **"Seninki hangisi? Yorumlara yaz."** (indir yazmıyor
 
 | # | Video | Kanca (ilk ekran yazısı) |
 |---|---|---|
-| 1 | Kahve Wrapped | "Spotify şarkılarını söyledi. Peki kahvelerini kim söyleyecek?" |
-| 2 | Karusel: 13 tip | "Kahve burcun hangisi? Etiketle." |
-| 3 | Tip: Asit Romantiği | "Herkes 'ekşi' diyor, sen 'canlı asidite' diyorsan…" |
-| 4 | Test: 3 soruda kahve burcun | "Durdur ve seç: sabah ilk ne yaparsın?" |
-| 5 | Grup sohbeti | "Damak tipleri aynı WhatsApp grubunda" |
-| 6 | Tip: Köpük Muhafızı | "Köpüksüz Türk kahvesi gelince yüzün böyle oluyorsa" |
-| 7 | 5 saniyede kaydet (uygulama) | "Kahveni kaydet, damak tipin çıksın" |
-| 8 | Uyum tablosu | "Bu damak tipleri asla anlaşamaz" |
-| 9 | Tip: Gece Vardiyası | "Her arkadaş grubunda bir tane var" |
-| 10 | Tier list: yöntemler | "Kahve yöntemlerini sıraladık (kavga çıkacak)" |
-| 11 | Durdur formatı | "Durdurduğun fincan bugünkü enerjin" |
-| 12 | Karusel: kafede sipariş veren tipler | "Kafede sipariş verirken damak tipleri" |
-| 13 | Bilgi: filtre neden ekşi | "Filtre kahven neden ekşi? 3 sebep." |
-| 14 | Tip: Yulaf Sütü Diplomatı | "'Fark etmez, sen bilirsin' diyorsan…" |
+| 1 | Kahve Wrapped | "Herkes yılını paylaşıyor. Kahvelerin nerede?" |
+| 2 | Kartını göster (toplantı masası) | "Toplantıdan önce herkes kartını çıkardı." |
+| 3 | Plazada: Saf Yoğunluk | "Toplantıyı 4 dakikada bitiren kişi sensen…" |
+| 4 | Seri kıskançlığı | "İş arkadaşımın serisi 41 gün. Benimki 3." |
+| 5 | Üç kart yan yana | "Koşu kartı, padel skoru ve yeni hava atma biçimi." |
+| 6 | Plazada: Yulaf Sütü Diplomatı | "Her toplantıda 'ikisi de olur' diyen sensen…" |
+| 7 | 5 saniyede kaydet | "Kahveni 5 saniyede kaydet, kartın konuşsun." |
+| 8 | Ekip damak uyumu | "Ekibimle damak uyumumuza baktık." |
+| 9 | Toplantıda bilmen gereken | "'Natural process' denince başını sallama." |
+| 10 | Pasaport damgaları | "Damak Pasaportumda 9 damga var. Seninkinde?" |
+| 11 | Plazada: Kafe Göçebesi | "'Hibrit çalışıyorum' deyip her gün başka kafede." |
+| 12 | LinkedIn parodisi | "LinkedIn'e yazmadığım tek başarı." |
+| 13 | Plazada: Gece Vardiyası | "Sprint bitimi, 23.40, üçüncü espresso." |
+| 14 | Erken üyelik | "Erken üye olmak da bir statü. İlk üyelerden ol." |
 
 ---
 
 ## 10. Sahibin kararı gerekenler
 - [ ] Hesap adı: `@cupped` müsait mi? Yedek ad.
-- [ ] Karakter tarzı onayı (Claude 3 farklı tarz örneği sunacak, biri seçilecek).
-- [ ] Stok görüntü kullanılsın mı (F formatı), yoksa tamamen animasyon mu?
+- [ ] 3 boyutlu hızlı tarz onayı (Claude önce 1 örnek video yapar).
 - [ ] Bekleme listesi formu tanıtım sayfasına eklensin mi?
 - [ ] Haftalık paket nasıl gelsin (indirme linki / klasör)?
