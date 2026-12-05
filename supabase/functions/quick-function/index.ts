@@ -1,4 +1,4 @@
-// Supabase Edge Function: apple-revoke
+// Supabase Edge Function (Supabase'deki adı: quick-function; telefondan yüklenirken bu ad verildi, değiştirilemez)
 // "Apple ile giriş" yapan kullanıcı hesabını silerken Apple'daki bağlantıyı koparır (Apple zorunluluğu, 5.1.1(v)).
 // Uygulama, silmeden hemen önce Apple'dan taze bir "authorization code" alır ve buraya gönderir.
 // Gizli değerler (Supabase > Edge Functions > Secrets): APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_CLIENT_ID, APPLE_PRIVATE_KEY (.p8 içeriği)

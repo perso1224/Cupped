@@ -150,7 +150,7 @@ export async function deleteAllDataEverywhere(): Promise<boolean> {
 }
 
 /**
- * Apple'dan taze yetki kodu alır (Face ID onayı) ve sunucudaki apple-revoke fonksiyonuyla jetonu iptal ettirir.
+ * Apple'dan taze yetki kodu alır (Face ID onayı) ve sunucudaki fonksiyonla (Supabase'deki adı quick-function) jetonu iptal ettirir.
  * Sunucuya ulaşılamazsa silme yine sürer (kullanıcı hesabını silemez durumda kalmasın).
  */
 async function revokeApple(): Promise<'ok' | 'cancelled' | 'failed'> {
@@ -158,7 +158,7 @@ async function revokeApple(): Promise<'ok' | 'cancelled' | 'failed'> {
     const Apple = await import('expo-apple-authentication');
     const cred = await Apple.signInAsync({ requestedScopes: [] });
     if (!cred.authorizationCode) return 'failed';
-    const { data, error } = await supabase.functions.invoke('apple-revoke', { body: { code: cred.authorizationCode } });
+    const { data, error } = await supabase.functions.invoke('quick-function', { body: { code: cred.authorizationCode } });
     return !error && data?.ok ? 'ok' : 'failed';
   } catch (e) {
     if ((e as { code?: string })?.code === 'ERR_REQUEST_CANCELED') return 'cancelled';
