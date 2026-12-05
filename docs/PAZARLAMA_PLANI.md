@@ -128,7 +128,7 @@ Yıl sonu özetleri ve "ay sonu fotoğraf dökümü" (photo dump) dünya çapın
 
 ### 4) Kişilik tipi + "red flag / green flag" + eşleşme ⭐⭐
 MBTI ve "red flag" formatları dünyanın her yerinde aynı dili konuşuyor.
-- **"Damak tipine göre red flag'ler":** *"Red flag: her gün aynı kafe, aynı sipariş, 'deneyimli' olduğunu söylüyor."* · *"Green flag: kafeyi o seçiyor ve hep haklı çıkıyor."*
+- ~~Damak tipine göre red flag'ler~~ (sahip kararı: tip sahiplerini kırar, kullanılmaz). Yerine yalnız övgü: **"Her damak tipinin green flag'i"**.
 - **Eşleşme ekranı (flört uygulaması estetiği, marka yok):** iki Damak Kartı yan yana kayar, ekranda **"It's a match"** yerine *"Damak uyumu: %87"*. Ya da %12 çıkar ve kartlar yavaşça ayrılır.
 - **"Bana tipini söylemeden tipini anlat"** (tell me without telling me): ekranda üç ipucu, yorumlarda herkes tahmin eder.
 > ⚠️ Videoda yüzde verilecekse uygulamanın gerçek Damak Uyumu hesabından üretilir.
@@ -238,6 +238,8 @@ Instagram hikâyelerindeki **"Seninkini ekle" (Add Yours)** çıkartmasıyla *"D
 14. Strateji kelimeleri (statü, hava atma, kıskançlık, rekabet) hiçbir kullanıcıya görünen metinde geçmez; göster, söyleme.
 15. Damak Kartı'ndaki "No." numarası **rastgele** (kayıt sırası değil): "küçük numara = erken üye" gibi bir anlam asla yüklenmez.
 16. Popüler kültürden **format ve klişe** alınır, **eser** alınmaz (dizi/kanal/program adı, logo, sahne, şarkı, ünlü yok).
+16b. **Hiçbir damak tipi kötü gösterilmez** (red flag, "en kötü", alay). Uygulamada o tipe sahip gerçek kullanıcılar var; her tip kendini övüp kendine gülen tonda, sahibi gurur duyacak şekilde anlatılır (brif: "kendini öven ama öz-ironili").
+16c. **Slayt gibi video yok:** yazı + görsel sırayla girip çıkan şablon yerine, kesintisiz kamera hareketi ve birbirine dönüşen nesnelerle tek akış.
 17. Yerel/geleneksel motif (Türk kahvesi ritüeli, fal, lokum, yerel dizi/haber klişesi) **kullanılmaz**; formatlar dünya popüler kültüründen.
 18. Mizah **kendine güler**; kimseyi küçümsemez (ofis kahvesi içenle, Türk kahvesi sevenle alay yok).
 
