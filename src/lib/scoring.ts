@@ -41,7 +41,7 @@ function words(name: string): string {
     .trim();
 }
 
-const CHAIN_KEYS = CHAINS.map((c) => ({ name: c.name, keys: [c.name, ...(c.aliases ?? [])].map(words) }));
+const CHAIN_KEYS = CHAINS.map((c) => ({ name: c.name, keys: [c.name, ...(c.aliases ?? [])].map(words), exclude: (c.exclude ?? []).map(words) }));
 
 /**
  * Mekan adı bir zincire aitse zincirin adını döner, yoksa null.
@@ -53,6 +53,7 @@ export function matchChain(placeName: string): string | null {
   const padded = ` ${w} `;
   const compact = w.replace(/ /g, '');
   for (const c of CHAIN_KEYS) {
+    if (c.exclude.some((x) => padded.includes(` ${x} `) || compact.startsWith(x.replace(/ /g, '')))) continue;
     for (const k of c.keys) {
       if (padded.includes(` ${k} `)) return c.name;
       // Boşluksuz yazım ("kahvedunyasikadikoy"): sadece uzun adlarda, başta eşleşirse

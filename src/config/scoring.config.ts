@@ -38,17 +38,19 @@ export const SCORING = {
 /**
  * Cihazdaki küçük zincir listesi. Listede olmayan mekan bağımsız sayılır.
  * Eşleşme tam kelime bazlıdır ("Armado Kahve" Mado sayılmaz). Farklı yazımlar `aliases` içine.
+ * Başka adlarda da geçen tek kelimeler takma ad yapılmaz ("Gloria Pastanesi", "Nero Roastery" bağımsızdır);
+ * `exclude`: adda bu ifade geçiyorsa o zincir sayılmaz ("Costa Rica Kahvecisi").
  */
-export const CHAINS: { name: string; aliases?: string[] }[] = [
+export const CHAINS: { name: string; aliases?: string[]; exclude?: string[] }[] = [
   { name: 'Starbucks', aliases: ['starbuck'] },
-  { name: "Gloria Jean's", aliases: ['gloria jeans', 'gloria'] },
+  { name: "Gloria Jean's", aliases: ['gloria jeans', 'gloria jean'] },
   { name: 'Kahve Dünyası', aliases: ['kahvedunyasi'] },
   { name: 'Caribou', aliases: ['caribou coffee'] },
   { name: 'Espressolab', aliases: ['espresso lab'] },
   { name: 'Tchibo' },
   { name: 'Simit Sarayı', aliases: ['simitsarayi'] },
-  { name: 'Costa', aliases: ['costa coffee'] },
-  { name: 'Caffè Nero', aliases: ['nero', 'cafe nero', 'caffe nero'] },
+  { name: 'Costa', aliases: ['costa coffee'], exclude: ['costa rica'] },
+  { name: 'Caffè Nero', aliases: ['cafe nero', 'caffe nero', 'caffenero', 'cafenero'] },
   { name: 'Dunkin', aliases: ["dunkin donuts", 'dunkin coffee'] },
   { name: 'Mado' },
   { name: 'Big Chefs', aliases: ['bigchefs'] },

@@ -10,7 +10,7 @@ import { ACCOUNT } from '../config/brand';
 import { linkPurchasesUser } from './purchases';
 import { deleteAllData } from './storage';
 import { supabase } from './supabase';
-import { removeAllRemotePhotos, syncNow, wipeRemoteData } from './sync';
+import { hasUnsyncedCups, removeAllRemotePhotos, syncFresh, wipeRemoteData } from './sync';
 
 export type SignInResult = 'ok' | 'cancelled' | 'unavailable' | 'error';
 
@@ -125,7 +125,8 @@ async function googleSignOut() {
  * başka biri giriş yaparsa önceki kullanıcının fincanlarını görmesin). Eşitleme başarısızsa çıkılmaz.
  */
 export async function signOut(): Promise<'ok' | 'syncFailed'> {
-  if ((await syncNow()) === 'error') return 'syncFailed';
+  // Sürmekte olan eşitleme yeni eklenen fincanı kapsamayabilir: baştan eşitle ve hepsinin gittiğini doğrula
+  if ((await syncFresh()) === 'error' || (await hasUnsyncedCups())) return 'syncFailed';
   await supabase.auth.signOut().catch(() => {});
   await googleSignOut();
   await deleteAllData();

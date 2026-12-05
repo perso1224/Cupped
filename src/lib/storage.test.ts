@@ -32,6 +32,15 @@ beforeEach(async () => {
 });
 
 describe('veri katmanı', () => {
+  it('fincan dosyası okunamazsa eşitleme okuması hata verir (boş liste hesaptakileri sildirmesin)', async () => {
+    mem.set('cupped.entries.v1', '{bozuk');
+    mem.set('cupped.entries.v1.bak', '[{bozuk');
+    // Uygulama yeni açılmış gibi (bellekte liste yok)
+    vi.resetModules();
+    const fresh = await import('./storage');
+    expect(await fresh.loadEntries()).toEqual([]); // ekran: boş görünür, hiçbir şey silinmez
+    await expect(fresh.loadEntriesForSync()).rejects.toThrow();
+  });
   it('ana veri ve yedek bozuksa: kayıt yine yapılır, kullanıcıya bir kez haber verilir', async () => {
     mem.set('cupped.entries.v1', '{bozuk');
     mem.set('cupped.entries.v1.bak', '[{bozuk');

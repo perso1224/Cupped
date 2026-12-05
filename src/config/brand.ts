@@ -36,4 +36,6 @@ export const ACCOUNT = {
   googleWebClientId: '250110347197-hgsm7n377b72kqk71t28t769tktr9lhv.apps.googleusercontent.com',
   googleIosClientId: '250110347197-12ke64693ms2qg5clk957knp0fmcg875.apps.googleusercontent.com',
   photoBucket: 'photos',
+  /** Kovanın dosya sınırı (supabase/migrations/0001_hesap.sql file_size_limit). */
+  photoMaxBytes: 5242880,
 } as const;

@@ -150,6 +150,17 @@ export async function loadEntries(): Promise<CupEntry[]> {
   }
 }
 
+/**
+ * Eşitleme için okuma: okunamazsa ya da bazı kayıtlar okunamadıysa HATA verir. (Ekran okuması hata olunca boş
+ * liste döner; eşitleme bunu "kullanıcı her şeyi sildi" sanıp hesaptakileri silmesin.)
+ */
+export async function loadEntriesForSync(): Promise<CupEntry[]> {
+  if (entriesCache) return entriesCache;
+  const { entries, dropped } = parseEntriesDetailed(await readRaw('main'));
+  if (dropped > 0) throw new Error('unreadable entries');
+  return entries;
+}
+
 export function saveEntry(entry: CupEntry): Promise<void> {
   return enqueue(async () => {
     const list = await readEntriesStrict();
@@ -221,6 +232,34 @@ export function applyRemoteEntries(download: CupEntry[], deleteIds: string[]): P
 /** Telefondaki fotoğraf dosyası (göreli yoldan). */
 export function photoFile(stored: string): File {
   return new File(Paths.document, stored);
+}
+
+/**
+ * Hesaba yüklenecek fotoğrafın baytları. Sınırı (hesap kovası 5 MB) aşan fotoğraf (küçültülemeden kalmış
+ * eski ya da çok uzun görüntü) yükleme için daha küçük bir kopyaya çevrilir; telefondaki dosyaya dokunulmaz.
+ * Yine sığmıyorsa null: o fotoğraf hesaba gitmez ama eşitlemenin geri kalanı durmaz.
+ */
+export async function photoBytesForUpload(stored: string, limit: number): Promise<ArrayBuffer | null> {
+  const f = photoFile(stored);
+  if (!f.exists) return null;
+  if (f.size <= limit) return f.arrayBuffer();
+  for (const [width, compress] of [[1080, 0.7], [720, 0.6]] as const) {
+    try {
+      const img = await ImageManipulator.manipulate(f.uri).resize({ width }).renderAsync();
+      const saved = await img.saveAsync({ compress, format: SaveFormat.JPEG });
+      const out = new File(saved.uri);
+      const bytes = out.size <= limit ? await out.arrayBuffer() : null;
+      try {
+        out.delete();
+      } catch {
+        // geçici kopya önbellekte kalır
+      }
+      if (bytes) return bytes;
+    } catch {
+      // küçültülemedi: sonraki dene
+    }
+  }
+  return null;
 }
 
 /** İndirilen fotoğraf için klasörü hazırlar ve küçük kopyasını üretir. */

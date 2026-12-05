@@ -14,9 +14,11 @@ import {
   applyRemoteEntries,
   loadCounters,
   loadEntries,
+  loadEntriesForSync,
   loadMetrics,
   loadProfile,
   loadSettings,
+  photoBytesForUpload,
   photoFile,
   photoTarget,
   preparePhotoThumb,
@@ -29,7 +31,7 @@ import {
 } from './storage';
 import { normalizeSettings } from './settings';
 import { supabase } from './supabase';
-import { planMerge, type RemoteCup } from './syncMerge';
+import { entryHash, planMerge, type RemoteCup } from './syncMerge';
 import type { CupEntry } from './types';
 
 const STATE_KEY = 'cupped.sync.v1';
@@ -79,10 +81,13 @@ async function uploadPhotos(uid: string, entries: CupEntry[], state: SyncState) 
   const done = new Set(state.photos);
   for (const e of entries) {
     if (!isLocalPhoto(e.photoUri) || done.has(e.photoUri)) continue;
-    const f = photoFile(e.photoUri);
-    if (!f.exists) continue;
-    const { error } = await bucket().upload(remotePath(uid, e.photoUri), await f.arrayBuffer(), { contentType: 'image/jpeg', upsert: true });
-    if (error) throw error;
+    if (!photoFile(e.photoUri).exists) continue;
+    // Kovanın 5 MB sınırını aşan fotoğraf küçültülerek gider; hiç sığmazsa atlanır (eşitleme durmasın)
+    const bytes = await photoBytesForUpload(e.photoUri, ACCOUNT.photoMaxBytes);
+    if (bytes) {
+      const { error } = await bucket().upload(remotePath(uid, e.photoUri), bytes, { contentType: 'image/jpeg', upsert: true });
+      if (error) throw error;
+    }
     done.add(e.photoUri);
     state.photos = [...done];
   }
@@ -110,7 +115,13 @@ async function downloadMissingPhotos(uid: string, entries: CupEntry[], state: Sy
 }
 
 async function syncCups(uid: string, state: SyncState) {
-  const local = await loadEntries();
+  const local = await loadEntriesForSync();
+  // Güvenlik: telefonda hiç fincan yok ama hesapta çok var → büyük olasılıkla okuma sorunu ya da yeni kurulum;
+  // hesaptakiler silinmez, yeniden indirilir ("Verilerimi sil" hesabı ayrıca temizler ve bu durumu sıfırlar).
+  if (!local.length && Object.keys(state.known).length >= 3) {
+    state.known = {};
+    state.lastPulled = undefined;
+  }
   const pulledAt = await serverNow();
   const partial = !!state.lastPulled && !!pulledAt;
   const remote = await fetchRemoteCups(partial ? state.lastPulled : undefined);
@@ -198,6 +209,30 @@ export function syncNow(): Promise<SyncResult> {
     }
   });
   return running;
+}
+
+/**
+ * Çıkış gibi "her şey hesapta olmalı" anları için: sürmekte olan eşitleme bittikten sonra baştan bir eşitleme
+ * (sürmekte olan, sonradan eklenen fincanı kapsamaz).
+ */
+export async function syncFresh(): Promise<SyncResult> {
+  clearTimeout(timer);
+  while (running) await running.catch(() => {});
+  return syncNow();
+}
+
+/** Telefonda hesaba henüz gitmemiş fincan (eklenen, değişen ya da silinen) var mı? Okunamazsa "var" sayılır. */
+export async function hasUnsyncedCups(): Promise<boolean> {
+  try {
+    const { data } = await supabase.auth.getSession();
+    const uid = data.session?.user.id;
+    if (!uid) return false;
+    const [state, local] = await Promise.all([loadState(uid), loadEntriesForSync()]);
+    const ids = new Set(local.map((e) => e.id));
+    return local.some((e) => state.known[e.id] !== entryHash(e)) || Object.keys(state.known).some((id) => !ids.has(id));
+  } catch {
+    return true;
+  }
 }
 
 let timer: ReturnType<typeof setTimeout> | undefined;

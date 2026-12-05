@@ -40,10 +40,18 @@ describe('zincir eşleştirme', () => {
     expect(matchChain('Madonna Cafe')).toBeNull();
     expect(matchChain('Acostambre')).toBeNull();
   });
+  it('başka adlarda da geçen kelimeler bağımsız mekanı zincir yapmaz', () => {
+    expect(matchChain('Costa Rica Kahvecisi')).toBeNull();
+    expect(matchChain('Gloria Pastanesi')).toBeNull();
+    expect(matchChain('Nero Roastery')).toBeNull();
+    expect(classifyPlace('Costa Rica Kahvecisi')).toBe('independent');
+  });
   it('farklı yazımlar ve şubeler tanınır', () => {
     expect(matchChain('Cafe Nero')).toBe('Caffè Nero');
-    expect(matchChain('Nero Kahve')).toBe('Caffè Nero');
-    expect(matchChain('Gloria')).toBe("Gloria Jean's");
+    expect(matchChain('Caffè Nero Moda')).toBe('Caffè Nero');
+    expect(matchChain("Gloria Jean's Coffees")).toBe("Gloria Jean's");
+    expect(matchChain('Costa Coffee Kadıköy')).toBe('Costa');
+    expect(matchChain('Costa Nişantaşı')).toBe('Costa');
     expect(matchChain('Espresso Lab Moda')).toBe('Espressolab');
     expect(matchChain('Starbucks Reserve')).toBe('Starbucks');
     expect(matchChain('Mado Kadıköy')).toBe('Mado');
