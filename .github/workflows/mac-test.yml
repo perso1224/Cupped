@@ -4,7 +4,7 @@ name: Mac sunucu testi
 
 on:
   push:
-    branches: ['claude/expo-setup-guide-9xz45k']
+    branches: ['main']
     paths: ['.github/workflows/mac-test.yml']
   workflow_dispatch:
 

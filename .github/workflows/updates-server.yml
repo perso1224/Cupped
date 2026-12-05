@@ -6,7 +6,7 @@ name: Güncelleme sunucusunu yükle
 
 on:
   push:
-    branches: ['claude/expo-setup-guide-9xz45k']
+    branches: ['main']
     paths: ['updates-server/**', '.github/workflows/updates-server.yml']
   workflow_dispatch:
 

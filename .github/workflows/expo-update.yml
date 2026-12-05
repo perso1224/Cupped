@@ -18,7 +18,7 @@ name: Expo'ya yayınla
 
 on:
   push:
-    branches: ['claude/expo-setup-guide-9xz45k']
+    branches: ['main']
     # Sadece belge değişikliklerinde yeniden yayınlama
     paths-ignore: ['docs/**', '**/*.md']
   workflow_dispatch:
