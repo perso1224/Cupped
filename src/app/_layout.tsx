@@ -3,7 +3,7 @@ import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
 import { Fraunces_700Bold } from '@expo-google-fonts/fraunces/700Bold';
 import { Fraunces_800ExtraBold } from '@expo-google-fonts/fraunces/800ExtraBold';
 import { useFonts } from '@expo-google-fonts/fraunces/useFonts';
-import { router } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import { Stack } from 'expo-router/stack';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -48,6 +48,9 @@ SplashScreen.setOptions({ fade: true, duration: 150 });
 /** Tema değişince yeniden yüklemenin güvenli olduğu ekranlar (yarım kalan giriş yok): ana sekmeler. */
 
 /** Aynı ekranın hızlı çift dokunuşla iki kez açılmasını engeller. */
+/** Yazı girilen ekranlar: telefonun teması bunlar açıkken değil, kapanınca değişir. */
+const FORM_ROUTES = new Set(['/new', '/onboarding', '/login']);
+
 const single = { dangerouslySingular: true } as const;
 
 initCrashReport();
@@ -128,17 +131,27 @@ function RootLayout() {
 
   // Karanlık mod: telefonun görünümü değişince renkler anında değişir (ekranlar ThemeScope ile yeniden çizilir).
   // Yalnızca öndeyken: iOS arka plana geçerken iki temada ekran görüntüsü alır ve görünümü kısa süre değiştirir.
+  // Yazı girilen ekranlarda (fincan formu, tanıtım, giriş) yeniden çizim yazılanları silerdi: değişim ekran
+  // kapanınca uygulanır.
   useThemeKey(); // kök de (arka plan, başlık seçenekleri) yeni renkleri okusun
+  const pathname = usePathname();
+  const pathRef = useRef(pathname);
+  const checkRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    pathRef.current = pathname;
+    checkRef.current(); // form ekranından çıkıldıysa bekleyen tema değişikliğini şimdi uygula
+  }, [pathname]);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const check = () => {
       clearTimeout(timer);
       timer = setTimeout(() => {
-        if (AppState.currentState !== 'active') return;
+        if (AppState.currentState !== 'active' || FORM_ROUTES.has(pathRef.current)) return;
         syncSystemScheme();
         syncNavigationBar();
       }, 400);
     };
+    checkRef.current = check;
     const a = Appearance.addChangeListener(check);
     const b = AppState.addEventListener('change', (s) => s === 'active' && check());
     return () => {

@@ -57,7 +57,7 @@ describe('haftalık özet', () => {
     expect(r).toHaveLength(1);
     expect(r[0].at).toEqual(new Date(2026, 10, 22, 19));
     expect(r[0].body).toContain('2 fincan');
-    expect(r[0].body).toContain('ortalama skor 70');
+    expect(r[0].body).toContain('ortalama tadım puanı 70');
     expect(r[0].body).toContain('Filtre');
     expect(r[0].target).toEqual({ route: 'wrapped', period: 'week', start: '2026-11-16' });
   });

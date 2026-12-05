@@ -25,11 +25,11 @@ App Store Connect'e kopyala-yapıştır yapılacak metinler. Karakter sınırlar
 **Beta uygulama açıklaması (4000)**
 
 ```
-Cupped, içtiğin her fincanı birkaç saniyede kaydettiğin bir kahve günlüğü. Fotoğrafını çek, yöntemi ve yeri seç; Cupped fincanına bir skor verir ve zamanla damak tipini çıkarır.
+Cupped, içtiğin her fincanı birkaç saniyede kaydettiğin bir kahve günlüğü. Fotoğrafını çek, yöntemi ve yeri seç; Cupped fincanına bir tadım puanı verir ve zamanla damak tipini çıkarır.
 
 Bu beta sürümünde:
 • Hızlı fincan kaydı (fotoğraflı ya da fotoğrafsız)
-• Fincan skoru ve damak tipi
+• Tadım puanı ve damak tipi
 • Damak Pasaportu: yöntem ve vize damgaları, mekanlar, rozetler
 • Günlük seri, haftalık ve aylık Damak Özeti
 • Damak Kartı ve paylaşım kartları
@@ -45,7 +45,7 @@ Teşekkürler! Lütfen bir hafta boyunca içtiğin her kahveyi Cupped'a ekle.
 
 Özellikle şunlara bak:
 1. Fincan eklemek ne kadar sürüyor? Bir yerde takıldın mı?
-2. Skor ve damak tipi sana mantıklı geldi mi?
+2. Tadım puanı ve damak tipi sana mantıklı geldi mi?
 3. Paylaşım kartını Instagram'da paylaştın mı? Neden paylaştın / paylaşmadın?
 4. Hatırlatma bildirimi geldi mi, rahatsız etti mi?
 
@@ -85,7 +85,7 @@ English: Cupped requires no account or login. On first launch it asks three shor
 **Tanıtım metni (170)** (yayından sonra da sürüm göndermeden değiştirilebilir)
 
 ```
-Bugün ne içtin? Fincanını saniyeler içinde kaydet, skorunu gör, damak tipini keşfet ve pasaportunu damgalarla doldur.
+Bugün ne içtin? Fincanını saniyeler içinde kaydet, tadım puanını gör, damak tipini keşfet ve pasaportunu damgalarla doldur.
 ```
 
 **Açıklama (4000)**
@@ -96,8 +96,8 @@ Cupped, kahve içenler için bir damak günlüğü. Her fincanı birkaç saniyed
 FİNCANINI KAYDET
 Fotoğrafını çek (ya da fotoğrafsız devam et), yöntemi ve yeri seç. Hepsi bu. İstersen tat notları, çekirdeğin menşei, gram, su ve öğütme gibi ayrıntıları da ekle.
 
-FİNCAN SKORU
-Her fincan bir skor alır: emek, keşif ve derinlik. Yeni bir kafe denemek, farklı bir yöntem seçmek ve tadı not etmek skorunu yükseltir.
+TADIM PUANI
+Her fincan bir tadım puanı alır: emek, keşif ve derinlik. Yeni bir kafe denemek, farklı bir yöntem seçmek ve tadı not etmek puanını yükseltir.
 
 DAMAK TİPİN
 Meyve Kaşifi mi, Klasik Usta mı, Gece Vardiyası mı? İçtiklerine göre damak tipin ortaya çıkar ve zevkin değiştikçe o da değişir.
@@ -162,8 +162,8 @@ App Store sayfasında "Kimliğinize Bağlı Olmayan Veriler: Tanımlayıcılar" 
 
 - App Store Connect, yükleme ekranında hangi iPhone boyutlarının zorunlu olduğunu gösterir. Genelde büyük ekranlı bir iPhone boyutu yeterlidir; küçük ekranlar ondan türetilir.
 - Önerilen 6 görüntü, sırasıyla:
-  1. Ana sayfa (bugünkü skor kartı)
-  2. Sonuç ekranı (büyük skor + konfeti)
+  1. Ana sayfa (bugünkü tadım puanı kartı)
+  2. Sonuç ekranı (büyük tadım puanı + konfeti)
   3. Damak Pasaportu (damgalar)
   4. Damak Kartı
   5. İlerleme (seviye, seri, grafik)

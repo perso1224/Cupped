@@ -1,6 +1,6 @@
 # Cupped
 
-Kahve günlüğü: fincanını kaydet, skorunu ve damak tipini gör, haftalık özetini paylaş. Türkçe arayüz; iPhone, iPad ve Android.
+Kahve günlüğü: fincanını kaydet, tadım puanını ve damak tipini gör, haftalık özetini paylaş. Türkçe arayüz; iPhone, iPad ve Android.
 
 ## Teknik özet
 
