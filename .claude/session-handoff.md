@@ -41,13 +41,8 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 - (boş) 3 Ara f72b224 derlemesi (Sentry DSN, Meta App ID, özet ekranı, Bize yaz) iPhone + Android tamamlandı. Sonraki derleme: hesap/giriş (Apple + Google + Supabase) yerel kodu.
 - Abonelik/deneme koruması notları: trialGuard.ts (Anahtar Zinciri), FOUNDER_MIN_CUPS, sandbox tam alım testi bekliyor; Küçük İşletme onayı bekleniyor.
 
-## Tanıtım filmi (3 Ara: BİTTİ)
-- Final: `docs/tanitim/cupped-tanitim-filmi-FINAL.mp4` (1080x1920, 60 fps, 38 sn, -14 LUFS). Uygulama iki platformda YAYINLANDIKTAN sonra atılacak. Açıklamaya: "Ekranlar örnek verilerle hazırlandı."
-- Kurallar ve akış: `docs/tanitim/FILM_PLANI.md` (sahte sayı/yorum, fiyat, tarih, "yapay zekâ", "yakında", "hesap yok" YOK; kapanış "Kahve günlüğün, damak kimliğin." + App Store · Google Play).
-- Yeniden üretim: kaynak `docs/tanitim/arac/remotion/` (Launch2.tsx, three3d.tsx = 3B telefon, launch2_mix.py). Çalışma kopyası scratchpad/promo (kaybolursa: Remotion + @remotion/three + three + drei kur, public/ içine kartlar, scr/, rec/ (record.js hero, NORIPPLE=1), week.js ile özet ekranları, Mixkit 527 müzik). Render: `npx remotion render src/index.ts Launch2HQ out.mp4 --gl=swangle --crf=14 --x264-preset=slow` + chrome-headless-shell yolu; ~40 dk. 4K 60 fps ~3 saat (ekran kartı yok).
-- Müzik: Mixkit 527 "Vocal Percussions" (120 BPM, vuruş 15 kare @30), kesintisiz; efektler Mixkit gerçek kayıt. Sentez ses YOK (sahip istemiyor). Ham sesler repoya konmaz.
-- Remotion skill'leri `.claude/skills/` altında. tsconfig `docs/tanitim/arac` klasörünü hariç tutar.
-- Eski deneme videoları ve müzik aday videoları silindi (3 Ara); yalnızca final duruyor.
+## Tanıtım filmi (BİTTİ)
+- 5 Ara: film, plan ve Remotion kaynağı + Remotion skill'leri ayrı gizli depoya taşındı: perso1224/Video (README orada). Uygulama iki platformda yayınlandıktan sonra paylaşılacak.
 
 ## Ajan denetimi düzeltmeleri (3 Ara akşam, OTA)
 - Hata avı (9 bulgu hepsi): deneme = yalnız trialStartedAt (fincan tarihi değil); trialGuard ileri saat sıçramasını (>2 gün) yok sayar; satın alma yoksa (Android) erişim 'off'; ana sayfa AppState ile yenilenir; Android story geçici dosyası 2 dk sonra silinir; özet paylaşımı duraklatmayı korur; özet mekan adı matchChain; kayıt yazıldıysa sonraki hata "kaydedilemedi" demez; new.tsx try/finally.
