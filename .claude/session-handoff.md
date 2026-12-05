@@ -39,7 +39,7 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 ## 7 uzman denetimi (5 Ara; ortalama 6.6) — YAPILANLAR ve KALANLAR
 - YAPILDI (5 Ara, OTA): çıkışta taze eşitleme + hasUnsyncedCups doğrulaması; eşitleme loadEntriesForSync (okunamazsa hata; telefonda 0 fincan + known≥3 ise hesaptakiler silinmez, yeniden iner); 5 MB üstü fotoğraf küçültülür/atlanır (photoBytesForUpload); zincir: 'gloria'/'nero' takma adları kaldırıldı, Costa 'costa rica' istisnası; "Verilerimi sil" satırları deleted işaretler (diğer cihazlar da siler), fotoğraf silinemezse hesap/veri silme durur; eşitleme sonrası widget+hatırlatma yenilenir; FORM_ROUTES'a /match ve /settings; paylaşım linki BRAND.storeUrl = tanıtım sayfası (arkadaş kodu mesajı + iPhone görsel paylaşımı); APP_STORE.md gizlilik tablosu ve inceleme notu güncel, index.html; imzalama ayrı 'sign' işinde (npm yok).
 - Apple jeton iptali (5 Ara): kod hazır (supabase/functions/quick-function, Supabase'de YÜKLÜ + 4 secret EKLİ; auth.ts revokeApple; Apple girişli kullanıcı hesabı silerken Face ID onayı). Apple anahtarı: Key ID GH68WD3934, Team ID 8SU4USQK9K (.p8 sahipte). Cihazda denenecek (Apple girişli deneme hesabını silerek).
-- YAPILDI (5 Ara): tanıtım ekranı büyük yazıda kaydırılabilir (onboarding içerik ScrollView). main'e yayın sahip onayı bekliyor.
+- YAPILDI (5 Ara): tanıtım ekranı büyük yazıda kaydırılabilir (onboarding içerik ScrollView). OTA ile yayında.
 - KALAN: geri alma (rollback) yok; 4 ayrı puan sistemi (tadım puanı, kahve puanı/seviye, yıldız, haftalık) sadeleşmeli; ödeme ekranı denemeden sonra açık kalan özellikleri satıyor; soluk renk kontrastı; ekran testleri yok; eşitleme/ödeme kodu testsiz.
 
 ## TestFlight (5 Ara) — APPLE HESAP HATASI, destek bekleniyor
