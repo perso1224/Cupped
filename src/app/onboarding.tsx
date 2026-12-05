@@ -1,6 +1,6 @@
 import { Icon } from '../components/Icon';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Animated, BackHandler, Easing, KeyboardAvoidingView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Animated, BackHandler, Easing, KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PressScale, haptic, reduceMotionNow, screenReaderNow } from '../components/motion';
 import { LogoMark } from '../components/LogoMark';
@@ -272,7 +272,17 @@ export default function Onboarding() {
             <Text style={styles.stepText}>{tr.onboarding.step(pos, QUESTIONS)}</Text>
           </View>
         ) : null}
-        <Animated.View style={{ flex: 1, opacity: fade }}>{content}</Animated.View>
+        <Animated.View style={{ flex: 1, opacity: fade }}>
+          {/* Büyük yazı boyutunda içerik ekrana sığmazsa kaydırılabilsin */}
+          <ScrollView
+            key={step}
+            contentContainerStyle={{ flexGrow: 1, paddingBottom: 12 }}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            {content}
+          </ScrollView>
+        </Animated.View>
         {footer}
       </View>
     </KeyboardAvoidingView>
