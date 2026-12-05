@@ -1,0 +1,28 @@
+# TestFlight dış test: son sürümü dış gruba ekler ve Apple beta incelemesine gönderir (scripts/ascBeta.mjs).
+# Site "validation error" verdiğinde Apple'ın gerçek hata mesajını gösterir. Elle: Actions > bu iş > Run workflow.
+name: TestFlight dış gruba gönder
+
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: "Derleme numarası (boş: en son geçerli derleme)"
+        required: false
+        default: ''
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/ascBeta.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Dış gruba ekle ve incelemeye gönder
+        env:
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+          BUILD: ${{ inputs.build }}
+        run: node scripts/ascBeta.mjs "$BUILD"
