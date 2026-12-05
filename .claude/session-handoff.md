@@ -41,6 +41,12 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 - Apple jeton iptali (5 Ara): kod hazır (supabase/functions/quick-function, Supabase'de YÜKLÜ + 4 secret EKLİ; auth.ts revokeApple; Apple girişli kullanıcı hesabı silerken Face ID onayı). Apple anahtarı: Key ID GH68WD3934, Team ID 8SU4USQK9K (.p8 sahipte). Cihazda denenecek (Apple girişli deneme hesabını silerek).
 - KALAN: geri alma (rollback) yok; 4 ayrı puan sistemi (tadım puanı, kahve puanı/seviye, yıldız, haftalık) sadeleşmeli; ödeme ekranı denemeden sonra açık kalan özellikleri satıyor; tanıtım büyük yazıda kaydırılamıyor; soluk renk kontrastı; ekran testleri yok; eşitleme/ödeme kodu testsiz.
 
+## TestFlight (5 Ara) — APPLE HESAP HATASI, destek bekleniyor
+- Dış gruba gönderim API ile de 422 ENTITY_UNPROCESSABLE "error processing your request"; davet e-postaları gitmiyor. Tüm Test Information, iletişim, şifreleme beyanı dolu (doğrulandı). Derleme 24 'cup' dış grubuna eklendi.
+- Teşhis: Eki-Kas 2026 yeni hesaplarda bilinen Apple arka uç hatası (takım beta sözleşmesi kaydı eksik, BETA_CONTRACT_MISSING); düzeltmeyi yalnız Apple mühendisi yapıyor (forum 857429, 857572, 814565). Sahip destek talebine ekleyecek. DSA 'In Review' (25 Kas'tan beri) TestFlight'ı engellemiyor (Apple belgesi).
+- Araç: `testflight-external.yml` (elle, ref=main) + scripts/ascBeta.mjs: son derlemeyi dış gruplara ekler, incelemeye gönderir, Apple'ın gerçek hata mesajını yazar (kişisel bilgi yazmaz; depo herkese açık). Apple düzeltince bunu çalıştır.
+- Öneri: deneme Android APK linki + birkaç iPhone Ad Hoc (register-device) ile başlasın.
+
 ## Derleme bekleyenler (sahip "derlemeyi gönder" demeden derleme başlatma)
 - Widget açıklama metinleri (bir sonraki derlemeyle birlikte yap; şimdi yapılırsa parmak izi değişir ve kurulu sürümlere güncelleme gitmez): CuppedWidget.swift 'Son fincanının fotoğrafı ve skoru.' → 've tadım puanı.'; cupped_widget.xml 'ortalama skorun.' → 'ortalama tadım puanın.'
 - KURAL: targets/, modules/, app.json, package.json, scripts/patchDeps.mjs değişirse parmak izi değişir → derleme olmadan güncelleme gitmez. Kurulu sürüm runtime: ios ecffe5e / android 021457b (b12768d).
@@ -62,5 +68,7 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 ## Son uygulama değişikliği (3 Ara, OTA)
 - Özet ekranı (`src/app/wrapped.tsx`): slayt ekranın altına uzanır, "Bu slaytı paylaş" slaytın üstünde havada (krem slaytta koyu). Paylaşılan görsel yine 9:16. Cihazda denenecek: iPhone + Android alt boşluk, iOS 26 cam düğme.
 
-## Sıradaki adım (4 Ara)
-- Önerilen: yeni özellik yok; 20-30 kişiyle 2 haftalık deneme. Bekleyen derleme: OTA imzası (sahip 'derlemeyi gönder' diyecek). Destek e-postası sahipte (sonra).
+## Sıradaki adım (5 Ara)
+- Sahip kararı bekleyen: deneme başlangıcı (Android + Ad Hoc iPhone), ücretsiz deneme türü, Android abonelik, puan sistemlerini sadeleştirme, Android kesin saatli hatırlatma.
+- Sahibin yapacakları: cihaz denemeleri (giriş/çıkış/eşitleme, canlı tema, Apple ile hesap silme), destek e-postası, Apple talebine beta sözleşmesi cümlesi, rozet resimleri.
+- Bekleyen derleme yok (widget metni değişikliği bir sonraki derlemeyle).
