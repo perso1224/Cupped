@@ -68,7 +68,7 @@ Beyaz yaka koşusunu Strava'da, maçını padel grubunda paylaşıyor; ikisi de 
 **Görsel tarz:** son haftalarda yaygınlaşan kodla üretilen animasyonlu kısa videolar gibi hızlı ve sürekli hareketli. Kamera kayar, 3 boyutlu sahne olur, yaklaşık her saniye bir kesme gelir. Karakter yerine **3 boyutlu nesneler** (fincan, kart, telefon, plaza masası, toplantı odası) ve uygulamanın **gerçek kartları** kullanılır. Araçlar: Remotion + 3 boyutlu sahne (tanıtım filmiyle aynı), uygulamanın web sürümünden gerçek ekranlar.
 
 ### A) "Kartını göster" — gündelik anlar, gizli rekabet alttan (%35) ⭐ ana motor
-1. **"Toplantı başlamadan herkes kartını çıkarıyor"** — 3 boyutlu toplantı masası, kartlar tek tek masaya kayıyor, en sonuncusu "No. 0012"; kamera ona yaklaşır, masada kısa bir sessizlik. Yazı yok, yorum yok; anlamı izleyici çıkarır.
+1. **"Toplantı başlamadan herkes kartını çıkarıyor"** — 3 boyutlu toplantı masası, kartlar tek tek masaya kayıyor, en sonuncusu en uzun seriye sahip kart; kamera ona yaklaşır, masada kısa bir sessizlik. Yazı yok, yorum yok; anlamı izleyici çıkarır.
 2. **"İş arkadaşımın serisi 41 gün. Benimki 3."** — iki telefon yan yana, seri ateşleri; kamera yavaşça seninkine dönüyor. Kendine gülen ton.
 3. **"Pazartesi 09.04: herkes hafta sonu ne içtiğini anlatıyor"** — kafe adları, damgalar, pasaport sayfaları hızla dönüyor.
 4. **"Koşu kartı paylaşanlar, padel grubu kuranlar, ve…"** — üç kart yan yana: koşu rotası, padel skoru (genel çizimler, marka yok), sonra Cupped fincan kartı. Yazı yalnız: *"Pazartesi sabahı paylaşımları."*
@@ -102,6 +102,44 @@ Format: "Sen bir ___'sın eğer…" (3–4 işaret, her işaretin kendi 3 boyutl
 ### F) Mevsimsel / fırsat (%10)
 - **Aralık: "Kahve Wrapped'ın nerede?"** — yıl özeti ve Fincan Duvarı (deneme verisiyle, "örnek" yazılır). Aralık bitmeden.
 - Yeni yıl hedefi videoları ("2027'de 365 günlük seri"), Pazartesi sabahları, çeyrek sonu/performans dönemi esprileri, 5 Aralık Dünya Türk Kahvesi Günü, 1 Ekim Uluslararası Kahve Günü.
+
+---
+
+## 3★ İkonik seriler: hesabın "imzası" olacak 4 fikir
+
+Sıradan içerik hesabı büyütmez; insanların **adıyla andığı, taklit ettiği, her hafta beklediği** bir format büyütür. Aşağıdaki dört fikir Türkiye'nin kendi popüler kültürüne dayanıyor ve her biri Cupped'a ait olabilecek bir ritüel. Video takviminin en az yarısı bunlardan oluşur.
+
+### 1) "Haftalık Damak Falı" — her Pazartesi 08.30 ⭐⭐⭐ en güçlü fikir
+Türkiye'nin en ikonik kahve ritüeli fal, en çok tüketilen içeriği de burç yorumu. İkisini birleştiriyoruz: **burç yerine damak tipi, telve yerine bu haftanın kahve kehaneti.**
+- 3 boyutlu sahne: Türk kahvesi fincanı ters çevrilir, telve şekilleri belirir (kuş, yol, kalp), kamera fincanın içine dalar.
+- Her hafta 13 damak tipine birer cümlelik, kendine gülen kehanet: *"Asit Romantikleri: bu hafta biri sana 'bu kahve ekşi' diyecek. Sabret."* · *"Gece Vardiyası: Perşembe gecesi bir deadline ve bir doppio görüyorum."*
+- Neden ikonik: her hafta aynı saatte gelir (ritüel), herkes kendi tipini arar (izlenme süresi), arkadaşına "seninkini okudun mu" diye atar (paylaşım), damak tipini bilmeyen merak eder (indirme). Kimse "uygulamamızı indir" demez.
+- Uygulamayla bağ: "Fal Hazır" rozeti zaten var. Fal tamamen eğlencedir; açıklamada "eğlence amaçlıdır" yazar.
+- Instagram'da 13 tipin falı karusel olarak da yayınlanır (kaydetme toplar).
+
+### 2) "Kaydetmediysen içmedin." — hesabın sloganı ve iç şakası
+Koşucular arasındaki "uygulamaya yüklemediysen koşmadın" esprisinin kahve hâli. Söylenmez, **yaşatılır**:
+- Mini seri: güzel bir latte art, yağmurlu bir kafe camı, mükemmel bir V60 akışı… ve son karede tek satır: *"Kaydetmediysen içmedin."*
+- Zamanla yorumlarda takipçiler bunu birbirine yazar; hesabın "imzası" olur. Tişört, bardak etiketi, kafe masası kartı ileride bu cümleyle yapılır.
+
+### 3) "Kahve Bülteni" — son dakika haber formatı
+Türk haber kanallarının kırmızı "SON DAKİKA" bandı, ciddi spiker müziği yerine ekrana yazı, absürt kahve haberleri (format genel bir şablon; hiçbir kanalın adı, logosu, sunucusu kullanılmaz):
+- *"SON DAKİKA: Levent'te bir plazada yulaf sütü bitti. Yetkililer sakin olunması çağrısında bulundu."*
+- *"SON DAKİKA: 41 günlük seri, 23.58'de alınan bir filtre kahveyle kurtarıldı."*
+- *"SON DAKİKA: Ofisteki Demleme Filozofu terazisini toplantıya getirdi. Toplantı 40 dakika uzadı."*
+- Neden ikonik: Türk Twitter/TikTok'unun en çok paylaşılan mizah dili; her haber bir damak tipine ya da uygulama özelliğine (seri, kart, pasaport) bağlanır.
+
+### 4) "Dizi zoomu" — Türk dizisi dramı, kahveyle
+Türk dizilerinin herkesin bildiği klişesi: ağır çekim, sert yakınlaştırma, dramatik müzik, üç farklı açıdan aynı tepki. Kahramanlar bu kez nesneler:
+- Köpüksüz gelen Türk kahvesi → üç açıdan sert zoom → *"Köpük Muhafızı bunu affetmeyecek."*
+- Seri sayacı 0'a düşer → yağmur, ağır çekim → *"Serini kurtar"* kartı belirir (uygulamada gerçekten var).
+- Damak Uyumu %12 çıkar → üç açıdan zoom → *"Bu ilişki V60 ile French press kadar uyumsuz."*
+- Müzik videoya gömülmez: yüklerken platformun ticari kütüphanesinden dramatik bir ses seçilir.
+
+### Kullanıcıyı içeri alan mekanik: Instagram "Seninkini ekle" zinciri
+Instagram hikâyelerindeki **"Seninkini ekle" (Add Yours)** çıkartmasıyla zincir başlatılır: *"Damak Kartını göster"*. Hesap kendi örnek kartını koyar; insanlar kendi Damak Kartlarını ekledikçe zincir kendiliğinden yayılır. Brifteki asıl büyüme motoru (kullanıcının kendi kartını paylaşması) bu mekanikle doğrudan beslenir. Sıfır bütçe.
+
+> ⚠️ Popüler kültür kullanımında sınır: **format ve klişe serbest, eser değil.** Dizi adı, sahne, karakter, oyuncu, kanal logosu, yarışma programı adı, şarkı sözü kullanılmaz. Gerçek kişiler (ünlüler dahil) videoda yer almaz.
 
 ---
 
@@ -196,7 +234,9 @@ Format: "Sen bir ___'sın eğer…" (3–4 işaret, her işaretin kendi 3 boyutl
 12. Yapay zekâ ile üretilmiş "gerçek insan" görüntüsü kullanılmaz (güven kaybı + platform etiketleme kuralları).
 13. Başka uygulamaların (Strava vb.) adı/logosu videoda yok; gerçek kişi, şirket ya da plaza adı/logosu yok.
 14. Strateji kelimeleri (statü, hava atma, kıskançlık, rekabet) hiçbir kullanıcıya görünen metinde geçmez; göster, söyleme.
-15. Mizah **kendine güler**; kimseyi küçümsemez (ofis kahvesi içenle, Türk kahvesi sevenle alay yok).
+15. Damak Kartı'ndaki "No." numarası **rastgele** (kayıt sırası değil): "küçük numara = erken üye" gibi bir anlam asla yüklenmez.
+16. Popüler kültürden **format ve klişe** alınır, **eser** alınmaz (dizi/kanal/program adı, logo, sahne, şarkı, ünlü yok).
+17. Mizah **kendine güler**; kimseyi küçümsemez (ofis kahvesi içenle, Türk kahvesi sevenle alay yok).
 
 ---
 
@@ -204,7 +244,8 @@ Format: "Sen bir ___'sın eğer…" (3–4 işaret, her işaretin kendi 3 boyutl
 
 | # | Video | Kanca (ilk ekran yazısı) |
 |---|---|---|
-| 1 | Kahve Wrapped | "Herkes yılını paylaşıyor. Kahvelerin nerede?" |
+| 1 | Haftalık Damak Falı #1 (Pazartesi 08.30) | "Bu haftanın damak falı. Tipini bul." |
+| 1b | Kahve Wrapped | "Herkes yılını paylaşıyor. Kahvelerin nerede?" |
 | 2 | Toplantı masası | "Pazartesi, 09.02." (kartlar masaya kayar, yorum yok) |
 | 3 | Plazada: Saf Yoğunluk | "Toplantıyı 4 dakikada bitiren kişi sensen…" |
 | 4 | Seri karşılaştırması | "İş arkadaşımın serisi 41 gün. Benimki 3." |
@@ -212,12 +253,14 @@ Format: "Sen bir ___'sın eğer…" (3–4 işaret, her işaretin kendi 3 boyutl
 | 6 | Plazada: Yulaf Sütü Diplomatı | "Her toplantıda 'ikisi de olur' diyen sensen…" |
 | 7 | 5 saniyede kaydet | "Kahveni 5 saniyede kaydet, kartın konuşsun." |
 | 8 | Ekip damak uyumu | "Ekibimle damak uyumumuza baktık." |
-| 9 | Toplantıda bilmen gereken | "'Natural process' denince başını sallama." |
+| 9 | Kahve Bülteni #1 | "SON DAKİKA: Levent'te bir plazada yulaf sütü bitti." |
+| 9b | Toplantıda bilmen gereken | "'Natural process' denince başını sallama." |
 | 10 | Pasaport damgaları | "Damak Pasaportumda 9 damga var. Seninkinde?" |
 | 11 | Plazada: Kafe Göçebesi | "'Hibrit çalışıyorum' deyip her gün başka kafede." |
 | 12 | LinkedIn parodisi | "LinkedIn'e yazmadığım tek başarı." |
-| 13 | Plazada: Gece Vardiyası | "Sprint bitimi, 23.40, üçüncü espresso." |
-| 14 | Erken üyelik | "Kartının numarası kaç?" (küçük numaralar = erken üye; söylenmez, gösterilir) |
+| 13 | Dizi zoomu #1 | Köpüksüz Türk kahvesi, üç açıdan zoom. |
+| 13b | Plazada: Gece Vardiyası | "Sprint bitimi, 23.40, üçüncü espresso." |
+| 14 | Kaydetmediysen içmedin | Güzel kahve anları, son karede tek satır: "Kaydetmediysen içmedin." |
 
 ---
 
