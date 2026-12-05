@@ -5,7 +5,7 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 ## Proje
 - Expo SDK 58 / RN, Türkçe arayüz. Sahip teknik değil, kısa ve sade Türkçe ister. iPhone + iPad + Android telefon kullanıyor.
 - Dal: `claude/expo-setup-guide-9xz45k`'da çalış (PR açma). YAYIN ARTIK `main`'den (5 Ara, sahip kararı): yayınlamak için `git push origin HEAD:main` (ileri sarma; sahip bu adıma izin verdi). main'e push: test + lint + OTA yayını (`expo-update.yml`). Derlemeleri elle `ref=main` ile başlat. İş akışı dosyası değişen commit'i main'e `[skip ci]` ile gönder (yoksa adhoc/android kendi dosyası değişince derleme başlatır).
-- Kontroller: `npx tsc --noEmit`, `CI=1 npx expo lint`, `npx vitest run` (~204 test).
+- Kontroller: `npx tsc --noEmit`, `CI=1 npx expo lint`, `npx vitest run` (~267 test).
 
 ## Dağıtım
 - Güncelleme (OTA): kendi sunucumuz (Cloudflare Worker + GitHub `updates` dalı). `runtimeVersion` = fingerprint (platform başına): yerel kod değişince eski derlemeler güncelleme ALMAZ, yeni derleme kurulmalı.
@@ -40,7 +40,8 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 - YAPILDI (5 Ara, OTA): çıkışta taze eşitleme + hasUnsyncedCups doğrulaması; eşitleme loadEntriesForSync (okunamazsa hata; telefonda 0 fincan + known≥3 ise hesaptakiler silinmez, yeniden iner); 5 MB üstü fotoğraf küçültülür/atlanır (photoBytesForUpload); zincir: 'gloria'/'nero' takma adları kaldırıldı, Costa 'costa rica' istisnası; "Verilerimi sil" satırları deleted işaretler (diğer cihazlar da siler), fotoğraf silinemezse hesap/veri silme durur; eşitleme sonrası widget+hatırlatma yenilenir; FORM_ROUTES'a /match ve /settings; paylaşım linki BRAND.storeUrl = tanıtım sayfası (arkadaş kodu mesajı + iPhone görsel paylaşımı); APP_STORE.md gizlilik tablosu ve inceleme notu güncel, index.html; imzalama ayrı 'sign' işinde (npm yok).
 - Apple jeton iptali (5 Ara): kod hazır (supabase/functions/quick-function, Supabase'de YÜKLÜ + 4 secret EKLİ; auth.ts revokeApple; Apple girişli kullanıcı hesabı silerken Face ID onayı). Apple anahtarı: Key ID GH68WD3934, Team ID 8SU4USQK9K (.p8 sahipte). Cihazda denenecek (Apple girişli deneme hesabını silerek).
 - YAPILDI (5 Ara): tanıtım ekranı büyük yazıda kaydırılabilir (onboarding içerik ScrollView). OTA ile yayında.
-- KALAN: geri alma (rollback) yok; 4 ayrı puan sistemi (tadım puanı, kahve puanı/seviye, yıldız, haftalık) sadeleşmeli; ödeme ekranı denemeden sonra açık kalan özellikleri satıyor; soluk renk kontrastı; ekran testleri yok; eşitleme/ödeme kodu testsiz.
+- YAPILDI (5 Ara): kontrast (pasaport vize/damga yazıları koyu temada açık ton + turuncu yerine accentText, kafein uyarısı colors.danger, paywall faint 0.55, tertiary açık #9E968C / koyu #766B61). Testler: sync.test.ts (sahte Supabase), purchases.test.ts (sahte RevenueCat, require önbelleği), trialGuard.test.ts; 267 test. Bilinen sınır: saat >2 gün geri alınırsa deneme koruması işlemez (bilerek).
+- KALAN: geri alma (rollback) yok; 4 ayrı puan sistemi sadeleşmeli; ödeme ekranı denemeden sonra açık kalan özellikleri satıyor; ekran testleri yok.
 
 ## TestFlight (5 Ara) — APPLE HESAP HATASI, destek bekleniyor
 - Dış gruba gönderim API ile de 422 ENTITY_UNPROCESSABLE "error processing your request"; davet e-postaları gitmiyor. Tüm Test Information, iletişim, şifreleme beyanı dolu (doğrulandı). Derleme 24 'cup' dış grubuna eklendi.

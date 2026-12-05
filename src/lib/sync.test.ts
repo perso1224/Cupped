@@ -1,0 +1,323 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { CupEntry } from './types';
+
+// Hesap eşitlemesi: telefon (storage) ve hesap (Supabase) bellek içi sahtelerle denenir.
+
+type Row = Record<string, unknown>;
+const db: { cups: Row[]; user_state: Row[] } = { cups: [], user_state: [] };
+const bucketFiles = new Set<string>();
+const kv = new Map<string, string>();
+const phone = {
+  entries: [] as CupEntry[],
+  photos: new Set<string>(),
+  profile: null as unknown,
+  metrics: { trialStartedAt: null as string | null } as Record<string, unknown>,
+  failRead: false,
+};
+const calls = { reminder: 0, uploads: [] as string[] };
+let session: { user: { id: string } } | null = { user: { id: 'u1' } };
+let failCupsUpsert = false;
+
+/** Supabase sorgu zincirinin küçük bir taklidi (yalnız eşitlemenin kullandığı adımlar). */
+class Query {
+  private filters: ((r: Row) => boolean)[] = [];
+  private op: 'select' | 'upsert' | 'update' = 'select';
+  private payload: unknown;
+  private rangeFrom = 0;
+  private rangeTo = Infinity;
+  private one = false;
+  constructor(private table: 'cups' | 'user_state') {}
+  select() {
+    return this;
+  }
+  gt(col: string, v: string) {
+    this.filters.push((r) => String(r[col]) > v);
+    return this;
+  }
+  eq(col: string, v: unknown) {
+    this.filters.push((r) => r[col] === v);
+    return this;
+  }
+  in(col: string, vs: unknown[]) {
+    this.filters.push((r) => vs.includes(r[col]));
+    return this;
+  }
+  order() {
+    return this;
+  }
+  range(a: number, b: number) {
+    this.rangeFrom = a;
+    this.rangeTo = b;
+    return this;
+  }
+  upsert(rows: Row | Row[]) {
+    this.op = 'upsert';
+    this.payload = rows;
+    return this;
+  }
+  update(patch: Row) {
+    this.op = 'update';
+    this.payload = patch;
+    return this;
+  }
+  maybeSingle() {
+    this.one = true;
+    return this;
+  }
+  single() {
+    return this.maybeSingle();
+  }
+  then<T>(ok: (v: { data: unknown; error: unknown }) => T, bad?: (e: unknown) => T) {
+    return Promise.resolve(this.run()).then(ok, bad);
+  }
+  private run(): { data: unknown; error: unknown } {
+    const rows = db[this.table];
+    if (this.op === 'upsert') {
+      if (this.table === 'cups' && failCupsUpsert) return { data: null, error: new Error('offline') };
+      const list = Array.isArray(this.payload) ? (this.payload as Row[]) : [this.payload as Row];
+      const key = this.table === 'cups' ? 'id' : 'user_id';
+      for (const r of list) {
+        const i = rows.findIndex((x) => x[key] === r[key]);
+        // Deneme başlangıcı hesapta ilk yazılan kalır (sunucu tetikleyicisi gibi)
+        const merged = i >= 0 ? { ...rows[i], ...r, trial_started_at: rows[i].trial_started_at ?? r.trial_started_at } : r;
+        if (i >= 0) rows[i] = merged;
+        else rows.push(merged);
+      }
+      return { data: this.one || this.table === 'user_state' ? rows.find((x) => x.user_id === (list[0] as Row).user_id) : null, error: null };
+    }
+    const hit = rows.filter((r) => this.filters.every((f) => f(r)));
+    if (this.op === 'update') {
+      for (const r of hit) Object.assign(r, this.payload);
+      return { data: null, error: null };
+    }
+    if (this.one) return { data: hit[0] ?? null, error: null };
+    return { data: hit.slice(this.rangeFrom, this.rangeTo + 1), error: null };
+  }
+}
+
+vi.mock('react-native', () => ({ Platform: { OS: 'ios' }, AppState: { addEventListener: () => {} } }));
+vi.mock('@react-native-async-storage/async-storage', () => ({
+  default: {
+    getItem: async (k: string) => kv.get(k) ?? null,
+    setItem: async (k: string, v: string) => void kv.set(k, v),
+    removeItem: async (k: string) => void kv.delete(k),
+  },
+}));
+vi.mock('expo-file-system', () => ({
+  File: {
+    downloadFileAsync: async (_url: string, target: string) => {
+      phone.photos.add(target);
+    },
+  },
+}));
+vi.mock('./reminders', () => ({ refreshReminder: async () => void calls.reminder++ }));
+vi.mock('./supabase', () => ({
+  supabase: {
+    auth: { getSession: async () => ({ data: { session } }), onAuthStateChange: () => {} },
+    rpc: async () => ({ data: new Date().toISOString(), error: null }),
+    from: (t: 'cups' | 'user_state') => {
+      return new Query(t);
+    },
+    storage: {
+      from: () => ({
+        upload: async (path: string) => {
+          calls.uploads.push(path);
+          bucketFiles.add(path);
+          return { error: null };
+        },
+        createSignedUrls: async (paths: string[]) => ({
+          data: paths.map((p) => ({ signedUrl: bucketFiles.has(p) ? `https://x/${p}` : null })),
+          error: null,
+        }),
+        remove: async (paths: string[]) => {
+          for (const p of paths) bucketFiles.delete(p);
+          return { error: null };
+        },
+        list: async (uid: string) => ({
+          data: [...bucketFiles].filter((p) => p.startsWith(`${uid}/`)).map((p) => ({ name: p.split('/')[1] })),
+          error: null,
+        }),
+      }),
+    },
+  },
+}));
+vi.mock('./storage', () => ({
+  loadEntriesForSync: async () => {
+    if (phone.failRead) throw new Error('read');
+    return phone.entries.map((e) => ({ ...e }));
+  },
+  loadEntries: async () => phone.entries,
+  applyRemoteEntries: async (down: CupEntry[], del: string[]) => {
+    phone.entries = phone.entries.filter((e) => !del.includes(e.id) && !down.some((d) => d.id === e.id)).concat(down);
+  },
+  photoFile: (p: string) => ({ exists: phone.photos.has(p) }),
+  photoBytesForUpload: async () => new Uint8Array([1]),
+  photoTarget: (p: string) => p,
+  preparePhotoThumb: async () => {},
+  loadProfile: async () => phone.profile,
+  saveProfile: async (p: unknown) => void (phone.profile = p),
+  loadMetrics: async () => phone.metrics,
+  replaceMetrics: async (m: Record<string, unknown>) => void (phone.metrics = m),
+  updateMetrics: async (fn: (m: Record<string, unknown>) => void) => fn(phone.metrics),
+  loadSettings: async () => ({}),
+  updateSettings: async () => {},
+  loadCounters: async () => ({}),
+  setCounters: async () => {},
+  subscribeEntries: () => () => {},
+}));
+vi.mock('./onboarding', () => ({ normalizeProfile: (p: unknown) => p }));
+vi.mock('./settings', () => ({ normalizeSettings: (s: unknown) => s }));
+
+(globalThis as { __DEV__?: boolean }).__DEV__ = false;
+
+const cup = (id: string, p: Partial<CupEntry> = {}): CupEntry => ({
+  id,
+  createdAt: '2026-12-01T08:00:00.000Z',
+  photoUri: null,
+  method: 'filter',
+  placeName: null,
+  venueKind: 'home',
+  notes: [],
+  origin: null,
+  score: 60,
+  parts: { base: 40, effort: 20, depth: 0, discovery: 0, selectivity: 0 },
+  palateTypeId: 'pourover_philosopher',
+  ...p,
+});
+
+let sync: typeof import('./sync');
+
+beforeEach(async () => {
+  db.cups = [];
+  db.user_state = [];
+  bucketFiles.clear();
+  kv.clear();
+  phone.entries = [];
+  phone.photos = new Set();
+  phone.profile = { nickname: 'a' };
+  phone.metrics = { trialStartedAt: null };
+  phone.failRead = false;
+  calls.reminder = 0;
+  calls.uploads = [];
+  session = { user: { id: 'u1' } };
+  failCupsUpsert = false;
+  vi.resetModules();
+  sync = await import('./sync');
+});
+
+const liveCups = () => db.cups.filter((r) => !r.deleted).map((r) => r.id).sort();
+
+describe('eşitleme', () => {
+  it('girişsizken hiçbir şey göndermez', async () => {
+    session = null;
+    phone.entries = [cup('a')];
+    expect(await sync.syncNow()).toBe('signedOut');
+    expect(db.cups).toHaveLength(0);
+  });
+
+  it('telefondaki fincanlar ve fotoğrafları hesaba gider; sonra gönderilmemiş fincan kalmaz', async () => {
+    phone.entries = [cup('a', { photoUri: 'photos/a.jpg' }), cup('b')];
+    phone.photos.add('photos/a.jpg');
+    expect(await sync.hasUnsyncedCups()).toBe(true);
+    expect(await sync.syncNow()).toBe('ok');
+    expect(liveCups()).toEqual(['a', 'b']);
+    expect(calls.uploads).toEqual(['u1/a.jpg']);
+    expect(await sync.hasUnsyncedCups()).toBe(false);
+  });
+
+  it('fotoğraf bir kez yüklenir', async () => {
+    phone.entries = [cup('a', { photoUri: 'photos/a.jpg' })];
+    phone.photos.add('photos/a.jpg');
+    await sync.syncNow();
+    phone.entries = [cup('a', { photoUri: 'photos/a.jpg', score: 70 })];
+    await sync.syncNow();
+    expect(calls.uploads).toEqual(['u1/a.jpg']);
+  });
+
+  it('yeni cihaz: hesaptaki fincanlar, fotoğraflar ve profil iner', async () => {
+    db.cups = [{ id: 'a', data: cup('a', { photoUri: 'photos/a.jpg' }), deleted: false, updated_at: '2026-12-01T00:00:00Z' }];
+    db.user_state = [{ user_id: 'u1', profile: { nickname: 'eski' }, metrics: { trialStartedAt: null }, trial_started_at: '2026-11-01T00:00:00.000Z' }];
+    bucketFiles.add('u1/a.jpg');
+    phone.profile = null;
+    expect(await sync.syncNow()).toBe('ok');
+    expect(phone.entries.map((e) => e.id)).toEqual(['a']);
+    expect(phone.photos.has('photos/a.jpg')).toBe(true);
+    expect(phone.profile).toEqual({ nickname: 'eski' });
+    expect(phone.metrics.trialStartedAt).toBe('2026-11-01T00:00:00.000Z');
+    expect(calls.reminder).toBe(1);
+  });
+
+  it('telefonda silinen fincan hesapta "silindi" işaretlenir ve fotoğrafı kalkar', async () => {
+    phone.entries = [cup('a', { photoUri: 'photos/a.jpg' }), cup('b')];
+    phone.photos.add('photos/a.jpg');
+    await sync.syncNow();
+    phone.entries = [cup('b')];
+    await sync.syncNow();
+    expect(liveCups()).toEqual(['b']);
+    expect(db.cups.find((r) => r.id === 'a')?.deleted).toBe(true);
+    expect(bucketFiles.has('u1/a.jpg')).toBe(false);
+  });
+
+  it('başka cihazda silinen fincan bu telefondan da silinir', async () => {
+    phone.entries = [cup('a'), cup('b')];
+    await sync.syncNow();
+    const row = db.cups.find((r) => r.id === 'a')!;
+    Object.assign(row, { deleted: true, data: {}, updated_at: new Date(Date.now() + 1000).toISOString() });
+    await sync.syncNow();
+    expect(phone.entries.map((e) => e.id)).toEqual(['b']);
+  });
+
+  it('telefon boş görünürse (okuma sorunu / yeniden kurulum) hesaptaki fincanlar silinmez, geri iner', async () => {
+    phone.entries = [cup('a'), cup('b'), cup('c')];
+    await sync.syncNow();
+    phone.entries = [];
+    await sync.syncNow();
+    expect(liveCups()).toEqual(['a', 'b', 'c']);
+    expect(phone.entries.map((e) => e.id).sort()).toEqual(['a', 'b', 'c']);
+  });
+
+  it('telefon okunamazsa hata döner, hesaba dokunulmaz', async () => {
+    phone.entries = [cup('a')];
+    await sync.syncNow();
+    phone.failRead = true;
+    expect(await sync.syncNow()).toBe('error');
+    expect(liveCups()).toEqual(['a']);
+    expect(await sync.hasUnsyncedCups()).toBe(true);
+  });
+
+  it('gönderim başarısızsa hata döner ve fincan "gönderilmedi" sayılır', async () => {
+    phone.entries = [cup('a')];
+    failCupsUpsert = true;
+    expect(await sync.syncNow()).toBe('error');
+    expect(await sync.hasUnsyncedCups()).toBe(true);
+  });
+
+  it('deneme başlangıcı hesapta ilk yazılan kalır (telefon değişse de sıfırlanmaz)', async () => {
+    db.user_state = [{ user_id: 'u1', trial_started_at: '2026-10-01T00:00:00.000Z' }];
+    phone.metrics = { trialStartedAt: '2026-12-01T00:00:00.000Z' };
+    await sync.syncNow();
+    expect(phone.metrics.trialStartedAt).toBe('2026-10-01T00:00:00.000Z');
+  });
+
+  it('"Verilerimi sil" hesaptaki fincanları işaretler, fotoğrafları siler, deneme başlangıcını korur', async () => {
+    phone.entries = [cup('a', { photoUri: 'photos/a.jpg' })];
+    phone.photos.add('photos/a.jpg');
+    phone.metrics = { trialStartedAt: '2026-11-01T00:00:00.000Z' };
+    await sync.syncNow();
+    expect(await sync.wipeRemoteData()).toBe(true);
+    expect(liveCups()).toEqual([]);
+    expect(bucketFiles.size).toBe(0);
+    expect(db.user_state[0].profile).toBeNull();
+    expect(db.user_state[0].trial_started_at).toBe('2026-11-01T00:00:00.000Z');
+  });
+
+  it('aynı anda gelen eşitleme istekleri tek çalışmada birleşir', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }); // ardından kurulan yeniden eşitleme sonraki teste taşmasın
+    phone.entries = [cup('a')];
+    const [r1, r2] = await Promise.all([sync.syncNow(), sync.syncNow()]);
+    expect([r1, r2]).toEqual(['ok', 'ok']);
+    expect(liveCups()).toEqual(['a']);
+    vi.clearAllTimers();
+    vi.useRealTimers();
+  });
+});

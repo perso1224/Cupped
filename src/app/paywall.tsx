@@ -34,7 +34,7 @@ const P = {
   goldSoft: 'rgba(230,190,126,0.14)',
   cream: '#F6EBDD',
   muted: 'rgba(246,235,221,0.62)',
-  faint: 'rgba(246,235,221,0.4)',
+  faint: 'rgba(246,235,221,0.55)', // küçük yazılarda da ≥4.5:1
   line: 'rgba(230,190,126,0.2)',
   empty: 'rgba(246,235,221,0.07)',
   ink: '#1A120C',

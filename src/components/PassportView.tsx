@@ -12,7 +12,7 @@ import { PALATE_TYPES } from '../config/scoring.config';
 import { tr } from '../i18n/tr';
 import { badgeProgress, passport } from '../lib/progress';
 import { useEntries } from '../lib/useEntries';
-import { colors, fonts, tint, type, themed } from '../theme';
+import { colors, fonts, isDark, tint, type, themed } from '../theme';
 import type { Method } from '../lib/types';
 import { useTabBarSpace, useTabScrollRef } from './TabBar';
 
@@ -103,12 +103,13 @@ export function PassportView({ header }: { header: ReactNode }) {
 const RING = 58;
 /** Her damganın hafif farklı eğikliği (elle basılmış gibi; her açılışta aynı; en fazla ±3°). */
 const STAMP_TILT = [-3, 2, -2, 3, -1];
-const VISA_INK = themed(() => [tint.cherry, colors.text, tint.sage, tint.amber]);
+// Vize mürekkebi yazıdır: koyu temada açık tonlar, turuncu için okunur metin rengi (≥4.5:1)
+const VISA_INK = themed(() => [isDark ? '#E0604F' : tint.cherry, colors.text, isDark ? '#8FB08A' : tint.sage, colors.accentText]);
 
 /** Yöntem damgası: yuvarlak çift çizgili damga; içinde simge ve fincan sayısı. Kazanılmadıysa ince çizgili boş yer. */
 function MethodStamp({ method, cups, index, top }: { method: Method; cups: number; index: number; top: boolean }) {
   const earned = cups > 0;
-  const ink = top ? colors.accent : colors.text;
+  const ink = top ? colors.accentText : colors.text;
   const label = tr.methods[method];
   if (!earned) {
     return (

@@ -75,7 +75,7 @@ const LIGHT = {
   surface: '#F1EEE9', // klavye çubuğu gibi ikincil yüzey
   text: '#111111',
   muted: '#706A62', // zemin üstünde ≥4.5:1 kontrast
-  tertiary: '#C4BEB6', // ok (chevron), yer tutucu metin
+  tertiary: '#9E968C', // ok (chevron), boş simgeler; zeminde ~3:1
   mutedOnDark: '#CFC8BE', // "black" kart üstünde ikincil metin
   accentText: '#8A5212', // turuncu METİN (bağlantı, geri) — accent dolgu/simge içindir. Krem zeminde de ≥4.5:1
   line: '#ECE7E0',
@@ -97,7 +97,7 @@ const DARK: typeof LIGHT = {
   surface: '#2A221C',
   text: '#F3ECE4',
   muted: '#A99E92',
-  tertiary: '#5C524A',
+  tertiary: '#766B61',
   mutedOnDark: '#5E554D',
   accentText: '#E9A75A',
   line: '#33291F',

@@ -93,7 +93,7 @@ export function boardPages({ list, todays, todayScore, bestToday, parts, caffein
           ]}
         />
       </View>
-      {over ? <Text style={[boardStyles.boardSub, { color: tint.cherry, fontWeight: '700' }]}>{tr.home.caffeineOver}</Text> : null}
+      {over ? <Text style={[boardStyles.boardSub, { color: colors.danger, fontWeight: '700' }]}>{tr.home.caffeineOver}</Text> : null}
       <Text style={boardStyles.boardSub}>{tr.home.caffeineRef(caffeineRef)}</Text>
       {/* Gün çizgisi: bugünkü kahveler saatine göre (06:00–24:00) */}
       <View style={boardStyles.timeline}>
