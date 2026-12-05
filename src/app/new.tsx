@@ -27,26 +27,25 @@ import { sidePad, usePagePad } from '../lib/contentWidth';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '../components/Icon';
 import { CLOSE_SIZE, CloseButton, FloatingClose, goBack } from '../components/NavButtons';
-import { OriginPicker } from '../components/OriginPicker';
+import { DetailFields, KB_DONE, formStyles } from '../components/CupDetailFields';
 import { StarInput } from '../components/Stars';
 import { FadeIn, Pop, PressScale, animateLayout, haptic, reduceMotionNow } from '../components/motion';
 import { Chip, PillButton } from '../components/ui';
 import { tr } from '../i18n/tr';
 import { placeNameKey } from '../lib/scoring';
 import { getEntry, knownPlaces, loadEntries, loadProfile, photoUrl, updateMetrics } from '../lib/storage';
-import { brewRatio, dayKey } from '../lib/progress';
+import { dayKey } from '../lib/progress';
 import { canAddCups } from '../lib/access';
 import { useAccess } from '../lib/useAccess';
 import { BACKFILL_DAYS, whenToDate, type When } from '../lib/when';
-import { createCup, editCup, parseNum, saveStage, type Where } from '../lib/cupSave';
+import { createCup, editCup, saveStage, type Where } from '../lib/cupSave';
 import { checkCoffeePhoto, coffeeCheckAvailable } from '../lib/coffeeCheckRunner';
 import { safely } from '../lib/safe';
 import { useProfile } from '../lib/useProfile';
-import { GRINDS, METHODS, NOTES, type CupEntry, type Grind, type Method, type TasteNote } from '../lib/types';
-import { colors, fonts, type, themed } from '../theme';
+import { METHODS, type CupEntry, type Grind, type Method, type TasteNote } from '../lib/types';
+import { colors, type, themed } from '../theme';
 
 /** Klavyenin üstündeki "Bitti" çubuğu (sayı klavyesinde ve notta Return tuşu yok). */
-const KB_DONE = 'cupped-kb-done';
 
 
 export default function NewCup() {
@@ -522,14 +521,14 @@ export default function NewCup() {
 
         {original ? <Text style={[type.largeTitle, { marginTop: 16 }]}>{tr.capture.editTitle}</Text> : null}
         <Text accessibilityRole="header" style={styles.q}>{tr.capture.how}</Text>
-        <View style={styles.chips}>
+        <View style={formStyles.chips}>
           {methodOrder.map((m) => (
             <Chip key={m} label={tr.methods[m]} selected={method === m} onPress={() => setMethod(m)} />
           ))}
         </View>
 
         <Text accessibilityRole="header" style={styles.q}>{tr.capture.where}</Text>
-        <View style={styles.chips}>
+        <View style={formStyles.chips}>
           <Chip label={tr.capture.home} selected={where?.kind === 'home'} onPress={() => {
               setTyped('');
               setWhere({ kind: 'home' });
@@ -566,15 +565,15 @@ export default function NewCup() {
             maxLength={80}
             placeholderTextColor={colors.muted}
             returnKeyType="done"
-            style={styles.input}
+            style={formStyles.input}
           />
-          {typed.length >= 60 ? <Text style={styles.limitHint}>{tr.capture.placeLimit(typed.length, 80)}</Text> : null}
+          {typed.length >= 60 ? <Text style={formStyles.limitHint}>{tr.capture.placeLimit(typed.length, 80)}</Text> : null}
         </View>
 
         {/* Kişisel beğeni: isteğe bağlı, skoru etkilemez */}
         {/* Unutulan fincan dün olarak eklenebilir; düzenlemede yanlış güne eklenen fincan düzeltilebilir */}
-        <Text accessibilityRole="header" style={styles.label}>{tr.capture.whenLabel}</Text>
-        <View style={styles.chips}>
+        <Text accessibilityRole="header" style={formStyles.label}>{tr.capture.whenLabel}</Text>
+        <View style={formStyles.chips}>
           {original ? (
             <Chip
               label={origDay === 'today' ? tr.capture.whenToday : origDay === 'yesterday' ? tr.capture.whenYesterdayShort : new Date(original.createdAt).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}
@@ -600,7 +599,7 @@ export default function NewCup() {
           ))}
         </View>
 
-        <Text accessibilityRole="header" style={styles.label}>{tr.rating.question}</Text>
+        <Text accessibilityRole="header" style={formStyles.label}>{tr.rating.question}</Text>
         <StarInput value={rating} onChange={setRating} />
 
         <PressScale
@@ -623,107 +622,24 @@ export default function NewCup() {
 
         {showDetail ? (
           <FadeIn>
-            <Text style={styles.detailHint}>{tr.capture.detailHint}</Text>
-
-            <Text accessibilityRole="header" style={styles.label}>{tr.capture.notesLabel}</Text>
-            <View style={styles.chips}>
-              {NOTES.map((n) => (
-                <Chip key={n} label={tr.notes[n]} selected={notes.includes(n)} onPress={() => toggleNote(n)} />
-              ))}
-            </View>
-            {noteLimit ? <Text style={styles.limitHint}>{tr.onboarding.notesLimit}</Text> : null}
-
-            <Text accessibilityRole="header" style={styles.label}>{tr.capture.originLabel}</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <TextInput
-              maxFontSizeMultiplier={1.4}
-                inputAccessoryViewID={KB_DONE}
-                value={origin}
-                onChangeText={setOrigin}
-                accessibilityLabel={tr.capture.originLabel}
-                placeholder={tr.capture.originPlaceholder}
-                maxLength={80}
-                placeholderTextColor={colors.muted}
-                style={[styles.input, { flex: 1, flexBasis: 0, minWidth: 0, marginRight: 8 }]}
-              />
-              <PressScale
-                onPress={() => {
-                  haptic.select();
-                  setOriginPicker(true);
-                }}
-                scaleTo={0.94}
-                style={styles.originBtn}
-                accessibilityLabel={tr.capture.originChoose}
-              >
-                <Icon name="globe-outline" size={18} color={colors.white} />
-                <Text style={styles.originBtnText}>{tr.capture.originChoose}</Text>
-              </PressScale>
-            </View>
-            <OriginPicker visible={originPicker} value={origin} onChange={setOrigin} onClose={() => setOriginPicker(false)} />
-
-            <Text accessibilityRole="header" style={styles.label}>
-              {tr.capture.recipeLabel}
-              {brewRatio(parseNum(dose), parseNum(water)) ? `  ·  ${tr.capture.ratio(brewRatio(parseNum(dose), parseNum(water))!)}` : ''}
-            </Text>
-            {/* Olağandışı oran: yazım hatası olabilir (ör. 1000 ml yerine 100 ml) */}
-            {(() => {
-              const d = parseNum(dose);
-              const w = parseNum(water);
-              if (!d || !w) return null;
-              const r = w / d;
-              if (method === 'espresso' ? r > 4 : r < 8 || r > 22) return <Text style={styles.limitHint}>{tr.capture.ratioOdd}</Text>;
-              return null;
-            })()}
-            <View style={{ flexDirection: 'row' }}>
-              <Text style={[styles.unit, { flex: 1, marginRight: 8 }]}>{tr.capture.doseLabel}</Text>
-              <Text style={[styles.unit, { flex: 1 }]}>{tr.capture.waterLabel}</Text>
-            </View>
-            <View style={{ flexDirection: 'row' }}>
-              <TextInput
-              maxFontSizeMultiplier={1.4}
-              inputAccessoryViewID={KB_DONE}
-                value={dose}
-                onChangeText={setDose}
-                accessibilityLabel={tr.capture.doseLabel}
-                placeholder={tr.capture.dosePlaceholder}
-                placeholderTextColor={colors.muted}
-                keyboardType="decimal-pad"
-                style={[styles.input, { flex: 1, flexBasis: 0, minWidth: 0, marginRight: 8 }]}
-              />
-              <TextInput
-              maxFontSizeMultiplier={1.4}
-              inputAccessoryViewID={KB_DONE}
-                value={water}
-                onChangeText={setWater}
-                accessibilityLabel={tr.capture.waterLabel}
-                placeholder={tr.capture.waterPlaceholder}
-                placeholderTextColor={colors.muted}
-                keyboardType="decimal-pad"
-                style={[styles.input, { flex: 1, flexBasis: 0, minWidth: 0 }]}
-              />
-            </View>
-
-            <Text accessibilityRole="header" style={styles.label}>{tr.capture.grindLabel}</Text>
-            <View style={styles.chips}>
-              {GRINDS.map((g) => (
-                <Chip key={g} label={tr.capture.grind[g]} selected={grind === g} onPress={() => setGrind(grind === g ? null : g)} />
-              ))}
-            </View>
-
-            <Text accessibilityRole="header" style={styles.label}>{tr.capture.noteLabel}</Text>
-            <TextInput
-              maxFontSizeMultiplier={1.4}
-              inputAccessoryViewID={KB_DONE}
-              value={note}
-              onChangeText={setNote}
-              accessibilityLabel={tr.capture.noteLabel}
-              placeholder={tr.capture.notePlaceholder}
-              maxLength={500}
-              placeholderTextColor={colors.muted}
-              multiline
-              style={[styles.input, { height: 90, paddingTop: 14, textAlignVertical: 'top' }]}
+            <DetailFields
+              notes={notes}
+              onToggleNote={toggleNote}
+              noteLimit={noteLimit}
+              origin={origin}
+              setOrigin={setOrigin}
+              originPicker={originPicker}
+              setOriginPicker={setOriginPicker}
+              method={method}
+              dose={dose}
+              setDose={setDose}
+              water={water}
+              setWater={setWater}
+              grind={grind}
+              setGrind={setGrind}
+              note={note}
+              setNote={setNote}
             />
-            {note.length >= 400 ? <Text style={styles.limitHint}>{tr.capture.placeLimit(note.length, 500)}</Text> : null}
           </FadeIn>
         ) : null}
       </ScrollView>
@@ -791,27 +707,10 @@ const styles = themed(() => StyleSheet.create({
   notCoffeeTitle: { ...type.body, fontWeight: '700', color: colors.text },
   notCoffeeBody: { ...type.footnote, color: colors.muted, marginTop: 2 },
   notCoffeeAction: { ...type.body, fontWeight: '700', color: colors.accentText },
-  chips: { flexDirection: 'row', flexWrap: 'wrap' },
   inputRow: { marginTop: 4 },
   detailToggle: { marginTop: 24, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6 },
   detailToggleText: { fontSize: 16, fontWeight: '800', color: colors.accentText },
-  limitHint: { ...type.footnote, color: colors.accentText, marginTop: 2 },
-  detailHint: { fontSize: 14, color: colors.muted, lineHeight: 20, marginTop: 8 },
   // Tüm soru başlıkları aynı ailede (Fraunces); ana sorular (Nasıl?, Nerede?) biraz daha büyük
-  label: { fontFamily: fonts.display, fontSize: 18, color: colors.text, marginTop: 22, marginBottom: 10 },
-  unit: { fontSize: 12, fontWeight: '700', color: colors.muted, marginBottom: 6 },
-  originBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.black, borderRadius: 14, paddingHorizontal: 12, height: 50 },
-  originBtnText: { color: colors.white, fontSize: 14, fontWeight: '700' },
-  input: {
-    height: 50,
-    borderRadius: 14,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.line,
-    paddingHorizontal: 16,
-    fontSize: 16,
-    color: colors.text,
-  },
   saveBar: { paddingHorizontal: 20, paddingTop: 12, backgroundColor: colors.bg, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   kbBar: { flexDirection: 'row', justifyContent: 'flex-end', backgroundColor: colors.surface, paddingHorizontal: 16, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   kbDone: { fontSize: 16, fontWeight: '800', color: colors.accentText },
