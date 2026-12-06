@@ -50,6 +50,7 @@ export function Pager({ pages, width: inner, bleed = 20 }: { pages: ReactNode[];
   const [x] = useState(() => new Animated.Value(0));
   const [page, setPage] = useState(0);
   const scroller = useRef<ScrollViewInstance>(null);
+  const dragFrom = useRef(0);
   const goTo = (p: number) => {
     const next = Math.max(0, Math.min(pages.length - 1, p));
     scroller.current?.scrollTo({ x: next * width, animated: true });
@@ -65,6 +66,18 @@ export function Pager({ pages, width: inner, bleed = 20 }: { pages: ReactNode[];
         decelerationRate="fast"
         scrollEventThrottle={16}
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { x } } }], { useNativeDriver: false })}
+        // Son karttayken ileri kaydırınca ilk karta dön (iOS'ta esneme, Android'de hızlı kaydırma ile anlaşılır)
+        onScrollBeginDrag={(e) => {
+          dragFrom.current = e.nativeEvent.contentOffset.x;
+        }}
+        onScrollEndDrag={(e) => {
+          const last = pages.length - 1;
+          if (last < 1 || page !== last) return;
+          const end = e.nativeEvent.contentOffset.x;
+          const maxX = last * width;
+          const flick = Math.abs(e.nativeEvent.velocity?.x ?? 0) > 0.2;
+          if (dragFrom.current >= maxX - 2 && end >= dragFrom.current - 2 && (end > maxX + 12 || flick)) goTo(0);
+        }}
         onMomentumScrollEnd={(e) => {
           const p = Math.round(e.nativeEvent.contentOffset.x / width);
           if (p !== page) {
