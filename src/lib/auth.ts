@@ -133,6 +133,15 @@ export async function signOut(): Promise<'ok' | 'syncFailed'> {
   return 'ok';
 }
 
+/**
+ * Hesaptan geri yükleme yapılamazken (internet yok) çıkış: telefonda henüz profil yok, hiçbir şey silinmez;
+ * bekleyen anket cevapları kalır, kullanıcı giriş ekranında "hesapsız devam" seçebilir.
+ */
+export async function leaveBeforeRestore(): Promise<void> {
+  await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+  await googleSignOut();
+}
+
 /** Çıkış (eşitleme olmadan): kullanıcı "yine de çık" derse. */
 export async function forceSignOut(): Promise<void> {
   await supabase.auth.signOut().catch(() => {});

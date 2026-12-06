@@ -21,7 +21,7 @@ import { refreshReminder, useNotificationNavigation } from '../lib/reminders';
 import { consumeRecoveryNotice, migratePalateTypes, recordActiveDay, saveProfile } from '../lib/storage';
 import { tr } from '../i18n/tr';
 import { useProfile } from '../lib/useProfile';
-import { useSession } from '../lib/auth';
+import { leaveBeforeRestore, useSession } from '../lib/auth';
 import { startAutoSync, syncNow } from '../lib/sync';
 import { RestoreScreen } from '../components/RestoreScreen';
 import { setSurvey, setTourPending, useSurvey } from '../lib/survey';
@@ -86,6 +86,13 @@ function RootLayout() {
       setRestore({ uid: id, state: r === 'error' ? 'failed' : 'done' });
     });
   }, []);
+  // Çıkış / veri silme: önceki sonuç unutulur (aynı hesapla yeniden girişte hesaptaki veriler yine beklenir).
+  // Çizim sırasında ayarlanır (React'in önerdiği "önceki değere göre durum" kalıbı; efektte setState yok).
+  const [prevUid, setPrevUid] = useState(uid);
+  if (uid !== prevUid) {
+    setPrevUid(uid);
+    if (!uid) setRestore(null);
+  }
   useEffect(() => {
     if (uid && profile === null && restore?.uid !== uid) runRestore(uid);
   }, [uid, profile, restore, runRestore]);
@@ -234,7 +241,7 @@ function RootLayout() {
           <RestoreScreen failed={restore?.uid === uid && restore.state === 'failed'} onRetry={() => {
             setRestore(null);
             if (uid) runRestore(uid);
-          }} />
+          }} onLeave={() => void leaveBeforeRestore()} />
           </ThemeScope>
         </View>
       ) : null}

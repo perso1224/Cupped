@@ -119,9 +119,11 @@ export default function NewCup() {
   useEffect(() => {
     if (!photo || !photoChanged) return;
     let live = true;
-    checkCoffeePhoto(photo).then((result) => {
-      if (live) setChecked({ uri: photo, result });
-    });
+    checkCoffeePhoto(photo)
+      .then((result) => {
+        if (live) setChecked({ uri: photo, result });
+      })
+      .catch(() => {}); // kontrol yapılamazsa not gösterilmez; kayıt asla engellenmez
     return () => {
       live = false;
     };
@@ -132,7 +134,8 @@ export default function NewCup() {
 
   // H3: ekranın açılışından kayda kadar geçen süre
   const openedAt = useRef(0);
-  const prefill = useRef<{ method: Method | null; where: string; typed: string }>({ method: null, where: 'null', typed: '' });
+  // Formun kendiliğinden dolan hali (kullanıcı değiştirmediyse Kapat "vazgeç?" diye sormaz)
+  const prefill = useRef<{ method: Method | null; where: string; typed: string; origin?: string; dose?: string; water?: string; grind?: Grind | null }>({ method: null, where: 'null', typed: '' });
   useEffect(() => {
     openedAt.current = Date.now();
     loadEntries().then((list) => {
@@ -185,15 +188,21 @@ export default function NewCup() {
     if (againId) {
       getEntry(againId).then((e) => {
         if (!e) return;
+        const w: Where | null =
+          e.venueKind === 'home' || e.venueKind === 'office' ? { kind: e.venueKind } : e.placeName ? { kind: 'place', name: e.placeName } : null;
+        const f = {
+          origin: e.origin ?? '',
+          dose: e.brew?.doseG ? String(e.brew.doseG) : '',
+          water: e.brew?.waterMl ? String(e.brew.waterMl) : '',
+          grind: e.brew?.grind ?? null,
+        };
+        prefill.current = { method: e.method, where: JSON.stringify(w), typed: '', ...f };
         setMethod(e.method);
-        if (e.venueKind === 'home' || e.venueKind === 'office') setWhere({ kind: e.venueKind });
-        else if (e.placeName) {
-          setWhere({ kind: 'place', name: e.placeName });
-        }
-        setOrigin(e.origin ?? '');
-        setDose(e.brew?.doseG ? String(e.brew.doseG) : '');
-        setWater(e.brew?.waterMl ? String(e.brew.waterMl) : '');
-        setGrind(e.brew?.grind ?? null);
+        if (w) setWhere(w);
+        setOrigin(f.origin);
+        setDose(f.dose);
+        setWater(f.water);
+        setGrind(f.grind);
         setShowDetail(!!(e.origin || e.brew));
       });
     }
@@ -255,7 +264,12 @@ export default function NewCup() {
           (method && method !== prefill.current.method) ||
           (where && JSON.stringify(where) !== prefill.current.where) ||
           (typed.trim() && typed.trim() !== prefill.current.typed) ||
-          notes.length || origin.trim() || dose || water || grind || note.trim() || rating || when !== startWhen);
+          notes.length ||
+          origin.trim() !== (prefill.current.origin ?? '') ||
+          dose !== (prefill.current.dose ?? '') ||
+          water !== (prefill.current.water ?? '') ||
+          grind !== (prefill.current.grind ?? null) ||
+          note.trim() || rating || when !== startWhen);
     if (!dirty) return goBack();
     if (Platform.OS === 'web') {
       if (globalThis.confirm?.(original ? tr.capture.discardEditTitle : tr.capture.discardTitle)) goBack();

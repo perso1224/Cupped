@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { AppState } from 'react-native';
 import { accessState, SUBSCRIPTION_LAUNCH, trialStart, type Access } from './access';
 import { cachedSubscribed, purchasesAvailable, subscribeSubscribed } from './purchases';
 import { guardedNow, rememberTrialStart, subscribeTrialGuard, trialGuard } from './trialGuard';
@@ -40,6 +41,14 @@ export function useAccess(): Access | null {
   const [metrics] = useMetrics();
   const [subscribed, setSubscribed] = useState(cachedSubscribed);
   const [pv, setPv] = useState(preview);
+  // Uygulama öne gelince süre yeniden hesaplanır (gece biten deneme sabah hemen "bitti" görünsün)
+  const [resumedAt, setResumedAt] = useState(() => Date.now());
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'active') setResumedAt(Date.now());
+    });
+    return () => sub.remove();
+  }, []);
   useEffect(() => subscribeSubscribed(setSubscribed), []);
   const [guard, setGuard] = useState(trialGuard);
   useEffect(() => subscribeTrialGuard(() => setGuard(trialGuard())), []);
@@ -67,6 +76,8 @@ export function useAccess(): Access | null {
     if (SUBSCRIPTION_LAUNCH && (subscribed === null || !guard)) return null;
     const entryDates = entries.map((e) => e.createdAt);
     const start = trialStart(guard?.start, localStart ? [localStart.toISOString()] : []);
+    // resumedAt yalnız yeniden hesap içindir: süre her seferinde şimdiki ana göre hesaplanır
+    void resumedAt;
     return accessState({ start, entryDates, subscribed: subscribed === true, now: guard ? guardedNow(guard) : undefined });
-  }, [entries, metrics, subscribed, pv, guard, localStart]);
+  }, [entries, metrics, subscribed, pv, guard, localStart, resumedAt]);
 }

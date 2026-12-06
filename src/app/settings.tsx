@@ -180,28 +180,38 @@ export default function SettingsScreen() {
     if (themePref !== 'system') await setThemePref('system');
   }
 
+  // Beklenmeyen hata (telefon hafızası vb.) sessiz kalmasın: kullanıcıya söylenir, yeniden denenebilir
+  async function guarded(fn: () => Promise<void>) {
+    const r = await safely(fn);
+    if (!r.ok) Alert.alert(tr.settings.deleteAllError);
+  }
+
   function doSignOut() {
-    confirm(tr.account.signOutTitle, tr.account.signOutBody, tr.account.signOut, async () => {
-      if ((await signOut()) === 'syncFailed') {
-        confirm(tr.account.signOutTitle, tr.account.signOutSyncFailed, tr.account.signOutAnyway, async () => {
-          await forceSignOut();
-          await afterAccountGone();
-        });
-        return;
-      }
-      await afterAccountGone();
-    });
+    confirm(tr.account.signOutTitle, tr.account.signOutBody, tr.account.signOut, () =>
+      guarded(async () => {
+        if ((await signOut()) === 'syncFailed') {
+          confirm(tr.account.signOutTitle, tr.account.signOutSyncFailed, tr.account.signOutAnyway, () =>
+            guarded(async () => {
+              await forceSignOut();
+              await afterAccountGone();
+            }),
+          );
+          return;
+        }
+        await afterAccountGone();
+      }),
+    );
   }
 
   function doDeleteAccount() {
     confirm(tr.account.deleteAccountTitle, tr.account.deleteAccountBody, tr.account.deleteAccount, async () => {
-      const r = await deleteAccount();
-      if (r === 'cancelled') return; // Apple onayı iptal edildi: hesap silinmedi
-      if (!r) {
+      const r = await safely(deleteAccount);
+      if (r.ok && r.value === 'cancelled') return; // Apple onayı iptal edildi: hesap silinmedi
+      if (!r.ok || !r.value) {
         Alert.alert(tr.account.deleteAccountFailed);
         return;
       }
-      await afterAccountGone();
+      await safely(afterAccountGone);
     });
   }
 
