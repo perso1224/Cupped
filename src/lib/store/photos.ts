@@ -49,6 +49,14 @@ export function preparePhotoThumb(stored: string): Promise<void> {
  * Kameradan/galeriden gelen geçici fotoğrafı kalıcı klasöre kopyalar.
  * Göreli yol döner ("cups/<id>.jpg"); ekranda photoUrl() ile tam adrese çevrilir.
  */
+// Kullanıcı formu doldururken fotoğraf önceden küçültülür; Kaydet'e basınca hazır kopya kullanılır (kayıt beklemez)
+const prepared = new Map<string, Promise<string>>();
+
+/** Kameradan/galeriden gelen fotoğrafı arka planda küçültmeye başlar (sonuç persistPhoto'da kullanılır). */
+export function prepareShrink(tempUri: string, width?: number): void {
+  if (!prepared.has(tempUri)) prepared.set(tempUri, shrinkPhoto(tempUri, width));
+}
+
 export async function persistPhoto(tempUri: string, id: string, opts: { version?: string; width?: number } = {}): Promise<string> {
   const { version } = opts;
   const dir = new Directory(Paths.document, 'cups');
@@ -57,7 +65,9 @@ export async function persistPhoto(tempUri: string, id: string, opts: { version?
   const name = version ? `${id}-${version}.jpg` : `${id}.jpg`;
   const dest = new File(dir, name);
   if (dest.exists) dest.delete();
-  const source = await shrinkPhoto(tempUri, opts.width);
+  const ready = prepared.get(tempUri);
+  prepared.delete(tempUri);
+  const source = await (ready ?? shrinkPhoto(tempUri, opts.width));
   await new File(source).copy(dest);
   if (source !== tempUri) {
     try {
