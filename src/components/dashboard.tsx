@@ -50,7 +50,8 @@ export function Pager({ pages, width: inner, bleed = 20 }: { pages: ReactNode[];
   const [x] = useState(() => new Animated.Value(0));
   const [page, setPage] = useState(0);
   const scroller = useRef<ScrollViewInstance>(null);
-  const dragFrom = useRef(0);
+  const n = pages.length;
+  const loop = n > 1;
   const goTo = (p: number) => {
     const next = Math.max(0, Math.min(pages.length - 1, p));
     scroller.current?.scrollTo({ x: next * width, animated: true });
@@ -66,20 +67,13 @@ export function Pager({ pages, width: inner, bleed = 20 }: { pages: ReactNode[];
         decelerationRate="fast"
         scrollEventThrottle={16}
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { x } } }], { useNativeDriver: false })}
-        // Son karttayken ileri kaydırınca ilk karta dön (iOS'ta esneme, Android'de hızlı kaydırma ile anlaşılır)
-        onScrollBeginDrag={(e) => {
-          dragFrom.current = e.nativeEvent.contentOffset.x;
-        }}
-        onScrollEndDrag={(e) => {
-          const last = pages.length - 1;
-          if (last < 1 || page !== last) return;
-          const end = e.nativeEvent.contentOffset.x;
-          const maxX = last * width;
-          const flick = Math.abs(e.nativeEvent.velocity?.x ?? 0) > 0.2;
-          if (dragFrom.current >= maxX - 2 && end >= dragFrom.current - 2 && (end > maxX + 12 || flick)) goTo(0);
-        }}
+        // Sonsuz döngü: sonda ilk kartın bir kopyası var; ona varınca fark ettirmeden gerçek ilk karta geçilir
         onMomentumScrollEnd={(e) => {
-          const p = Math.round(e.nativeEvent.contentOffset.x / width);
+          let p = Math.round(e.nativeEvent.contentOffset.x / width);
+          if (loop && p >= n) {
+            p = 0;
+            scroller.current?.scrollTo({ x: 0, animated: false });
+          }
           if (p !== page) {
             setPage(p);
             haptic.select();
@@ -87,7 +81,7 @@ export function Pager({ pages, width: inner, bleed = 20 }: { pages: ReactNode[];
         }}
         style={{ width, marginHorizontal: -bleed }}
       >
-        {pages.map((p, i) => (
+        {(loop ? [...pages, pages[0]] : pages).map((p, i) => (
           <View key={i} style={{ width, paddingHorizontal: bleed, paddingTop: 6, paddingBottom: 24 }}>
             {p}
           </View>
@@ -104,16 +98,10 @@ export function Pager({ pages, width: inner, bleed = 20 }: { pages: ReactNode[];
         onAccessibilityAction={(e) => goTo(page + (e.nativeEvent.actionName === 'increment' ? 1 : -1))}
       >
         {pages.map((_, i) => {
-          const w = x.interpolate({
-            inputRange: [(i - 1) * width, i * width, (i + 1) * width],
-            outputRange: [6, 18, 6],
-            extrapolate: 'clamp',
-          });
-          const o = x.interpolate({
-            inputRange: [(i - 1) * width, i * width, (i + 1) * width],
-            outputRange: [0.3, 1, 0.3],
-            extrapolate: 'clamp',
-          });
+          // İlk nokta sondaki kopya kartta da yanar (döngü geçişi kesintisiz görünsün)
+          const ins = i === 0 && loop ? [-width, 0, width, (n - 1) * width, n * width, (n + 1) * width] : [(i - 1) * width, i * width, (i + 1) * width];
+          const w = x.interpolate({ inputRange: ins, outputRange: ins.length === 6 ? [6, 18, 6, 6, 18, 6] : [6, 18, 6], extrapolate: 'clamp' });
+          const o = x.interpolate({ inputRange: ins, outputRange: ins.length === 6 ? [0.3, 1, 0.3, 0.3, 1, 0.3] : [0.3, 1, 0.3], extrapolate: 'clamp' });
           return <Animated.View key={i} style={[styles.dot, { width: w, opacity: o }]} />;
         })}
       </View>
