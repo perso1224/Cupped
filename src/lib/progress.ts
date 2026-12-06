@@ -109,10 +109,23 @@ export type StripDay = { date: Date; key: string; best: number | null; avg: numb
 export function weekStrip(entries: CupEntry[], today: Date = new Date()): StripDay[] {
   const start = startOfWeek(today);
   const todayKey = dayKey(today);
+  // Tüm liste bir kez taranır (7 gün × tüm fincanlar değil): binlerce fincanda ana sayfa akıcı kalsın
+  const from = start.getTime();
+  const to = addDays(start, 7).getTime();
+  const byDay = new Map<string, number[]>();
+  for (const e of entries) {
+    const d = new Date(e.createdAt);
+    const t = d.getTime();
+    if (t < from || t >= to) continue;
+    const k = dayKey(d);
+    const list = byDay.get(k);
+    if (list) list.push(e.score);
+    else byDay.set(k, [e.score]);
+  }
   return Array.from({ length: 7 }, (_, i) => {
     const date = addDays(start, i);
     const key = dayKey(date);
-    const scores = entries.filter((e) => dayKey(new Date(e.createdAt)) === key).map((e) => e.score);
+    const scores = byDay.get(key) ?? [];
     return {
       date,
       key,
@@ -377,13 +390,18 @@ export function scoreTrend(entries: CupEntry[], range: TrendRange, now: Date = n
   const end = addDays(startOfDay(now), 1);
   const days = range === '1m' ? 30 : range === '3m' ? 91 : range === '1y' ? 365 : null;
   const start = days ? addDays(end, -days) : null;
-  const list = entries.filter((e) => !start || inRange(e, start, end)).filter((e) => new Date(e.createdAt) < end);
   const weekly = range !== '1m';
   const buckets = new Map<number, number[]>();
-  for (const e of list) {
+  const list: CupEntry[] = [];
+  // Tek geçiş: aralık süzme ve gün/hafta kovaları birlikte (kova dizileri kopyalanmaz)
+  for (const e of entries) {
     const d = new Date(e.createdAt);
+    if (d >= end || (start && d < start)) continue;
+    list.push(e);
     const t = (weekly ? startOfWeek(d) : startOfDay(d)).getTime();
-    buckets.set(t, [...(buckets.get(t) ?? []), e.score]);
+    const b = buckets.get(t);
+    if (b) b.push(e.score);
+    else buckets.set(t, [e.score]);
   }
   const points = [...buckets.entries()]
     .sort((a, b) => a[0] - b[0])
