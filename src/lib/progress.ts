@@ -1,5 +1,5 @@
 import { BADGE_RULES, BADGES, WEEKLY, type Badge } from '../config/scoring.config';
-import { computePalateTypeId, mostCommon } from './palate';
+import { computePalateTypeId, mostCommon, sortedByDate } from './palate';
 import { matchChain, normalizePlace, placeKey } from './scoring';
 import type { CupEntry, Method, TasteNote } from './types';
 
@@ -50,6 +50,20 @@ export function inRange(e: Pick<CupEntry, 'createdAt'>, start: Date, end: Date):
 
 const byDate = (a: CupEntry, b: CupEntry) => a.createdAt.localeCompare(b.createdAt);
 
+/** ISO tarihten yerel gün anahtarı; art arda aynı günde dayKey'i yeniden kurmaz (sonuç dayKey(new Date(iso)) ile aynı). */
+function dayKeyer(): (iso: string) => string {
+  let y = NaN, m = NaN, dd = NaN, key = '';
+  return (iso) => {
+    const d = new Date(iso);
+    const ny = d.getFullYear(), nm = d.getMonth(), nd = d.getDate();
+    if (ny !== y || nm !== m || nd !== dd || key === '') {
+      y = ny; m = nm; dd = nd;
+      key = dayKey(d);
+    }
+    return key;
+  };
+}
+
 /** Skorla aynı mekan kimliği: zincir şubeleri tek mekan, Latin dışı adlar da boş anahtar olmaz. */
 const placeKeyOf = (e: CupEntry): string | null => placeKey(e);
 
@@ -81,7 +95,9 @@ export function trNum(n: number): string {
 
 /** Bugün (ya da henüz bugün kayıt yoksa dün) biten, üst üste fincanlı gün sayısı. */
 export function currentStreak(entries: CupEntry[], today: Date = new Date()): number {
-  const days = new Set(entries.map((e) => dayKey(new Date(e.createdAt))));
+  const keyOf = dayKeyer();
+  const days = new Set<string>();
+  for (const e of entries) days.add(keyOf(e.createdAt));
   let cursor = startOfDay(today);
   if (!days.has(dayKey(cursor))) cursor = addDays(cursor, -1);
   let streak = 0;
@@ -154,16 +170,16 @@ export function discoveriesIn(entries: CupEntry[], start: Date, end: Date): { pl
   const seenMethods = new Set<Method>();
   const places: string[] = [];
   const methods: Method[] = [];
-  for (const e of [...entries].sort(byDate)) {
+  for (const e of sortedByDate(entries)) {
     const key = placeKeyOf(e);
-    const inside = inRange(e, start, end);
+    // Yalnızca yeni mekan/yöntemde dönem kontrolü yapılır (her fincanda tarih ayrıştırılmaz)
     if (key && !seenPlaces.has(key)) {
       seenPlaces.add(key);
-      if (inside) places.push(e.placeName!);
+      if (inRange(e, start, end)) places.push(e.placeName!);
     }
     if (!seenMethods.has(e.method)) {
       seenMethods.add(e.method);
-      if (inside) methods.push(e.method);
+      if (inRange(e, start, end)) methods.push(e.method);
     }
   }
   return { places, methods };
@@ -242,73 +258,95 @@ export type BadgeProgress = { badge: Badge; current: number; target: number; ear
 
 /** Her rozet için ilerleme (ör. 2/5). Kilitli rozetler hedef gösterebilsin diye. */
 export function badgeProgress(entries: CupEntry[]): BadgeProgress[] {
-  const sorted = [...entries].sort(byDate);
+  const sorted = sortedByDate(entries);
   const best = new Map<string, number>();
   const bump = (id: string, v: number) => best.set(id, Math.max(best.get(id) ?? 0, v));
 
-  // Sadık Fincan: art arda N gün, her gün en az bir kez AYNI yöntem (o gün başka kahve de içilebilir)
+  // Tek geçişte her fincan bir kez ayrıştırılır: gün/ay anahtarları, mekan, zincir, sayaçlar
   const dayMethods = new Map<string, Set<Method>>();
+  const keyOf = dayKeyer();
+  const chainOf = new Map<string, string | null>(); // matchChain pahalı: mekan adı başına bir kez
+  const independent = new Set<string>();
+  const allPlaces = new Set<string>();
+  const perMonth = new Map<string, number>();
+  const methodsSeen = new Set<Method>();
+  let chainRun = 0;
+  let lastChain: string | null = null;
+  let homeFilters = 0;
+  let geisha = false;
+  let detailed = 0;
+  let turkish = false;
+  let coldbrew = false;
   for (const e of sorted) {
-    const k = dayKey(new Date(e.createdAt));
-    dayMethods.set(k, (dayMethods.get(k) ?? new Set()).add(e.method));
+    const k = keyOf(e.createdAt);
+    let set = dayMethods.get(k);
+    if (!set) dayMethods.set(k, (set = new Set()));
+    set.add(e.method);
+    methodsSeen.add(e.method);
+
+    const key = placeKeyOf(e);
+    if (key) {
+      if (e.venueKind === 'independent') independent.add(key);
+      // Şehir Gezgini (en iyi ay): her mekanın ilk görüldüğü ay
+      if (!allPlaces.has(key)) {
+        allPlaces.add(key);
+        const d = new Date(e.createdAt);
+        const month = `${d.getFullYear()}-${d.getMonth()}`;
+        const c = (perMonth.get(month) ?? 0) + 1;
+        perMonth.set(month, c);
+        bump('five_new_month', c);
+      }
+    }
+
+    // Müdavim: aynı zincire art arda N ziyaret (en uzun seri)
+    let chain: string | null = null;
+    if (e.venueKind === 'chain' && e.placeName) {
+      chain = chainOf.get(e.placeName) ?? null;
+      if (!chainOf.has(e.placeName)) chainOf.set(e.placeName, (chain = matchChain(e.placeName)));
+    }
+    chainRun = chain && chain === lastChain ? chainRun + 1 : chain ? 1 : 0;
+    lastChain = chain;
+    if (chainRun > 0) bump('chain_loyal', chainRun);
+
+    if (e.method === 'filter' && e.venueKind === 'home') homeFilters++;
+    if (!geisha && e.origin && normalizePlace(e.origin).includes('geisha')) geisha = true;
+    if (isDetailed(e)) detailed++;
+    if (e.method === 'turkish') turkish = true;
+    if (e.method === 'coldbrew') coldbrew = true;
   }
+
+  // Sadık Fincan: art arda N gün, her gün en az bir kez AYNI yöntem (o gün başka kahve de içilebilir)
   const days = [...dayMethods.keys()].sort();
-  for (const m of new Set(sorted.map((e) => e.method))) {
+  // Ardışık gün kontrolü her gün için bir kez (yönteme bağlı değil)
+  const nextOfPrev = days.map((k, i) => i > 0 && dayKey(addDays(new Date(`${days[i - 1]}T00:00:00`), 1)) === k);
+  for (const m of methodsSeen) {
     let run = 0;
-    let prev: string | null = null;
-    for (const k of days) {
-      if (!dayMethods.get(k)!.has(m)) {
+    for (let i = 0; i < days.length; i++) {
+      if (!dayMethods.get(days[i])!.has(m)) {
         run = 0;
-        prev = k;
         continue;
       }
-      const consecutive = prev !== null && dayKey(addDays(new Date(`${prev}T00:00:00`), 1)) === k;
-      run = consecutive && run > 0 ? run + 1 : 1;
-      prev = k;
+      run = nextOfPrev[i] && run > 0 ? run + 1 : 1;
       bump('routine', run);
     }
   }
-
-  // Kafe Kaşifi
-  bump('third_wave_refugee', new Set(sorted.filter((e) => e.venueKind === 'independent').map(placeKeyOf).filter(Boolean)).size);
-
-  // Müdavim: aynı zincire art arda N ziyaret (en uzun seri)
-  let chainRun = 0;
-  let lastChain: string | null = null;
-  for (const e of sorted) {
-    const chain = e.venueKind === 'chain' && e.placeName ? matchChain(e.placeName) : null;
-    chainRun = chain && chain === lastChain ? chainRun + 1 : chain ? 1 : 0;
-    lastChain = chain;
-    bump('chain_loyal', chainRun);
+  // En uzun seri (longestStreak ile aynı hesap, gün listesi hazır)
+  let longest = 0;
+  let streakRun = 0;
+  for (let i = 0; i < days.length; i++) {
+    streakRun = nextOfPrev[i] ? streakRun + 1 : 1;
+    longest = Math.max(longest, streakRun);
   }
 
-  // Ev Baristası
-  bump('pourover_patience', sorted.filter((e) => e.method === 'filter' && e.venueKind === 'home').length);
-
-  // Geisha Anı
-  bump('first_geisha', sorted.some((e) => e.origin && normalizePlace(e.origin).includes('geisha')) ? 1 : 0);
-
-  // Şehir Gezgini (en iyi ay)
-  const seen = new Set<string>();
-  const perMonth = new Map<string, number>();
-  for (const e of sorted) {
-    const key = placeKeyOf(e);
-    if (!key || seen.has(key)) continue;
-    seen.add(key);
-    const d = new Date(e.createdAt);
-    const month = `${d.getFullYear()}-${d.getMonth()}`;
-    perMonth.set(month, (perMonth.get(month) ?? 0) + 1);
-    bump('five_new_month', perMonth.get(month)!);
-  }
-
-  // Derinlik
-  bump('depth', sorted.filter(isDetailed).length);
-
+  bump('third_wave_refugee', independent.size); // Kafe Kaşifi
+  bump('pourover_patience', homeFilters); // Ev Baristası
+  bump('first_geisha', geisha ? 1 : 0); // Geisha Anı
+  bump('depth', detailed); // Derinlik
   // Yeni rozetler (22 Kas)
-  bump('first_turkish', sorted.some((e) => e.method === 'turkish') ? 1 : 0);
-  bump('first_coldbrew', sorted.some((e) => e.method === 'coldbrew') ? 1 : 0);
-  bump('ten_places', new Set(sorted.map(placeKeyOf).filter(Boolean)).size);
-  bump('streak30', longestStreak(sorted));
+  bump('first_turkish', turkish ? 1 : 0);
+  bump('first_coldbrew', coldbrew ? 1 : 0);
+  bump('ten_places', allPlaces.size);
+  bump('streak30', longest);
   bump('hundred_cups', sorted.length);
 
   const targets: Record<string, number> = {
@@ -349,11 +387,21 @@ export type ProfileSummary = {
   palateTypeId: string | null;
 };
 
+/** Farklı mekan sayısı (zincirin şubeleri tek mekan). */
+function countDistinct(entries: CupEntry[]): number {
+  const keys = new Set<string>();
+  for (const e of entries) {
+    const k = placeKeyOf(e);
+    if (k) keys.add(k);
+  }
+  return keys.size;
+}
+
 export function profileSummary(entries: CupEntry[], today: Date = new Date()): ProfileSummary {
   return {
     cups: entries.length,
     avg: entries.length ? Math.round(entries.reduce((s, e) => s + e.score, 0) / entries.length) : 0,
-    places: new Set(entries.map(placeKeyOf).filter(Boolean)).size,
+    places: countDistinct(entries),
     methods: new Set(entries.map((e) => e.method)).size,
     streak: currentStreak(entries, today),
     palateTypeId: entries.length ? computePalateTypeId(entries) : null,
@@ -421,7 +469,8 @@ export function weekDots(entries: CupEntry[], today: Date = new Date()): { key: 
 
 /** Şimdiye kadarki en uzun seri (art arda fincan eklenen gün sayısı). */
 export function longestStreak(entries: CupEntry[]): number {
-  const days = [...new Set(entries.map((e) => dayKey(new Date(e.createdAt))))].sort();
+  const keyOf = dayKeyer();
+  const days = [...new Set(entries.map((e) => keyOf(e.createdAt)))].sort();
   let best = 0;
   let run = 0;
   let prev: string | null = null;
@@ -501,8 +550,13 @@ export const DAY_PARTS: { key: DayPart; from: number; to: number }[] = [
  */
 export function coffeeTime(entries: CupEntry[]): { part: DayPart; hour: number } | null {
   if (!entries.length) return null;
-  const hours = entries.map((e) => new Date(e.createdAt).getHours());
-  const counts = DAY_PARTS.map((p) => hours.filter((h) => h >= p.from && h < p.to).length);
+  return coffeeTimeOfHours(entries.map((e) => new Date(e.createdAt).getHours()));
+}
+
+/** coffeeTime'ın saat listesinden hesabı (saatler önceden ayrıştırılmışsa tekrar tarih ayrıştırılmaz). */
+export function coffeeTimeOfHours(hours: number[]): { part: DayPart; hour: number } {
+  const counts = DAY_PARTS.map(() => 0);
+  for (const h of hours) for (let j = 0; j < DAY_PARTS.length; j++) if (h >= DAY_PARTS[j].from && h < DAY_PARTS[j].to) counts[j]++;
   const i = counts.indexOf(Math.max(...counts));
   const inPart = hours.filter((h) => h >= DAY_PARTS[i].from && h < DAY_PARTS[i].to).map(String);
   return { part: DAY_PARTS[i].key, hour: Number(mostCommon(inPart)[0]) };

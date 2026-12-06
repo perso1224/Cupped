@@ -12,11 +12,46 @@ import type { CupEntry, Method, TasteNote } from './types';
 type PalateSource = Pick<CupEntry, 'method' | 'venueKind' | 'placeName' | 'notes' | 'createdAt'>;
 
 export function mostCommon<T extends string>(items: T[]): T[] {
+  // Tek geçişte sayı + son görülme sırası (lastIndexOf'u sıralamada tekrar tekrar çağırmamak için)
   const counts = new Map<T, number>();
-  for (const item of items) counts.set(item, (counts.get(item) ?? 0) + 1);
+  const last = new Map<T, number>();
+  for (let i = 0; i < items.length; i++) {
+    counts.set(items[i], (counts.get(items[i]) ?? 0) + 1);
+    last.set(items[i], i);
+  }
   // En sık olan önce; eşitlikte en son görülen önce gelsin (güncel zevk ağır basar).
-  const lastIndex = (x: T) => items.lastIndexOf(x);
-  return [...counts.keys()].sort((a, b) => counts.get(b)! - counts.get(a)! || lastIndex(b) - lastIndex(a));
+  return [...counts.keys()].sort((a, b) => counts.get(b)! - counts.get(a)! || last.get(b)! - last.get(a)!);
+}
+
+/**
+ * createdAt karşılaştırması: localeCompare ile AYNI sonuç, ama ISO tarihlerde (aynı uzunluk, ilk farklı
+ * karakter rakam) ICU'ya girmeden hızlı karar verir. Başka bir durumda localeCompare'a düşer.
+ */
+function cmpCreated(a: string, b: string): number {
+  if (a.length === b.length) {
+    for (let i = 0; i < a.length; i++) {
+      const x = a.charCodeAt(i);
+      const y = b.charCodeAt(i);
+      if (x === y) continue;
+      if (x >= 48 && x <= 57 && y >= 48 && y <= 57) return x - y;
+      break;
+    }
+    if (a === b) return 0;
+  }
+  return a.localeCompare(b);
+}
+
+/**
+ * Tarih sırasına dizilmiş görünüm. Girdi zaten kronolojikse (O(n) kontrol) kopyalamaz/sıralamaz, aynı diziyi döner;
+ * değilse kararlı sıralanmış kopya döner. Dönen diziyi DEĞİŞTİRMEYİN.
+ */
+export function sortedByDate<T extends { createdAt: string }>(entries: readonly T[]): readonly T[] {
+  for (let i = 1; i < entries.length; i++) {
+    if (cmpCreated(entries[i - 1].createdAt, entries[i].createdAt) > 0) {
+      return [...entries].sort((x, y) => cmpCreated(x.createdAt, y.createdAt));
+    }
+  }
+  return entries;
 }
 
 /**
@@ -25,12 +60,20 @@ export function mostCommon<T extends string>(items: T[]): T[] {
  */
 export function computePalateTypeId(entries: PalateSource[], opts: { wholePeriod?: boolean } = {}): string {
   if (opts.wholePeriod) return rawPalateTypeId(entries, opts);
+  return stablePalateTypeId(sortedByDate(entries));
+}
+
+/** Kararlı tip (girdi zaten tarih sıralı). */
+function stablePalateTypeId(sorted: readonly PalateSource[]): string {
   // Kararlı tip: ham hesap fincan fincan izlenir; tip yalnızca ham sonuç art arda iki fincanda AYNI yeni tipi
   // gösterince değişir. İki yöntem arasında gidip gelen kullanıcının tipi her fincanda değişmez.
-  const sorted = [...entries].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-  if (sorted.length === 0) return rawPalateTypeId(sorted);
+  if (sorted.length === 0) return METHOD_TYPES.filter.out;
   const t = createPalateTracker();
-  for (let i = 0; i < sorted.length; i++) palateStep(t, sorted.slice(Math.max(0, i + 1 - PALATE_RULES.window), i + 1));
+  for (let i = 0; i < sorted.length; i++) {
+    // Pencere kopyalanmaz: dizi üzerinde [from, i+1) aralığı okunur
+    const from = Math.max(0, i + 1 - PALATE_RULES.window);
+    stepRaw(t, rawRange(sorted, from, i + 1), i + 1 - from);
+  }
   return t.stable!;
 }
 
@@ -39,51 +82,85 @@ export type PalateTracker = { stable: string | null; prev: string | null };
 export function createPalateTracker(): PalateTracker {
   return { stable: null, prev: null };
 }
-/** Bir fincan ilerletir. `recent`: bu fincanla biten son N fincan (tarih sırasıyla). Kararlı tipi döner. */
-export function palateStep(t: PalateTracker, recent: PalateSource[]): string {
-  const c = rawPalateTypeId(recent);
+function stepRaw(t: PalateTracker, c: string, recentLen: number): string {
   // İlk fincan tipi belirler; sonra tip yalnızca yeterli fincan varken ve ham sonuç art arda iki kez aynıysa değişir
-  if (t.stable === null || (c === t.prev && recent.length >= PALATE_RULES.minCupsToChange)) t.stable = c;
+  if (t.stable === null || (c === t.prev && recentLen >= PALATE_RULES.minCupsToChange)) t.stable = c;
   t.prev = c;
   return t.stable;
+}
+/** Bir fincan ilerletir. `recent`: bu fincanla biten son N fincan (tarih sırasıyla). Kararlı tipi döner. */
+export function palateStep(t: PalateTracker, recent: PalateSource[]): string {
+  return stepRaw(t, rawPalateTypeId(recent), recent.length);
 }
 
 /** Damak tipinin ham hesabı (son N fincan; dönem raporunda dönemin tamamı). */
 export function rawPalateTypeId(entries: PalateSource[], opts: { wholePeriod?: boolean } = {}): string {
-  const sorted = [...entries].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const sorted = sortedByDate(entries);
   // Profil için son N fincan; dönem raporları (Özet) için dönemin tamamı (en çok yöntemle çelişmesin).
-  const recent = opts.wholePeriod ? sorted : sorted.slice(-PALATE_RULES.window);
-  if (recent.length === 0) return METHOD_TYPES.filter.out;
+  return rawRange(sorted, opts.wholePeriod ? 0 : Math.max(0, sorted.length - PALATE_RULES.window), sorted.length);
+}
+
+/** Ham hesap: sıralı dizinin [from, to) aralığı ("son N fincan"). Kopya/slice yok. */
+function rawRange(a: readonly PalateSource[], from: number, to: number): string {
+  const n = to - from;
+  if (n <= 0) return METHOD_TYPES.filter.out;
 
   // 1) Tat notları: sadece fincanların yeterli kısmında not varsa (tek bir detaylı fincan tipi değiştirmesin)
-  const notes: TasteNote[] = recent.flatMap((e) => e.notes);
-  const withNotes = recent.filter((e) => e.notes.length > 0).length;
-  if (notes.length > 0 && withNotes / recent.length >= PALATE_RULES.notesShare) {
+  let noteCount = 0;
+  let withNotes = 0;
+  for (let i = from; i < to; i++) {
+    const k = a[i].notes.length;
+    noteCount += k;
+    if (k > 0) withNotes++;
+  }
+  if (noteCount > 0 && withNotes / n >= PALATE_RULES.notesShare) {
+    const notes: TasteNote[] = [];
+    for (let i = from; i < to; i++) for (const x of a[i].notes) notes.push(x);
     const ranked = mostCommon(notes);
     if (ranked.length >= 2) {
-      const [a, b] = ranked;
+      const [x, y] = ranked;
       const pair = NOTE_PAIR_TYPES.find(
-        (p) => (p.notes[0] === a && p.notes[1] === b) || (p.notes[0] === b && p.notes[1] === a),
+        (p) => (p.notes[0] === x && p.notes[1] === y) || (p.notes[0] === y && p.notes[1] === x),
       );
       if (pair) return pair.typeId;
     }
     return SINGLE_NOTE_TYPES[ranked[0]];
   }
 
-  // 2) Çok farklı mekan → Kafe Göçebesi
-  const nomadSlice = recent.slice(-PALATE_RULES.nomadWindow);
-  const places = new Set(
-    nomadSlice.map((e) => placeKey(e)).filter((k): k is string => !!k), // zincirin şubeleri tek mekan
-  );
-  if (places.size >= PALATE_RULES.nomadDistinctPlaces) return 'cafe_nomad';
-
-  // 3) En sık yöntem
-  const method: Method = mostCommon(recent.map((e) => e.method))[0];
-  if (method === 'filter') {
-    const filters = recent.filter((e) => e.method === 'filter');
-    const atHome = filters.filter((e) => e.venueKind === 'home').length;
-    return atHome * 2 >= filters.length ? METHOD_TYPES.filter.home : METHOD_TYPES.filter.out;
+  // 2) Çok farklı mekan → Kafe Göçebesi (son nomadWindow fincan; küçük dizi, Set kurulmaz)
+  const places: string[] = [];
+  for (let i = Math.max(from, to - PALATE_RULES.nomadWindow); i < to; i++) {
+    const k = placeKey(a[i]); // zincirin şubeleri tek mekan
+    if (k && places.indexOf(k) < 0) places.push(k);
   }
+  if (places.length >= PALATE_RULES.nomadDistinctPlaces) return 'cafe_nomad';
+
+  // 3) En sık yöntem (eşitlikte en son görülen önce; mostCommon ile aynı kural). Birkaç yöntem: paralel diziler.
+  const ms: Method[] = [];
+  const cnt: number[] = [];
+  const lastAt: number[] = [];
+  let filters = 0;
+  let atHome = 0;
+  for (let i = from; i < to; i++) {
+    const m = a[i].method;
+    let j = ms.indexOf(m);
+    if (j < 0) {
+      j = ms.length;
+      ms.push(m);
+      cnt.push(0);
+      lastAt.push(0);
+    }
+    cnt[j]++;
+    lastAt[j] = i;
+    if (m === 'filter') {
+      filters++;
+      if (a[i].venueKind === 'home') atHome++;
+    }
+  }
+  let bj = 0;
+  for (let j = 1; j < ms.length; j++) if (cnt[j] > cnt[bj] || (cnt[j] === cnt[bj] && lastAt[j] > lastAt[bj])) bj = j;
+  const method = ms[bj];
+  if (method === 'filter') return atHome * 2 >= filters ? METHOD_TYPES.filter.home : METHOD_TYPES.filter.out;
   return METHOD_TYPES[method];
 }
 
@@ -102,9 +179,9 @@ export type PalateReason =
   | { kind: 'settling' };
 export function palateReason(entries: PalateSource[]): PalateReason | null {
   if (!entries.length) return null;
-  const sorted = [...entries].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-  const stable = computePalateTypeId(sorted);
-  if (rawPalateTypeId(sorted) !== stable) return { kind: 'settling' };
+  const sorted = sortedByDate(entries);
+  const stable = stablePalateTypeId(sorted);
+  if (rawRange(sorted, Math.max(0, sorted.length - PALATE_RULES.window), sorted.length) !== stable) return { kind: 'settling' };
   const recent = sorted.slice(-PALATE_RULES.window);
   const notes: TasteNote[] = recent.flatMap((e) => e.notes);
   const withNotes = recent.filter((e) => e.notes.length > 0).length;

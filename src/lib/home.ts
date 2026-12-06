@@ -1,5 +1,6 @@
 import { BADGES, CAFFEINE_MG, PART_MAX, WEEKLY, XP_LEVELS } from '../config/scoring.config';
 import { addDays, badgeProgress, dayKey, discoveriesIn, inRange, startOfWeek } from './progress';
+import { sortedByDate } from './palate';
 import type { CupEntry, Method } from './types';
 
 // Ana sayfa (Cal AI tarzı panolar) için saf hesaplar. Testli.
@@ -90,7 +91,7 @@ const METHOD_NAMES: Record<Method, string> = {
 export function dailyNudge(entries: CupEntry[], now: Date = new Date()): Nudge | null {
   if (!entries.length) return null;
   const options: Nudge[] = [];
-  const sorted = [...entries].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const sorted = sortedByDate(entries) as CupEntry[]; // zaten sıralıysa kopyalanmaz
 
   // Denenmemiş yöntem
   const tried = new Set(sorted.map((e) => e.method));
@@ -101,18 +102,27 @@ export function dailyNudge(entries: CupEntry[], now: Date = new Date()): Nudge |
   }
 
   // Son 3 gün aynı yöntem → hafif takılma
-  const last3 = [0, 1, 2].map((d) => {
-    const k = dayKey(addDays(now, -d));
-    const day = sorted.filter((e) => dayKey(new Date(e.createdAt)) === k);
-    return day.length ? day[day.length - 1].method : null;
-  });
+  // Sondan geriye taranır; yalnızca son ~5 güne yakın fincanlarda dayKey kurulur (öncekiler 3 güne giremez)
+  const keys = [0, 1, 2].map((d) => dayKey(addDays(now, -d)));
+  const lowBound = addDays(now, -2 - 2).getTime(); // 2 gün pay: DST / saat dilimi kayması
+  const last3: (Method | null)[] = [null, null, null];
+  let found = 0;
+  for (let i = sorted.length - 1; i >= 0 && found < 3; i--) {
+    const t = new Date(sorted[i].createdAt);
+    if (t.getTime() < lowBound) continue;
+    const j = keys.indexOf(dayKey(t));
+    if (j >= 0 && last3[j] === null) {
+      last3[j] = sorted[i].method;
+      found++;
+    }
+  }
   if (last3.every((m) => m && m === last3[0])) {
     options.push({ emoji: '🔁', text: `3 gündür ${METHOD_NAMES[last3[0]!]}. Yarın farklı bir şey? Ya da seriye devam, rozet yakın 😉` });
   }
 
   // Haftalık keşif hedefi
   const ws = startOfWeek(now);
-  const disc = discoveriesIn(entries, ws, addDays(ws, 7));
+  const disc = discoveriesIn(sorted, ws, addDays(ws, 7));
   const done = disc.places.length + disc.methods.length;
   if (done < WEEKLY.discoveryGoal) {
     const left = WEEKLY.discoveryGoal - done;
@@ -120,7 +130,7 @@ export function dailyNudge(entries: CupEntry[], now: Date = new Date()): Nudge |
   }
 
   // Yakın rozet (%40 ve üstü ilerlemiş, kazanılmamış)
-  const near = badgeProgress(entries)
+  const near = badgeProgress(sorted)
     .filter((p) => !p.earned && p.target > 1 && p.current / p.target >= 0.4)
     .sort((a, b) => b.current / b.target - a.current / a.target)[0];
   if (near) options.push({ emoji: '🏅', text: `${near.badge.name}: ${near.current}/${near.target}. ${near.badge.howTo}.` });

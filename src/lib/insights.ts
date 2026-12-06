@@ -1,5 +1,5 @@
 import { CAFFEINE_MG } from '../config/scoring.config';
-import { addDays, coffeeTime, dayKey, inRange, startOfWeek, type DayPart } from './progress';
+import { addDays, coffeeTimeOfHours, startOfWeek, type DayPart } from './progress';
 import { matchChain, placeKey } from './scoring';
 import { tr } from '../i18n/tr';
 import type { CupEntry } from './types';
@@ -20,10 +20,22 @@ const WEEKDAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cum
 
 /** Geçen yıl (öncelikli) ya da geçen ay aynı gün içilen fincan; o gün birden fazlaysa en yüksek skorlu. */
 export function onThisDay(entries: CupEntry[], now: Date = new Date()): { entry: CupEntry; ago: 'year' | 'month' } | null {
+  return onThisDayIn(entries, entries.map((e) => new Date(e.createdAt)), now);
+}
+
+/** onThisDay: fincan tarihleri önceden ayrıştırılmış (dates[i] = new Date(entries[i].createdAt)). */
+function onThisDayIn(entries: CupEntry[], dates: Date[], now: Date): { entry: CupEntry; ago: 'year' | 'month' } | null {
   const pick = (d: Date) => {
     // Ay kısaysa (ör. 31 Mart → 31 Şubat yok) tarih kayar: o zaman anı yok
-    const k = dayKey(d);
-    return entries.filter((e) => dayKey(new Date(e.createdAt)) === k).sort((a, b) => b.score - a.score)[0] ?? null;
+    // Aynı gün = aynı yıl/ay/gün (dayKey eşitliğiyle aynı); en yüksek skorlu, eşitse ilk eklenen
+    const y = d.getFullYear(), m = d.getMonth(), dd = d.getDate();
+    let best: CupEntry | null = null;
+    for (let i = 0; i < entries.length; i++) {
+      const t = dates[i];
+      if (t.getDate() !== dd || t.getMonth() !== m || t.getFullYear() !== y) continue;
+      if (best === null || entries[i].score > best.score) best = entries[i];
+    }
+    return best;
   };
   const y = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
   if (y.getDate() === now.getDate()) {
@@ -41,11 +53,27 @@ export function onThisDay(entries: CupEntry[], now: Date = new Date()): { entry:
 export function insights(entries: CupEntry[], now: Date = new Date()): Insight[] {
   const out: Insight[] = [];
   const ws = startOfWeek(now);
-  const thisWeek = entries.filter((e) => inRange(e, ws, addDays(ws, 7)));
-  const lastWeek = entries.filter((e) => inRange(e, addDays(ws, -7), ws));
+  // Her fincanın tarihi bir kez ayrıştırılır; hafta/saat/gün hesapları bundan beslenir
+  const dates = entries.map((e) => new Date(e.createdAt));
+  const wsT = ws.getTime();
+  const weekEnd = addDays(ws, 7).getTime();
+  const prevStart = addDays(ws, -7).getTime();
+  const thisWeek: CupEntry[] = [];
+  const lastWeek: CupEntry[] = [];
+  const hours: number[] = [];
+  const byDay: number[][] = WEEKDAYS.map(() => []);
+  for (let i = 0; i < entries.length; i++) {
+    const d = dates[i];
+    const t = d.getTime();
+    if (t >= wsT && t < weekEnd) thisWeek.push(entries[i]);
+    if (t >= prevStart && t < wsT) lastWeek.push(entries[i]);
+    hours.push(d.getHours());
+    const wd = d.getDay();
+    if (wd >= 0 && wd < 7) byDay[wd].push(entries[i].score);
+  }
 
   // 0) Anı: geçen yıl ya da geçen ay bugün içilen fincan (en üstte; hafızayı tazeleyen küçük bir sürpriz)
-  const memory = onThisDay(entries, now);
+  const memory = onThisDayIn(entries, dates, now);
   if (memory) {
     const e = memory.entry;
     const where = e.venueKind === 'home' ? 'evde' : e.venueKind === 'office' ? 'ofiste' : e.placeName ? (matchChain(e.placeName) ?? e.placeName) : null;
@@ -75,7 +103,7 @@ export function insights(entries: CupEntry[], now: Date = new Date()): Insight[]
 
   // 2) En sık içilen gün dilimi (en az 4 fincan)
   if (entries.length >= 4) {
-    const t = coffeeTime(entries)!; // ana sayfadaki Favoriler kartıyla aynı hesap
+    const t = coffeeTimeOfHours(hours); // ana sayfadaki Favoriler kartıyla aynı hesap
     out.push({ id: 'time', icon: 'time', title: 'Kahve saatin', text: `En çok ${PART_LABEL[t.part]} içiyorsun.` });
   }
 
@@ -107,7 +135,6 @@ export function insights(entries: CupEntry[], now: Date = new Date()): Insight[]
 
   // 5) En yüksek skorların günü (en az 7 fincan)
   if (entries.length >= 7) {
-    const byDay = WEEKDAYS.map((_, d) => entries.filter((e) => new Date(e.createdAt).getDay() === d).map((e) => e.score));
     const best = byDay.map((xs) => (xs.length >= 2 ? avg(xs) : -1));
     const d = best.indexOf(Math.max(...best));
     if (best[d] > 0) out.push({ id: 'day', icon: 'calendar', title: 'En iyi günün', text: `En yüksek skorların ${WEEKDAYS[d]} günleri.` });
