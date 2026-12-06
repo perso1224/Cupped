@@ -20,7 +20,7 @@ import { cancelReminders, ensureNotificationPermission, refreshReminder, setRemi
 import { CAFFEINE_REFS, REMINDER_TIMES, timeLabel, type Settings } from '../lib/settings';
 import { shareFile } from '../lib/share';
 import { deleteAccount, deleteAllDataEverywhere, forceSignOut, signOut, useSession } from '../lib/auth';
-import { exportAllData, importBackup, saveProfile, updateMetrics, updateSettings } from '../lib/storage';
+import { cachedProfile, exportAllData, importBackup, saveProfile, updateMetrics, updateSettings } from '../lib/storage';
 import { useMetrics } from '../lib/useMetrics';
 import { useProfile } from '../lib/useProfile';
 import { useSettings } from '../lib/useSettings';
@@ -97,7 +97,8 @@ export default function SettingsScreen() {
     if (!profile || nick === null) return;
     const clean = nick.trim().replace(/^@+/, '').slice(0, 24);
     setNick(null);
-    if (clean !== profile.nickname) await saveProfile({ ...profile, nickname: clean });
+    // Profil bu arada silindiyse (veri silme / çıkış) eski profil geri yazılmasın
+    if (clean !== profile.nickname && cachedProfile()) await saveProfile({ ...profile, nickname: clean });
   }
 
   // Geri'ye klavye açıkken basılsa da takma ad kaybolmasın

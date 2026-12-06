@@ -59,6 +59,13 @@ function Home() {
   // (fincan listesi bellekten aynı geldiği için başka türlü yeniden çizilmez)
   const [nowMs, setNowMs] = useState(0);
   useFocusEffect(useCallback(() => setNowMs(Date.now()), []));
+  // Ekran açık kalırken gece yarısı geçerse de yeni gün gösterilsin (şarjda açık bırakılan telefon)
+  useEffect(() => {
+    const now = new Date();
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 5).getTime();
+    const t = setTimeout(() => setNowMs(Date.now()), midnight - now.getTime());
+    return () => clearTimeout(t);
+  }, [nowMs]);
   // Ana sayfa açıkken uygulama arka plandan dönerse (ör. ertesi gün) de yenilensin
   useEffect(() => {
     const sub = AppState.addEventListener('change', (s) => {
