@@ -29,7 +29,7 @@ export function CupGauge({ fraction, size = 96, animate = false, onDark = false 
   // Koyu zeminde (menü tahtası) krem çizgi; açık zeminde metin rengi.
   const ink = onDark ? '#F6EBDD' : colors.text;
   const cupFill = onDark ? '#3A281D' : colors.card;
-  const saucer = onDark ? 'rgba(246,235,221,0.15)' : colors.line;
+  const saucer = onDark ? '#4A3426' : colors.surface;
   const coffee = onDark ? '#7A4A2A' : '#2B1A12';
   const f = Math.max(0, Math.min(1, fraction));
   const animated = animate && !reduceMotionNow();
@@ -54,12 +54,13 @@ export function CupGauge({ fraction, size = 96, animate = false, onDark = false 
       <Svg width={size} height={size} viewBox="0 0 100 100">
         {/* Buhar: fincanda kahve varsa */}
         {f > 0 ? (
-          <G stroke={colors.accent} strokeOpacity={onDark ? 0.55 : 0.45} strokeWidth={3} strokeLinecap="round" fill="none">
-            <Path d="M42 24 C39 19 45 16 42 10" />
-            <Path d="M58 24 C55 19 61 16 58 10" />
+          <G stroke={colors.accent} strokeOpacity={onDark ? 0.55 : 0.5} strokeWidth={2.6} strokeLinecap="round" fill="none">
+            <Path d="M43 24 C40 19 46 16 43 11" />
+            <Path d="M57 24 C54 19 60 16 57 11" />
           </G>
         ) : null}
-        <Ellipse cx={50} cy={88} rx={38} ry={5} fill={saucer} />
+        {/* Tabak: fincan üstüne oturur (gölge değil, çizgili gerçek tabak) */}
+        <Path d="M8 85 Q8 83 10.5 83 H89.5 Q92 83 92 85 Q90 91 80 91 H20 Q10 91 8 85 Z" fill={saucer} stroke={ink} strokeWidth={2.6} strokeLinejoin="round" />
         <Path d={BODY} fill={cupFill} />
         {level > 0.001 ? (
           <>
@@ -67,8 +68,8 @@ export function CupGauge({ fraction, size = 96, animate = false, onDark = false 
             <Path d={cremaPath(t)} fill={colors.accent} />
           </>
         ) : null}
-        <Path d="M77 42 Q92 42 90 56 Q88 68 74 66" stroke={ink} strokeWidth={3.5} fill="none" strokeLinecap="round" />
-        <Path d={BODY} stroke={ink} strokeWidth={3.5} fill="none" strokeLinejoin="round" />
+        <Path d="M76.6 41 C91 39 93.5 63 74.2 62.5" stroke={ink} strokeWidth={3} fill="none" strokeLinecap="round" />
+        <Path d={BODY} stroke={ink} strokeWidth={3} fill="none" strokeLinejoin="round" />
       </Svg>
     </View>
   );
