@@ -67,7 +67,9 @@ export async function persistPhoto(tempUri: string, id: string, opts: { version?
     }
   }
   // Listeler için küçük kopya (tam boy fotoğrafı her satırda çözmek bellek ve hız harcar)
-  await makeThumb(`cups/${name}`).catch(() => {});
+  // Küçük kopya arka planda hazırlanır: kayıt (ve sonuç ekranı) onu beklemesin; hazır olana kadar liste tam boyu gösterir
+  thumbPending.add(`cups/${name}`);
+  queueThumb(`cups/${name}`);
   return `cups/${name}`;
 }
 
