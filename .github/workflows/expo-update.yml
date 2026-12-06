@@ -67,6 +67,7 @@ jobs:
       - name: Testler ve tür kontrolü
         run: |
           npm test
+          npx jest --ci
           npm run typecheck
           npm run lint
 

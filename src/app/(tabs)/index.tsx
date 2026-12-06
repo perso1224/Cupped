@@ -16,6 +16,7 @@ import { WeekChart } from '../../components/WeekChart';
 import { WeekStrip } from '../../components/WeekStrip';
 import { Bean } from '../../components/coffee';
 import { Pager } from '../../components/dashboard';
+import { PromptCard } from '../../components/PromptCard';
 import { FadeIn, GrowBar, Pop, PressScale, animateLayout, haptic, useAnimatedRemovals, useIntroDone } from '../../components/motion';
 import { Card, PillButton } from '../../components/ui';
 import { WEEKLY, WRAPPED_RULES } from '../../config/scoring.config';
@@ -46,8 +47,6 @@ function Home() {
   const insets = useSafeAreaInsets();
   const pagePad = usePagePad(); // tablette içerik ortada, kaydırma her yerden
   const { width: screenW } = useContentSize();
-  // Küçük ekranda iki düğme yan yana sığmıyor (yazı iki satıra kayıyordu): alt alta
-  const narrow = screenW < 360;
   const tabSpace = useTabBarSpace();
   const scrollRef = useTabScrollRef();
   const introDone = useIntroDone();
@@ -244,83 +243,51 @@ function Home() {
 
           {/* Abonelik: deneme bitmek üzere ya da bitti (abonelik açıkken) */}
           {access && (access.kind === 'expired' || (access.kind === 'trial' && access.until && access.daysLeft <= TRIAL_WARN_DAYS)) ? (
-            <FadeIn index={2}>
-            <Card style={{ marginTop: 14 }}>
-              <View style={styles.inlineTitle}>
-                <Icon name="sparkles" size={18} color={tint.amber} />
-                <Text style={styles.cardTitleDark}>
-                  {access.kind === 'trial' ? tr.premium.trialTitle(access.daysLeft) : tr.premium.expiredTitle}
-                </Text>
-              </View>
-              <Text style={styles.cardSub}>{access.kind === 'trial' ? tr.premium.trialBody : tr.premium.expiredBody}</Text>
-              <View style={styles.btnRow}>
-                <PillButton label={tr.premium.trialCta} onPress={() => router.push('/paywall')} style={narrow ? styles.btnFull : styles.btnPrimary} />
-              </View>
-            </Card>
-            </FadeIn>
+            <PromptCard
+              icon={<Icon name="sparkles" size={18} color={tint.amber} />}
+              title={access.kind === 'trial' ? tr.premium.trialTitle(access.daysLeft) : tr.premium.expiredTitle}
+              body={access.kind === 'trial' ? tr.premium.trialBody : tr.premium.expiredBody}
+              primary={{ label: tr.premium.trialCta, onPress: () => router.push('/paywall') }}
+            />
           ) : null}
 
           {/* Seri kurtarma: dün boş kaldıysa bugün dünkü fincan eklenerek seri sürer (deneme ve abonelikte açık; deneme bitince yeni fincan zaten aboneliğe bağlı) */}
           {rescue > 0 ? (
-            <FadeIn index={2}>
-            <Card style={{ marginTop: 14 }}>
-              <View style={styles.inlineTitle}>
-                <Bean size={18} color={tint.espresso} />
-                <Text style={styles.cardTitleDark}>{tr.streakRescue.title}</Text>
-              </View>
-              <Text style={styles.cardSub}>{tr.streakRescue.body(rescue)}</Text>
-              <View style={styles.btnRow}>
-                <PillButton label={tr.streakRescue.button} onPress={() => router.push('/new?when=yesterday')} style={narrow ? styles.btnFull : styles.btnPrimary} />
-              </View>
-            </Card>
-            </FadeIn>
+            <PromptCard
+              icon={<Bean size={18} color={tint.espresso} />}
+              title={tr.streakRescue.title}
+              body={tr.streakRescue.body(rescue)}
+              primary={{ label: tr.streakRescue.button, onPress: () => router.push('/new?when=yesterday') }}
+            />
           ) : null}
 
           {askBackup ? (
-            <FadeIn index={2}>
-            <Card style={{ marginTop: 14 }}>
-              <View style={styles.inlineTitle}>
-                <Icon name="cloud-upload" size={18} color={tint.sky} />
-                <Text style={styles.cardTitleDark}>{tr.homePrompt.backupTitle}</Text>
-              </View>
-              <Text style={styles.cardSub}>{tr.homePrompt.backupBody}</Text>
-              <View style={narrow ? styles.btnCol : styles.btnRow}>
-                <PillButton label={tr.homePrompt.backupLater} variant="light" onPress={() => answerBackup(false)} style={narrow ? styles.btnFull : styles.btnSecondary} />
-                <PillButton label={tr.homePrompt.backupYes} onPress={() => answerBackup(true)} style={narrow ? styles.btnFull : styles.btnPrimary} />
-              </View>
-            </Card>
-            </FadeIn>
+            <PromptCard
+              icon={<Icon name="cloud-upload" size={18} color={tint.sky} />}
+              title={tr.homePrompt.backupTitle}
+              body={tr.homePrompt.backupBody}
+              secondary={{ label: tr.homePrompt.backupLater, onPress: () => answerBackup(false) }}
+              primary={{ label: tr.homePrompt.backupYes, onPress: () => answerBackup(true) }}
+            />
           ) : null}
 
           {askReminder ? (
-            <FadeIn index={2}>
-            <Card style={{ marginTop: 14 }}>
-              <View style={styles.inlineTitle}>
-                <Icon name="notifications" size={18} color={tint.cherry} />
-                <Text style={styles.cardTitleDark}>{tr.homePrompt.reminderTitle}</Text>
-              </View>
-              <Text style={styles.cardSub}>{tr.homePrompt.reminderBody}</Text>
-              <View style={narrow ? styles.btnCol : styles.btnRow}>
-                <PillButton label={tr.homePrompt.no} variant="light" onPress={() => answerReminder(false)} style={narrow ? styles.btnFull : styles.btnSecondary} />
-                <PillButton label={tr.homePrompt.yes} onPress={() => answerReminder(true)} style={narrow ? styles.btnFull : styles.btnPrimary} />
-              </View>
-            </Card>
-            </FadeIn>
+            <PromptCard
+              icon={<Icon name="notifications" size={18} color={tint.cherry} />}
+              title={tr.homePrompt.reminderTitle}
+              body={tr.homePrompt.reminderBody}
+              secondary={{ label: tr.homePrompt.no, onPress: () => answerReminder(false) }}
+              primary={{ label: tr.homePrompt.yes, onPress: () => answerReminder(true) }}
+            />
           ) : null}
 
           {showWidgetPromo ? (
-            <FadeIn index={2}>
-              <Card style={{ marginTop: 14 }}>
-                <View style={styles.inlineTitle}>
-                  <Icon name="apps" size={18} color={tint.amber} />
-                  <Text style={styles.cardTitleDark}>{tr.widgetPromo.title}</Text>
-                </View>
-                <Text style={styles.cardSub}>{Platform.OS === 'ios' ? tr.widgetPromo.ios : tr.widgetPromo.android}</Text>
-                <View style={styles.btnRow}>
-                  <PillButton label={tr.widgetPromo.ok} onPress={closeWidgetPromo} style={narrow ? styles.btnFull : styles.btnPrimary} />
-                </View>
-              </Card>
-            </FadeIn>
+            <PromptCard
+              icon={<Icon name="apps" size={18} color={tint.amber} />}
+              title={tr.widgetPromo.title}
+              body={Platform.OS === 'ios' ? tr.widgetPromo.ios : tr.widgetPromo.android}
+              primary={{ label: tr.widgetPromo.ok, onPress: closeWidgetPromo }}
+            />
           ) : null}
 
           {/* BU HAFTA */}
@@ -509,11 +476,6 @@ function HighlightRow({ icon, color, title, text }: { icon: Parameters<typeof Ic
 }
 
 const styles = themed(() => StyleSheet.create({
-  btnRow: { flexDirection: 'row', marginTop: 12, gap: 8 },
-  btnCol: { marginTop: 12, gap: 8, flexDirection: 'column-reverse' },
-  btnSecondary: { flex: 1, height: 46 },
-  btnPrimary: { flex: 2, height: 46 },
-  btnFull: { height: 46 },
   header: { flexDirection: 'row', alignItems: 'flex-end', marginBottom: 14 },
   date: { ...type.sectionHeader },
   largeTitle: { ...type.largeTitle, marginTop: 2 },
@@ -532,9 +494,7 @@ const styles = themed(() => StyleSheet.create({
   sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 28, marginBottom: 12 },
   link: { ...type.body, color: colors.accentText },
   cardTitle: { ...type.footnote, fontWeight: '600' },
-  cardTitleDark: { ...type.headline },
   cardSub: { ...type.footnote, marginTop: 4, lineHeight: 18 },
-  inlineTitle: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   chartHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 14 },
   chartValue: { fontSize: 34, fontWeight: '800', color: colors.text, letterSpacing: -1 },
   chartValueSmall: { fontSize: 22, fontWeight: '800', color: colors.text },
