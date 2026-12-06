@@ -1,0 +1,71 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- jest.mock fabrikaları require ister */
+import { describe, expect, it, jest, beforeEach } from '@jest/globals';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { tr } from '../i18n/tr';
+import type { CupEntry } from '../lib/types';
+
+// Profil: fincan ve metrik kancaları sahte; sayılar listeden hesaplanır.
+let mockEntries: CupEntry[] | null = [];
+const mockPush = jest.fn();
+jest.mock('expo-router', () => {
+  const { useEffect } = require('react');
+  return { router: { push: (p: string) => mockPush(p) }, useScrollToTop: () => {}, useFocusEffect: (cb: () => void) => useEffect(cb, [cb]) };
+});
+jest.mock('../lib/useEntries', () => ({ useEntries: () => mockEntries }));
+jest.mock('../lib/useMetrics', () => ({ useMetrics: () => [null, () => {}] }));
+
+const Profile = require('../app/(tabs)/profile').default as () => React.JSX.Element;
+
+function cup(id: string, over: Partial<CupEntry> = {}): CupEntry {
+  return {
+    id,
+    createdAt: '2026-03-10T12:00:00.000Z',
+    photoUri: null,
+    method: 'espresso',
+    placeName: null,
+    venueKind: 'home',
+    notes: ['fruity'],
+    origin: null,
+    score: 70,
+    parts: { base: 50, effort: 5, depth: 5, discovery: 5, selectivity: 5 },
+    palateTypeId: 'fruity',
+    ...over,
+  } as CupEntry;
+}
+
+describe('Profil', () => {
+  beforeEach(() => {
+    mockPush.mockClear();
+    mockEntries = [];
+  });
+
+  it('fincan yokken boş koleksiyon sayılarıyla açılır', async () => {
+    await render(<Profile />);
+    expect(await screen.findByText(tr.profile.title)).toBeTruthy();
+    expect(screen.getByText(tr.profile.noNick)).toBeTruthy();
+    expect(screen.getByText('0/5')).toBeTruthy(); // yöntem sayısı
+  });
+
+  it('mekan ve yöntem sayıları veriyle eşleşir', async () => {
+    mockEntries = [
+      cup('a', { method: 'espresso', placeName: 'Kafe Bir', venueKind: 'independent' }),
+      cup('b', { method: 'filter', placeName: 'Kafe Bir', venueKind: 'independent', createdAt: '2026-03-11T12:00:00.000Z' }),
+      cup('c', { method: 'espresso', placeName: 'Kafe İki', venueKind: 'independent', createdAt: '2026-03-12T12:00:00.000Z' }),
+    ];
+    await render(<Profile />);
+    expect(await screen.findByText('2/5')).toBeTruthy(); // 2 farklı yöntem
+    expect(screen.getByText('2')).toBeTruthy(); // 2 farklı mekan
+  });
+
+  it('satırlara dokununca ilgili sayfa açılır', async () => {
+    await render(<Profile />);
+    await fireEvent.press(await screen.findByText(tr.profile.placesPlural));
+    expect(mockPush).toHaveBeenLastCalledWith('/collection/places');
+    await fireEvent.press(screen.getByText(tr.profile.methodsPlural));
+    expect(mockPush).toHaveBeenLastCalledWith('/collection/methods');
+    await fireEvent.press(screen.getByText(tr.profile.badges));
+    expect(mockPush).toHaveBeenLastCalledWith('/collection/badges');
+    await fireEvent.press(screen.getByText(tr.profile.showCard));
+    expect(mockPush).toHaveBeenLastCalledWith('/card');
+  });
+});
