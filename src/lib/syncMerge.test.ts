@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { entryHash, planMerge, stableStringify } from './syncMerge';
+import { normalizeEntry } from './entries';
 import type { CupEntry } from './types';
 
 const cup = (id: string, p: Partial<CupEntry> = {}): CupEntry => ({
@@ -74,5 +75,64 @@ describe('planMerge', () => {
     expect(p.upload.map((e) => e.id)).toEqual(['b']);
     expect(p.deleteRemote).toEqual(['c']);
     expect(p.known.a).toBe(known.a);
+  });
+});
+
+describe('stableStringify/entryHash: eski gerçekleme ile birebir aynı', () => {
+  // Eski (iyileştirme öncesi) gerçekleme: kalıcı saklanan özetler değişmemeli.
+  const oldStable = (v: unknown): string => {
+    if (Array.isArray(v)) return `[${v.map(oldStable).join(',')}]`;
+    if (v && typeof v === 'object') {
+      const o = v as Record<string, unknown>;
+      return `{${Object.keys(o)
+        .filter((k) => o[k] !== undefined)
+        .sort()
+        .map((k) => `${JSON.stringify(k)}:${oldStable(o[k])}`)
+        .join(',')}}`;
+    }
+    return JSON.stringify(v ?? null);
+  };
+  let seed = 12345;
+  const rnd = () => ((seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) / 4294967296);
+  const keys = ['a', 'b', 'id', 'z', 'é', 'k"q', 'notes', '1', '10', '2'];
+  const gen = (d: number): unknown => {
+    const t = Math.floor(rnd() * (d > 3 ? 8 : 10));
+    switch (t) {
+      case 0: return null;
+      case 1: return undefined;
+      case 2: return Math.floor(rnd() * 1000) / (rnd() < 0.5 ? 1 : 7);
+      case 3: return [0, -0, NaN, Infinity, -1.5e-9, 1e21][Math.floor(rnd() * 6)];
+      case 4: return rnd() < 0.5;
+      case 5: return ['', 'x', 'ü\n"\\', ' '][Math.floor(rnd() * 4)];
+      case 6: return 'cups/' + Math.floor(rnd() * 99) + '.jpg';
+      case 7: return 'abc';
+      case 8: return Array.from({ length: Math.floor(rnd() * 4) }, () => gen(d + 1));
+      default: {
+        const o: Record<string, unknown> = {};
+        const n = Math.floor(rnd() * 5);
+        for (let i = 0; i < n; i++) o[keys[Math.floor(rnd() * keys.length)]] = gen(d + 1);
+        return o;
+      }
+    }
+  };
+  it('rastgele girdilerde aynı metin', () => {
+    for (let i = 0; i < 3000; i++) {
+      const v = gen(0);
+      expect(stableStringify(v)).toBe(oldStable(v));
+    }
+  });
+  it('entryHash eski özetle aynı', () => {
+    const fnv = (s: string) => {
+      let h = 0x811c9dc5;
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 0x01000193) >>> 0;
+      }
+      return `${h.toString(36)}.${s.length.toString(36)}`;
+    };
+    for (let i = 0; i < 300; i++) {
+      const e = cup('c' + i, { rating: (i % 5) + 1, note: i % 2 ? 'n' + i : null, photoUri: i % 3 ? `cups/c${i}.jpg` : null, brew: i % 4 ? { doseG: 18, waterMl: 250 + i, grind: 'medium' } : null });
+      expect(entryHash(e)).toBe(fnv(oldStable(normalizeEntry(e) ?? e)));
+    }
   });
 });

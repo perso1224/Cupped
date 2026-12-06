@@ -20,29 +20,68 @@ export type MergePlan = {
   known: Record<string, string>;
 };
 
+/** Aynı anahtar kümesi (aynı sırada) için sıralanmış, JSON'lanmış anahtar önekleri; kayıtlar hep aynı şekilde olduğundan sıralama bir kez yapılır. */
+const KEY_PLAN_CACHE = new Map<string, { keys: string[]; prefixes: string[] }>();
+
+function keyPlan(o: Record<string, unknown>): { keys: string[]; prefixes: string[] } {
+  const raw = Object.keys(o);
+  const sig = raw.join('\u0000');
+  let plan = KEY_PLAN_CACHE.get(sig);
+  if (!plan) {
+    const keys = raw.slice().sort();
+    plan = { keys, prefixes: keys.map((k) => `${JSON.stringify(k)}:`) };
+    if (KEY_PLAN_CACHE.size < 500) KEY_PLAN_CACHE.set(sig, plan);
+  }
+  return plan;
+}
+
 /** Anahtar sırasından bağımsız metin (veritabanı JSON alanlarının sırasını değiştirir). */
 export function stableStringify(v: unknown): string {
-  if (Array.isArray(v)) return `[${v.map(stableStringify).join(',')}]`;
+  if (typeof v === 'number') return Number.isFinite(v) ? String(v) : 'null';
+  if (v === null) return 'null';
+  if (Array.isArray(v)) {
+    let out = '[';
+    for (let i = 0; i < v.length; i++) {
+      if (i) out += ',';
+      const part = stableStringify(v[i]);
+      if (part !== undefined) out += part;
+    }
+    return `${out}]`;
+  }
   if (v && typeof v === 'object') {
     const o = v as Record<string, unknown>;
-    return `{${Object.keys(o)
-      .filter((k) => o[k] !== undefined)
-      .sort()
-      .map((k) => `${JSON.stringify(k)}:${stableStringify(o[k])}`)
-      .join(',')}}`;
+    const { keys, prefixes } = keyPlan(o);
+    let out = '{';
+    let first = true;
+    for (let i = 0; i < keys.length; i++) {
+      const val = o[keys[i]];
+      if (val === undefined) continue;
+      if (!first) out += ',';
+      first = false;
+      out += prefixes[i] + stableStringify(val);
+    }
+    return `${out}}`;
   }
   return JSON.stringify(v ?? null);
 }
 
-/** Kısa özet (FNV-1a); yalnız "değişti mi" karşılaştırması için. */
-export function entryHash(e: CupEntry): string {
-  const s = stableStringify(normalizeEntry(e) ?? e);
+function fnv(s: string): string {
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) {
     h ^= s.charCodeAt(i);
     h = Math.imul(h, 0x01000193) >>> 0;
   }
   return `${h.toString(36)}.${s.length.toString(36)}`;
+}
+
+/** Kısa özet (FNV-1a); yalnız "değişti mi" karşılaştırması için. */
+export function entryHash(e: CupEntry): string {
+  return fnv(stableStringify(normalizeEntry(e) ?? e));
+}
+
+/** Zaten normalleştirilmiş kayıt için (normalizeEntry idempotent): ikinci normalleştirme atlanır. */
+function hashNormalized(e: CupEntry): string {
+  return fnv(stableStringify(e));
 }
 
 /**
@@ -68,11 +107,11 @@ export function planMerge(local: CupEntry[], remote: RemoteCup[], known: Record<
     const r = R.get(id);
     const k = known[id];
     if (l && !r) {
-      const hl = entryHash(l);
+      const hl = hashNormalized(l);
       if (!(partial && k === hl)) plan.upload.push(l);
       plan.known[id] = hl;
     } else if (l && r?.deleted) {
-      const hl = entryHash(l);
+      const hl = hashNormalized(l);
       // Başka cihazda silindi; burada son eşitlemeden beri değişmediyse burada da silinir
       if (k !== undefined && hl === k) plan.deleteLocal.push(id);
       else {
@@ -80,8 +119,8 @@ export function planMerge(local: CupEntry[], remote: RemoteCup[], known: Record<
         plan.known[id] = hl;
       }
     } else if (l && r?.entry) {
-      const hl = entryHash(l);
-      const hr = entryHash(r.entry);
+      const hl = hashNormalized(l);
+      const hr = hashNormalized(r.entry);
       if (hl === hr) plan.known[id] = hl;
       else if (hl === k) {
         plan.download.push(r.entry);
@@ -94,7 +133,7 @@ export function planMerge(local: CupEntry[], remote: RemoteCup[], known: Record<
       if (k !== undefined) plan.deleteRemote.push(id);
       else {
         plan.download.push(r.entry);
-        plan.known[id] = entryHash(r.entry);
+        plan.known[id] = hashNormalized(r.entry);
       }
     }
   }
