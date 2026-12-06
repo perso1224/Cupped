@@ -56,14 +56,6 @@ export const CHAINS: { name: string; aliases?: string[]; exclude?: string[] }[] 
   { name: 'Big Chefs', aliases: ['bigchefs'] },
 ];
 
-export const LEVELS: { min: number; label: string }[] = [
-  { min: 90, label: 'Efsane' },
-  { min: 75, label: 'Uzman' },
-  { min: 60, label: 'Seçici' },
-  { min: 40, label: 'Meraklı' },
-  { min: 0, label: 'Çaylak' },
-];
-
 /**
  * Kullanıcı seviyesi: birikimli "kahve puanı" (tüm fincan skorlarının toplamı). Asla düşmez.
  * Ortalama 60 puanlı fincanla: Meraklı ~8, Seçici ~25, Uzman ~65, Efsane ~165 fincan.

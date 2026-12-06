@@ -1,4 +1,4 @@
-import { CHAINS, LEVELS, SCORING } from '../config/scoring.config';
+import { CHAINS, SCORING } from '../config/scoring.config';
 import type { CupEntry, CupInput, ScoreParts, ScoreResult, VenueKind } from './types';
 
 /** Karşılaştırma için mekan adını sadeleştirir: küçük harf, Türkçe karakterler, boşluk/noktalama yok. */
@@ -215,11 +215,6 @@ export function scoreCup(input: CupInput, history: CupEntry[], at: string = new 
   const raw = base + effort + depth + discovery + selectivity;
   const total = Math.max(SCORING.min, Math.min(SCORING.max, raw));
   return { total, parts: { base, effort, depth, discovery, selectivity } };
-}
-
-/** Skora karşılık gelen seviye etiketi. */
-export function levelFor(score: number): string {
-  return (LEVELS.find((l) => score >= l.min) ?? LEVELS[LEVELS.length - 1]).label;
 }
 
 /** Skorun nereden geldiği, kısa: "Emek +25 · Keşif +15" (taban ve 0 olan parçalar yazılmaz). */

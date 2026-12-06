@@ -1,15 +1,9 @@
-import { CameraView, useCameraPermissions } from 'expo-camera';
 import { setDraftOpen } from '../lib/reminders';
-import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Alert,
-  Animated,
   Image,
-  Linking,
   BackHandler,
   InputAccessoryView,
   Keyboard,
@@ -21,15 +15,15 @@ import {
   TextInput,
   View,
   type ScrollViewInstance,
-  useWindowDimensions,
 } from 'react-native';
-import { sidePad, usePagePad } from '../lib/contentWidth';
+import { usePagePad } from '../lib/contentWidth';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CameraStep } from '../components/CameraStep';
 import { Icon } from '../components/Icon';
-import { CLOSE_SIZE, CloseButton, FloatingClose, goBack } from '../components/NavButtons';
+import { CLOSE_SIZE, FloatingClose, goBack } from '../components/NavButtons';
 import { DetailFields, KB_DONE, formStyles } from '../components/CupDetailFields';
 import { StarInput } from '../components/Stars';
-import { FadeIn, Pop, PressScale, animateLayout, haptic, reduceMotionNow } from '../components/motion';
+import { FadeIn, Pop, PressScale, animateLayout, haptic } from '../components/motion';
 import { Chip, PillButton } from '../components/ui';
 import { tr } from '../i18n/tr';
 import { placeNameKey } from '../lib/scoring';
@@ -40,7 +34,6 @@ import { useAccess } from '../lib/useAccess';
 import { BACKFILL_DAYS, whenToDate, type When } from '../lib/when';
 import { createCup, editCup, saveStage, type Where } from '../lib/cupSave';
 import { checkCoffeePhoto, coffeeCheckAvailable } from '../lib/coffeeCheckRunner';
-import { safely } from '../lib/safe';
 import { useProfile } from '../lib/useProfile';
 import { METHODS, type CupEntry, type Grind, type Method, type TasteNote } from '../lib/types';
 import { colors, type, themed } from '../theme';
@@ -51,7 +44,6 @@ import { colors, type, themed } from '../theme';
 export default function NewCup() {
   const insets = useSafeAreaInsets();
   const pagePad = usePagePad(); // tablette içerik ortada, kaydırma her yerden
-  const pad = sidePad(useWindowDimensions().width);
   // Bu ekran açıkken bildirime dokunmak başka ekrana götürmesin (taslak kaybolmasın)
   useEffect(() => {
     setDraftOpen(true);
@@ -72,8 +64,6 @@ export default function NewCup() {
   const againId = !editId && typeof again === 'string' && again ? again : null;
   const [original, setOriginal] = useState<CupEntry | null>(null);
   const [photoChanged, setPhotoChanged] = useState(false);
-  const [permission, requestPermission] = useCameraPermissions();
-  const cameraRef = useRef<CameraView>(null);
   const [photo, setPhoto] = useState<string | null>(null);
   /** Yeni çekilen/seçilen fotoğrafın kahve kontrolü (cihaz içi), hangi fotoğrafa ait olduğuyla. */
   const [checked, setChecked] = useState<{ uri: string; result: 'coffee' | 'unsure' | null } | null>(null);
@@ -91,9 +81,6 @@ export default function NewCup() {
   const methodOrder = fav ? [fav, ...METHODS.filter((m) => m !== fav)] : METHODS;
   const [saving, setSaving] = useState(false);
   const savingRef = useRef(false);
-  const [cameraReady, setCameraReady] = useState(false);
-  const [capturing, setCapturing] = useState(false);
-  const [flash] = useState(() => new Animated.Value(0));
   // Detay modu
   const [showDetail, setShowDetail] = useState(false);
   const [notes, setNotes] = useState<TasteNote[]>([]);
@@ -285,44 +272,6 @@ export default function NewCup() {
     closeRef.current = closeNew;
   });
 
-  async function takePhoto() {
-    if (!cameraReady || capturing) return;
-    setCapturing(true);
-    // Deklanşör flaşı (iOS kamerasındaki gibi kısa beyaz parlama)
-    if (!reduceMotionNow()) {
-      flash.setValue(0.85);
-      Animated.timing(flash, { toValue: 0, duration: 260, useNativeDriver: true }).start();
-    }
-    haptic.light();
-    const r = await safely(async () => cameraRef.current?.takePictureAsync({ quality: 0.6 }));
-    setCapturing(false);
-    if (!r.ok) {
-      Alert.alert(tr.capture.cameraError);
-      return;
-    }
-    const pic = r.value;
-    if (pic?.uri) {
-      photoWidth.current = pic.width;
-      setPhoto(pic.uri);
-      setPhotoChanged(true);
-      setStep('details');
-    }
-  }
-
-  async function pickFromGallery() {
-    const r = await safely(() => ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.6 }));
-    if (!r.ok) {
-      Alert.alert(tr.capture.galleryError);
-      return;
-    }
-    const res = r.value;
-    if (!res.canceled && res.assets[0]?.uri) {
-      photoWidth.current = res.assets[0].width;
-      setPhoto(res.assets[0].uri);
-      setPhotoChanged(true);
-      setStep('details');
-    }
-  }
 
   function selectTyped() {
     const name = typed.trim();
@@ -395,76 +344,19 @@ export default function NewCup() {
     goBack();
   }
 
-  // --- 1. adım: fotoğraf ---
-  // iPad: kamera tüm ekranı kaplar, düğmeler ve form ortadaki içerik genişliğinde kalır (telefonda 0)
+  // --- 1. adım: fotoğraf (components/CameraStep) ---
   if (step === 'photo') {
     return (
-      <View style={styles.cameraScreen}>
-        <StatusBar style="light" />
-        {permission == null ? null : permission.granted ? (
-          <CameraView ref={cameraRef} style={StyleSheet.absoluteFill} facing="back" onCameraReady={() => setCameraReady(true)} />
-        ) : (
-          <View style={[styles.permission, { paddingTop: insets.top + 60, paddingHorizontal: 28 + pad }]}>
-            <Text accessibilityRole="header" style={styles.permTitle}>{tr.capture.permissionTitle}</Text>
-            <Text style={styles.permBody}>
-              {permission.canAskAgain ? tr.capture.permissionBody : tr.capture.permissionDenied}
-            </Text>
-            {permission.canAskAgain ? (
-              <PillButton label={tr.capture.allow} onPress={requestPermission} style={{ marginTop: 24, alignSelf: 'stretch' }} variant="onDark" />
-            ) : (
-              <PillButton label={tr.capture.openSettings} onPress={() => Linking.openSettings()} style={{ marginTop: 24, alignSelf: 'stretch' }} variant="onDark" />
-            )}
-            <PressScale
-              onPress={() => {
-                haptic.select();
-                setStep('details');
-              }}
-              scaleTo={0.96}
-              accessibilityRole="button"
-              style={styles.permSkip}
-            >
-              <Text style={styles.permSkipText}>{tr.capture.skipPhoto}</Text>
-            </PressScale>
-          </View>
-        )}
-        <Animated.View pointerEvents="none" style={[styles.flash, { opacity: flash }]} />
-        {capturing ? (
-          <View style={styles.capturing} pointerEvents="none">
-            <ActivityIndicator color="#fff" size="large" />
-          </View>
-        ) : null}
-
-        <View style={[styles.close, { top: insets.top + 8, left: 20 + pad }]}>
-          <CloseButton dark onPress={closeNew} />
-        </View>
-
-        <View style={[styles.cameraBar, { paddingBottom: insets.bottom + 20, paddingHorizontal: 20 + pad }]}>
-          <PressScale onPress={pickFromGallery} scaleTo={0.93} style={styles.sideBtn}>
-            <Icon name="images-outline" size={24} color={colors.onColor} />
-            <Text style={styles.sideText}>{tr.capture.fromGallery}</Text>
-          </PressScale>
-          <PressScale
-            onPress={takePhoto}
-            accessibilityLabel={tr.capture.shutter}
-            disabled={!permission?.granted || !cameraReady || capturing}
-            scaleTo={0.9}
-            style={[styles.shutter, (!permission?.granted || !cameraReady || capturing) && { opacity: 0.3 }]}
-          >
-            <View style={styles.shutterInner} />
-          </PressScale>
-          <PressScale
-            onPress={() => {
-              haptic.select();
-              setStep('details');
-            }}
-            scaleTo={0.93}
-            style={styles.sideBtn}
-          >
-            <Icon name="arrow-forward-circle-outline" size={24} color={colors.onColor} />
-            <Text style={styles.sideText}>{tr.capture.skipPhoto}</Text>
-          </PressScale>
-        </View>
-      </View>
+      <CameraStep
+        onPhoto={(uri, width) => {
+          photoWidth.current = width;
+          setPhoto(uri);
+          setPhotoChanged(true);
+          setStep('details');
+        }}
+        onSkip={() => setStep('details')}
+        onClose={closeNew}
+      />
     );
   }
 
@@ -673,31 +565,6 @@ export default function NewCup() {
 }
 
 const styles = themed(() => StyleSheet.create({
-  cameraScreen: { flex: 1, backgroundColor: '#000' },
-  flash: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#fff' },
-  capturing: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.25)' },
-  permission: { flex: 1, paddingHorizontal: 28 },
-  permTitle: { color: colors.onColor, fontSize: 26, fontWeight: '800' },
-  permBody: { color: '#CFCAC3', fontSize: 16, marginTop: 10, lineHeight: 22 },
-  close: { position: 'absolute', left: 20 },
-  cameraBar: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    backgroundColor: 'rgba(0,0,0,0.35)',
-  },
-  sideBtn: { width: 96, alignItems: 'center' },
-  permSkip: { marginTop: 14, alignSelf: 'stretch', paddingVertical: 14, alignItems: 'center' },
-  permSkipText: { color: colors.onColor, fontSize: 16, fontWeight: '600', textDecorationLine: 'underline' },
-  sideText: { color: colors.onColor, fontSize: 12, fontWeight: '600', textAlign: 'center', marginTop: 4 },
-  shutter: { width: 78, height: 78, borderRadius: 39, borderWidth: 4, borderColor: colors.onColor, alignItems: 'center', justifyContent: 'center' },
-  shutterInner: { width: 62, height: 62, borderRadius: 31, backgroundColor: colors.onColor },
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   previewText: { fontSize: 11, fontWeight: '700', color: colors.accentText },
   preview: { width: 72, height: 72, borderRadius: 16 },

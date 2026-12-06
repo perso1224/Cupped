@@ -10,9 +10,6 @@ export function ThemeScope({ children }: { children: ReactNode }) {
   return <Fragment key={key}>{children}</Fragment>;
 }
 
-/** Gezgin `screenLayout` için: her ekran ThemeScope içinde. */
-export const themeScreenLayout = ({ children }: { children: ReactNode }) => <ThemeScope>{children}</ThemeScope>;
-
 /** Gezgini screenLayout almayan ekranlar (iOS NativeTabs sekmeleri) için. */
 export function withThemeScope<P extends object>(Screen: ComponentType<P>) {
   function Scoped(props: P) {

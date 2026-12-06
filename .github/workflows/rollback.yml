@@ -1,0 +1,47 @@
+# Son anlık güncellemeyi geri alır: telefonlar bir önceki güncellemeye döner (yeni güncelleme gibi iner).
+# Elle çalıştırılır (Actions > "Güncellemeyi geri al" > Run workflow). Tekrar çalıştırmak geri alınanı yeniden yayınlar.
+# Not: main'e yeni bir commit gönderilince normal yayın yine çalışır; bozuk kodu düzeltmeden göndermeyin.
+name: Güncellemeyi geri al
+
+on:
+  workflow_dispatch:
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: updates-branch
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/updateManifest.mjs
+            scripts/signManifests.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Bir önceki güncellemeye dön, imzala ve yayınla
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPDATES_SIGNING_KEY: ${{ secrets.UPDATES_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          W="$RUNNER_TEMP/upd"
+          git clone --quiet --depth 1 --branch updates "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$W"
+          node scripts/updateManifest.mjs rollback "$W"
+          node scripts/signManifests.mjs "$W"
+          unset UPDATES_SIGNING_KEY
+          cd "$W"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Geri alma: bir önceki güncelleme yeniden yayınlandı"
+          git push -q origin HEAD:updates
+          echo "::notice::Geri alındı. Telefonlar uygulamayı iki kez açıp kapatınca önceki sürüme döner."

@@ -3,7 +3,7 @@ import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
 import { Fraunces_700Bold } from '@expo-google-fonts/fraunces/700Bold';
 import { Fraunces_800ExtraBold } from '@expo-google-fonts/fraunces/800ExtraBold';
 import { useFonts } from '@expo-google-fonts/fraunces/useFonts';
-import { router, usePathname } from 'expo-router';
+import { usePathname } from 'expo-router';
 import { Stack } from 'expo-router/stack';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -18,7 +18,7 @@ import { syncNavigationBar } from '../lib/systemBars';
 import { BrandIntro } from '../components/BrandIntro';
 import { setIntroPlaying, useReducedMotion } from '../components/motion';
 import { refreshReminder, useNotificationNavigation } from '../lib/reminders';
-import { consumeRecoveryNotice, consumeReturnRoute, migratePalateTypes, recordActiveDay, saveProfile } from '../lib/storage';
+import { consumeRecoveryNotice, migratePalateTypes, recordActiveDay, saveProfile } from '../lib/storage';
 import { tr } from '../i18n/tr';
 import { useProfile } from '../lib/useProfile';
 import { useSession } from '../lib/auth';
@@ -175,11 +175,6 @@ function RootLayout() {
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
   }, [ready]);
-  // Tema değişikliği için yeniden yüklendiyse kullanıcıyı kaldığı ekrana (Ayarlar) geri götür
-  useEffect(() => {
-    if (!ready || !profile) return;
-    consumeReturnRoute().then((r) => r && router.push(r));
-  }, [ready, profile]);
   const intro = showIntro ? <BrandIntro ready={ready} onDone={endIntro} /> : null;
   const pad = sidePad(useWindowDimensions().width);
 

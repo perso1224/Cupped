@@ -59,3 +59,28 @@ describe('eski dosyaların temizliği', () => {
     expect(existsSync(join(d, 'assets/a.bundle'))).toBe(true);
   });
 });
+
+describe('geri alma', () => {
+  it('önceki güncelleme yeni kimlik ve tarihle yeniden yayınlanır; bozuk olan önceki olur', async () => {
+    const { mkdtempSync, mkdirSync, writeFileSync, readFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const { tmpdir } = await import('node:os');
+    const { rollback } = await import('./updateManifest.mjs');
+    const d = mkdtempSync(join(tmpdir(), 'upd-'));
+    const dir = join(d, 'preview/abc/android');
+    mkdirSync(dir, { recursive: true });
+    mkdirSync(join(d, 'preview/abc/ios'), { recursive: true });
+    const good = { id: 'iyi', createdAt: '2026-12-01T00:00:00.000Z', launchAsset: { url: 'https://r/assets/g.bundle' } };
+    const bad = { id: 'bozuk', createdAt: '2026-12-02T00:00:00.000Z', launchAsset: { url: 'https://r/assets/b.bundle' } };
+    writeFileSync(join(dir, 'manifest.prev.json'), JSON.stringify(good));
+    writeFileSync(join(dir, 'manifest.json'), JSON.stringify(bad));
+    // Önceki sürümü olmayan platform (ilk yayın) dokunulmadan kalır
+    writeFileSync(join(d, 'preview/abc/ios/manifest.json'), JSON.stringify(bad));
+    const done = rollback(d, { id: () => 'yeni', now: () => '2026-12-03T00:00:00.000Z' });
+    expect(done).toEqual([join(dir, 'manifest.json')]);
+    const cur = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8'));
+    expect(cur).toEqual({ ...good, id: 'yeni', createdAt: '2026-12-03T00:00:00.000Z' });
+    expect(JSON.parse(readFileSync(join(dir, 'manifest.prev.json'), 'utf8')).id).toBe('bozuk');
+    expect(JSON.parse(readFileSync(join(d, 'preview/abc/ios/manifest.json'), 'utf8')).id).toBe('bozuk');
+  });
+});

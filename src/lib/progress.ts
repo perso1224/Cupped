@@ -135,20 +135,6 @@ export function weeklyPalateScore(weekEntries: CupEntry[]): number {
   return Math.min(WEEKLY.max, raw);
 }
 
-/** Bu haftadan önceki haftaların en yüksek Haftalık Damak Skoru (rekor). */
-export function weeklyRecordBefore(entries: CupEntry[], weekStart: Date): number {
-  const groups = new Map<string, CupEntry[]>();
-  for (const e of entries) {
-    const ws = startOfWeek(new Date(e.createdAt));
-    if (ws.getTime() >= weekStart.getTime()) continue;
-    const k = dayKey(ws);
-    groups.set(k, [...(groups.get(k) ?? []), e]);
-  }
-  let best = 0;
-  for (const list of groups.values()) best = Math.max(best, weeklyPalateScore(list));
-  return best;
-}
-
 /** Dönem içindeki keşifler: ilk kez gidilen mekanlar ve ilk kez denenen yöntemler. */
 export function discoveriesIn(entries: CupEntry[], start: Date, end: Date): { places: string[]; methods: Method[] } {
   const seenPlaces = new Set<string>();

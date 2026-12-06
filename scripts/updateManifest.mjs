@@ -4,6 +4,8 @@
 // manifesti okuyup telefona verir; dosyalar doğrudan GitHub'dan (raw.githubusercontent.com) iner.
 //
 // Kullanım: node scripts/updateManifest.mjs <dist> <çıktı klasörü> <kanal> <runtimeVersion> <dosya tabanı URL> [expoConfig.json]
+//          node scripts/updateManifest.mjs prune <klasör>     (kullanılmayan dosyaları siler)
+//          node scripts/updateManifest.mjs rollback <klasör>  (bir önceki güncellemeye döner)
 import { createHash, randomUUID } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
@@ -81,7 +83,36 @@ export function pruneAssets(dir) {
   return { kept: used.size, removed };
 }
 
+/**
+ * Geri alma: her platformda bir önceki güncellemeyi (manifest.prev.json) yeniden yayınlar. Telefonlar yalnız
+ * daha yeni güncellemeyi kurduğu için yeni kimlik ve tarih alır; bozuk olan "önceki" olur (tekrar çalıştırmak ileri alır).
+ * Dosyalar zaten duruyor (prune her iki manifestin dosyalarını korur). Dönen: geri alınan manifest yolları.
+ */
+export function rollback(dir, { id = randomUUID, now = () => new Date().toISOString() } = {}) {
+  const done = [];
+  for (const cur of listManifests(dir)) {
+    if (!cur.endsWith('manifest.json')) continue;
+    const prevPath = cur.replace(/manifest\.json$/, 'manifest.prev.json');
+    if (!existsSync(prevPath)) continue;
+    const bad = readFileSync(cur, 'utf8');
+    const prev = JSON.parse(readFileSync(prevPath, 'utf8'));
+    writeFileSync(cur, JSON.stringify({ ...prev, id: id(), createdAt: now() }));
+    writeFileSync(prevPath, bad);
+    done.push(cur);
+  }
+  return done;
+}
+
 function main() {
+  if (process.argv[2] === 'rollback') {
+    const r = rollback(process.argv[3]);
+    for (const m of r) console.log(`geri alındı: ${m}`);
+    if (!r.length) {
+      console.error('Geri alınacak önceki güncelleme yok.');
+      process.exit(1);
+    }
+    return;
+  }
   if (process.argv[2] === 'prune') {
     const r = pruneAssets(process.argv[3]);
     console.log(`kullanılan ${r.kept} dosya, silinen ${r.removed}`);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classifyPlace, levelFor, matchChain, newPlaceCapped, scoreCup } from './scoring';
+import { classifyPlace, matchChain, newPlaceCapped, scoreCup } from './scoring';
 import type { CupEntry, CupInput } from './types';
 
 let n = 0;
@@ -145,18 +145,6 @@ describe('keşif sınırları', () => {
   it('aynı tat notu iki kez sayılmaz', () => {
     expect(scoreCup(input({ notes: ['bold', 'bold'] }), [entry({})]).parts.depth).toBe(0);
   });
-});
-
-describe('seviye etiketleri', () => {
-  it.each([
-    [0, 'Çaylak'],
-    [39, 'Çaylak'],
-    [40, 'Meraklı'],
-    [60, 'Seçici'],
-    [75, 'Uzman'],
-    [90, 'Efsane'],
-    [100, 'Efsane'],
-  ])('%i → %s', (score, label) => expect(levelFor(score)).toBe(label));
 });
 
 describe('yeni mekan sınırı açıklaması', () => {

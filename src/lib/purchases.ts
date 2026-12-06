@@ -3,7 +3,7 @@
  *
  * Şimdilik yalnızca iOS/iPadOS: Android anahtarı yok (Play Store'a taşınınca eklenecek); Android'de ve
  * web'de her şey "bu sürümde yok" döner, abonelik sayfası "Yakında" gösterir.
- * Erişim kuralı: RevenueCat'te herhangi bir etkin yetki (entitlement) = abone. Tek paket olduğu için
+ * Erişim kuralı: RevenueCat'te herhangi bir etkin yetki (entitlement; şu an 'premium') = abone. Tek paket olduğu için
  * yetkinin tam kimliğine bağlı kalınmaz. Plan: docs/ABONELIK_PLANI.md
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -20,9 +20,6 @@ export type Plan = { id: PlanId; price: string; perMonth: string | null };
 export type BuyResult = 'ok' | 'cancelled' | 'pending' | 'notActive' | 'network' | 'error' | 'unavailable';
 /** found: abonelik bulundu · none: bu hesapta yok · network/error: kontrol edilemedi · unavailable: bu sürümde yok */
 export type RestoreResult = 'found' | 'none' | 'network' | 'error' | 'unavailable';
-
-/** RevenueCat'teki yetki adı (bilgi için; kontrol herhangi bir etkin yetkiye bakar). */
-export const ENTITLEMENT = 'premium';
 
 /** RevenueCat iOS public SDK anahtarı (gizli değil; uygulamanın içinde durur). */
 const IOS_API_KEY = 'appl_BrwEwDXydgmxELFsppAVaeNZIai';

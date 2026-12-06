@@ -1,0 +1,185 @@
+// Fincan fotoğrafları: kalıcı klasör (cups/), liste küçük kopyaları (cups/thumbs/) ve hesaba yükleme kopyası.
+import { Directory, File, Paths } from 'expo-file-system';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+
+/** Telefondaki fotoğraf dosyası (göreli yoldan). */
+export function photoFile(stored: string): File {
+  return new File(Paths.document, stored);
+}
+
+/**
+ * Hesaba yüklenecek fotoğrafın baytları. Sınırı (hesap kovası 5 MB) aşan fotoğraf (küçültülemeden kalmış
+ * eski ya da çok uzun görüntü) yükleme için daha küçük bir kopyaya çevrilir; telefondaki dosyaya dokunulmaz.
+ * Yine sığmıyorsa null: o fotoğraf hesaba gitmez ama eşitlemenin geri kalanı durmaz.
+ */
+export async function photoBytesForUpload(stored: string, limit: number): Promise<ArrayBuffer | null> {
+  const f = photoFile(stored);
+  if (!f.exists) return null;
+  if (f.size <= limit) return f.arrayBuffer();
+  for (const [width, compress] of [[1080, 0.7], [720, 0.6]] as const) {
+    try {
+      const img = await ImageManipulator.manipulate(f.uri).resize({ width }).renderAsync();
+      const saved = await img.saveAsync({ compress, format: SaveFormat.JPEG });
+      const out = new File(saved.uri);
+      const bytes = out.size <= limit ? await out.arrayBuffer() : null;
+      try {
+        out.delete();
+      } catch {
+        // geçici kopya önbellekte kalır
+      }
+      if (bytes) return bytes;
+    } catch {
+      // küçültülemedi: sonraki dene
+    }
+  }
+  return null;
+}
+
+/** İndirilen fotoğraf için klasörü hazırlar ve küçük kopyasını üretir. */
+export function photoTarget(stored: string): File {
+  const dir = new Directory(Paths.document, 'cups');
+  if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
+  return new File(Paths.document, stored);
+}
+export function preparePhotoThumb(stored: string): Promise<void> {
+  return makeThumb(stored).catch(() => {});
+}
+
+/**
+ * Kameradan/galeriden gelen geçici fotoğrafı kalıcı klasöre kopyalar.
+ * Göreli yol döner ("cups/<id>.jpg"); ekranda photoUrl() ile tam adrese çevrilir.
+ */
+export async function persistPhoto(tempUri: string, id: string, opts: { version?: string; width?: number } = {}): Promise<string> {
+  const { version } = opts;
+  const dir = new Directory(Paths.document, 'cups');
+  if (!dir.exists) dir.create({ intermediates: true });
+  // Düzenlemede yeni ad: aynı adı kullanmak görüntü önbelleğinde eski fotoğrafı gösterebilir.
+  const name = version ? `${id}-${version}.jpg` : `${id}.jpg`;
+  const dest = new File(dir, name);
+  if (dest.exists) dest.delete();
+  const source = await shrinkPhoto(tempUri, opts.width);
+  await new File(source).copy(dest);
+  if (source !== tempUri) {
+    try {
+      new File(source).delete(); // küçültülmüş geçici kopya
+    } catch {
+      // önemli değil
+    }
+  }
+  // Listeler için küçük kopya (tam boy fotoğrafı her satırda çözmek bellek ve hız harcar)
+  await makeThumb(`cups/${name}`).catch(() => {});
+  return `cups/${name}`;
+}
+
+/** Liste küçük resmi genişliği (piksel). 64 pt satır × 3x ekran ≈ 192; biraz pay. */
+const THUMB_WIDTH = 240;
+const thumbPath = (stored: string) => stored.replace(/^cups\//, 'cups/thumbs/');
+const thumbPending = new Set<string>();
+
+async function makeThumb(stored: string): Promise<void> {
+  const src = new File(Paths.document, stored);
+  if (!src.exists) return;
+  const dir = new Directory(Paths.document, 'cups', 'thumbs');
+  if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
+  const img = await ImageManipulator.manipulate(src.uri).resize({ width: THUMB_WIDTH }).renderAsync();
+  const saved = await img.saveAsync({ compress: 0.8, format: SaveFormat.JPEG });
+  // Bu sırada fincan silindiyse küçük kopya sahipsiz kalmasın
+  if (!new File(Paths.document, stored).exists) {
+    new File(saved.uri).delete();
+    return;
+  }
+  const dest = new File(Paths.document, thumbPath(stored));
+  if (dest.exists) dest.delete();
+  new File(saved.uri).moveSync(dest);
+}
+
+// Eski fotoğrafların küçük kopyaları tek tek hazırlanır (yüzlerce fotoğraf aynı anda çözülüp bellek taşmasın)
+let thumbQueue: Promise<unknown> = Promise.resolve();
+function queueThumb(stored: string) {
+  thumbQueue = thumbQueue.then(() => makeThumb(stored)).catch(() => {});
+}
+
+/**
+ * Listeler (geçmiş, son fincanlar, Fincan Duvarı) için küçük resim adresi. Küçük kopya yoksa tam boy döner ve
+ * küçük kopya arka planda hazırlanır (eski fincanlar için; bir sonraki açılışta kullanılır).
+ */
+export function thumbUrl(stored: string | null | undefined): string | null {
+  if (!stored) return null;
+  if (stored.includes('://') || !stored.startsWith('cups/')) return photoUrl(stored);
+  try {
+    const t = new File(Paths.document, thumbPath(stored));
+    if (t.exists) return t.uri;
+  } catch {
+    return photoUrl(stored);
+  }
+  if (!thumbPending.has(stored)) {
+    thumbPending.add(stored);
+    queueThumb(stored);
+  }
+  return photoUrl(stored);
+}
+
+/** Kamera fotoğrafları ~8MP; kart için 1080 piksel genişlik yeterli (fincan başına ~3MB yerine ~250KB). */
+const MAX_PHOTO_WIDTH = 1080;
+async function shrinkPhoto(uri: string, knownWidth?: number): Promise<string> {
+  try {
+    // Genişlik kameradan/galeriden biliniyorsa görüntü tek kez çözülür (büyük fotoğraflarda bellek sıçraması olmasın)
+    let width = knownWidth;
+    if (!width) {
+      const probe = await ImageManipulator.manipulate(uri).renderAsync();
+      width = probe.width;
+      probe.release?.();
+    }
+    const ctx = ImageManipulator.manipulate(uri);
+    if (width > MAX_PHOTO_WIDTH) ctx.resize({ width: MAX_PHOTO_WIDTH });
+    const img = await ctx.renderAsync();
+    const saved = await img.saveAsync({ compress: 0.82, format: SaveFormat.JPEG });
+    return saved.uri;
+  } catch {
+    return uri; // küçültülemezse orijinali kullan
+  }
+}
+
+/** Saklanan (göreli) fotoğraf yolunu bu kurulumdaki tam adrese çevirir. */
+export function photoUrl(stored: string | null | undefined): string | null {
+  if (!stored) return null;
+  if (stored.includes('://')) return stored; // cups dışında kalmış eski adres
+  try {
+    return new File(Paths.document, stored).uri;
+  } catch {
+    return null; // dosya sistemi kullanılamıyorsa fotoğrafsız göster, ekran çökmesin
+  }
+}
+
+/** Fotoğraf dosyasını ve küçük kopyasını siler (kayıt silindi/değişti ya da düzenleme kaydedilemedi). */
+export function discardPhoto(stored: string) {
+  try {
+    if (stored.includes('://')) return;
+    const f = new File(Paths.document, stored);
+    if (f.exists) f.delete();
+    const t = new File(Paths.document, thumbPath(stored));
+    if (t.exists) t.delete();
+  } catch {
+    // fotoğraf silinemese de kayıt silinmiş olur
+  }
+}
+
+/** Tüm fotoğraflar ve önbellekteki geçici kopyalar ("Verilerimi sil"). */
+export function deleteAllPhotoFiles() {
+    try {
+      const dir = new Directory(Paths.document, 'cups');
+      if (dir.exists) dir.delete();
+    } catch {
+      // fotoğraf klasörü silinemese de veriler silinmiş olur
+    }
+    // Önbellekteki dışa aktarma dosyaları ve geçici fotoğraflar; kamera, galeri ve kahve kontrolünün
+    // önbellek klasörlerindeki kopyalar da (Camera, ImagePicker, ImageManipulator)
+    try {
+      for (const item of Paths.cache.list()) {
+        if (item instanceof File && (item.name.startsWith('cupped-yedek-') || /\.(jpe?g|png|heic)$/i.test(item.name))) item.delete();
+        else if (item instanceof Directory && /^(Camera|ImagePicker|ImageManipulator)$/.test(item.name)) item.delete();
+      }
+    } catch {
+      // önbellek temizlenemese de veriler silinmiş olur
+    }
+}

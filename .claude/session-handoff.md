@@ -5,7 +5,7 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 ## Proje
 - Expo SDK 58 / RN, Türkçe arayüz. Sahip teknik değil, kısa ve sade Türkçe ister. iPhone + iPad + Android telefon kullanıyor.
 - Dal: `claude/expo-setup-guide-9xz45k`'da çalış (PR açma). YAYIN ARTIK `main`'den (5 Ara, sahip kararı): yayınlamak için `git push origin HEAD:main` (ileri sarma; sahip bu adıma izin verdi). main'e push: test + lint + OTA yayını (`expo-update.yml`). Derlemeleri elle `ref=main` ile başlat. İş akışı dosyası değişen commit'i main'e `[skip ci]` ile gönder (yoksa adhoc/android kendi dosyası değişince derleme başlatır).
-- Kontroller: `npx tsc --noEmit`, `CI=1 npx expo lint`, `npx vitest run` (~267 test).
+- Kontroller: `npx tsc --noEmit`, `CI=1 npx expo lint`, `npx vitest run` (~260 test).
 
 ## Dağıtım
 - Güncelleme (OTA): kendi sunucumuz (Cloudflare Worker + GitHub `updates` dalı). `runtimeVersion` = fingerprint (platform başına): yerel kod değişince eski derlemeler güncelleme ALMAZ, yeni derleme kurulmalı.
@@ -41,7 +41,8 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 - Apple jeton iptali (5 Ara): kod hazır (supabase/functions/quick-function, Supabase'de YÜKLÜ + 4 secret EKLİ; auth.ts revokeApple; Apple girişli kullanıcı hesabı silerken Face ID onayı). Apple anahtarı: Key ID GH68WD3934, Team ID 8SU4USQK9K (.p8 sahipte). Cihazda denenecek (Apple girişli deneme hesabını silerek).
 - YAPILDI (5 Ara): tanıtım ekranı büyük yazıda kaydırılabilir (onboarding içerik ScrollView). OTA ile yayında.
 - YAPILDI (5 Ara): kontrast (pasaport vize/damga yazıları koyu temada açık ton + turuncu yerine accentText, kafein uyarısı colors.danger, paywall faint 0.55, tertiary açık #9E968C / koyu #766B61). Testler: sync.test.ts (sahte Supabase), purchases.test.ts (sahte RevenueCat, require önbelleği), trialGuard.test.ts; 267 test. Bilinen sınır: saat >2 gün geri alınırsa deneme koruması işlemez (bilerek).
-- KALAN: geri alma (rollback) yok; 4 ayrı puan sistemi sadeleşmeli; ödeme ekranı denemeden sonra açık kalan özellikleri satıyor; ekran testleri yok.
+- YAPILDI (6 Ara, mimari): GERİ ALMA: Actions > 'Güncellemeyi geri al' (rollback.yml; updateManifest.mjs rollback: manifest.prev.json yeni id/tarihle yeniden yayın + imza; tekrar çalıştırmak ileri alır). storage.ts bölündü → src/lib/store/{queue,photos,profile,settingsStore,metrics}.ts (storage.ts hepsini yeniden dışa verir, içe aktarmalar aynı). new.tsx kamera adımı → components/CameraStep.tsx. Ölü kod silindi: levelFor/LEVELS, weeklyRecordBefore, set/consumeReturnRoute, themeScreenLayout, ENTITLEMENT.
+- KALAN: 4 ayrı puan sistemi sadeleşmeli (sahip kararı); ödeme ekranı denemeden sonra açık kalan özellikleri satıyor; ekran testleri yok; büyük ekranlar (wrapped 636, index 571 satır) bölünebilir.
 
 ## TestFlight (5 Ara) — APPLE HESAP HATASI, destek bekleniyor
 - Dış gruba gönderim API ile de 422 ENTITY_UNPROCESSABLE "error processing your request"; davet e-postaları gitmiyor. Tüm Test Information, iletişim, şifreleme beyanı dolu (doğrulandı). Derleme 24 'cup' dış grubuna eklendi.

@@ -24,7 +24,6 @@ import {
   startOfWeek,
   weekStrip,
   weeklyPalateScore,
-  weeklyRecordBefore,
 } from './progress';
 import type { CupEntry } from './types';
 
@@ -96,14 +95,6 @@ describe('Haftalık Damak Skoru', () => {
     expect(weeklyPalateScore(e)).toBe(100);
   });
 
-  it('rekor sadece önceki haftalardan', () => {
-    const e = [
-      cup(at(2026, 10, 10), { method: 'filter' }),
-      cup(at(2026, 10, 11), { method: 'milk' }),
-      cup(at(2026, 10, 17), { method: 'turkish' }),
-    ];
-    expect(weeklyRecordBefore(e, startOfWeek(WED))).toBe(2 * 12 + 2 * 3);
-  });
 });
 
 describe('keşif ve rapor', () => {
