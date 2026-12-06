@@ -41,7 +41,7 @@ Deno.serve(async (req) => {
     const tokenRes = await form('/auth/token', { client_id: id, client_secret: secret, code, grant_type: 'authorization_code' });
     const tokens = await tokenRes.json();
     const token = tokens.refresh_token ?? tokens.access_token;
-    if (!tokenRes.ok || !token) return Response.json({ ok: false, error: tokens.error ?? 'token' }, { status: 400 });
+    if (!tokenRes.ok || !token) return Response.json({ ok: false, error: 'token' }, { status: 400 });
     // 2) Jetonu iptal et (Apple'daki "Apple ile giriş kullanan uygulamalar" listesinden çıkar)
     const revoke = await form('/auth/revoke', {
       client_id: id,
@@ -51,6 +51,8 @@ Deno.serve(async (req) => {
     });
     return Response.json({ ok: revoke.ok }, { status: revoke.ok ? 200 : 502 });
   } catch (e) {
-    return Response.json({ ok: false, error: String(e) }, { status: 500 });
+    // Ayrıntı yalnız sunucu kaydına; uygulamaya genel hata döner (iç bilgi sızmasın)
+    console.error('apple revoke failed', e);
+    return Response.json({ ok: false, error: 'server' }, { status: 500 });
   }
 });
