@@ -1,0 +1,58 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- jest.mock fabrikaları require ister */
+import { describe, expect, it, jest, beforeEach } from '@jest/globals';
+import { render, screen } from '@testing-library/react-native';
+import { tr } from '../i18n/tr';
+import type { CupEntry } from '../lib/types';
+
+// Sonuç ekranı: kayıt araması sahte; kart bileşenleri gerçek.
+let mockParams: Record<string, string> = { id: 'r1' };
+let mockEntry: CupEntry | null = null;
+jest.mock('expo-router', () => {
+  const { useEffect } = require('react');
+  return {
+    router: { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true },
+    useLocalSearchParams: () => mockParams,
+    useFocusEffect: (cb: () => void) => useEffect(cb, [cb]),
+  };
+});
+jest.mock('../lib/storage', () => ({
+  ...jest.requireActual<object>('../lib/storage'),
+  getEntry: async () => mockEntry,
+}));
+jest.mock('../lib/useEntries', () => ({ useEntries: () => [] }));
+jest.mock('../lib/reminders', () => ({ refreshReminder: async () => {} }));
+
+const Result = require('../app/result/[id]').default as () => React.JSX.Element;
+
+describe('Sonuç ekranı', () => {
+  beforeEach(() => {
+    mockParams = { id: 'r1' };
+    mockEntry = null;
+  });
+
+  it('kayıt için skor ve yöntemi gösterir', async () => {
+    mockEntry = {
+      id: 'r1',
+      createdAt: new Date().toISOString(),
+      photoUri: null,
+      method: 'espresso',
+      placeName: null,
+      venueKind: 'home',
+      notes: ['fruity'],
+      origin: null,
+      score: 73,
+      parts: { base: 50, effort: 5, depth: 5, discovery: 5, selectivity: 5 },
+      palateTypeId: 'fruity',
+    } as CupEntry;
+    await render(<Result />);
+    expect((await screen.findAllByText('73')).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(tr.methods.espresso).length).toBeGreaterThan(0);
+    expect(screen.getByText(tr.result.done)).toBeTruthy();
+  });
+
+  it('olmayan kimlikte çökmez, bulunamadı gösterir', async () => {
+    mockParams = { id: 'yok' };
+    await render(<Result />);
+    expect(await screen.findByText(tr.result.notFound)).toBeTruthy();
+  });
+});

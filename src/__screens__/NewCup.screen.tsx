@@ -1,0 +1,131 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- jest.mock fabrikaları require ister */
+import { describe, expect, it, jest, beforeEach } from '@jest/globals';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { Alert } from 'react-native';
+import { tr } from '../i18n/tr';
+import type { CupEntry } from '../lib/types';
+
+// Yeni fincan ekranı: kamera adımı, kayıt ve yönlendirme sahte; form gerçek.
+let mockParams: Record<string, string> = {};
+const mockReplace = jest.fn();
+const mockBack = jest.fn();
+jest.mock('expo-router', () => ({
+  router: { replace: (p: unknown) => mockReplace(p), back: () => mockBack(), push: jest.fn(), canGoBack: () => true },
+  useLocalSearchParams: () => mockParams,
+  useFocusEffect: () => {},
+}));
+const mockCreateCup = jest.fn<(f: unknown) => Promise<unknown>>();
+const mockEditCup = jest.fn<(o: unknown, f: unknown) => Promise<boolean>>();
+jest.mock('../lib/cupSave', () => ({
+  ...jest.requireActual<object>('../lib/cupSave'),
+  createCup: (f: unknown) => mockCreateCup(f),
+  editCup: (o: unknown, f: unknown) => mockEditCup(o, f),
+}));
+let mockExisting: CupEntry | null = null;
+jest.mock('../lib/storage', () => ({
+  ...jest.requireActual<object>('../lib/storage'),
+  getEntry: async () => mockExisting,
+}));
+jest.mock('../lib/reminders', () => ({ setDraftOpen: () => {} }));
+jest.mock('../lib/useAccess', () => ({ useAccess: () => null }));
+jest.mock('../lib/coffeeCheckRunner', () => ({ coffeeCheckAvailable: async () => false, checkCoffeePhoto: async () => null }));
+jest.mock('../components/CameraStep', () => {
+  const { Pressable, Text } = require('react-native');
+  return {
+    CameraStep: ({ onSkip, onPhoto }: { onSkip: () => void; onPhoto: (u: string, w: number) => void }) => (
+      <>
+        <Pressable onPress={onSkip}><Text>SKIP</Text></Pressable>
+        <Pressable onPress={() => onPhoto('file:///p.jpg', 100)}><Text>PHOTO</Text></Pressable>
+      </>
+    ),
+  };
+});
+
+const NewCup = require('../app/new').default as () => React.JSX.Element;
+
+async function toDetails() {
+  await render(<NewCup />);
+  await fireEvent.press(await screen.findByText('SKIP'));
+  await screen.findByText(tr.capture.how);
+}
+
+describe('Yeni fincan', () => {
+  beforeEach(() => {
+    mockParams = {};
+    mockExisting = null;
+    mockReplace.mockClear();
+    mockBack.mockClear();
+    mockCreateCup.mockReset();
+    mockEditCup.mockReset();
+    mockCreateCup.mockResolvedValue({ ok: true, id: 'abc', badges: '' });
+    jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  });
+
+  it('yöntem ve mekan seçilene kadar kaydet pasif', async () => {
+    await toDetails();
+    expect(screen.getByText(tr.capture.chooseMethod)).toBeTruthy();
+    await fireEvent.press(screen.getByText(tr.capture.chooseMethod));
+    expect(mockCreateCup).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByText(tr.methods.espresso));
+    expect(screen.getByText(tr.capture.choosePlace)).toBeTruthy();
+    await fireEvent.press(screen.getByText(tr.capture.choosePlace));
+    expect(mockCreateCup).not.toHaveBeenCalled();
+  });
+
+  it('yöntem + Evde seçip kaydedince createCup çağrılır ve sonuç ekranına gidilir', async () => {
+    await toDetails();
+    await fireEvent.press(screen.getByText(tr.methods.espresso));
+    await fireEvent.press(screen.getByText(tr.capture.home));
+    await fireEvent.press(screen.getByText(tr.capture.save));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalled());
+    expect(mockCreateCup).toHaveBeenCalledWith(expect.objectContaining({ method: 'espresso', where: { kind: 'home' }, when: 'now' }));
+    expect(mockReplace).toHaveBeenCalledWith({ pathname: '/result/[id]', params: expect.objectContaining({ id: 'abc', fresh: '1' }) });
+  });
+
+  it('kayıt başarısızsa uyarı çıkar, yönlendirme olmaz', async () => {
+    mockCreateCup.mockResolvedValue({ ok: false });
+    await toDetails();
+    await fireEvent.press(screen.getByText(tr.methods.espresso));
+    await fireEvent.press(screen.getByText(tr.capture.home));
+    await fireEvent.press(screen.getByText(tr.capture.save));
+    await waitFor(() => expect(Alert.alert).toHaveBeenCalledWith(tr.capture.saveError));
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it('?when=yesterday ile dün olarak kaydedilir', async () => {
+    mockParams = { when: 'yesterday' };
+    await toDetails();
+    await fireEvent.press(screen.getByText(tr.methods.espresso));
+    await fireEvent.press(screen.getByText(tr.capture.home));
+    await fireEvent.press(screen.getByText(tr.capture.save));
+    await waitFor(() => expect(mockCreateCup).toHaveBeenCalled());
+    expect(mockCreateCup).toHaveBeenCalledWith(expect.objectContaining({ when: 'yesterday' }));
+  });
+
+  it('düzenleme modu alanları doldurur ve editCup çağırır', async () => {
+    mockParams = { edit: 'c1' };
+    mockExisting = {
+      id: 'c1',
+      createdAt: new Date().toISOString(),
+      photoUri: null,
+      method: 'espresso',
+      placeName: null,
+      venueKind: 'home',
+      notes: [],
+      origin: null,
+      score: 70,
+      parts: { base: 50, effort: 5, depth: 5, discovery: 5, selectivity: 5 },
+      palateTypeId: 'fruity',
+    } as CupEntry;
+    mockEditCup.mockResolvedValue(true);
+    await render(<NewCup />);
+    expect(await screen.findByText(tr.capture.editTitle)).toBeTruthy();
+    await fireEvent.press(await screen.findByText(tr.capture.saveChanges));
+    await waitFor(() => expect(mockEditCup).toHaveBeenCalled());
+    expect(mockEditCup).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'c1' }),
+      expect.objectContaining({ method: 'espresso', where: { kind: 'home' }, dateChanged: false }),
+    );
+    expect(mockCreateCup).not.toHaveBeenCalled();
+  });
+});
