@@ -28,6 +28,11 @@ supabase.auth
   .getSession()
   .then(({ data }) => setSession(data.session))
   .catch(() => setSession(null));
+// İnternetsiz açılışta süresi dolmuş oturum yenilenmeye çalışılırken getSession 30 sn'ye kadar bekleyebilir;
+// açılış ekranı bunu beklemesin. Oturum gelince (onAuthStateChange) uygulama kendiliğinden güncellenir.
+setTimeout(() => {
+  if (session === undefined) setSession(null);
+}, 1500);
 supabase.auth.onAuthStateChange((_e, s) => setSession(s));
 
 export function useSession(): Session | null | undefined {
