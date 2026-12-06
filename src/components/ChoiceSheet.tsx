@@ -39,9 +39,10 @@ function ChoiceSheet({ choice, onClose }: { choice: Choice<unknown> | null; onCl
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={!!choice} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={tr.settings.cancel}>
+      {/* Arka plan ve kart tek öğe olmasın (yoksa ekran okuyucu içindeki seçeneklere ulaşamaz); kapatma: Android geri, iOS kaçış hareketi */}
+      <Pressable style={styles.backdrop} onPress={onClose} accessible={false}>
         {/* İçeriğe dokunmak listeyi kapatmasın */}
-        <Pressable style={[styles.sheet, { paddingBottom: insets.bottom + 12 }]} onPress={() => {}}>
+        <Pressable style={[styles.sheet, { paddingBottom: insets.bottom + 12 }]} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={onClose}>
           <Text accessibilityRole="header" style={styles.title}>{choice?.title}</Text>
           {choice?.options.map((o, i) => (
             <Pressable
@@ -85,8 +86,8 @@ export function InfoSheet({ visible, title, body, onClose }: { visible: boolean;
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={tr.result.done}>
-        <Pressable style={[styles.sheet, { paddingBottom: insets.bottom + 12, maxHeight: '80%' }]} onPress={() => {}}>
+      <Pressable style={styles.backdrop} onPress={onClose} accessible={false}>
+        <Pressable style={[styles.sheet, { paddingBottom: insets.bottom + 12, maxHeight: '80%' }]} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={onClose}>
           <Text accessibilityRole="header" style={[styles.title, { fontSize: 20 }]}>
             {title}
           </Text>

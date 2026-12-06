@@ -86,7 +86,7 @@ export default function Wall() {
 
       <ScrollView contentContainerStyle={{ alignItems: 'center', paddingVertical: 14 }}>
         <View style={{ borderRadius: u * 5, overflow: 'hidden' }}>
-          <View ref={cardRef} collapsable={false} style={{ width: posterW, height: posterH, backgroundColor: th.bg, padding: pad, justifyContent: 'space-between' }}>
+          <View ref={cardRef} collapsable={false} accessible accessibilityRole="image" accessibilityLabel={`${tr.wall.kicker} ${year}: ${tr.wall.sub(list.length, activeDays)}`} style={{ width: posterW, height: posterH, backgroundColor: th.bg, padding: pad, justifyContent: 'space-between' }}>
             <View>
               <T style={{ color: th.accent, fontSize: u * 3.3, fontWeight: '800', letterSpacing: 1.6 }}>{upper(tr.wall.kicker)}</T>
               <T style={{ color: th.fg, fontSize: u * 16, fontFamily: fonts.heavy, marginTop: u * 1 }}>{year}</T>

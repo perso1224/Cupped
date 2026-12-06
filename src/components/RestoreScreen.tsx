@@ -1,4 +1,5 @@
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { useEffect } from 'react';
+import { ActivityIndicator, BackHandler, StyleSheet, Text, View } from 'react-native';
 import { tr } from '../i18n/tr';
 import { colors, themed } from '../theme';
 import { PressScale } from './motion';
@@ -6,8 +7,13 @@ import { PillButton } from './ui';
 
 /** Girişten hemen sonra: hesaptaki fincanlar telefona gelirken (yeniden kurulum / yeni cihaz). */
 export function RestoreScreen({ failed, onRetry, onLeave }: { failed: boolean; onRetry: () => void; onLeave: () => void }) {
+  // Android geri tuşu geri yükleme sürerken uygulamayı kapatmasın (çıkış için ekrandaki düğme)
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => true);
+    return () => sub.remove();
+  }, []);
   return (
-    <View style={styles.center}>
+    <View style={styles.center} accessibilityLiveRegion="polite">
       {failed ? (
         <>
           <Text style={styles.body}>{tr.account.restoreFailed}</Text>
@@ -19,7 +25,7 @@ export function RestoreScreen({ failed, onRetry, onLeave }: { failed: boolean; o
         </>
       ) : (
         <>
-          <ActivityIndicator color={colors.text} />
+          <ActivityIndicator color={colors.text} accessibilityLabel={tr.account.restoring} />
           <Text style={styles.body}>{tr.account.restoring}</Text>
         </>
       )}
