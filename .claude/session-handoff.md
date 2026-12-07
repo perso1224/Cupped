@@ -49,7 +49,7 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 - 6 Ara gece (ilk kullanım deneyimi): internetsiz açılış en fazla 1,5 sn bekler (auth.ts zaman aşımı; supabase yenilemeyi 30 sn dener); fotoğraf form doldurulurken küçültülür (prepareShrink); küçük kopya arka planda. Ana sayfa/profil hesapları 2-6 kat hızlı (palate/progress/home/insights; perfEquivalence.test.ts eski uygulamayla birebir). sortedByDate girdiyi döndürebilir: sonucu değiştirme.
 - 7 Ara: ana sayfa kartları sonsuz döngü (son karttan ileri → ilk kart kayarak gelir; 6e52ec3, yayında).
 - 7 Ara: CupGauge yeniden çizildi (tabak, ince çizgi; yayında). Uygulama simgesi incelendi: icon.png zaten kusursuz (vektörden 8x yeniden çizim farkı 0,25/255), değişiklik yok; sahip logoyu değiştirmek istemiyor. İstenirse 'A' seçeneği (daha havadar halkalar) LogoMark + assets tek seferde güncellenebilir (derleme ister).
-- YENİ OTURUMDA İLK İŞ: cihazda denenecekler: yeni fincan simgesi, hızlı kayıt, uçak modunda açılış, Android ayarlarda klavye.
+- Cihazda (7 Ara, iPhone): uçak modunda açılış hızlı, hızlı kayıt çalışıyor, yeni fincan simgesi iyi. KALAN: seviye yazısı görülmedi (damak kartı), Android ayarlarda klavye.
 - PUAN KARARI (7 Ara): yalnız seviye sayısız (adı + "sıradaki: X", çubuk kaldı; kahve puanı/kalan puan yazısı yok). Tadım Puanı, yıldız, haftalık skor aynen kaldı.
 - KALAN: ödeme ekranı denemeden sonra açık kalan özellikleri satıyor.
 
