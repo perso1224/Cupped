@@ -27,15 +27,6 @@ export function periodWord(kind: 'week' | 'month' | 'year', offset: number): Per
     : { this: 'Bu ay', thisLower: 'bu ay', best: 'Ayın fincanı' };
 }
 
-/** Seviye adları -e hâli: "Uzman'a", "Seçici'ye"… */
-const LEVEL_DATIVE: Record<string, string> = {
-  Çaylak: "Çaylak'a",
-  Meraklı: "Meraklı'ya",
-  Seçici: "Seçici'ye",
-  Uzman: "Uzman'a",
-  Efsane: "Efsane'ye",
-};
-
 /** Arayüzdeki tüm Türkçe metinler. */
 export const tr = {
   /** Görsel paylaşımına eklenen kısa metin (iPhone; Android görselle metin göndermez). */
@@ -223,10 +214,8 @@ export const tr = {
     lastCup: 'Son kahve',
     ago: (s: string) => `${s} önce`,
     cupsWeek: 'Bu hafta',
-    levelNext: (cur: string, next: string, pts: number) => `${cur} · ${LEVEL_DATIVE[next] ?? next} ${pts} puan kaldı`,
-    levelLine: (cur: string, xp: number, next: string, pts: number) =>
-      `${cur} · ${xp.toLocaleString('tr-TR')} kahve puanı · ${LEVEL_DATIVE[next] ?? next} ${pts.toLocaleString('tr-TR')} puan kaldı`,
-    levelTopXp: (cur: string, xp: number) => `${cur} · ${xp.toLocaleString('tr-TR')} kahve puanı · en üst seviye`,
+    // Seviye yalnız adıyla (sahip kararı 7 Ara): puan sayısı gösterilmez
+    levelNext: (cur: string, next: string) => `${cur} · sıradaki: ${next}`,
     levelTop: (cur: string) => `${cur} · en üst seviye`,
     nudgeTitle: 'Günün önerisi',
     ctaTitle: 'İlk fincanını ekle',
@@ -440,8 +429,7 @@ export const tr = {
     weekCardTitle: 'Haftalık Damak Raporu',
     monthCardTitle: 'Aylık Damak Özeti',
     yourLevel: 'Seviyen',
-    xp: (n: number) => `${n.toLocaleString('tr-TR')} kahve puanı`,
-    toNext: (next: string, n: number) => `${next} için ${n.toLocaleString('tr-TR')} puan kaldı`,
+    toNext: (next: string) => `Sıradaki seviye: ${next}`,
     topLevel: 'En üst seviyedesin',
     levelEmpty: 'İlk fincanınla seviyen belirlenir.',
     logCup: 'Fincan ekle',

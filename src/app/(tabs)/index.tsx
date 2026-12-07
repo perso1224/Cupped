@@ -355,7 +355,7 @@ function Home() {
                       <GrowBar style={[styles.barFill, { backgroundColor: colors.black }]} fraction={level.fraction > 0 ? Math.max(0.04, level.fraction) : 0} value={level.fraction} label={tr.a11y.levelBar} />
                     </View>
                     <Text style={styles.cardSub}>
-                      {level.next ? tr.home.levelLine(level.level, level.xp, level.next, level.toNext) : tr.home.levelTopXp(level.level, level.xp)}
+                      {level.next ? tr.home.levelNext(level.level, level.next) : tr.home.levelTop(level.level)}
                     </Text>
                   </>
                 ) : null}
