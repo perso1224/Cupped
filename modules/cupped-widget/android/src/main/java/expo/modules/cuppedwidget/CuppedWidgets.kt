@@ -142,10 +142,11 @@ abstract class CuppedWidgetBase(private val layout: Int, private val wide: Boole
     CuppedWidgets.scheduleMidnight(context)
   }
 
-  // Gece yarısı, saat ya da saat dilimi değişince tüm widget'lar yeniden çizilir
+  // Gece yarısı, saat/saat dilimi değişince, yeniden başlatma ve güncellemeden sonra tüm widget'lar yeniden çizilir (alarm da yeniden kurulur)
   override fun onReceive(context: Context, intent: Intent) {
     when (intent.action) {
-      CuppedWidgets.ACTION_MIDNIGHT, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_DATE_CHANGED ->
+      CuppedWidgets.ACTION_MIDNIGHT, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_DATE_CHANGED,
+      Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED ->
         CuppedWidgets.updateAll(context)
       else -> super.onReceive(context, intent)
     }

@@ -573,7 +573,7 @@ struct CuppedLastCupWidget: Widget {
       LastCupView(entry: entry)
     }
     .configurationDisplayName("Son fincanım")
-    .description("Son fincanının fotoğrafı ve skoru.")
+    .description("Son fincanının fotoğrafı ve tadım puanı.")
     .supportedFamilies([.systemSmall, .systemMedium])
   }
 }

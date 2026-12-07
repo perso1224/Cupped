@@ -9,5 +9,5 @@
   <string name="cupped_widget_streak">Cupped · Seri</string>
   <string name="cupped_widget_week">Cupped · Hafta</string>
   <string name="cupped_widget_streak_desc">Serin ve bugünkü fincanların. + ile hızlı ekle.</string>
-  <string name="cupped_widget_week_desc">Haftanın damgaları, serin ve ortalama skorun.</string>
+  <string name="cupped_widget_week_desc">Haftanın damgaları, serin ve ortalama tadım puanın.</string>
 </resources>

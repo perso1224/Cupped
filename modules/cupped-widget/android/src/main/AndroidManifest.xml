@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Telefon yeniden başlayınca gece yarısı alarmı yeniden kurulsun -->
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
   <application>
     <!-- Küçük widget: seri + bugünkü fincanlar (dokununca yeni fincan) -->
     <receiver
@@ -11,6 +13,9 @@
         <action android:name="android.intent.action.TIME_SET" />
         <action android:name="android.intent.action.TIMEZONE_CHANGED" />
         <action android:name="android.intent.action.DATE_CHANGED" />
+        <!-- Yeniden başlatma ve uygulama güncellemesi alarmı siler: yeniden kurulur -->
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
       </intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/cupped_widget_streak_info" />
     </receiver>

@@ -34,6 +34,10 @@ const patches = [
         self.traitOverrides.horizontalSizeClass = UIUserInterfaceSizeClassCompact;
       }
     }
+    if (UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad) {
+      [self.tabBar.layer addObserver:self forKeyPath:@"position" options:0 context:NULL];
+      [self.tabBar.layer addObserver:self forKeyPath:@"bounds" options:0 context:NULL];
+    }
     _tabScreenControllers = nil;`,
   },
   {
@@ -42,6 +46,8 @@ const patches = [
     // Yalnızca iPad'de; iPhone'da hiçbir şey değişmez.
     // İlk sekme seçiminde UIKit çubuğu denetleyicinin yerleşiminden sonra yeniden tam genişliğe yayıyordu;
     // bu yüzden seçimden hemen sonra ve geçiş animasyonu bitince de yeniden ortalanır.
+    // Sekme geçişinde UIKit çubuğu bir an sola (x=0) taşıyordu (7 Ara iPad videosu): çubuğun katmanı
+    // gözlenir, konumu/boyutu her değiştiğinde aynı karede yeniden ortalanır (ekrana sola kaymış hâli çizilmez).
     file: 'node_modules/react-native-screens/ios/tabs/host/RNSTabBarController.mm',
     from: `  return self;
 }
@@ -54,6 +60,26 @@ const patches = [
 {
   [super viewDidLayoutSubviews];
   [self cuppedCenterTabBar];
+}
+
+- (void)observeValueForKeyPath:(NSString *)keyPath
+                      ofObject:(id)object
+                        change:(NSDictionary<NSKeyValueChangeKey, id> *)change
+                       context:(void *)context
+{
+  if (object == self.tabBar.layer) {
+    [self cuppedCenterTabBar];
+    return;
+  }
+  [super observeValueForKeyPath:keyPath ofObject:object change:change context:context];
+}
+
+- (void)dealloc
+{
+  if (UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad) {
+    [self.tabBar.layer removeObserver:self forKeyPath:@"position"];
+    [self.tabBar.layer removeObserver:self forKeyPath:@"bounds"];
+  }
 }
 
 - (void)cuppedCenterTabBarSoon
@@ -73,6 +99,7 @@ const patches = [
   CGFloat full = self.view.bounds.size.width;
   CGFloat w = MIN(full, 500.0);
   CGRect f = self.tabBar.frame;
+  if (full < 1.0) return;
   if (fabs(f.size.width - w) < 0.5 && fabs(f.origin.x - (full - w) / 2.0) < 0.5) return;
   f.origin.x = (full - w) / 2.0;
   f.size.width = w;
