@@ -71,7 +71,7 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 - Öneri: deneme Android APK linki + birkaç iPhone Ad Hoc (register-device) ile başlasın.
 
 ## Derleme bekleyenler (sahip "derlemeyi gönder" demeden derleme başlatma)
-- 7 Ara DERLEME GÖNDERİLDİ (iPhone adhoc + Android): iPad sekme çubuğu sola kayma (patchDeps KVO), widget metinleri 'tadım puanı', Android widget BOOT_COMPLETED/MY_PACKAGE_REPLACED. Cihazda denenecek: iPad sekme geçişleri, Android yeniden başlatma sonrası widget.
+- 7 Ara DERLEME TAMAM (bd5808d; iPhone adhoc + Android ikisi de başarılı): iPad sekme çubuğu sola kayma (patchDeps KVO), widget metinleri 'tadım puanı', Android widget BOOT_COMPLETED/MY_PACKAGE_REPLACED. Cihazda denenecek: iPad sekme geçişleri, Android yeniden başlatma sonrası widget.
 - Öneri (6 Ara, sahip onayı gerekmez, bir sonraki derlemeyle): fotoğraflar için expo-image (disk önbelleği, akıcı liste; CupRow, CupDetail, wall, ShareCard). 
 - KURAL: targets/, modules/, app.json, package.json, scripts/patchDeps.mjs değişirse parmak izi değişir → derleme olmadan güncelleme gitmez. Kurulu sürüm runtime: ios ecffe5e / android 021457b (b12768d).
 - OTA KOD İMZALAMA: DERLEME TAMAM 4 Ara (b12768d; iPhone Ad Hoc + Android, imzalı + canlı tema). certs/certificate.pem artık depoda (.gitignore istisnası; eksikti, derleme düşüyordu). Android ilk denemede Gradle foojay eklentisi inmedi (geçici), yeniden çalıştırınca geçti. Cihazda denenecek. Eski not: app.json updates.codeSigningCertificate ./certs/certificate.pem (keyid main). Altyapı (signManifests.mjs, worker expo-signature) yayında. DERLEMEDEN ÖNCE sahip GitHub gizli değeri UPDATES_SIGNING_KEY'i eklemeli (özel anahtar sahipte); yoksa imzalı derlemeye güncelleme gitmez.
