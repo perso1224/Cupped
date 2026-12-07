@@ -71,6 +71,7 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 - Öneri: deneme Android APK linki + birkaç iPhone Ad Hoc (register-device) ile başlasın.
 
 ## Derleme bekleyenler (sahip "derlemeyi gönder" demeden derleme başlatma)
+- iPad sekme çubuğu (7 Ara video): sekme değişirken çubuk bir an sola kayıyor. Düzeltme hazır: `git apply docs/derleme-bekleyen/ipad-sekme-cubugu.patch` (patchDeps: çubuğun katmanı KVO ile gözlenir, her değişimde aynı karede ortalanır). Derlemeden hemen önce uygula (parmak izi değişir), sonra `npm install` ile yamayı dene. Xcode'da derlenmedi.
 - Widget açıklama metinleri (bir sonraki derlemeyle birlikte yap; şimdi yapılırsa parmak izi değişir ve kurulu sürümlere güncelleme gitmez): CuppedWidget.swift 'Son fincanının fotoğrafı ve skoru.' → 've tadım puanı.'; cupped_widget.xml 'ortalama skorun.' → 'ortalama tadım puanın.'
 - Öneri (6 Ara, sahip onayı gerekmez, bir sonraki derlemeyle): fotoğraflar için expo-image (disk önbelleği, akıcı liste; CupRow, CupDetail, wall, ShareCard). Android widget: BOOT_COMPLETED alıcısı (yeniden başlatmada gece yarısı alarmı kurulsun).
 - KURAL: targets/, modules/, app.json, package.json, scripts/patchDeps.mjs değişirse parmak izi değişir → derleme olmadan güncelleme gitmez. Kurulu sürüm runtime: ios ecffe5e / android 021457b (b12768d).
