@@ -2,6 +2,17 @@
 
 Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku; tamamını okuma).
 
+## HATIRLAT: Android denemeleri (sahip 14 Ara haftası yapacak; o hafta oturum başında listeyi hatırlat)
+1. Kurulum: son Android APK (.../android) kurulu mu, güncelleme geliyor mu (imzalı OTA).
+2. Giriş: Google ile giriş, çıkış, yeniden giriş (fincanlar geri gelir), iPhone↔Android eşitleme, internetsiz kayıt, hesap silme.
+3. Klavye: Ayarlar alt alanlarında klavye örtüyor mu.
+4. Geri tuşu: geri yükleme ekranında uygulamayı kapatmamalı.
+5. Tema: canlı tema değişimi (yeniden yüklemesiz).
+6. Ana sayfa: kart döngüsü, seviye yazısı, yeni fincan simgesi, hızlı kayıt, uçak modunda açılış, "Serini kurtar".
+7. Özet ekranı: alt boşluk ve "Bu slaytı paylaş" (story paylaşımı).
+8. Bildirim simgesi; widget gece yarısı yenilemesi.
+9. Tablet (varsa): yan menü, yatay ekran.
+
 ## Proje
 - Expo SDK 58 / RN, Türkçe arayüz. Sahip teknik değil, kısa ve sade Türkçe ister. iPhone + iPad + Android telefon kullanıyor.
 - Dal: `claude/expo-setup-guide-9xz45k`'da çalış (PR açma). YAYIN ARTIK `main`'den (5 Ara, sahip kararı): yayınlamak için `git push origin HEAD:main` (ileri sarma; sahip bu adıma izin verdi). main'e push: test + lint + OTA yayını (`expo-update.yml`). Derlemeleri elle `ref=main` ile başlat. İş akışı dosyası değişen commit'i main'e `[skip ci]` ile gönder (yoksa adhoc/android kendi dosyası değişince derleme başlatır).
