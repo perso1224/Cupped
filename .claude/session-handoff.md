@@ -74,6 +74,7 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 ## TestFlight (5 Ara) — APPLE HESAP HATASI, destek bekleniyor
 - Dış gruba gönderim API ile de 422 ENTITY_UNPROCESSABLE "error processing your request"; davet e-postaları gitmiyor. Tüm Test Information, iletişim, şifreleme beyanı dolu (doğrulandı). Derleme 24 'cup' dış grubuna eklendi.
 - Teşhis: Eki-Kas 2026 yeni hesaplarda bilinen Apple arka uç hatası (takım beta sözleşmesi kaydı eksik, BETA_CONTRACT_MISSING); düzeltmeyi yalnız Apple mühendisi yapıyor (forum 857429, 857572, 814565). Sahip destek talebine ekleyecek. DSA 'In Review' (25 Kas'tan beri) TestFlight'ı engellemiyor (Apple belgesi).
+- 8 Ara yeniden denendi: derleme 24 'cup' grubunda, test bilgileri güncel; API yine 422, web'de Submit for Review düğmesi hiç yok. Apple desteği bekleniyor.
 - Araç: `testflight-external.yml` (elle, ref=main) + scripts/ascBeta.mjs: son derlemeyi dış gruplara ekler, incelemeye gönderir, Apple'ın gerçek hata mesajını yazar (kişisel bilgi yazmaz; depo herkese açık). Apple düzeltince bunu çalıştır.
 - Öneri: deneme Android APK linki + birkaç iPhone Ad Hoc (register-device) ile başlasın.
 
