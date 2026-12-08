@@ -2,6 +2,17 @@
 
 Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku; tamamını okuma).
 
+## YAYIN ÖNCESİ EKSİKLER (8 Ara; bitince sil)
+1. Ödeme ekranı düzeltmesi main'e/OTA'ya (cd1ae4e, sahip onayı bekliyor).
+2. iPhone cihaz denemeleri: giriş/çıkış/eşitleme, Apple ile hesap silme, imzalı güncelleme, iPad sekme çubuğu.
+3. Android denemeleri (14 Ara haftası, liste yukarıda).
+4. Abonelik: sandbox ile tam satın alma testi; Küçük İşletme onayı; Google Play aboneliği (yoksa Android ücretsiz); çıkış günü SUBSCRIPTION_LAUNCH.
+5. Kullanıcı denemesi: 10-20 kişi, 1-2 hafta (Android APK + Ad Hoc iPhone; TestFlight Apple hatası).
+6. Mağaza: App Store gizlilik etiketleri, Play veri formu, destek e-postası, ekran görüntüleri/açıklama son kontrol.
+7. Production güncelleme kanalı + mağaza derlemesi (şimdi preview).
+8. Karar: giriş isteğe bağlı kalsın mı (şu an isteğe bağlı).
+9. İsteğe bağlı: yeni rozet resimleri.
+
 ## HATIRLAT: Android denemeleri (sahip 14 Ara haftası yapacak; o hafta oturum başında listeyi hatırlat)
 1. Kurulum: son Android APK (.../android) kurulu mu, güncelleme geliyor mu (imzalı OTA).
 2. Giriş: Google ile giriş, çıkış, yeniden giriş (fincanlar geri gelir), iPhone↔Android eşitleme, internetsiz kayıt, hesap silme.
