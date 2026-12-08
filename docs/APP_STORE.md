@@ -78,7 +78,7 @@ English: Login is optional. After three short onboarding questions, tap "Şimdil
 
 ### Metinler
 
-**Ad (30):** `Cupped: Kahve Günlüğü`
+**Ad (30):** `Cupped` (sahip kararı 8 Ara)
 
 **Alt başlık (30):** `Her fincan bir damak kimliği`
 
