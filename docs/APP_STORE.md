@@ -139,7 +139,7 @@ espresso,filtre,türk,kafe,barista,tadım,latte,v60,demleme,çekirdek,rozet,seri
 | Birincil kategori | Yemek ve İçecek |
 | İkincil kategori | Yaşam Tarzı |
 | Yaş sınırı | 4+ (anketteki tüm sorulara "Hayır / Yok") |
-| Telif hakkı | `2026 Cupped` (ya da sahibin adı; sahibe sor) |
+| Telif hakkı | `2026 Cupped` (sahip kararı 8 Ara) |
 
 ### Uygulama gizliliği (App Privacy anketi)
 

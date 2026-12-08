@@ -6,7 +6,7 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 (Sahip 8 Ara: kullanıcı denemesi YOK; giriş isteğe bağlı KALIR; rozetler böyle kalır; iPhone denemeleri tamam dedi.)
 1. Android denemeleri + Play Console geliştirici hesabı + Google Play aboneliği: 14 Ara haftası.
 2. Abonelik: Küçük İşletme onayı bekleniyor; sandbox gerçek satın alma testi EN SONDA; çıkış günü SUBSCRIPTION_LAUNCH.
-3. Mağaza (8 Ara hazırlandı, docs/APP_STORE.md): açıklamaya abonelik paragrafı, Play metinleri/tablo, docs/kosullar.html (Android ödeme ekranı bunu açar). KALAN: ekran görüntüleri, Play grafik öğesi 1024×500, telif adı (sahibe sor), ASC'de abonelik görünen adları + inceleme ekranı, gizlilik etiketlerini ASC'ye girmek.
+3. Mağaza (8 Ara hazırlandı, docs/APP_STORE.md): açıklamaya abonelik paragrafı, Play metinleri/tablo, docs/kosullar.html (Android ödeme ekranı bunu açar). KALAN: ekran görüntüleri (sahip iPhone'dan çekecek), Play grafik öğesi 1024×500, telif = 2026 Cupped (karar), ASC'de abonelik görünen adları + inceleme ekranı, gizlilik etiketlerini ASC'ye girmek.
 4. MAĞAZA KANALI KURULDU (8 Ara): app.config.js kanalı CUPPED_CHANNEL'dan alır (yoksa preview; preview parmak izi değişmedi). eas.json testflight/production profilleri CUPPED_CHANNEL=production (TestFlight derlemesi = App Store sürümü). Mağazaya güncelleme: Actions > Expo'ya yayınla > Run workflow > channel=production (push'lar hep preview). Android mağaza: android.yml > store=açık → .aab artifact (publish işi atlanır). rollback.yml tüm kanalları geri alır (dikkat). Mağaza derlemesi henüz alınmadı (yayın öncesi alınacak).
 
 ## HATIRLAT: Android denemeleri (sahip 14 Ara haftası yapacak; o hafta oturum başında listeyi hatırlat)
