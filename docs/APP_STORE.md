@@ -183,7 +183,7 @@ Güncel durum (5 Ara 2026): giriş isteğe bağlı (Apple/Google + Supabase), ha
 | Uygulama erişimi (inceleme) | Tüm özellikler hesapsız açık; giriş isteğe bağlı |
 | Gizlilik politikası | `https://perso1224.github.io/Cupped/gizlilik.html` |
 | Hesap silme bağlantısı | Uygulama içi: Ayarlar > Hesap > Hesabı sil; web: gizlilik sayfasındaki e-posta |
-| Grafik öğe (1024×500) | Hazırlanacak (logo + "Kahve Günlüğü" krem zemin) |
+| Grafik öğe (1024×500) | `store/google-play-kapak.png` (8 Ara) |
 | Paket | `android.yml` elle, `store` = açık → Artifacts > cupped-play-store (.aab). İlk yükleme "Dahili test" kanalına. |
 
 ### Ekran görüntüleri
