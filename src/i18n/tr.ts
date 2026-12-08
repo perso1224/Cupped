@@ -78,12 +78,15 @@ export const tr = {
     continue: 'Devam et',
     memberSince: (d: string) => `${d} tarihinden beri üye`,
     memberFallback: 'Kahve sever',
+    // Premium'un sattığı tek şey yeni fincan eklemek (deneme bitince yalnız o kapanır); maddeler bunun
+    // getirdiklerini anlatır. Geçmiş fincanlar, duvar ve yedek abonelik olmadan da açık kalır (keepFree).
     features: [
-      ['flame', 'Seri kurtarma', 'Unuttuğun günü ertesi gün kurtar, serin bozulmasın.'],
-      ['sparkles', 'Damak tipin ve evrimi', 'Her fincanla damak profilin netleşir.'],
-      ['grid', 'Fincan Duvarı ve yıl özeti', 'Bütün yılın tek bakışta, paylaşmaya hazır.'],
-      ['apps', "Widget'lar ve paylaşım kartları", 'Serin ve son fincanın hep gözünün önünde.'],
+      ['cafe', 'Sınırsız fincan kaydı', 'Her kahveni ekle, tadım puanını gör.'],
+      ['flame', 'Serin sürer', 'Her gün bir fincanla serin büyür; unuttuğun günü ertesi gün kurtarırsın.'],
+      ['sparkles', 'Damak tipin netleşir', 'Her yeni fincanla damak profilin daha doğru olur.'],
+      ['grid', 'Duvarın ve yıl özetin dolar', "Fincan Duvarı, widget'lar ve yıl özeti her fincanla güncellenir."],
     ] as [string, string, string][],
+    keepFree: 'Abone olmasan da geçmiş fincanların, duvarın ve yedeğin hep senin.',
     annual: 'Yıllık',
     monthly: 'Aylık',
     perMonth: (p: string) => `aylık ${p}`,

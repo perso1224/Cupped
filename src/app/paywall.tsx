@@ -345,6 +345,7 @@ export default function Paywall() {
                 </View>
               ))}
             </View>
+            <Text style={styles.keepFree}>{tr.premium.keepFree}</Text>
 
             {shown === null ? (
               plans === undefined ? (
@@ -436,6 +437,7 @@ const styles = StyleSheet.create({
   featureIcon: { width: 32, height: 32, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: P.goldSoft },
   featureTitle: { fontSize: 16, fontWeight: '600', color: P.cream },
   featureBody: { fontSize: 14, lineHeight: 19, color: P.muted, marginTop: 1 },
+  keepFree: { fontSize: 13, lineHeight: 18, color: P.muted, textAlign: 'center', marginTop: 10 },
   plan: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -62,7 +62,7 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 - 7 Ara: CupGauge yeniden çizildi (tabak, ince çizgi; yayında). Uygulama simgesi incelendi: icon.png zaten kusursuz (vektörden 8x yeniden çizim farkı 0,25/255), değişiklik yok; sahip logoyu değiştirmek istemiyor. İstenirse 'A' seçeneği (daha havadar halkalar) LogoMark + assets tek seferde güncellenebilir (derleme ister).
 - Cihazda (7 Ara, iPhone): uçak modunda açılış hızlı, hızlı kayıt çalışıyor, yeni fincan simgesi iyi. Seviye yazısı geldi. KALAN: Android ayarlarda klavye.
 - PUAN KARARI (7 Ara): yalnız seviye sayısız (adı + "sıradaki: X", çubuk kaldı; kahve puanı/kalan puan yazısı yok). Tadım Puanı, yıldız, haftalık skor aynen kaldı.
-- KALAN: ödeme ekranı denemeden sonra açık kalan özellikleri satıyor.
+- YAPILDI (8 Ara): ödeme ekranı maddeleri artık yeni fincan kaydını satıyor (sınırsız fincan, seri, damak tipi, duvar dolar) + "abone olmasan da geçmiş fincanların, duvarın ve yedeğin hep senin" notu.
 
 ## TestFlight (5 Ara) — APPLE HESAP HATASI, destek bekleniyor
 - Dış gruba gönderim API ile de 422 ENTITY_UNPROCESSABLE "error processing your request"; davet e-postaları gitmiyor. Tüm Test Information, iletişim, şifreleme beyanı dolu (doğrulandı). Derleme 24 'cup' dış grubuna eklendi.
