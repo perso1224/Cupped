@@ -12,11 +12,19 @@ on:
     branches: ['main']
     paths: ['.github/workflows/android.yml']
   workflow_dispatch:
+    inputs:
+      store:
+        description: "Google Play için mağaza paketi (.aab, production kanalı). Kapalıysa deneme APK'sı (preview)."
+        type: boolean
+        default: false
 
 jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    env:
+      # Mağaza paketi production kanalını dinler (app.config.js); deneme APK'sı preview
+      CUPPED_CHANNEL: ${{ inputs.store && 'production' || 'preview' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -46,16 +54,36 @@ jobs:
         run: node scripts/androidSigning.mjs
 
       - name: APK derle (yalnızca 64-bit ARM, bugünkü telefonların hepsi; dosya küçük kalır)
+        if: ${{ !inputs.store }}
         working-directory: android
         run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon
 
+      # Google Play: tüm mimariler (Play her telefona yalnız kendi parçasını verir); yükleme anahtarı = ANDROID_SIGNING
+      - name: Mağaza paketi (.aab) derle
+        if: ${{ inputs.store }}
+        working-directory: android
+        run: ./gradlew bundleRelease --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.store }}
+        with:
+          name: cupped-play-store
+          path: android/app/build/outputs/bundle/release/*.aab
+          retention-days: 14
+
+      - name: Mağaza paketi hazır
+        if: ${{ inputs.store }}
+        run: echo "::notice::Google Play paketi (.aab) bu işin Artifacts bölümünde (cupped-play-store). Play Console > Sürüm oluştur > yükle."
+
       - name: APK'yı bul
+        if: ${{ !inputs.store }}
         run: |
           APK=$(ls android/app/build/outputs/apk/release/*.apk | head -1)
           ls -la "$APK"
           cp "$APK" "$RUNNER_TEMP/cupped.apk"
 
       - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.store }}
         with:
           name: cupped-android
           path: ${{ runner.temp }}/cupped.apk
@@ -64,6 +92,8 @@ jobs:
   # Dosyayı `updates` dalına koyan kısa iş. Sıra kilidi: o dala yazan diğer iş akışlarıyla çakışmasın.
   publish:
     needs: apk
+    # Mağaza paketi sitedeki deneme APK'sının yerine geçmez
+    if: ${{ !inputs.store }}
     runs-on: ubuntu-latest
     concurrency:
       group: updates-branch

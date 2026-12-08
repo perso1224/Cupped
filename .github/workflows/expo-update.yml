@@ -24,9 +24,14 @@ on:
   workflow_dispatch:
     inputs:
       ios_build:
-        description: "Yerel değişiklik olmasa da yeni iOS derlemesi yap ve TestFlight'a gönder"
+        description: "Yerel değişiklik olmasa da yeni iOS derlemesi yap ve TestFlight'a gönder (mağaza sürümü, production kanalı)"
         type: boolean
         default: false
+      channel:
+        description: "Güncelleme kanalı: preview (deneme sürümleri, her gönderimde otomatik) ya da production (mağaza sürümü, yalnız elle)"
+        type: choice
+        options: [preview, production]
+        default: preview
 
 jobs:
   # Mac havuzu: GitHub'ın Apple çipli Mac'leri (macos-latest) yoğun saatlerde hiç verilmiyor ("capacity constraints"),
@@ -45,6 +50,9 @@ jobs:
       rv: ${{ steps.publish.outputs.rv }}
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      # Mağaza sürümü production kanalını dinler; oraya yalnız elle (channel=production) yayın yapılır.
+      # Kanal app.config.js ile parmak izine girer: RV ve dışa aktarma aynı kanalla hesaplanmalı.
+      CUPPED_CHANNEL: ${{ inputs.channel || 'preview' }}
       COMMIT_MESSAGE: ${{ github.event.head_commit.message || 'Elle başlatıldı' }}
     steps:
       - uses: actions/checkout@v4
@@ -118,11 +126,11 @@ jobs:
           fi
           for P in ios android; do
             if [ "$P" = ios ]; then PRV="$RV_IOS"; else PRV="$RV_ANDROID"; fi
-            node scripts/updateManifest.mjs "$RUNNER_TEMP/dist-$P" "$W" preview "$PRV" \
+            node scripts/updateManifest.mjs "$RUNNER_TEMP/dist-$P" "$W" "$CUPPED_CHANNEL" "$PRV" \
               "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/updates" "$RUNNER_TEMP/expo-config.json"
           done
           node scripts/updateManifest.mjs prune "$W"
-          echo "rv=$RV" >> "$GITHUB_OUTPUT"
+          echo "rv=$CUPPED_CHANNEL / $RV" >> "$GITHUB_OUTPUT"
           rm -rf "$W/.git"
 
       # İmzalama ayrı, temiz bir makinede yapılır (aşağıdaki "sign" işi): bu işte npm paketleri çalıştı;
@@ -170,9 +178,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # Tek commit: eski güncellemeler depoda birikmesin
           git add -A
-          git commit -qm "Güncelleme: preview / $RV / ${GITHUB_SHA::7}"
+          git commit -qm "Güncelleme: $RV / ${GITHUB_SHA::7}"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:updates
-          echo "::notice::Kendi sunucumuza yayınlandı (preview, runtime $RV)."
+          echo "::notice::Kendi sunucumuza yayınlandı ($RV)."
 
   # Yeni iOS derlemesi: varsayılan Expo bulutu; IOS_BUILDER=github-mac ise GitHub Mac sunucusu.
   ios-build:

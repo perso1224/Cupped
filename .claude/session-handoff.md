@@ -3,15 +3,11 @@
 Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku; tamamını okuma).
 
 ## YAYIN ÖNCESİ EKSİKLER (8 Ara; bitince sil)
-1. Ödeme ekranı düzeltmesi main'e/OTA'ya (cd1ae4e, sahip onayı bekliyor).
-2. iPhone cihaz denemeleri: giriş/çıkış/eşitleme, Apple ile hesap silme, imzalı güncelleme, iPad sekme çubuğu.
-3. Android denemeleri (14 Ara haftası, liste yukarıda).
-4. Abonelik: sandbox ile tam satın alma testi; Küçük İşletme onayı; Google Play aboneliği (yoksa Android ücretsiz); çıkış günü SUBSCRIPTION_LAUNCH.
-5. Kullanıcı denemesi: 10-20 kişi, 1-2 hafta (Android APK + Ad Hoc iPhone; TestFlight Apple hatası).
-6. Mağaza: App Store gizlilik etiketleri, Play veri formu, destek e-postası, ekran görüntüleri/açıklama son kontrol.
-7. Production güncelleme kanalı + mağaza derlemesi (şimdi preview).
-8. Karar: giriş isteğe bağlı kalsın mı (şu an isteğe bağlı).
-9. İsteğe bağlı: yeni rozet resimleri.
+(Sahip 8 Ara: kullanıcı denemesi YOK; giriş isteğe bağlı KALIR; rozetler böyle kalır; iPhone denemeleri tamam dedi.)
+1. Android denemeleri + Play Console geliştirici hesabı + Google Play aboneliği: 14 Ara haftası.
+2. Abonelik: Küçük İşletme onayı bekleniyor; sandbox gerçek satın alma testi EN SONDA; çıkış günü SUBSCRIPTION_LAUNCH.
+3. Mağaza (8 Ara hazırlandı, docs/APP_STORE.md): açıklamaya abonelik paragrafı, Play metinleri/tablo, docs/kosullar.html (Android ödeme ekranı bunu açar). KALAN: ekran görüntüleri, Play grafik öğesi 1024×500, telif adı (sahibe sor), ASC'de abonelik görünen adları + inceleme ekranı, gizlilik etiketlerini ASC'ye girmek.
+4. MAĞAZA KANALI KURULDU (8 Ara): app.config.js kanalı CUPPED_CHANNEL'dan alır (yoksa preview; preview parmak izi değişmedi). eas.json testflight/production profilleri CUPPED_CHANNEL=production (TestFlight derlemesi = App Store sürümü). Mağazaya güncelleme: Actions > Expo'ya yayınla > Run workflow > channel=production (push'lar hep preview). Android mağaza: android.yml > store=açık → .aab artifact (publish işi atlanır). rollback.yml tüm kanalları geri alır (dikkat). Mağaza derlemesi henüz alınmadı (yayın öncesi alınacak).
 
 ## HATIRLAT: Android denemeleri (sahip 14 Ara haftası yapacak; o hafta oturum başında listeyi hatırlat)
 1. Kurulum: son Android APK (.../android) kurulu mu, güncelleme geliyor mu (imzalı OTA).

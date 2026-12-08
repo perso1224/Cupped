@@ -111,6 +111,11 @@ Günlük serini koru, haftalık ve aylık Damak Özeti'ni izle. Yıl sonunda tü
 PAYLAŞ
 Fincan kartını, Damak Kartı'nı ya da özetini paylaşım menüsünden Instagram, WhatsApp ve diğer uygulamalarda paylaş. Damak kodunla arkadaşlarınla Damak Uyumu'na bak.
 
+14 GÜN ÜCRETSİZ, SONRA CUPPED PREMIUM
+İlk fincanından itibaren 14 gün her şey ücretsiz, kart istenmez. Sonrasında yeni fincan eklemek için Cupped Premium (aylık ya da yıllık) gerekir. Abone olmasan da geçmiş fincanların, Fincan Duvarın ve yedeğin hep senin. Abonelik, dönem bitiminden en az 24 saat önce iptal edilmezse otomatik yenilenir; Apple Hesabı ayarlarından yönetip iptal edebilirsin.
+Kullanım Koşulları: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Gizlilik Politikası: https://perso1224.github.io/Cupped/gizlilik.html
+
 GİZLİLİK ÖNCE
 Hesap açmak isteğe bağlı. Hesapsız kullanırsan her şey telefonunda kalır; giriş yaparsan fincanların ve fotoğrafların yalnız sana açık hesabında saklanır. Reklam yok, verin satılmaz. İstediğin zaman verilerini dışa aktarabilir, silebilir ya da hesabını kapatabilirsin.
 ```
@@ -125,6 +130,8 @@ espresso,filtre,türk,kafe,barista,tadım,latte,v60,demleme,çekirdek,rozet,seri
 
 **Pazarlama URL'si (isteğe bağlı):** `https://perso1224.github.io/Cupped/` (tanıtım sayfası, docs/index.html)
 
+**Abonelik (App Store Connect > Abonelikler)** (8 Ara): her iki plana görünen ad + açıklama (TR), inceleme ekran görüntüsü (ödeme ekranı) ve App Review notu: "Deneme 14 gün, ilk fincandan başlar; deneme durumunu denemek için Ayarlar > Sürüm'e 5 kez dokun > Abonelik önizlemesi". Uygulama içi ürünler ilk sürümle birlikte incelemeye gönderilir.
+
 ### Kategori ve yaş
 
 | Alan | Değer |
@@ -132,7 +139,7 @@ espresso,filtre,türk,kafe,barista,tadım,latte,v60,demleme,çekirdek,rozet,seri
 | Birincil kategori | Yemek ve İçecek |
 | İkincil kategori | Yaşam Tarzı |
 | Yaş sınırı | 4+ (anketteki tüm sorulara "Hayır / Yok") |
-| Telif hakkı | `2026 [kurucunun adı ya da şirket adı]` |
+| Telif hakkı | `2026 Cupped` (ya da sahibin adı; sahibe sor) |
 
 ### Uygulama gizliliği (App Privacy anketi)
 
@@ -157,6 +164,27 @@ Güncel durum (5 Ara 2026): giriş isteğe bağlı (Apple/Google + Supabase), ha
 - Paylaşılıyor mu? Hayır (Supabase, Sentry, RevenueCat ve Cloudflare hizmet sağlayıcısıdır; Google'ın tanımına göre "paylaşım" sayılmaz).
 - Aktarımda şifreli mi? Evet. Kullanıcı silme isteyebilir mi? Evet: uygulama içinde "Verilerimi sil" ve "Hesabı sil".
 - Hesapsız kullananlarda yalnız cihaz kimliği ve çökme verisi gider; formda "isteğe bağlı" işaretlenebilir.
+
+### Google Play mağaza kaydı (Play Console hesabı 14 Ara haftası)
+
+**Uygulama adı (30):** `Cupped: Kahve Günlüğü`
+
+**Kısa açıklama (80):** `Fincanını kaydet, tadım puanını gör, damak tipini ve kahve pasaportunu keşfet.`
+
+**Tam açıklama (4000):** App Store açıklamasının aynısı; abonelik paragrafında "Apple Hesabı ayarlarından" yerine "Google Play > Ödemeler ve abonelikler bölümünden" ve Kullanım Koşulları adresi `https://perso1224.github.io/Cupped/kosullar.html`.
+
+| Alan | Değer |
+|---|---|
+| Kategori | Yemek ve İçecek |
+| Etiketler | Kahve, Günlük, Yemek ve içecek |
+| İçerik derecelendirmesi (IARC anketi) | Hepsi "Hayır" → 3+ / Herkes |
+| Hedef kitle | 18+ (çocuklara yönelik değil; "Aileler" programı yok) |
+| Reklam içeriyor mu | Hayır |
+| Uygulama erişimi (inceleme) | Tüm özellikler hesapsız açık; giriş isteğe bağlı |
+| Gizlilik politikası | `https://perso1224.github.io/Cupped/gizlilik.html` |
+| Hesap silme bağlantısı | Uygulama içi: Ayarlar > Hesap > Hesabı sil; web: gizlilik sayfasındaki e-posta |
+| Grafik öğe (1024×500) | Hazırlanacak (logo + "Kahve Günlüğü" krem zemin) |
+| Paket | `android.yml` elle, `store` = açık → Artifacts > cupped-play-store (.aab). İlk yükleme "Dahili test" kanalına. |
 
 ### Ekran görüntüleri
 

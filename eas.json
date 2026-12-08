@@ -5,11 +5,14 @@
   },
   "build": {
     "testflight": {
-      "channel": "preview",
+      "channel": "production",
       "autoIncrement": true,
       "distribution": "store",
       "ios": {
         "resourceClass": "m-medium"
+      },
+      "env": {
+        "CUPPED_CHANNEL": "production"
       }
     },
     "production": {
@@ -17,6 +20,9 @@
       "autoIncrement": true,
       "ios": {
         "resourceClass": "m-medium"
+      },
+      "env": {
+        "CUPPED_CHANNEL": "production"
       }
     },
     "adhoc": {
