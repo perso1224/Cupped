@@ -83,4 +83,24 @@ describe('geri alma', () => {
     expect(JSON.parse(readFileSync(join(dir, 'manifest.prev.json'), 'utf8')).id).toBe('bozuk');
     expect(JSON.parse(readFileSync(join(d, 'preview/abc/ios/manifest.json'), 'utf8')).id).toBe('bozuk');
   });
+
+  it('kanal verilince yalnız o kanalı geri alır (mağaza kanalı etkilenmez)', async () => {
+    const { mkdtempSync, mkdirSync, writeFileSync, readFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const { tmpdir } = await import('node:os');
+    const { rollback } = await import('./updateManifest.mjs');
+    const d = mkdtempSync(join(tmpdir(), 'upd-'));
+    const good = { id: 'iyi', createdAt: '2026-12-01T00:00:00.000Z', launchAsset: { url: 'https://r/assets/g.bundle' } };
+    const bad = { id: 'bozuk', createdAt: '2026-12-02T00:00:00.000Z', launchAsset: { url: 'https://r/assets/b.bundle' } };
+    for (const ch of ['preview', 'production']) {
+      const dir = join(d, ch, 'abc/ios');
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, 'manifest.prev.json'), JSON.stringify(good));
+      writeFileSync(join(dir, 'manifest.json'), JSON.stringify(bad));
+    }
+    const done = rollback(d, { channel: 'preview', id: () => 'yeni', now: () => '2026-12-03T00:00:00.000Z' });
+    expect(done).toEqual([join(d, 'preview/abc/ios/manifest.json')]);
+    expect(JSON.parse(readFileSync(join(d, 'production/abc/ios/manifest.json'), 'utf8')).id).toBe('bozuk');
+    expect(() => rollback(d, { channel: '../x' })).toThrow();
+  });
 });

@@ -5,7 +5,7 @@
 //
 // Kullanım: node scripts/updateManifest.mjs <dist> <çıktı klasörü> <kanal> <runtimeVersion> <dosya tabanı URL> [expoConfig.json]
 //          node scripts/updateManifest.mjs prune <klasör>     (kullanılmayan dosyaları siler)
-//          node scripts/updateManifest.mjs rollback <klasör>  (bir önceki güncellemeye döner)
+//          node scripts/updateManifest.mjs rollback <klasör> [kanal]  (bir önceki güncellemeye döner; kanal yoksa hepsi)
 import { createHash, randomUUID } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
@@ -88,9 +88,11 @@ export function pruneAssets(dir) {
  * daha yeni güncellemeyi kurduğu için yeni kimlik ve tarih alır; bozuk olan "önceki" olur (tekrar çalıştırmak ileri alır).
  * Dosyalar zaten duruyor (prune her iki manifestin dosyalarını korur). Dönen: geri alınan manifest yolları.
  */
-export function rollback(dir, { id = randomUUID, now = () => new Date().toISOString() } = {}) {
+export function rollback(dir, { id = randomUUID, now = () => new Date().toISOString(), channel } = {}) {
   const done = [];
-  for (const cur of listManifests(dir)) {
+  // Kanal verilirse yalnız o kanal geri alınır (ör. preview); mağaza kanalı (production) etkilenmez
+  if (channel !== undefined && !safeName(channel)) throw new Error('kanal geçersiz');
+  for (const cur of listManifests(channel ? join(dir, channel) : dir)) {
     if (!cur.endsWith('manifest.json')) continue;
     const prevPath = cur.replace(/manifest\.json$/, 'manifest.prev.json');
     if (!existsSync(prevPath)) continue;
@@ -105,7 +107,7 @@ export function rollback(dir, { id = randomUUID, now = () => new Date().toISOStr
 
 function main() {
   if (process.argv[2] === 'rollback') {
-    const r = rollback(process.argv[3]);
+    const r = rollback(process.argv[3], { channel: process.argv[4] || undefined });
     for (const m of r) console.log(`geri alındı: ${m}`);
     if (!r.length) {
       console.error('Geri alınacak önceki güncelleme yok.');

@@ -5,6 +5,12 @@ name: Güncellemeyi geri al
 
 on:
   workflow_dispatch:
+    inputs:
+      channel:
+        description: "Hangi kanal geri alınsın: preview (deneme sürümleri) ya da production (mağaza sürümü)"
+        type: choice
+        options: [preview, production]
+        default: preview
 
 jobs:
   rollback:
@@ -31,17 +37,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           UPDATES_SIGNING_KEY: ${{ secrets.UPDATES_SIGNING_KEY }}
+          CHANNEL: ${{ inputs.channel }}
         run: |
           set -euo pipefail
           W="$RUNNER_TEMP/upd"
           git clone --quiet --depth 1 --branch updates "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$W"
-          node scripts/updateManifest.mjs rollback "$W"
+          node scripts/updateManifest.mjs rollback "$W" "$CHANNEL"
           node scripts/signManifests.mjs "$W"
           unset UPDATES_SIGNING_KEY
           cd "$W"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -qm "Geri alma: bir önceki güncelleme yeniden yayınlandı"
+          git commit -qm "Geri alma ($CHANNEL): bir önceki güncelleme yeniden yayınlandı"
           git push -q origin HEAD:updates
           echo "::notice::Geri alındı. Telefonlar uygulamayı iki kez açıp kapatınca önceki sürüme döner."
