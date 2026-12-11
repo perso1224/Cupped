@@ -704,6 +704,8 @@ export const tr = {
     notifications: 'Bildirimler',
     reminderTime: 'Hatırlatma saati',
     reminderFooter: 'O gün fincan eklemediysen seçtiğin saatte tek bir hatırlatma gelir. Günde en fazla 1 kez.',
+    notifyBlocked: 'Bildirimler telefon ayarlarından kapalı; açık görünen hatırlatmalar gelmez. Açmak için Ayarlar\'ı aç\'a dokun.',
+    notifyBlockedButton: 'Bildirim ayarlarını aç',
     notifyStreak: 'Seri tehlikede',
     notifyStreakSub: 'Serin sürerken o gün fincan yoksa 22:00\'de',
     notifyWeekly: 'Haftalık özet',

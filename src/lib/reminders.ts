@@ -104,6 +104,15 @@ async function doRefresh(): Promise<void> {
   }
 }
 
+/** Bildirim izni telefon ayarlarından kapalı mı? (Soru sormaz; okunamazsa false.) */
+export async function notificationsBlocked(): Promise<boolean> {
+  try {
+    return !(await Notifications.getPermissionsAsync()).granted;
+  } catch {
+    return false;
+  }
+}
+
 /** Bildirim izni: varsa true; yoksa bir kez sorar. */
 export async function ensureNotificationPermission(): Promise<boolean> {
   try {

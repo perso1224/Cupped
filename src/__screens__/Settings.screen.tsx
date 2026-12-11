@@ -11,9 +11,11 @@ jest.mock('expo-router', () => {
   return { router: { push: (p: string) => mockPush(p), back: () => {}, replace: () => {} }, useFocusEffect: (cb: () => void) => useEffect(cb, [cb]) };
 });
 jest.mock('expo-updates', () => ({ reloadAsync: async () => {}, checkForUpdateAsync: async () => ({ isAvailable: false }) }));
+const mockBlocked = { value: false };
 jest.mock('../lib/reminders', () => ({
   cancelReminders: async () => {},
   ensureNotificationPermission: async () => true,
+  notificationsBlocked: async () => mockBlocked.value,
   refreshReminder: async () => {},
   setReminderEnabled: async () => true,
 }));
@@ -53,6 +55,17 @@ describe('Ayarlar', () => {
     buttons.find((b) => b.text === tr.settings.themes.dark)!.onPress!();
     await waitFor(() => expect(screen.getByText(tr.settings.themes.dark)).toBeTruthy());
     expect(screen.getByText(tr.settings.appearanceFixed)).toBeTruthy();
+  });
+
+  it('bildirim izni telefon ayarlarından kapalıysa uyarı ve ayarlara gitme satırı görünür', async () => {
+    mockBlocked.value = true;
+    try {
+      await render(<Settings />);
+      expect(await screen.findByText(tr.settings.notifyBlockedButton)).toBeTruthy();
+      expect(screen.getByText(tr.settings.notifyBlocked)).toBeTruthy();
+    } finally {
+      mockBlocked.value = false;
+    }
   });
 
   it('hareketi azalt anahtarı değişir', async () => {

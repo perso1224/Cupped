@@ -2,9 +2,9 @@ import Constants from 'expo-constants';
 import { usePagePad } from '../lib/contentWidth';
 import { BackSpacer, FloatingBack } from '../components/NavButtons';
 import { File } from 'expo-file-system';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import * as Updates from 'expo-updates';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Linking, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useChoice } from '../components/ChoiceSheet';
@@ -16,7 +16,7 @@ import { BRAND } from '../config/brand';
 import { IS_STORE_BUILD } from '../lib/build';
 import { safely } from '../lib/safe';
 import type { PalateGoal } from '../lib/onboarding';
-import { cancelReminders, ensureNotificationPermission, refreshReminder, setReminderEnabled } from '../lib/reminders';
+import { cancelReminders, ensureNotificationPermission, notificationsBlocked, refreshReminder, setReminderEnabled } from '../lib/reminders';
 import { CAFFEINE_REFS, REMINDER_TIMES, timeLabel, type Settings } from '../lib/settings';
 import { shareFile } from '../lib/share';
 import { deleteAccount, deleteAllDataEverywhere, forceSignOut, signOut, useSession } from '../lib/auth';
@@ -108,18 +108,40 @@ export default function SettingsScreen() {
   });
   useEffect(() => () => void latest.current.saveNick(), []);
 
+  // Bildirim izni sonradan telefon ayarlarından kapatıldıysa: açık görünen hatırlatmaların gelmeyeceği söylenir
+  const [blocked, setBlocked] = useState(false);
+  useFocusEffect(
+    useCallback(() => {
+      let alive = true;
+      notificationsBlocked().then((b) => alive && setBlocked(b));
+      return () => {
+        alive = false;
+      };
+    }, []),
+  );
+  // Yalnız açık görünen bir bildirim varken uyar (hepsi kapalıysa izin kapalı olması sorun değil)
+  const notifyBlockedNow =
+    blocked && (!!metrics?.reminderEnabled || settings.notifyStreak || settings.notifyWeekly || settings.notifyMonthly || settings.notifyComeback);
+  function deniedAlert() {
+    Alert.alert(tr.profile.reminderDenied, undefined, [
+      { text: tr.settings.cancel, style: 'cancel' },
+      { text: tr.capture.openSettings, onPress: () => void Linking.openSettings().catch(() => {}) },
+    ]);
+  }
+
   async function toggleReminder(v: boolean) {
     const ok = await setReminderEnabled(v);
-    if (v && !ok) Alert.alert(tr.profile.reminderDenied);
+    if (v && !ok) deniedAlert();
     else if (v) Alert.alert(tr.profile.reminderOn(timeLabel(settings.reminderHour, settings.reminderMinute)));
     reloadMetrics();
   }
 
   async function toggleNotify(key: 'notifyStreak' | 'notifyWeekly' | 'notifyMonthly' | 'notifyComeback', v: boolean) {
     if (v && !(await ensureNotificationPermission())) {
-      Alert.alert(tr.profile.reminderDenied);
+      deniedAlert();
       return;
     }
+    setBlocked(false);
     await updateSettings({ [key]: v } as Partial<Settings>);
     refreshReminder();
   }
@@ -285,7 +307,10 @@ export default function SettingsScreen() {
         />
       </ListSection>
 
-      <ListSection title={tr.settings.notifications} footer={tr.settings.reminderFooter}>
+      <ListSection title={tr.settings.notifications} footer={notifyBlockedNow ? tr.settings.notifyBlocked : tr.settings.reminderFooter}>
+        {notifyBlockedNow ? (
+          <ListRow icon="notifications-off" tint={tint.cherry} title={tr.settings.notifyBlockedButton} chevron onPress={() => void Linking.openSettings().catch(() => {})} />
+        ) : null}
         <ListRow icon="notifications" tint={tint.cherry} title={tr.profile.reminder} toggle={!!metrics?.reminderEnabled} onToggle={toggleReminder} />
         <ListRow
           icon="time"
