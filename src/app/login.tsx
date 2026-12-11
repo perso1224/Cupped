@@ -1,3 +1,4 @@
+import { Alert } from 'react-native';
 import { LoginView } from '../components/LoginView';
 import { tr } from '../i18n/tr';
 import { saveProfile } from '../lib/storage';
@@ -19,9 +20,14 @@ export default function Login() {
       body={tr.account.afterSurveyBody}
       skipLabel={tr.account.skip}
       onSkip={async () => {
-        await setTourPending(true);
-        await saveProfile(pending);
-        await setSurvey(null);
+        // Kayıt yazılamazsa düğme sessizce hiçbir şey yapmasın: kullanıcıya söylenir, yeniden dener
+        try {
+          await setTourPending(true);
+          await saveProfile(pending);
+          await setSurvey(null);
+        } catch {
+          Alert.alert(tr.onboarding.saveError);
+        }
       }}
     />
   );

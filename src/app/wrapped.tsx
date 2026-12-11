@@ -131,10 +131,12 @@ export default function Wrapped() {
   }, [index, stopped, slides.length, progress]);
 
   function go(i: number) {
-    if (i !== index && i >= 0 && i < slides.length) haptic.select();
+    const next = Math.max(0, Math.min(slides.length - 1, i));
+    // Aynı slayt (ilk slaytta geri): hiçbir şey yapma; ilerleme çubuğu sıfırlanırsa otomatik ilerleme dururdu
+    if (next === index) return;
+    haptic.select();
     progressValue.current = 0;
     progress.setValue(0);
-    const next = Math.max(0, Math.min(slides.length - 1, i));
     setIndex(next);
     // Ekran okuyucuya hangi slaytta olunduğunu söyle
     if (next !== index) AccessibilityInfo.announceForAccessibility(tr.wrapped.slideOf(next + 1, slides.length));

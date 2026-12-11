@@ -82,12 +82,19 @@ function Home() {
   const weekRef = useRef<ComponentRef<typeof View>>(null);
   const ctaRef = useRef<ComponentRef<typeof View>>(null);
   const [tour, setTour] = useState(false);
+  // Kaçıncı ipucu turu (çift dokunuş korumasında her tur ayrı sayılır)
+  const [tourRun, setTourRun] = useState(0);
   useEffect(() => {
     if (!introDone) return;
     let alive = true;
     // Kartlar yerleşsin (giriş animasyonu) sonra başlasın
     const t = setTimeout(() => {
-      isTourPending().then((v) => alive && v && setTour(true));
+      isTourPending().then((v) => {
+        if (alive && v) {
+          setTourRun((n) => n + 1);
+          setTour(true);
+        }
+      });
     }, 900);
     return () => {
       alive = false;
@@ -100,7 +107,11 @@ function Home() {
     { target: ctaRef, title: tr.tour.addTitle, body: tr.tour.addBody },
     { title: tr.tour.menuTitle, body: tr.tour.menuBody },
   ];
+  const tourEndedRun = useRef(-1);
   async function endTour(openNew: boolean) {
+    // Son adımda çift dokunuş yeni fincan ekranını iki kez açmasın (her tur bir kez biter)
+    if (tourEndedRun.current === tourRun) return;
+    tourEndedRun.current = tourRun;
     setTour(false);
     await setTourPending(false).catch(() => {});
     if (openNew) router.push('/new');
