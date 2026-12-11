@@ -3,7 +3,7 @@
 Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku; tamamını okuma).
 
 ## OTONOM ÇALIŞMA 3 (11 Ara akşam; sahip "niye durdun" dedi: iş bitince yeni işe kendiliğinden geç, soru sorma, derleme başlatma)
-Sıra: 1) İngilizce mağaza metinleri (APP_STORE.md) + docs/en/privacy.html + docs/en/terms.html (yalnız site) 2) Koyu tema + küçük ekran (375x667) görsel tarama, bulunanları düzelt 3) vitest coverage ile test edilmeyen lib kodları için test. Durum: 1 BİTTİ (docs/en/privacy.html, docs/en/terms.html, TR sayfalarda English bağlantısı; brand.ts PRIVACY_URL/TERMS_URL dile göre; APP_STORE.md bölüm 4 İngilizce mağaza metinleri). 2 başladı.
+Sıra: 1) İngilizce mağaza metinleri (APP_STORE.md) + docs/en/privacy.html + docs/en/terms.html (yalnız site) 2) Koyu tema + küçük ekran (375x667) görsel tarama, bulunanları düzelt 3) vitest coverage ile test edilmeyen lib kodları için test. Durum: 1 BİTTİ (docs/en/privacy.html, docs/en/terms.html, TR sayfalarda English bağlantısı; brand.ts PRIVACY_URL/TERMS_URL dile göre; APP_STORE.md bölüm 4 İngilizce mağaza metinleri). 2 BİTTİ (koyu tema + 375x667: ana sayfa, ilerleme, pasaport, profil, ayarlar, fincan, duvar, geçmiş temiz). 3 başladı.
 
 ## OTONOM ÇALIŞMA 2 (11 Ara) — 5 adımın hepsi BİTTİ
 Sıra: 1) Büyük yazı desteği (Dynamic Type/fontScale ≥2x; maxFontSizeMultiplier sınırları, taşan düzenler) 2) Ekran okuyucu turu (etiket/rol/sıra; fincan ekleme, ana sayfa, ayarlar) 3) Çok fincanla performans (5k-20k; ölçüm + iyileştirme) 4) İngilizce altyapı (anahtar KAPALI, Türkçe değişmez; en.ts çeviri) 5) Eksik ekran testleri.
