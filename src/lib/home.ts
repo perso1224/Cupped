@@ -2,6 +2,7 @@ import { BADGES, CAFFEINE_MG, PART_MAX, WEEKLY, XP_LEVELS } from '../config/scor
 import { addDays, badgeProgress, dayKey, discoveriesIn, inRange, startOfWeek } from './progress';
 import { sortedByDate } from './palate';
 import type { CupEntry, Method } from './types';
+import { LOCALE } from '../i18n/lang';
 
 // Ana sayfa (Cal AI tarzı panolar) için saf hesaplar. Testli.
 
@@ -152,5 +153,5 @@ export function dailyNudge(entries: CupEntry[], now: Date = new Date()): Nudge |
 
 /** Yalnızca ilk harfi küçültür: marka ve ekran adları (Starbucks, Geisha, Detay > Çekirdek) bozulmasın. */
 function lowerFirst(t: string): string {
-  return t ? t.charAt(0).toLocaleLowerCase('tr-TR') + t.slice(1) : t;
+  return t ? t.charAt(0).toLocaleLowerCase(LOCALE) + t.slice(1) : t;
 }

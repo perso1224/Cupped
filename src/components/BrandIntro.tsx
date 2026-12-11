@@ -5,6 +5,7 @@ import { tr } from '../i18n/tr';
 import { fonts } from '../theme';
 import { LogoMark } from './LogoMark';
 import { reduceMotionNow } from './motion';
+import { LOCALE } from '../i18n/lang';
 
 const LOGO = 96;
 const GAP = 14;
@@ -85,7 +86,7 @@ export function BrandIntro({ ready, onDone }: { ready: boolean; onDone: () => vo
         </Animated.Text>
       </View>
       <Animated.Text style={[styles.tag, { opacity: tag, transform: [{ translateY: tag.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }] }]}>
-        {tr.intro.tagline.toLocaleUpperCase('tr-TR')}
+        {tr.intro.tagline.toLocaleUpperCase(LOCALE)}
       </Animated.Text>
     </Animated.View>
   );

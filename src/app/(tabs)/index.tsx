@@ -36,6 +36,7 @@ import { useSettings } from '../../lib/useSettings';
 import { colors, tint, type, themed } from '../../theme';
 import { useTabBarSpace, useTabScrollRef } from '../../components/TabBar';
 import { boardPages } from '../../components/HomeBoard';
+import { LOCALE } from '../../i18n/lang';
 
 /**
  * Ana sayfa "Özet". Bugün kafe menü tahtası gibi tek kartta (skor + noktalı satırlar).
@@ -172,7 +173,7 @@ function Home() {
     if (yes) router.push('/account');
     reloadMetrics();
   }
-  const dateLabel = upper(now.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' }));
+  const dateLabel = upper(now.toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' }));
 
   async function answerReminder(yes: boolean) {
     animateLayout();
@@ -191,8 +192,8 @@ function Home() {
   // Damak Özeti afişi: ayın ilk 7 gününde geçen ayın özeti (asıl "Wrapped anı"), sonra bu ayın özeti.
   const banner = (() => {
     const label = (d: Date) => {
-      const m = d.toLocaleDateString('tr-TR', { month: 'long' });
-      return m.charAt(0).toLocaleUpperCase('tr-TR') + m.slice(1);
+      const m = d.toLocaleDateString(LOCALE, { month: 'long' });
+      return m.charAt(0).toLocaleUpperCase(LOCALE) + m.slice(1);
     };
     const prev = periodRange('month', -1, now);
     if (now.getDate() <= 7 && list.some((e) => inRange(e, prev.start, prev.end))) {

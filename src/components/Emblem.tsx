@@ -6,6 +6,7 @@ import { tr } from '../i18n/tr';
 import { fingerprintRings } from '../lib/fingerprint';
 import type { NoteShare } from '../lib/progress';
 import { fonts } from '../theme';
+import { LOCALE } from '../i18n/lang';
 
 /** Tip adının baş harfleri: "Saf Yoğunluk" → "SY", "Demleme Filozofu" → "DF". */
 export function monogram(name: string): string {
@@ -15,7 +16,7 @@ export function monogram(name: string): string {
     .map((w) => w[0])
     .slice(0, 2)
     .join('')
-    .toLocaleUpperCase('tr-TR');
+    .toLocaleUpperCase(LOCALE);
 }
 
 /** Amblem: iç içe dalgalı halkalar (kahve halkası izi gibi), çevresinde damga yazısı, ortada monogram. */
@@ -23,7 +24,7 @@ export function Emblem({ size, seed, cups, notes, theme: th, monogram: mono }: {
   const c = size / 2;
   const rings = fingerprintRings({ seed, cups, notes, radius: size * 0.36, cx: c, cy: c });
   const textR = size * 0.45;
-  const stamp = `${BRAND.name.toLocaleUpperCase('tr-TR')} · ${tr.palateCard.stamp} · `.repeat(2);
+  const stamp = `${BRAND.name.toLocaleUpperCase(LOCALE)} · ${tr.palateCard.stamp} · `.repeat(2);
   const fs = size * 0.05;
   // Damga yazısı harf harf çemberin tamamına eşit dağılır (boşluk kalmaz, birleşme yeri görünmez)
   const chars = [...stamp];

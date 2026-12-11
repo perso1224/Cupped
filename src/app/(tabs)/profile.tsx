@@ -20,6 +20,7 @@ import { useProfile } from '../../lib/useProfile';
 import { colors, radius, tint, type, themed } from '../../theme';
 import { GlassIconButton } from '../../components/NavButtons';
 import { useTabBarSpace, useTabScrollRef } from '../../components/TabBar';
+import { LOCALE } from '../../i18n/lang';
 
 export default withThemeScope(Profile);
 
@@ -59,7 +60,7 @@ function Profile() {
   const type_ = typeId ? getPalateType(typeId) : null;
   const badges = badgeProgress(entries);
   const earned = badges.filter((b) => b.earned).length;
-  const initial = (profile?.nickname?.trim()?.[0] ?? 'C').toLocaleUpperCase('tr-TR');
+  const initial = (profile?.nickname?.trim()?.[0] ?? 'C').toLocaleUpperCase(LOCALE);
 
   async function joinClub() {
     await updateMetrics((m) => {

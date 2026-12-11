@@ -37,6 +37,7 @@ import { checkCoffeePhoto, coffeeCheckAvailable } from '../lib/coffeeCheckRunner
 import { useProfile } from '../lib/useProfile';
 import { METHODS, type CupEntry, type Grind, type Method, type TasteNote } from '../lib/types';
 import { colors, type, themed } from '../theme';
+import { LOCALE } from '../i18n/lang';
 
 /** Klavyenin üstündeki "Bitti" çubuğu (sayı klavyesinde ve notta Return tuşu yok). */
 
@@ -490,7 +491,7 @@ export default function NewCup() {
         <View style={formStyles.chips}>
           {original ? (
             <Chip
-              label={origDay === 'today' ? tr.capture.whenToday : origDay === 'yesterday' ? tr.capture.whenYesterdayShort : new Date(original.createdAt).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}
+              label={origDay === 'today' ? tr.capture.whenToday : origDay === 'yesterday' ? tr.capture.whenYesterdayShort : new Date(original.createdAt).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' })}
               selected={when === 'keep'}
               onPress={() => setWhen('keep')}
             />
@@ -506,7 +507,7 @@ export default function NewCup() {
           {BACKFILL_DAYS.filter((n) => !original || dayKey(whenToDate(n)) !== dayKey(new Date(original.createdAt))).map((n) => (
             <Chip
               key={n}
-              label={whenToDate(n).toLocaleDateString('tr-TR', { weekday: 'short', day: 'numeric' })}
+              label={whenToDate(n).toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric' })}
               selected={when === n}
               onPress={() => setWhen(n)}
             />

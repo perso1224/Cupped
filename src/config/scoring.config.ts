@@ -1,4 +1,6 @@
 import type { Method, TasteNote, VenueKind } from '../lib/types';
+import { LANG } from '../i18n/lang';
+import { EN_BADGES, EN_LEVELS, EN_PALATE_TYPES } from '../i18n/enData';
 
 /**
  * Skor ve damak tipi ayarlarının TAMAMI burada.
@@ -244,3 +246,10 @@ export const COFFEE_CHECK = {
   /** Kahve + nötr sınıflar en az bu kadarsa yine uyarı yok. */
   minDrinkLike: 0.2,
 } as const;
+
+// İngilizce açıksa (lang.ts) görünen veri metinleri çevrilir; kimlikler ve eşikler aynı kalır
+if (LANG === 'en') {
+  for (const l of XP_LEVELS) l.label = EN_LEVELS[l.label] ?? l.label;
+  for (const p of PALATE_TYPES) Object.assign(p, EN_PALATE_TYPES[p.id] ?? {});
+  for (const b of BADGES) Object.assign(b, EN_BADGES[b.id] ?? {});
+}

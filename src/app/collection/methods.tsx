@@ -8,8 +8,9 @@ import { useEntries } from '../../lib/useEntries';
 import { METHOD_INK } from '../../config/methodStyle';
 import { METHOD_GLYPH } from '../../components/Glyph';
 import { colors } from '../../theme';
+import { LOCALE } from '../../i18n/lang';
 
-const shortDate = (iso: string) => new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+const shortDate = (iso: string) => new Date(iso).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' });
 
 /** Profil > Koleksiyon > Yöntemler: denenenler (fincan sayısı, ortalama) ve henüz denenmeyenler. */
 export default function Methods() {

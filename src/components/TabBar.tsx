@@ -10,6 +10,7 @@ import { colors, isDark, tint, themed } from '../theme';
 import { GLASS, GlassSurface } from './Glass';
 import { Icon, type IconName } from './Icon';
 import { haptic, PressScale, reduceMotionNow } from './motion';
+import { LOCALE } from '../i18n/lang';
 
 const BAR_HEIGHT = 64;
 const GAP_BELOW = 8;
@@ -161,7 +162,7 @@ function TabItem({ name, icon, label, focused, onPress }: { name: string; icon: 
 /** Profil sekmesi: simge yerine takma adın baş harfi. */
 function Avatar({ focused }: { focused: boolean }) {
   const profile = useProfile();
-  const initial = (profile?.nickname?.trim()?.[0] ?? 'C').toLocaleUpperCase('tr-TR');
+  const initial = (profile?.nickname?.trim()?.[0] ?? 'C').toLocaleUpperCase(LOCALE);
   return (
     <View style={[styles.avatar, focused ? styles.avatarOn : null]}>
       <Text style={[styles.avatarText, focused && { color: colors.onEspresso }]}>{initial}</Text>

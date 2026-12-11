@@ -25,6 +25,7 @@ import { useEntries } from '../lib/useEntries';
 import { bumpCounter, deleteEntry, getEntry, photoUrl } from '../lib/storage';
 import type { CupEntry } from '../lib/types';
 import { colors, fonts, layout, tint, type, isDark, themed } from '../theme';
+import { LOCALE } from '../i18n/lang';
 
 /**
  * Fincan ekranı. mode='result': yeni kayıttan sonra alttan sayfa (Tamam + Paylaş).
@@ -164,7 +165,7 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
   const photo = photoUrl(entry.photoUri);
   const heroH = photo ? Math.min(Math.round(width * 0.92), 440) : 190;
   const shareReady = !sharing && animDone && imageDone;
-  const when = new Date(entry.createdAt).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const when = new Date(entry.createdAt).toLocaleString(LOCALE, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const place = placeLabel(entry);
   const extras = [
     `${tr.result.breakdown.base} ${entry.parts.base}`,

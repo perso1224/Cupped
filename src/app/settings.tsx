@@ -25,6 +25,7 @@ import { useMetrics } from '../lib/useMetrics';
 import { useProfile } from '../lib/useProfile';
 import { useSettings } from '../lib/useSettings';
 import { colors, setThemePref, tint, type, layout, themed, useThemePref } from '../theme';
+import { LOCALE } from '../i18n/lang';
 
 const GOALS: PalateGoal[] = ['explore', 'brew', 'taste', 'log'];
 
@@ -54,7 +55,7 @@ function versionLabel(): string {
   const v = Constants.expoConfig?.version ?? '1.0.0';
   const at = Updates.isEmbeddedLaunch ? null : Updates.createdAt;
   if (!at) return `${v} · ${tr.settings.updateEmbedded}`;
-  return `${v} · ${at.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })} ${at.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}`;
+  return `${v} · ${at.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' })} ${at.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' })}`;
 }
 
 function premiumStatus(a: Access): string {
@@ -63,7 +64,7 @@ function premiumStatus(a: Access): string {
     case 'subscribed':
       return st.subscribed;
     case 'founder':
-      return st.founder(a.until.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }));
+      return st.founder(a.until.toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' }));
     case 'trial':
       return st.trial(a.daysLeft);
     case 'expired':

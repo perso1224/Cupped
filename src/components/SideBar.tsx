@@ -9,6 +9,7 @@ import { colors, isDark, tint, themed } from '../theme';
 import { GLASS, GlassSurface } from './Glass';
 import { Icon, type IconName } from './Icon';
 import { haptic, PressScale, reduceMotionNow } from './motion';
+import { LOCALE } from '../i18n/lang';
 
 const BAR_W = 78;
 const ITEM_H = 64;
@@ -101,7 +102,7 @@ export function SideBar({ state, descriptors, emitter, navigateToTab }: BottomTa
 
 function Avatar({ focused }: { focused: boolean }) {
   const profile = useProfile();
-  const initial = (profile?.nickname?.trim()?.[0] ?? 'C').toLocaleUpperCase('tr-TR');
+  const initial = (profile?.nickname?.trim()?.[0] ?? 'C').toLocaleUpperCase(LOCALE);
   return (
     <View style={[styles.avatar, focused && styles.avatarOn]}>
       <Text style={[styles.avatarText, focused && { color: colors.onEspresso }]}>{initial}</Text>

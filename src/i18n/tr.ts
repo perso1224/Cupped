@@ -1,10 +1,13 @@
 import type { Method, TasteNote } from '../lib/types';
+import { en } from './en';
+import { LANG } from './lang';
 
 /**
  * Türkçe büyük harf: "i" → "İ", "ı" → "I".
  * (CSS/RN textTransform:'uppercase' Türkçeyi bilmez, "FINCAN" yazar.)
  */
 export function upper(s: string): string {
+  if (LANG === 'en') return s.toUpperCase();
   return s.replace(/i/g, 'İ').replace(/ı/g, 'I').toUpperCase();
 }
 
@@ -12,6 +15,12 @@ export function upper(s: string): string {
 export type PeriodWord = { this: string; thisLower: string; best: string };
 export function periodWord(kind: 'week' | 'month' | 'year', offset: number): PeriodWord {
   const past = offset < 0;
+  if (LANG === 'en') {
+    const unit = kind === 'year' ? 'year' : kind === 'week' ? 'week' : 'month';
+    return past
+      ? { this: `Last ${unit}`, thisLower: `last ${unit}`, best: `Last ${unit}'s cup` }
+      : { this: `This ${unit}`, thisLower: `this ${unit}`, best: `Cup of the ${unit}` };
+  }
   if (kind === 'year') {
     return past
       ? { this: 'Geçen yıl', thisLower: 'geçen yıl', best: 'Geçen yılın fincanı' }
@@ -28,7 +37,7 @@ export function periodWord(kind: 'week' | 'month' | 'year', offset: number): Per
 }
 
 /** Arayüzdeki tüm Türkçe metinler. */
-export const tr = {
+const trTR = {
   /** Görsel paylaşımına eklenen kısa metin (iPhone; Android görselle metin göndermez). */
   imageShareMessage: (link: string) => `Cupped ile kaydettim ☕ ${link}`,
   tabs: {
@@ -824,3 +833,9 @@ export const tr = {
     office: 'Ofis kahvesi',
   },
 };
+
+/** Tüm arayüz metinlerinin biçimi (İngilizce çeviri aynı biçimde olmalı: tür denetimi eksik/fazla anahtarı yakalar). */
+export type Strings = typeof trTR;
+
+/** Uygulamanın kullandığı metinler: dil açılışta seçilir (lang.ts; İngilizce şimdilik kapalı). */
+export const tr: Strings = LANG === 'en' ? en : trTR;

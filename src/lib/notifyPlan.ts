@@ -2,6 +2,7 @@ import { tr } from '../i18n/tr';
 import { addDays, currentStreak, dayKey, periodReport, startOfDay, startOfMonth, startOfWeek } from './progress';
 import { reminderPlan } from './reminderTime';
 import type { CupEntry } from './types';
+import { LOCALE } from '../i18n/lang';
 
 /**
  * Telefonun kendi kurduğu bildirimlerin planı (saf, testli; sunucu yok).
@@ -87,11 +88,11 @@ export function notificationPlan(
     const next = new Date(start.getFullYear(), start.getMonth() + 1, 1);
     const r = periodReport(entries, start, next);
     if (r.cups > 0) {
-      const month = start.toLocaleDateString('tr-TR', { month: 'long' });
+      const month = start.toLocaleDateString(LOCALE, { month: 'long' });
       out.push({
         kind: 'monthly',
         at: at(next, MONTHLY_HOUR),
-        title: tr.notify.monthlyTitle(month.charAt(0).toLocaleUpperCase('tr-TR') + month.slice(1)),
+        title: tr.notify.monthlyTitle(month.charAt(0).toLocaleUpperCase(LOCALE) + month.slice(1)),
         body: tr.notify.monthlyBody(r.cups, r.best?.score ?? 0),
         target: { route: 'wrapped', period: 'month', start: dayKey(start) },
       });

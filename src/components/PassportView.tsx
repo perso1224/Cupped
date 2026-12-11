@@ -15,6 +15,7 @@ import { useEntries } from '../lib/useEntries';
 import { colors, fonts, isDark, tint, type, themed } from '../theme';
 import type { Method } from '../lib/types';
 import { useTabBarSpace, useTabScrollRef } from './TabBar';
+import { LOCALE } from '../i18n/lang';
 
 /** Damak Pasaportu sekmesinin içeriği (Profil > Koleksiyon'un ayrı sayfaları components/collection.tsx'i kullanır). */
 export function PassportView({ header }: { header: ReactNode }) {
@@ -90,7 +91,7 @@ export function PassportView({ header }: { header: ReactNode }) {
             </Text>
             <Text style={styles.placeMeta}>{tr.passport.visits(pl.visits)}</Text>
             <Text style={styles.placeMeta}>
-              {new Date(pl.firstVisit).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' })}
+              {new Date(pl.firstVisit).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' })}
             </Text>
           </PressScale>
           </FadeIn>

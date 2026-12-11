@@ -10,13 +10,14 @@ import type { CupEntry } from '../lib/types';
 import { colors, type, themed } from '../theme';
 import { placeLabel } from './ShareCard';
 import { Card } from './ui';
+import { LOCALE } from '../i18n/lang';
 
 export function timeLabel(iso: string) {
   const d = new Date(iso);
   return (
-    d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) +
+    d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' }) +
     ' · ' +
-    d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+    d.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' })
   );
 }
 
@@ -49,7 +50,7 @@ export function CupRow({ entry, timeOnly, plain }: { entry: CupEntry; timeOnly?:
           <View style={styles.timeRow}>
             <Text style={styles.rowTime} numberOfLines={1}>
               {timeOnly
-                ? new Date(entry.createdAt).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+                ? new Date(entry.createdAt).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' })
                 : timeLabel(entry.createdAt)}
             </Text>
             {narrow ? null : <Stars value={entry.rating} size={11} />}

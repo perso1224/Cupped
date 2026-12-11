@@ -3,6 +3,7 @@ import { addDays, coffeeTimeOfHours, startOfWeek, type DayPart } from './progres
 import { matchChain, placeKey } from './scoring';
 import { tr } from '../i18n/tr';
 import type { CupEntry } from './types';
+import { LOCALE } from '../i18n/lang';
 
 /** "Öne Çıkanlar" (Apple Sağlık'taki gibi): geçmişten otomatik çıkarılan kısa içgörüler. Saf, testli. */
 export type Insight = { id: string; icon: 'trending-up' | 'trending-down' | 'remove' | 'time' | 'location' | 'flash' | 'calendar'; title: string; text: string };
@@ -81,7 +82,7 @@ export function insights(entries: CupEntry[], now: Date = new Date()): Insight[]
       id: 'memory',
       icon: 'calendar',
       title: memory.ago === 'year' ? 'Geçen yıl bugün' : 'Geçen ay bugün',
-      text: `${where ? `${where.charAt(0).toLocaleUpperCase('tr-TR')}${where.slice(1)}, ` : ''}${tr.methods[e.method]}. Skor ${e.score}.`,
+      text: `${where ? `${where.charAt(0).toLocaleUpperCase(LOCALE)}${where.slice(1)}, ` : ''}${tr.methods[e.method]}. Skor ${e.score}.`,
     });
   }
 

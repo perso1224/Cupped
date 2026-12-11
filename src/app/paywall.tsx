@@ -16,6 +16,7 @@ import type { CupEntry } from '../lib/types';
 import { useEntries } from '../lib/useEntries';
 import { useProfile } from '../lib/useProfile';
 import { fonts } from '../theme';
+import { LOCALE } from '../i18n/lang';
 
 // iOS: Apple'ın standart lisans sözleşmesi (EULA); Android: kendi koşullarımız (docs/kosullar.html)
 const TERMS_URL =
@@ -171,7 +172,7 @@ function Welcome({ name, onDone }: { name: string; onDone: () => void }) {
     if (reduceMotionNow()) return;
     Animated.spring(t, { toValue: 1, speed: 8, bounciness: 6, useNativeDriver: true }).start();
   }, [t]);
-  const since = new Date().toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' });
+  const since = new Date().toLocaleDateString(LOCALE, { month: 'long', year: 'numeric' });
   return (
     <View style={styles.welcome}>
       <Animated.View

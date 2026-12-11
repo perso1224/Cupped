@@ -7,12 +7,13 @@ import { EmptyState } from '../../components/EmptyState';
 import { passport, placeRatings } from '../../lib/progress';
 import { useEntries } from '../../lib/useEntries';
 import { tint } from '../../theme';
+import { LOCALE } from '../../i18n/lang';
 
 // Bu yılın tarihlerinde yıl yazılmaz (satır kısa kalsın)
 const shortDate = (iso: string) => {
   const d = new Date(iso);
   const thisYear = d.getFullYear() === new Date().getFullYear();
-  return d.toLocaleDateString('tr-TR', thisYear ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' });
+  return d.toLocaleDateString(LOCALE, thisYear ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' });
 };
 
 /** Profil > Koleksiyon > Mekanlar: ziyaret sayısına göre sıralı liste; dokununca o mekandaki fincanlar açılır. */

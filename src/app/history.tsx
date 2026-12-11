@@ -12,11 +12,12 @@ import { useEntries } from '../lib/useEntries';
 import { filterEntries } from '../lib/progress';
 import type { CupEntry, Method } from '../lib/types';
 import { colors, layout, radius, type, themed } from '../theme';
+import { LOCALE } from '../i18n/lang';
 
 function groupByDay(list: CupEntry[]) {
   const groups: { label: string; items: CupEntry[] }[] = [];
   for (const e of list) {
-    const label = new Date(e.createdAt).toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const label = new Date(e.createdAt).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     const last = groups[groups.length - 1];
     if (last && last.label === label) last.items.push(e);
     else groups.push({ label, items: [e] });

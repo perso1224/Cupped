@@ -5,6 +5,7 @@ import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from 'react-nativ
 import type { TrendPoint } from '../lib/progress';
 import { colors, type, themed } from '../theme';
 import { haptic } from './motion';
+import { LOCALE } from '../i18n/lang';
 
 const H = 170;
 const PAD_L = 28; // soldaki skor etiketleri
@@ -13,13 +14,13 @@ const PAD_B = 22; // alttaki tarih etiketleri
 const BUBBLE_H = 38;
 
 const fmt = (t: number, withYear: boolean) =>
-  new Date(t).toLocaleDateString('tr-TR', withYear ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' });
+  new Date(t).toLocaleDateString(LOCALE, withYear ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' });
 
 /** Haftalık noktanın balonu: "23–29 Kas" (ay değişiyorsa "30 Kas – 6 Ara"). */
 function weekLabel(t: number): string {
   const a = new Date(t);
   const b = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 6);
-  const mon = (d: Date) => d.toLocaleDateString('tr-TR', { month: 'short' });
+  const mon = (d: Date) => d.toLocaleDateString(LOCALE, { month: 'short' });
   return a.getMonth() === b.getMonth() ? `${a.getDate()}–${b.getDate()} ${mon(b)}` : `${a.getDate()} ${mon(a)} – ${b.getDate()} ${mon(b)}`;
 }
 

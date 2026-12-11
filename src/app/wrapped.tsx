@@ -27,12 +27,13 @@ import { shareViewSafely } from '../lib/share';
 import { useEntries } from '../lib/useEntries';
 import { buildWrapped } from '../lib/wrapped';
 import { SlideView, THEME_BY_KIND, hexA } from '../components/WrappedSlide';
+import { LOCALE } from '../i18n/lang';
 
 const SLIDE_MS = 5500;
 
 
 function capitalize(s: string) {
-  return s.charAt(0).toLocaleUpperCase('tr-TR') + s.slice(1);
+  return s.charAt(0).toLocaleUpperCase(LOCALE) + s.slice(1);
 }
 
 function close() {
@@ -54,10 +55,10 @@ export default function Wrapped() {
   const { start, end } = periodRange(kind, offset, now);
   const periodLabel =
     kind === 'week'
-      ? `${start.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })} – ${addDays(end, -1).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}`
+      ? `${start.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' })} – ${addDays(end, -1).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' })}`
       : kind === 'year'
         ? String(start.getFullYear())
-        : capitalize(start.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }));
+        : capitalize(start.toLocaleDateString(LOCALE, { month: 'long', year: 'numeric' }));
 
   // Gün değişince (gece yarısı) dönem yeniden hesaplansın diye anahtar gün; aralık bu anahtardan türetilir.
   const startKey = dayKey(start);

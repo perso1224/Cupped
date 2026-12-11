@@ -21,6 +21,7 @@ import { cardTheme, type CardTheme } from '../config/palateThemes';
 import { CloseButton } from '../components/NavButtons';
 import { PillButton } from '../components/ui';
 import { colors, fonts, type, themed } from '../theme';
+import { LOCALE } from '../i18n/lang';
 
 /** "Göster" modu: tam ekran Damak Kartı. Parlaklık artar, ekran kapanmaz. */
 export default function PalateCard() {
@@ -74,7 +75,7 @@ export default function PalateCard() {
   const taste = s.cups && typeId ? tasteProfile(entries ?? [], typeId) : null;
   const damakCode = taste ? encodeProfile(taste) : null;
   const notes = noteShares(entries ?? []).slice(0, 4);
-  const since = profile?.onboardedAt ? new Date(profile.onboardedAt).toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }) : null;
+  const since = profile?.onboardedAt ? new Date(profile.onboardedAt).toLocaleDateString(LOCALE, { month: 'long', year: 'numeric' }) : null;
 
   async function share() {
     if (busy.current) return;
