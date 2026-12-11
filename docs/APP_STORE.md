@@ -186,6 +186,20 @@ Güncel durum (5 Ara 2026): giriş isteğe bağlı (Apple/Google + Supabase), ha
 | Grafik öğe (1024×500) | `store/google-play-kapak.png` (8 Ara) |
 | Paket | `android.yml` elle, `store` = açık → Artifacts > cupped-play-store (.aab). İlk yükleme "Dahili test" kanalına. |
 
+### Erişilebilirlik (App Store Connect > App Accessibility; isteğe bağlı, 11 Ara taslak)
+
+Yalnız gerçekten desteklenenler işaretlenmeli (Apple yanlış beyanı reddedebilir). Cihazda doğrulanmadan "Evet" deme.
+
+| Özellik | Öneri | Dayanak |
+|---|---|---|
+| Dark Interface (Koyu arayüz) | Evet | Tema: açık/koyu/sistem, tüm ekranlar themed |
+| Reduced Motion (Azaltılmış hareket) | Evet | motion.tsx, BrandIntro, ScoreRing, Tour vb. sistem ayarını okuyor |
+| Sufficient Contrast (Yeterli kontrast) | Evet | 5 Ara kontrast düzeltmeleri |
+| VoiceOver | iPhone'da baştan sona (fincan ekleme, ana sayfa, ayarlar) denendikten sonra | 6 Ara ekran okuyucu düzeltmeleri; tam tur denenmedi |
+| Larger Text (Büyük yazı) | Hayır (şimdilik) | Bazı metinlerde yazı büyütme sınırlı (maxFontSizeMultiplier); Apple en az %200 ister |
+| Voice Control, Differentiate Without Color | Hayır (denenmedi) | |
+| Captions, Audio Descriptions | Uygulanamaz | Uygulamada video yok |
+
 ### Ekran görüntüleri
 
 - App Store Connect, yükleme ekranında hangi iPhone boyutlarının zorunlu olduğunu gösterir. Genelde büyük ekranlı bir iPhone boyutu yeterlidir; küçük ekranlar ondan türetilir.
