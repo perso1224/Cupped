@@ -4,7 +4,9 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 
 ## OTONOM ÇALIŞMA (11 Ara, sahip birkaç saat yok; soru sorma, derleme BAŞLATMA)
 Plan: 1) iki sonnet ajanı: (a) mantık hata avı (sync/auth/access/paywall/cupSave/trialGuard), (b) Türkçe metin + ekran tutarlılığı ('skor' kalıntıları, yazım). 2) Bulguları doğrula, düzelt, testler, branch + main (OTA preview, yalnız sahibin cihazları). 3) Zaman kalırsa: eksik testler, docs. Yerel (native) değişiklik YOK (derleme ister).
-Durum: başladı.
+Durum (11 Ara):
+- YAPILDI: rollback.yml kanal seçer; App Accessibility cevap taslağı (APP_STORE.md); metin düzeltmeleri (isteğe bağlı giriş, keşif puanı, tadım puanı, dilbilgisi, index.html başlıklar); hata düzeltmeleri c110b8c (OTA): trialStartedAt fincandan önce yazılır + Anahtar Zinciri yalnız kayıtlı anla, importBackup trialStartedAt, pauseSync/resetSyncState (Verilerimi sil + hesap silme), new.tsx save'de blocked kontrolü. 308 test.
+- BİLEREK BIRAKILDI: tüm fincanları tek tek silen (≥3 bilinen) kullanıcıda hesaptakiler geri iner (sync.ts güvenlik koruması); kurucu üyelik geçmiş tarihli fincanla sayılabilir (risk kabul).
 
 ## YAYIN ÖNCESİ EKSİKLER (8 Ara; bitince sil)
 (Sahip 8 Ara: kullanıcı denemesi YOK; giriş isteğe bağlı KALIR; rozetler böyle kalır; iPhone denemeleri tamam dedi.)
