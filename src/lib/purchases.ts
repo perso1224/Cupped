@@ -23,6 +23,18 @@ export type RestoreResult = 'found' | 'none' | 'network' | 'error' | 'unavailabl
 
 /** RevenueCat iOS public SDK anahtarı (gizli değil; uygulamanın içinde durur). */
 const IOS_API_KEY = 'appl_BrwEwDXydgmxELFsppAVaeNZIai';
+/**
+ * RevenueCat Android (Google Play) public SDK anahtarı ("goog_" ile başlar). Play Console + RevenueCat Android uygulaması
+ * kurulunca buraya yazılır; boşken Android'de satın alma kapalıdır (purchasesAvailable false → kimse engellenmez).
+ * Yerel modül Android derlemesinde zaten var: anahtar girilince yeni derleme gerekmez (OTA yeter).
+ */
+const ANDROID_API_KEY: string | null = null;
+
+function apiKey(): string | null {
+  if (Platform.OS === 'ios') return IOS_API_KEY;
+  if (Platform.OS === 'android') return ANDROID_API_KEY;
+  return null;
+}
 
 type Sdk = typeof import('react-native-purchases').default;
 type CustomerInfo = import('react-native-purchases').CustomerInfo;
@@ -62,12 +74,13 @@ let cached: Sdk | null | undefined;
 function sdk(): Sdk | null {
   if (cached !== undefined) return cached;
   cached = null;
-  if (Platform.OS !== 'ios') return null;
+  const key = apiKey();
+  if (!key) return null;
   try {
     // Yerel modül bu derlemede yoksa (eski derleme) hata verir; o zaman satın alma kapalı kalır.
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const Purchases = (require('react-native-purchases') as { default: Sdk }).default;
-    Purchases.configure({ apiKey: IOS_API_KEY });
+    Purchases.configure({ apiKey: key });
     Purchases.addCustomerInfoUpdateListener((info) => setSubscribed(isActive(info)));
     cached = Purchases;
   } catch {
@@ -76,7 +89,7 @@ function sdk(): Sdk | null {
   return cached;
 }
 
-/** Bu sürümde satın alma var mı (şimdilik yalnız iOS)? */
+/** Bu sürümde satın alma var mı (iOS; Android anahtarı girilince Android de)? */
 export function purchasesAvailable(): boolean {
   return sdk() !== null;
 }

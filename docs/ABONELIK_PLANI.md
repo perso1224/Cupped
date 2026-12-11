@@ -25,3 +25,9 @@
 
 ## Bilinen sınırlar
 - "Tüm verileri sil" deneme başlangıcını da sıfırlar (yerel veri; sunucu yok). Kabul edildi.
+
+## Android (Google Play) kurulumu (11 Ara hazırlandı; Play hesabı 14 Ara haftası)
+1. Sahip: Play Console'da uygulama + abonelik ürünleri: `cupped_premium_monthly` ve `cupped_premium_annual` (her birine temel plan: aylık / yıllık otomatik yenilenen; Türkiye fiyatı 79,99 / 499,99 TL). Ücretsiz deneme teklifi EKLENMEZ (deneme uygulamanın kendisinde, kart istemez).
+2. Sahip: RevenueCat'te Android uygulaması (paket adı `com.perso1224.cupped`), Play hizmet hesabı JSON'u bağlanır; ürünler içe aktarılıp `premium` yetkisine ve `default` offering'in Monthly/Yearly paketlerine eklenir.
+3. Claude: RevenueCat Android public anahtarını (`goog_...`) `src/lib/purchases.ts` içindeki `ANDROID_API_KEY`'e yazar. Yerel modül Android derlemesinde zaten var: OTA yeter, derleme gerekmez. Anahtar boşken Android'de herkes ücretsiz kullanır.
+4. Deneme: Play Console "Lisans testi" hesabıyla dahili test kanalından satın alma.
