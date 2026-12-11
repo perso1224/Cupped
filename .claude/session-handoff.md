@@ -2,6 +2,10 @@
 
 Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku; tamamını okuma).
 
+## OTONOM ÇALIŞMA 2 (11 Ara, sahip "hepsini sırayla yap"; soru sorma, derleme BAŞLATMA, native değişiklik yok)
+Sıra: 1) Büyük yazı desteği (Dynamic Type/fontScale ≥2x; maxFontSizeMultiplier sınırları, taşan düzenler) 2) Ekran okuyucu turu (etiket/rol/sıra; fincan ekleme, ana sayfa, ayarlar) 3) Çok fincanla performans (5k-20k; ölçüm + iyileştirme) 4) İngilizce altyapı (anahtar KAPALI, Türkçe değişmez; en.ts çeviri) 5) Eksik ekran testleri.
+Her adım: testler + main'e OTA. Durum: 1 başladı.
+
 ## OTONOM ÇALIŞMA (11 Ara) — BİTTİ, son yayın 2b74e48 (runtime aynı, telefonlara gidiyor; worker yüklendi)
 Plan: 1) iki sonnet ajanı: (a) mantık hata avı (sync/auth/access/paywall/cupSave/trialGuard), (b) Türkçe metin + ekran tutarlılığı ('skor' kalıntıları, yazım). 2) Bulguları doğrula, düzelt, testler, branch + main (OTA preview, yalnız sahibin cihazları). 3) Zaman kalırsa: eksik testler, docs. Yerel (native) değişiklik YOK (derleme ister).
 Durum (11 Ara):
