@@ -30,8 +30,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const key = process.env.UPDATES_SIGNING_KEY;
   if (!root || !existsSync(root)) throw new Error('updates klasörü gerekli');
   if (!key) {
-    console.log('::warning::UPDATES_SIGNING_KEY yok: güncellemeler imzasız (imzalı derlemeler bunları kurmaz).');
-    process.exit(0);
+    // İmzasız yayın kurulu (imzalı) derlemelere zaten gitmez; eski imza dosyası yeni manifestin yanında kalmasın diye durur
+    console.log('::error::UPDATES_SIGNING_KEY yok: yayın durduruldu (imzalı derlemeler imzasız güncellemeyi kurmaz).');
+    process.exit(1);
   }
   let n = 0;
   for (const m of manifests(root)) {

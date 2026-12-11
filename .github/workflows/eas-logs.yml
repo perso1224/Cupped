@@ -23,4 +23,6 @@ jobs:
         with:
           node-version: 22
       - name: Kayıtları getir
-        run: node scripts/easBuildLogs.mjs "$(node -p "require('./app.json').expo.extra.eas.projectId")" "${{ inputs.build_id }}"
+        env:
+          BUILD_ID: ${{ inputs.build_id }}
+        run: node scripts/easBuildLogs.mjs "$(node -p "require('./app.json').expo.extra.eas.projectId")" "$BUILD_ID"

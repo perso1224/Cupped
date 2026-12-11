@@ -56,6 +56,9 @@ describe('güncelleme sunucusu', () => {
     expect((await handle(req({ 'expo-platform': 'web', 'expo-runtime-version': '1' }), okFetch())).status).toBe(400);
     expect((await handle(req({ 'expo-platform': 'ios', 'expo-runtime-version': '../x' }), okFetch())).status).toBe(400);
     expect((await handle(req({ 'expo-platform': 'ios', 'expo-runtime-version': '1', 'expo-channel-name': 'a/b' }), okFetch())).status).toBe(400);
+    // ".." tek başına da yol segmenti olarak başka dala çıkamaz
+    expect((await handle(req({ 'expo-platform': 'ios', 'expo-runtime-version': 'main', 'expo-channel-name': '..' }), okFetch())).status).toBe(400);
+    expect((await handle(req({ 'expo-platform': 'ios', 'expo-runtime-version': '..' }), okFetch())).status).toBe(400);
     expect((await handle(req({}, '/other'), okFetch())).status).toBe(404);
   });
   it('GitHub hata verirse 502', async () => {

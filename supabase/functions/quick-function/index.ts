@@ -31,11 +31,32 @@ async function form(path: string, body: Record<string, string>) {
   });
 }
 
+/**
+ * Çağıran gerçekten giriş yapmış ve Apple ile bağlı bir kullanıcı mı? (Uygulama oturum jetonunu kendiliğinden gönderir.)
+ * Yoksa fonksiyon çalışmaz: herkese açık anahtarla gelen toplu istekler Apple anahtarımızı ve kotamızı yormasın.
+ */
+async function isAppleUser(req: Request): Promise<boolean> {
+  const auth = req.headers.get('Authorization') ?? '';
+  if (!auth.startsWith('Bearer ')) return false;
+  try {
+    const res = await fetch(`${Deno.env.get('SUPABASE_URL')}/auth/v1/user`, {
+      headers: { Authorization: auth, apikey: Deno.env.get('SUPABASE_ANON_KEY') ?? '' },
+    });
+    if (!res.ok) return false;
+    const user = await res.json();
+    const providers: unknown = user?.app_metadata?.providers;
+    return user?.app_metadata?.provider === 'apple' || (Array.isArray(providers) && providers.includes('apple'));
+  } catch {
+    return false;
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return new Response('method', { status: 405 });
+  if (!(await isAppleUser(req))) return Response.json({ ok: false, error: 'auth' }, { status: 401 });
   try {
     const { code } = await req.json();
-    if (typeof code !== 'string' || !code) return Response.json({ ok: false, error: 'code' }, { status: 400 });
+    if (typeof code !== 'string' || !code || code.length > 2048) return Response.json({ ok: false, error: 'code' }, { status: 400 });
     const { id, secret } = await clientSecret();
     // 1) Kodu jetona çevir
     const tokenRes = await form('/auth/token', { client_id: id, client_secret: secret, code, grant_type: 'authorization_code' });

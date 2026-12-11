@@ -4,7 +4,8 @@
 // Güncelleme dosyaları (JS paketi, görseller) doğrudan GitHub'dan iner; bu sunucudan geçmez.
 
 export const RAW_BASE = 'https://raw.githubusercontent.com/perso1224/Cupped/updates';
-const SAFE = /^[A-Za-z0-9._-]+$/;
+// Yalnız noktalardan oluşan değer ("..") yol segmenti olarak başka dala çıkamasın
+const SAFE = /^(?!\.+$)[A-Za-z0-9._-]+$/;
 
 const PROTOCOL_HEADERS = {
   'expo-protocol-version': '1',
