@@ -136,7 +136,7 @@ export const tr = {
     android: "Ana ekranda boş bir yere basılı tut › Widget'lar › Cupped. Serin ve haftan hep gözünün önünde.",
     ok: 'Tamam',
   },
-  discoveryCapped: 'Yeni mekan! Ama bu haftaki 2 yeni mekan puanını zaten aldın. Pasaportuna yine eklendi; haftaya yeni mekanlar yeniden puan kazandırır.',
+  discoveryCapped: 'Yeni mekan! Ama bu haftaki 2 yeni mekanın keşif puanını zaten aldın. Pasaportuna yine eklendi; haftaya yeni mekanlar yeniden keşif puanı kazandırır.',
   notify: {
     streakTitle: 'Seri tehlikede 🔥',
     streakBody: (n: number) => `Serin ${n} gün. Bugün bir fincan ekle, bozulmasın.`,
@@ -228,7 +228,7 @@ export const tr = {
   },
   capture: {
     permissionTitle: 'Fincanının fotoğrafını çekelim',
-    permissionBody: 'Fotoğraf isteğe bağlı. Kamera izni sadece fincan fotoğrafı için kullanılır; fotoğraflar yalnızca senin görebildiğin hesabına yedeklenir.',
+    permissionBody: 'Fotoğraf isteğe bağlı. Kamera izni sadece fincan fotoğrafı için kullanılır; giriş yaparsan fotoğraflar yalnızca senin görebildiğin hesabına yedeklenir.',
     allow: 'Kameraya izin ver',
     permissionDenied: 'Kamera izni kapalı. Ayarlar\'dan açabilir, galeriden seçebilir ya da fotoğrafsız devam edebilirsin.',
     openSettings: 'Ayarlar\'ı aç',
@@ -405,8 +405,8 @@ export const tr = {
     week: 'Bu hafta',
     month: 'Bu ay',
     weeklyScore: 'Haftalık Tadım Puanı',
-    weekAvg: 'Bu haftanın ortalama puanı',
-    monthAvg: 'Bu ayın ortalama puanı',
+    weekAvg: 'Bu haftanın ortalama tadım puanı',
+    monthAvg: 'Bu ayın ortalama tadım puanı',
     firstPeriod: (k: 'week' | 'month') => (k === 'week' ? 'İlk haftan, kıyas gelecek hafta.' : 'İlk ayın, kıyas gelecek ay.'),
     vsPrev: (k: 'week' | 'month', d: number) => {
       const p = k === 'week' ? 'Geçen haftaya' : 'Geçen aya';
@@ -495,7 +495,7 @@ export const tr = {
   },
   match: {
     title: 'Damak Uyumu',
-    sub: 'Kodunu arkadaşına gönder, onun kodunu buraya yaz; uyumunuzu görün. Kod yalnızca zevk özetini taşır, adını ya da fincanlarını değil.',
+    sub: 'Kodunu arkadaşına gönder, onun kodunu buraya yaz; uyumunuzu görürsünüz. Kod yalnızca zevk özetini taşır, adını ya da fincanlarını değil.',
     myCode: 'Senin damak kodun',
     noCode: 'İlk fincanından sonra damak kodun oluşur.',
     shareCode: 'Kodumu gönder',
@@ -527,10 +527,10 @@ export const tr = {
       espressoBar: 'Ayakta bir espresso atıp yürüyün.',
     },
     verdict: (p: number) => (p >= 80 ? 'Kahve ruh ikizi' : p >= 60 ? 'Aynı masada mutlu' : p >= 40 ? 'Tartışmalı ama keyifli' : 'Tam bir zıt kutup'),
-    sameType: 'İkiniz de aynı damak tipisiniz',
+    sameType: 'İkiniz de aynı damak tipindesiniz',
     shareResult: 'Sonucu paylaş',
     footer: 'Senin damak tipin ne?',
-    profileRow: 'Damak uyumu',
+    profileRow: 'Damak Uyumu',
     cardCode: (c: string) => `Damak kodu ${c}`,
   },
   rating: {
@@ -622,7 +622,7 @@ export const tr = {
   },
   account: {
     title: 'Her fincan bir damak kimliği.',
-    body: 'Fincanların hesabında saklanır: telefon değişse de, uygulamayı silip yeniden kursan da kaybolmaz.',
+    body: 'Giriş yaparsan fincanların hesabında saklanır: telefon değişse de, uygulamayı silip yeniden kursan da kaybolmaz.',
     existingTitle: 'Fincanlarını hesabında sakla.',
     existingBody: 'Apple ya da Google ile giriş yap: bu telefondaki fincanların ve fotoğrafların hesabına yedeklenir; telefon değişse de kaybolmaz.',
     afterSurveyTitle: 'Son adım: hesabın.',

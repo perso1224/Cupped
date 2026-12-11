@@ -12,13 +12,13 @@ App Store Connect'e kopyala-yapıştır yapılacak metinler. Karakter sınırlar
 | Alan | Değer |
 |---|---|
 | Platform | iOS |
-| Ad (30) | `Cupped: Kahve Günlüğü` |
+| Ad (30) | `Cupped` (sahip kararı 8 Ara; Play'de `Cupped: Kahve Günlüğü`) |
 | Birincil dil | Türkçe |
 | Paket kimliği (Bundle ID) | `com.perso1224.cupped` (app.json'daki ile aynı olmalı) |
 | SKU | `cupped-ios-1` (sadece senin için bir kod; kullanıcı görmez) |
 | Kullanıcı erişimi | Tam erişim |
 
-> Not: "Cupped" adı tek başına App Store'da başka bir uygulamada kullanılıyorsa kabul edilmez. Bu yüzden ad "Cupped: Kahve Günlüğü". Telefonun ana ekranında yine sadece **Cupped** yazar.
+> Not: "Cupped" adı tek başına App Store'da başka bir uygulamada kullanılıyorsa kabul edilmez. App Store kaydı "Cupped" adıyla kabul edildi (8 Ara). Telefonun ana ekranında da **Cupped** yazar.
 
 ### Test bilgileri (TestFlight → Test Bilgileri)
 
