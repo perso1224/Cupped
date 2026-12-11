@@ -3,6 +3,7 @@ import { addDays, badgeProgress, dayKey, discoveriesIn, inRange, startOfWeek } f
 import { sortedByDate } from './palate';
 import type { CupEntry, Method } from './types';
 import { LOCALE } from '../i18n/lang';
+import { tr } from '../i18n/tr';
 
 // Ana sayfa (Cal AI tarzı panolar) için saf hesaplar. Testli.
 
@@ -77,13 +78,7 @@ export function levelProgress(entries: CupEntry[]): LevelProgress | null {
 
 export type Nudge = { emoji: string; text: string };
 
-const METHOD_NAMES: Record<Method, string> = {
-  espresso: 'espresso',
-  filter: 'filtre kahve',
-  coldbrew: 'soğuk demleme',
-  milk: 'sütlü kahve',
-  turkish: 'Türk kahvesi',
-};
+const METHOD_NAMES = tr.nudge.methodNames;
 
 /**
  * "Günün önerisi": geçmişe bakarak uygun önerileri sıralar, her gün farklı birini seçer.
@@ -99,7 +94,7 @@ export function dailyNudge(entries: CupEntry[], now: Date = new Date()): Nudge |
   const untried = (Object.keys(METHOD_NAMES) as Method[]).filter((m) => !tried.has(m));
   if (untried.length) {
     const m = untried[now.getDate() % untried.length];
-    options.push({ emoji: '🧪', text: `Hiç ${METHOD_NAMES[m]} denemedin. İlk denemene +10 Keşif.` });
+    options.push({ emoji: '🧪', text: tr.nudge.untried(METHOD_NAMES[m]) });
   }
 
   // Son 3 gün aynı yöntem → hafif takılma
@@ -118,7 +113,7 @@ export function dailyNudge(entries: CupEntry[], now: Date = new Date()): Nudge |
     }
   }
   if (last3.every((m) => m && m === last3[0])) {
-    options.push({ emoji: '🔁', text: `3 gündür ${METHOD_NAMES[last3[0]!]}. Yarın farklı bir şey? Ya da seriye devam, rozet yakın 😉` });
+    options.push({ emoji: '🔁', text: tr.nudge.sameThree(METHOD_NAMES[last3[0]!]) });
   }
 
   // Haftalık keşif hedefi
@@ -127,23 +122,23 @@ export function dailyNudge(entries: CupEntry[], now: Date = new Date()): Nudge |
   const done = disc.places.length + disc.methods.length;
   if (done < WEEKLY.discoveryGoal) {
     const left = WEEKLY.discoveryGoal - done;
-    options.push({ emoji: '🧭', text: `Bu hafta ${left} yeni keşif daha: yeni bir kafe ya da yeni bir yöntem.` });
+    options.push({ emoji: '🧭', text: tr.nudge.discoverLeft(left) });
   }
 
   // Yakın rozet (%40 ve üstü ilerlemiş, kazanılmamış)
   const near = badgeProgress(sorted)
     .filter((p) => !p.earned && p.target > 1 && p.current / p.target >= 0.4)
     .sort((a, b) => b.current / b.target - a.current / a.target)[0];
-  if (near) options.push({ emoji: '🏅', text: `${near.badge.name}: ${near.current}/${near.target}. ${near.badge.howTo}.` });
+  if (near) options.push({ emoji: '🏅', text: tr.nudge.nearBadge(near.badge.name, near.current, near.target, near.badge.howTo) });
 
   // Detay modu hiç kullanılmadıysa
   if (!sorted.some((e) => e.notes.length || e.origin)) {
-    options.push({ emoji: '👃', text: "Bir sonraki fincanda 'Detay ekle' ile 2 tat notu seç; damak tipin netleşsin." });
+    options.push({ emoji: '👃', text: tr.nudge.tryDetail });
   }
 
   if (!options.length) {
     const b = BADGES[now.getDate() % BADGES.length];
-    return { emoji: '☕', text: `Bugün için bir fikir: ${lowerFirst(b.howTo)}.` };
+    return { emoji: '☕', text: tr.nudge.idea(lowerFirst(b.howTo)) };
   }
   // Her gün farklı öneri (gün numarasına göre döner)
   // Date.UTC: yaz saati uygulanan bölgelerde de gün numarası her gün tam bir artar (öneri tekrar etmez/atlanmaz)

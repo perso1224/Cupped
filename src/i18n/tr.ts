@@ -1,3 +1,4 @@
+import type { DayPart } from '../lib/progress';
 import type { Method, TasteNote } from '../lib/types';
 import { en } from './en';
 import { LANG } from './lang';
@@ -40,6 +41,37 @@ export function periodWord(kind: 'week' | 'month' | 'year', offset: number): Per
 const trTR = {
   /** Görsel paylaşımına eklenen kısa metin (iPhone; Android görselle metin göndermez). */
   imageShareMessage: (link: string) => `Cupped ile kaydettim ☕ ${link}`,
+  /** Ana sayfa "günün önerisi" (home.ts dailyNudge). */
+  nudge: {
+    methodNames: { espresso: 'espresso', filter: 'filtre kahve', coldbrew: 'soğuk demleme', milk: 'sütlü kahve', turkish: 'Türk kahvesi' } as Record<Method, string>,
+    untried: (m: string) => `Hiç ${m} denemedin. İlk denemene +10 Keşif.`,
+    sameThree: (m: string) => `3 gündür ${m}. Yarın farklı bir şey? Ya da seriye devam, rozet yakın 😉`,
+    discoverLeft: (n: number) => `Bu hafta ${n} yeni keşif daha: yeni bir kafe ya da yeni bir yöntem.`,
+    nearBadge: (name: string, cur: number, target: number, howTo: string) => `${name}: ${cur}/${target}. ${howTo}.`,
+    tryDetail: "Bir sonraki fincanda 'Detay ekle' ile 2 tat notu seç; damak tipin netleşsin.",
+    idea: (howTo: string) => `Bugün için bir fikir: ${howTo}.`,
+  },
+  /** Ana sayfa içgörüleri (insights.ts). */
+  insight: {
+    memoryYear: 'Geçen yıl bugün',
+    memoryMonth: 'Geçen ay bugün',
+    atHome: 'evde',
+    atOffice: 'ofiste',
+    memoryText: (where: string | null, method: string, score: number) => `${where ? `${where}, ` : ''}${method}. Tadım puanı ${score}.`,
+    trendTitle: 'Haftalık trend',
+    trendUp: (d: number) => `Bu hafta ortalaman geçen haftadan ${d} puan yüksek.`,
+    trendDown: (d: number) => `Bu hafta ortalaman geçen haftadan ${d} puan düşük. Yeni bir yer denemeye ne dersin?`,
+    trendSame: 'Ortalaman geçen haftayla aynı. İstikrar da bir yetenek.',
+    timeTitle: 'Kahve saatin',
+    time: (part: DayPart) =>
+      `En çok ${({ morning: 'sabahları', noon: 'öğle saatlerinde', afternoon: 'öğleden sonraları', evening: 'akşamları', night: 'gece yarısından sonra' } as Record<DayPart, string>)[part]} içiyorsun.`,
+    placeTitle: 'Favori mekanın',
+    place: (name: string, n: number) => `${name}: ${n} ziyaret.`,
+    caffeineTitle: 'Kafein',
+    caffeine: (mg: number) => `Bu hafta günde ortalama ~${mg} mg.`,
+    dayTitle: 'En iyi günün',
+    day: (weekday: number) => `En yüksek tadım puanların ${['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'][weekday]} günleri.`,
+  },
   tabs: {
     home: 'Ana sayfa',
     progress: 'İlerleme',

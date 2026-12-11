@@ -1,5 +1,5 @@
 import { CAFFEINE_MG } from '../config/scoring.config';
-import { addDays, coffeeTimeOfHours, startOfWeek, type DayPart } from './progress';
+import { addDays, coffeeTimeOfHours, startOfWeek } from './progress';
 import { matchChain, placeKey } from './scoring';
 import { tr } from '../i18n/tr';
 import type { CupEntry } from './types';
@@ -10,14 +10,6 @@ export type Insight = { id: string; icon: 'trending-up' | 'trending-down' | 'rem
 
 const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 
-const PART_LABEL: Record<DayPart, string> = {
-  morning: 'sabahları',
-  noon: 'öğle saatlerinde',
-  afternoon: 'öğleden sonraları',
-  evening: 'akşamları',
-  night: 'gece yarısından sonra',
-};
-const WEEKDAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
 
 /** Geçen yıl (öncelikli) ya da geçen ay aynı gün içilen fincan; o gün birden fazlaysa en yüksek skorlu. */
 export function onThisDay(entries: CupEntry[], now: Date = new Date()): { entry: CupEntry; ago: 'year' | 'month' } | null {
@@ -62,7 +54,7 @@ export function insights(entries: CupEntry[], now: Date = new Date()): Insight[]
   const thisWeek: CupEntry[] = [];
   const lastWeek: CupEntry[] = [];
   const hours: number[] = [];
-  const byDay: number[][] = WEEKDAYS.map(() => []);
+  const byDay: number[][] = Array.from({ length: 7 }, () => []);
   for (let i = 0; i < entries.length; i++) {
     const d = dates[i];
     const t = d.getTime();
@@ -77,12 +69,12 @@ export function insights(entries: CupEntry[], now: Date = new Date()): Insight[]
   const memory = onThisDayIn(entries, dates, now);
   if (memory) {
     const e = memory.entry;
-    const where = e.venueKind === 'home' ? 'evde' : e.venueKind === 'office' ? 'ofiste' : e.placeName ? (matchChain(e.placeName) ?? e.placeName) : null;
+    const where = e.venueKind === 'home' ? tr.insight.atHome : e.venueKind === 'office' ? tr.insight.atOffice : e.placeName ? (matchChain(e.placeName) ?? e.placeName) : null;
     out.push({
       id: 'memory',
       icon: 'calendar',
-      title: memory.ago === 'year' ? 'Geçen yıl bugün' : 'Geçen ay bugün',
-      text: `${where ? `${where.charAt(0).toLocaleUpperCase(LOCALE)}${where.slice(1)}, ` : ''}${tr.methods[e.method]}. Skor ${e.score}.`,
+      title: memory.ago === 'year' ? tr.insight.memoryYear : tr.insight.memoryMonth,
+      text: tr.insight.memoryText(where ? `${where.charAt(0).toLocaleUpperCase(LOCALE)}${where.slice(1)}` : null, tr.methods[e.method], e.score),
     });
   }
 
@@ -92,20 +84,15 @@ export function insights(entries: CupEntry[], now: Date = new Date()): Insight[]
     out.push({
       id: 'trend',
       icon: d > 0 ? 'trending-up' : d < 0 ? 'trending-down' : 'remove',
-      title: 'Haftalık trend',
-      text:
-        d > 0
-          ? `Bu hafta ortalaman geçen haftadan ${d} puan yüksek.`
-          : d < 0
-            ? `Bu hafta ortalaman geçen haftadan ${-d} puan düşük. Yeni bir yer denemeye ne dersin?`
-            : 'Ortalaman geçen haftayla aynı. İstikrar da bir yetenek.',
+      title: tr.insight.trendTitle,
+      text: d > 0 ? tr.insight.trendUp(d) : d < 0 ? tr.insight.trendDown(-d) : tr.insight.trendSame,
     });
   }
 
   // 2) En sık içilen gün dilimi (en az 4 fincan)
   if (entries.length >= 4) {
     const t = coffeeTimeOfHours(hours); // ana sayfadaki Favoriler kartıyla aynı hesap
-    out.push({ id: 'time', icon: 'time', title: 'Kahve saatin', text: `En çok ${PART_LABEL[t.part]} içiyorsun.` });
+    out.push({ id: 'time', icon: 'time', title: tr.insight.timeTitle, text: tr.insight.time(t.part) });
   }
 
   // 3) En sadık olunan mekan (en az 2 ziyaret)
@@ -120,7 +107,7 @@ export function insights(entries: CupEntry[], now: Date = new Date()): Insight[]
   }
   const top = [...places.values()].sort((a, b) => b.n - a.n)[0];
   if (top && top.n >= 2) {
-    out.push({ id: 'place', icon: 'location', title: 'Favori mekanın', text: `${top.name}: ${top.n} ziyaret.` });
+    out.push({ id: 'place', icon: 'location', title: tr.insight.placeTitle, text: tr.insight.place(top.name, top.n) });
   }
 
   // 4) Haftalık kafein ortalaması (günlük)
@@ -131,14 +118,14 @@ export function insights(entries: CupEntry[], now: Date = new Date()): Insight[]
     const from = firstDay > ws ? new Date(firstDay.getFullYear(), firstDay.getMonth(), firstDay.getDate()) : ws;
     const days = Math.max(1, Math.min(7, Math.floor((now.getTime() - from.getTime()) / 86_400_000) + 1));
     const mg = Math.round(thisWeek.reduce((s, e) => s + CAFFEINE_MG[e.method], 0) / days);
-    out.push({ id: 'caffeine', icon: 'flash', title: 'Kafein', text: `Bu hafta günde ortalama ~${mg} mg.` });
+    out.push({ id: 'caffeine', icon: 'flash', title: tr.insight.caffeineTitle, text: tr.insight.caffeine(mg) });
   }
 
   // 5) En yüksek skorların günü (en az 7 fincan)
   if (entries.length >= 7) {
     const best = byDay.map((xs) => (xs.length >= 2 ? avg(xs) : -1));
     const d = best.indexOf(Math.max(...best));
-    if (best[d] > 0) out.push({ id: 'day', icon: 'calendar', title: 'En iyi günün', text: `En yüksek skorların ${WEEKDAYS[d]} günleri.` });
+    if (best[d] > 0) out.push({ id: 'day', icon: 'calendar', title: tr.insight.dayTitle, text: tr.insight.day(d) });
   }
 
   return out;

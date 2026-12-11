@@ -307,7 +307,7 @@ function refInsights(entries: CupEntry[], now: Date = new Date()): Insight[] {
       id: 'memory',
       icon: 'calendar',
       title: memory.ago === 'year' ? 'Geçen yıl bugün' : 'Geçen ay bugün',
-      text: `${where ? `${where.charAt(0).toLocaleUpperCase('tr-TR')}${where.slice(1)}, ` : ''}${tr.methods[e.method]}. Skor ${e.score}.`,
+      text: `${where ? `${where.charAt(0).toLocaleUpperCase('tr-TR')}${where.slice(1)}, ` : ''}${tr.methods[e.method]}. Tadım puanı ${e.score}.`,
     });
   }
 
@@ -364,7 +364,7 @@ function refInsights(entries: CupEntry[], now: Date = new Date()): Insight[] {
     const byDay = WEEKDAYS.map((_, d) => entries.filter((e) => new Date(e.createdAt).getDay() === d).map((e) => e.score));
     const best = byDay.map((xs) => (xs.length >= 2 ? avg(xs) : -1));
     const d = best.indexOf(Math.max(...best));
-    if (best[d] > 0) out.push({ id: 'day', icon: 'calendar', title: 'En iyi günün', text: `En yüksek skorların ${WEEKDAYS[d]} günleri.` });
+    if (best[d] > 0) out.push({ id: 'day', icon: 'calendar', title: 'En iyi günün', text: `En yüksek tadım puanların ${WEEKDAYS[d]} günleri.` });
   }
 
   return out;
