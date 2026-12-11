@@ -75,8 +75,23 @@ function fnv(s: string): string {
 }
 
 /** Kısa özet (FNV-1a); yalnız "değişti mi" karşılaştırması için. */
+/**
+ * Telefondaki fincan nesnesi başına normal biçim + özet bir kez hesaplanır (fincanlar yerinde değiştirilmez;
+ * değişen fincan yeni nesnedir). Binlerce fincanda her eşitlemede hepsini yeniden özetlemek telefonu takıltıyordu.
+ */
+const memo = new WeakMap<object, { norm: CupEntry; hash: string }>();
+function normHash(e: CupEntry): { norm: CupEntry; hash: string } {
+  let m = memo.get(e);
+  if (!m) {
+    const norm = normalizeEntry(e) ?? e;
+    m = { norm, hash: fnv(stableStringify(norm)) };
+    memo.set(e, m);
+  }
+  return m;
+}
+
 export function entryHash(e: CupEntry): string {
-  return fnv(stableStringify(normalizeEntry(e) ?? e));
+  return normHash(e).hash;
 }
 
 /** Zaten normalleştirilmiş kayıt için (normalizeEntry idempotent): ikinci normalleştirme atlanır. */
@@ -91,7 +106,7 @@ function hashNormalized(e: CupEntry): string {
 export function planMerge(local: CupEntry[], remote: RemoteCup[], known: Record<string, string>, partial = false): MergePlan {
   const plan: MergePlan = { upload: [], deleteRemote: [], download: [], deleteLocal: [], known: {} };
   // İki taraf da aynı biçime getirilir (eksik alanlar null), yoksa aynı fincan "farklı" görünür
-  const L = new Map(local.map((e) => [e.id, normalizeEntry(e) ?? e]));
+  const L = new Map(local.map((e) => [e.id, normHash(e)]));
   const R = new Map<string, { entry: CupEntry | null; deleted: boolean }>();
   for (const r of remote) {
     const entry = r.deleted ? null : normalizeEntry(r.data);
@@ -103,15 +118,16 @@ export function planMerge(local: CupEntry[], remote: RemoteCup[], known: Record<
   // Kısmi çekimde: telefonda silinmiş ve hesapta değişmemiş (gelmemiş) fincanlar
   if (partial) for (const id of Object.keys(known)) if (!L.has(id) && !R.has(id)) plan.deleteRemote.push(id);
   for (const id of ids) {
-    const l = L.get(id);
+    const lm = L.get(id);
+    const l = lm?.norm;
     const r = R.get(id);
     const k = known[id];
     if (l && !r) {
-      const hl = hashNormalized(l);
+      const hl = lm!.hash;
       if (!(partial && k === hl)) plan.upload.push(l);
       plan.known[id] = hl;
     } else if (l && r?.deleted) {
-      const hl = hashNormalized(l);
+      const hl = lm!.hash;
       // Başka cihazda silindi; burada son eşitlemeden beri değişmediyse burada da silinir
       if (k !== undefined && hl === k) plan.deleteLocal.push(id);
       else {
@@ -119,7 +135,7 @@ export function planMerge(local: CupEntry[], remote: RemoteCup[], known: Record<
         plan.known[id] = hl;
       }
     } else if (l && r?.entry) {
-      const hl = hashNormalized(l);
+      const hl = lm!.hash;
       const hr = hashNormalized(r.entry);
       if (hl === hr) plan.known[id] = hl;
       else if (hl === k) {
