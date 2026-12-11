@@ -138,7 +138,7 @@ function PlanCard({ plan, on, onPress }: { plan: Plan; on: boolean; onPress: () 
   }, [on, s]);
   return (
     <Animated.View style={{ transform: [{ scale: s }] }}>
-      <PressScale scaleTo={0.98} onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected: on }} style={[styles.plan, on && styles.planOn]}>
+      <PressScale scaleTo={0.98} onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }} style={[styles.plan, on && styles.planOn]}>
         <View style={[styles.radio, on && styles.radioOn]}>{on ? <View style={styles.radioDot} /> : null}</View>
         <View style={{ flex: 1 }}>
           <Text style={styles.planName}>{plan.id === 'annual' ? tr.premium.annual : tr.premium.monthly}</Text>

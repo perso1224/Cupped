@@ -71,10 +71,15 @@ export function ListRow({
       {/* Kısa değerler (saat, sayı) hep tam görünür; uzun değer başlıktan önce kısalır. Dar ekranda başlık da kısalabilir. */}
       {/* Sağda yazı alanı varsa başlık ezilmesin; yoksa başlık kalan yeri doldurur */}
       <View style={right ? { flexShrink: 0 } : { flex: 1 }}>
-        <Text style={[styles.title, destructive && { color: colors.danger }]} numberOfLines={2}>
+        {/* Anahtarlı satırda yazılar ayrıca okunmaz: anahtarın etiketi başlık + açıklamayı birlikte taşır */}
+        <Text style={[styles.title, destructive && { color: colors.danger }]} numberOfLines={2} importantForAccessibility={toggle !== undefined ? 'no' : 'auto'} accessibilityElementsHidden={toggle !== undefined}>
           {title}
         </Text>
-        {sub ? <Text style={[styles.subtitle, valueBelow && styles.valueBelow]}>{sub}</Text> : null}
+        {sub ? (
+          <Text style={[styles.subtitle, valueBelow && styles.valueBelow]} importantForAccessibility={toggle !== undefined ? 'no' : 'auto'} accessibilityElementsHidden={toggle !== undefined}>
+            {sub}
+          </Text>
+        ) : null}
       </View>
       {value && !valueBelow ? (
         <Text style={[styles.value, { flexShrink: value.length <= 8 ? 0 : 1 }]} numberOfLines={1}>
@@ -84,7 +89,7 @@ export function ListRow({
       {right ? <View style={{ flex: 1, minWidth: 80 }}>{right}</View> : null}
       {toggle !== undefined ? (
         <Switch
-          accessibilityLabel={title}
+          accessibilityLabel={sub ? `${title}, ${sub}` : title}
           value={toggle}
           onValueChange={(v) => {
             onToggle?.(v);
@@ -102,7 +107,13 @@ export function ListRow({
   );
   if (!onPress) return content;
   return (
-    <PressScale onPress={onPress} scaleTo={0.985} android_ripple={{ color: colors.line }}>
+    <PressScale
+      onPress={onPress}
+      scaleTo={0.985}
+      android_ripple={{ color: colors.line }}
+      // Başlık, açıklama ve değer virgülle ayrılarak tek cümle okunur ("Hatırlatma saati, 20:00")
+      accessibilityLabel={[title, sub, value && !valueBelow ? value : undefined].filter(Boolean).join(', ')}
+    >
       {content}
     </PressScale>
   );

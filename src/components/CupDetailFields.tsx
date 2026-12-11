@@ -58,7 +58,7 @@ export function DetailFields({
     <Text accessibilityRole="header" style={formStyles.label}>{tr.capture.notesLabel}</Text>
     <View style={formStyles.chips}>
       {NOTES.map((n) => (
-        <Chip key={n} label={tr.notes[n]} selected={notes.includes(n)} onPress={() => onToggleNote(n)} />
+        <Chip key={n} multi label={tr.notes[n]} selected={notes.includes(n)} onPress={() => onToggleNote(n)} />
       ))}
     </View>
     {noteLimit ? <Text style={formStyles.limitHint}>{tr.onboarding.notesLimit}</Text> : null}

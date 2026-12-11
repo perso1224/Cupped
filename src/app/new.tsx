@@ -409,9 +409,9 @@ export default function NewCup() {
         <View style={styles.topRow}>
           {/* Kapat düğmesi aşağıda sabit (sayfayla birlikte kaybolmasın); burada yalnızca yeri */}
           <View style={{ width: CLOSE_SIZE, height: CLOSE_SIZE }} />
-          <PressScale onPress={() => setStep('photo')} hitSlop={12} scaleTo={0.95} accessibilityLabel={photo ? tr.capture.retake : tr.capture.addPhoto}>
+          <PressScale onPress={() => setStep('photo')} hitSlop={12} scaleTo={0.95} accessibilityRole="imagebutton" accessibilityLabel={photo ? tr.capture.retake : tr.capture.addPhoto}>
             {photo ? (
-              <Image source={{ uri: photo }} style={styles.preview} />
+              <Image source={{ uri: photo }} style={styles.preview} accessible={false} />
             ) : (
               <View style={[styles.preview, styles.previewEmpty]}>
                 <Icon name="camera" size={22} color={colors.accentText} />
@@ -528,6 +528,7 @@ export default function NewCup() {
           onLayout={(e) => (detailY.current = e.nativeEvent.layout.y)}
           hitSlop={8}
           scaleTo={0.96}
+          accessibilityState={{ expanded: showDetail }}
           style={styles.detailToggle}
         >
           <Icon name={showDetail ? 'chevron-up-circle-outline' : 'add-circle-outline'} size={20} color={colors.accentText} />

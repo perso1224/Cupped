@@ -17,7 +17,9 @@ export function PromptCard({ icon, title, body, primary, secondary }: { icon: Re
       <Card style={{ marginTop: 14 }}>
         <View style={styles.inlineTitle}>
           {icon}
-          <Text style={styles.title}>{title}</Text>
+          <Text style={styles.title} accessibilityRole="header">
+            {title}
+          </Text>
         </View>
         <Text style={styles.body}>{body}</Text>
         <View style={secondary && narrow ? styles.btnCol : styles.btnRow}>

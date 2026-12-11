@@ -42,6 +42,7 @@ export const tr = {
   weekdaysLong: ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'],
   /** Ekran okuyucu metinleri */
   a11y: {
+    close: 'Kapat',
     today: 'bugün',
     cupBest: (n: number) => `fincan var, en iyi tadım puanı ${n}`,
     noCup: 'fincan yok',
@@ -306,6 +307,7 @@ export const tr = {
       'Sevdiğin kafeye tekrar gitmek seni cezalandırmaz; sadece keşif puanı gelmez. Seviyen her fincanla büyür.',
   },
   result: {
+    saved: 'Fincan kaydedildi.',
     share: 'Paylaş',
     done: 'Tamam',
     breakdown: {

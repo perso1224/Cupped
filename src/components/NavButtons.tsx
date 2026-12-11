@@ -146,7 +146,7 @@ export function CloseButton({ onPress, dark, tint }: { onPress?: () => void; dar
     return (
       <GlassIconButton
         icon="close"
-        label="Kapat"
+        label={tr.a11y.close}
         onPress={onPress ?? goBack}
         color={tint ?? (dark ? colors.onColor : colors.text)}
         tint={dark ? 'rgba(0,0,0,0.25)' : undefined}
@@ -163,7 +163,7 @@ export function CloseButton({ onPress, dark, tint }: { onPress?: () => void; dar
       scaleTo={0.9}
       style={[styles.close, { backgroundColor: dark ? 'rgba(0,0,0,0.45)' : colors.card }]}
       accessibilityRole="button"
-      accessibilityLabel="Kapat"
+      accessibilityLabel={tr.a11y.close}
     >
       <Icon name="close" size={20} color={tint ?? (dark ? colors.onColor : colors.text)} />
     </PressScale>

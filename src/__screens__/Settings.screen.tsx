@@ -70,10 +70,10 @@ describe('Ayarlar', () => {
 
   it('hareketi azalt anahtarı değişir', async () => {
     await render(<Settings />);
-    await screen.findByText(tr.settings.reduceMotion);
-    const sw = screen.getByLabelText(tr.settings.reduceMotion);
+    await screen.findByLabelText(tr.settings.reduceMotion, { exact: false });
+    const sw = screen.getByLabelText(tr.settings.reduceMotion, { exact: false });
     expect(sw.props.value).toBe(false);
     await fireEvent(sw, 'valueChange', true);
-    await waitFor(() => expect(screen.getByLabelText(tr.settings.reduceMotion).props.value).toBe(true));
+    await waitFor(() => expect(screen.getByLabelText(tr.settings.reduceMotion, { exact: false }).props.value).toBe(true));
   });
 });

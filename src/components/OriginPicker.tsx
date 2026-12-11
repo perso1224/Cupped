@@ -62,7 +62,7 @@ export function OriginPicker({
             <Text style={styles.currentText} numberOfLines={1}>
               {value}
             </Text>
-            <PressScale onPress={() => onChange('')} hitSlop={10} accessibilityLabel={tr.capture.originClear}>
+            <PressScale onPress={() => onChange('')} hitSlop={14} accessibilityLabel={tr.capture.originClear}>
               <Icon name="close-circle" size={20} color={colors.muted} />
             </PressScale>
           </View>

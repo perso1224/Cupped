@@ -1,7 +1,7 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useContentSize, sidePad } from '../lib/contentWidth';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Animated, Image, Platform, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Alert, Animated, Image, Platform, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { placeLabel, ShareCard, type CardHandle } from './ShareCard';
 import { CupGauge } from './coffee';
@@ -51,6 +51,13 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
   const [imageDone, setImageDone] = useState(false);
   // Puan sayımı bitince (~1,1 sn) kutlama: konfeti + hafif titreşim
   const [celebrate, setCelebrate] = useState(false);
+  // Ekran okuyucu: yeni kayıtta "Fincan kaydedildi. Tadım puanı 72" duyurulur (puan sayımı görsel, okunmaz)
+  const announcedId = entry?.id;
+  const announcedScore = entry?.score;
+  useEffect(() => {
+    if (!isFresh || !announcedId || announcedScore === undefined) return;
+    AccessibilityInfo.announceForAccessibility(`${tr.result.saved} ${tr.card.cupScore} ${announcedScore}`);
+  }, [isFresh, announcedId, announcedScore]);
   useEffect(() => {
     if (!isFresh) return;
     const t = setTimeout(() => {
@@ -241,13 +248,20 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
           {/* Tek, kocaman skor */}
           <FadeIn disabled={!isFresh} index={1}>
             <Card style={styles.scoreCard}>
-              <View style={{ flex: 1 }}>
+              {/* Ekran okuyucu: puan, başlığı ve dökümü tek cümle; sayım animasyonu ve gösterge ayrıca okunmaz */}
+              <View
+                style={{ flex: 1 }}
+                accessible
+                accessibilityLabel={`${tr.card.cupScore} ${entry.score}. ${partsSummary(entry.parts, tr.result.breakdown)}. ${entry.rating ? tr.scoreHelp.oneLine : tr.scoreHelp.oneLineNoRating}`}
+              >
                 {isFresh ? <CountUp value={entry.score} style={styles.scoreNumber} duration={1100} /> : <Text style={styles.scoreNumber}>{entry.score}</Text>}
                 <Text style={styles.scoreLabel}>{tr.card.cupScore}</Text>
                 <Text style={styles.scoreSub}>{partsSummary(entry.parts, tr.result.breakdown)}</Text>
                 <Text style={styles.scoreHint}>{entry.rating ? tr.scoreHelp.oneLine : tr.scoreHelp.oneLineNoRating}</Text>
               </View>
-              <CupGauge size={104} fraction={entry.score / 100} animate={isFresh} />
+              <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                <CupGauge size={104} fraction={entry.score / 100} animate={isFresh} />
+              </View>
             </Card>
           </FadeIn>
 

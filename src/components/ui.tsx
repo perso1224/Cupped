@@ -5,7 +5,11 @@ import { Icon, type IconName } from './Icon';
 import { haptic, PressScale, reduceMotionNow } from './motion';
 import { colors, radius, themed } from '../theme';
 
-export function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+/**
+ * Seçenek çipi. Ekran okuyucu: tek seçimli gruplarda "radyo düğmesi", çoklu seçimde (multi) "onay kutusu";
+ * seçili durumu hem selected hem checked ile verilir (Android TalkBack checked'i okur).
+ */
+export function Chip({ label, selected, onPress, multi }: { label: string; selected: boolean; onPress: () => void; multi?: boolean }) {
   return (
     <PressScale
       onPress={() => {
@@ -14,7 +18,8 @@ export function Chip({ label, selected, onPress }: { label: string; selected: bo
       }}
       scaleTo={0.93}
       hitSlop={{ top: 4, bottom: 4 }}
-      accessibilityState={{ selected }}
+      accessibilityRole={multi ? 'checkbox' : 'radio'}
+      accessibilityState={{ selected, checked: selected }}
       style={[styles.chip, selected && styles.chipSelected]}
     >
       <Text style={[styles.chipText, selected && styles.chipTextSelected]} numberOfLines={1} maxFontSizeMultiplier={2}>
