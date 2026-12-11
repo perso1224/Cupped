@@ -18,10 +18,9 @@ import { useProfile } from '../lib/useProfile';
 import { fonts } from '../theme';
 import { LOCALE } from '../i18n/lang';
 
+import { PRIVACY_URL, TERMS_URL as BRAND_TERMS_URL } from '../config/brand';
 // iOS: Apple'ın standart lisans sözleşmesi (EULA); Android: kendi koşullarımız (docs/kosullar.html)
-const TERMS_URL =
-  Platform.OS === 'ios' ? 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/' : 'https://perso1224.github.io/Cupped/kosullar.html';
-const PRIVACY_URL = 'https://perso1224.github.io/Cupped/gizlilik.html';
+const TERMS_URL = Platform.OS === 'ios' ? 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/' : BRAND_TERMS_URL;
 
 /** Satın alma bu sürümde yokken tasarımı göstermek için örnek fiyatlar (mağaza fiyatı gelince kullanılmaz). */
 const PREVIEW_PLANS: Plan[] = [

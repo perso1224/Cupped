@@ -235,3 +235,52 @@ Yalnız gerçekten desteklenenler işaretlenmeli (Apple yanlış beyanı reddede
 2. **Herhangi bir ücretsiz sayfa servisi:** Notion'da "Web'de yayınla" ya da Google Sites. Sayfanın içeriği kopyalanır.
 
 Aynı sayfa, içinde iletişim e-postası olduğu için Destek URL'si olarak da kullanılabilir.
+
+## 4. İngilizce mağaza metinleri (11 Ara taslak; İngilizce açılınca)
+
+Uygulamada İngilizce hazır ama kapalı (`src/i18n/lang.ts`). Açılınca App Store Connect'te "English (U.S.)" yerelleştirmesi eklenir, ülkeler açılır; gizlilik/koşullar: `https://perso1224.github.io/Cupped/en/privacy.html`, `.../en/terms.html`.
+
+**Subtitle (30):** `Every cup, a palate profile`
+
+**Promotional text (170):**
+```
+What did you drink today? Log your cup in seconds, see your Tasting Score, discover your palate type and fill your passport with stamps.
+```
+
+**Description:**
+```
+Cupped is a palate diary for coffee lovers. Log every cup in a few seconds, and over time Cupped shows you what you really like.
+
+LOG YOUR CUP
+Snap a photo (or skip it), pick the method and the place. That's it. Add tasting notes, bean origin, grams, water and grind if you like.
+
+TASTING SCORE
+Every cup gets a Tasting Score: effort, discovery and depth. Trying a new café, a different method or noting the taste raises your score.
+
+YOUR PALATE TYPE
+Fruit Explorer, Classic Master or Night Shift? Your palate type emerges from what you drink, and changes as your taste does.
+
+PALATE PASSPORT
+Every method you try earns a stamp, every palate type you discover a visa. Your places and badges live here too.
+
+STREAKS AND RECAPS
+Keep your daily streak and follow your weekly and monthly Palate Recap. At year's end, all your cups come together on your Cup Wall.
+
+SHARE
+Share your cup card, Palate Card or recap to Instagram, WhatsApp and more. Compare palates with friends using your palate code.
+
+14 DAYS FREE, THEN CUPPED PREMIUM
+Everything is free for 14 days from your first cup, no payment details needed. After that, Cupped Premium (monthly or yearly) is required to add new cups. Even without a subscription your past cups, Cup Wall and backup stay yours. The subscription renews automatically unless cancelled at least 24 hours before the end of the period; manage or cancel it in your Apple Account settings.
+Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://perso1224.github.io/Cupped/en/privacy.html
+
+PRIVACY FIRST
+An account is optional. Without one, everything stays on your phone; if you sign in, your cups and photos are stored in an account only you can access. No ads, your data is never sold. Export or delete your data, or close your account, any time.
+```
+
+**Keywords (100):**
+```
+espresso,pour over,v60,barista,latte,cafe,tasting,brew,beans,streak,badges,palate,passport,diary
+```
+
+**Google Play short description (80):** `Log your cup, see your Tasting Score, discover your palate type and passport.`

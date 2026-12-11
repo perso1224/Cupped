@@ -1,6 +1,9 @@
+import { LANG } from '../i18n/lang';
 // Marka adı tek yerden değişir.
 /** Gizlilik politikası (GitHub Pages, docs/gizlilik.html). */
-export const PRIVACY_URL = 'https://perso1224.github.io/Cupped/gizlilik.html';
+export const PRIVACY_URL = LANG === 'en' ? 'https://perso1224.github.io/Cupped/en/privacy.html' : 'https://perso1224.github.io/Cupped/gizlilik.html';
+/** Kullanım koşulları (Android ödeme ekranı; iOS'ta Apple'ın standart sözleşmesi). */
+export const TERMS_URL = LANG === 'en' ? 'https://perso1224.github.io/Cupped/en/terms.html' : 'https://perso1224.github.io/Cupped/kosullar.html';
 
 export const BRAND = {
   name: 'Cupped',
