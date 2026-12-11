@@ -1,3 +1,4 @@
+// @ts-expect-error node tipleri kurulu değil (yalnız test ortamında Node)
 import { createRequire } from 'node:module';
 import { afterAll, beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 
