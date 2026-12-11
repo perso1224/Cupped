@@ -2,6 +2,10 @@
 
 Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku; tamamını okuma).
 
+## OTONOM ÇALIŞMA (11 Ara, sahip birkaç saat yok; soru sorma, derleme BAŞLATMA)
+Plan: 1) iki sonnet ajanı: (a) mantık hata avı (sync/auth/access/paywall/cupSave/trialGuard), (b) Türkçe metin + ekran tutarlılığı ('skor' kalıntıları, yazım). 2) Bulguları doğrula, düzelt, testler, branch + main (OTA preview, yalnız sahibin cihazları). 3) Zaman kalırsa: eksik testler, docs. Yerel (native) değişiklik YOK (derleme ister).
+Durum: başladı.
+
 ## YAYIN ÖNCESİ EKSİKLER (8 Ara; bitince sil)
 (Sahip 8 Ara: kullanıcı denemesi YOK; giriş isteğe bağlı KALIR; rozetler böyle kalır; iPhone denemeleri tamam dedi.)
 1. Android denemeleri + Play Console geliştirici hesabı + Google Play aboneliği: 14 Ara haftası.
