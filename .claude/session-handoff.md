@@ -7,6 +7,7 @@ Plan: 1) iki sonnet ajanı: (a) mantık hata avı (sync/auth/access/paywall/cupS
 Durum (11 Ara):
 - YAPILDI: rollback.yml kanal seçer; App Accessibility cevap taslağı (APP_STORE.md); metin düzeltmeleri (isteğe bağlı giriş, keşif puanı, tadım puanı, dilbilgisi, index.html başlıklar); hata düzeltmeleri c110b8c (OTA): trialStartedAt fincandan önce yazılır + Anahtar Zinciri yalnız kayıtlı anla, importBackup trialStartedAt, pauseSync/resetSyncState (Verilerimi sil + hesap silme), new.tsx save'de blocked kontrolü. 308 test.
 - Android abonelik hazırlığı: purchases.ts ANDROID_API_KEY (null) + docs/ABONELIK_PLANI.md Android adımları.
+- SAHİBE SÖYLE: ASC sürüm 1.0 Notes + abonelik inceleme notu + TestFlight notu '5 kez dokun' diyor; mağaza derlemesinde o bölüm kapalı (IS_STORE_BUILD). Yeni İngilizce not docs/APP_STORE.md 'App Review notu' bölümünde; sahip ASC'ye yapıştıracak.
 - BİLEREK BIRAKILDI: tüm fincanları tek tek silen (≥3 bilinen) kullanıcıda hesaptakiler geri iner (sync.ts güvenlik koruması); kurucu üyelik geçmiş tarihli fincanla sayılabilir (risk kabul).
 
 ## YAYIN ÖNCESİ EKSİKLER (8 Ara; bitince sil)

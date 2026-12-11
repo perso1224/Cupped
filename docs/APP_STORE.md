@@ -130,7 +130,15 @@ espresso,filtre,türk,kafe,barista,tadım,latte,v60,demleme,çekirdek,rozet,seri
 
 **Pazarlama URL'si (isteğe bağlı):** `https://perso1224.github.io/Cupped/` (tanıtım sayfası, docs/index.html)
 
-**Abonelik (App Store Connect > Abonelikler)** (8 Ara): her iki plana görünen ad + açıklama (TR), inceleme ekran görüntüsü (ödeme ekranı) ve App Review notu: "Deneme 14 gün, ilk fincandan başlar; deneme durumunu denemek için Ayarlar > Sürüm'e 5 kez dokun > Abonelik önizlemesi". Uygulama içi ürünler ilk sürümle birlikte incelemeye gönderilir.
+**Abonelik (App Store Connect > Abonelikler)** (8 Ara): her iki plana görünen ad + açıklama (TR), inceleme ekran görüntüsü (ödeme ekranı). Uygulama içi ürünler ilk sürümle birlikte incelemeye gönderilir.
+
+### App Review notu (sürüm 1.0 sayfası > Notes; 11 Ara güncel)
+
+DİKKAT: "Sürüm satırına 5 kez dokun" gizli deneme bölümü MAĞAZA derlemesinde kapalıdır (IS_STORE_BUILD). Notta o yol yazılmamalı. Ödeme ekranı mağaza sürümünde Ayarlar > Cupped Premium satırından açılır.
+
+```
+No account is required; the whole app works without signing in. Sign in with Apple/Google is optional and only used for backup and sync. To add a coffee, tap the "+" button (photo is optional). A 14-day free trial starts with the first saved cup (no payment details needed). After the trial, a Cupped Premium subscription is required only to add new cups; past cups stay available. The subscription screen can be opened any time from Settings > Cupped Premium. Account deletion: Settings > Account > Delete account.
+```
 
 ### Kategori ve yaş
 
