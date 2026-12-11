@@ -147,6 +147,8 @@ export default function SettingsScreen() {
       return;
     }
     if (r.value === null) return; // vazgeçildi
+    // Yedek hatırlatma tercihini ve deneme başlangıcını yazmış olabilir: bu ekrandaki satırlar güncel kalsın
+    reloadMetrics();
     refreshReminder();
     Alert.alert(tr.settings.importDone(r.value));
   }
