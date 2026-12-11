@@ -244,6 +244,18 @@ describe('eşitleme', () => {
     expect(calls.uploads).toEqual(['u1/a.jpg']);
   });
 
+  it('düzenlemede fotoğraf değişince hesaptaki eski fotoğraf silinir', async () => {
+    phone.entries = [cup('a', { photoUri: 'photos/a.jpg' })];
+    phone.photos.add('photos/a.jpg');
+    await sync.syncNow();
+    expect(bucketFiles.has('u1/a.jpg')).toBe(true);
+    phone.entries = [cup('a', { photoUri: 'photos/a-2.jpg' })];
+    phone.photos.add('photos/a-2.jpg');
+    expect(await sync.syncNow()).toBe('ok');
+    expect(bucketFiles.has('u1/a-2.jpg')).toBe(true);
+    expect(bucketFiles.has('u1/a.jpg')).toBe(false);
+  });
+
   it('yeni cihaz: hesaptaki fincanlar, fotoğraflar ve profil iner', async () => {
     db.cups = [{ id: 'a', data: cup('a', { photoUri: 'photos/a.jpg' }), deleted: false, updated_at: '2026-12-01T00:00:00Z' }];
     db.user_state = [{ user_id: 'u1', profile: { nickname: 'eski' }, metrics: { trialStartedAt: null }, trial_started_at: '2026-11-01T00:00:00.000Z' }];

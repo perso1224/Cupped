@@ -132,10 +132,28 @@ async function syncCups(uid: string, state: SyncState) {
   // Önce fotoğraflar (fincan satırı fotoğrafı olmayan bir dosyayı göstermesin)
   await uploadPhotos(uid, plan.upload, state);
   const now = new Date().toISOString();
+  // Düzenlemede fotoğrafı değişen fincanların hesaptaki eski fotoğrafı (yeni satır yazıldıktan sonra silinir)
+  const replaced: string[] = [];
   for (let i = 0; i < plan.upload.length; i += 200) {
-    const rows = plan.upload.slice(i, i + 200).map((e) => ({ user_id: uid, id: e.id, data: e, cup_at: e.createdAt, deleted: false, updated_at: now }));
+    const chunk = plan.upload.slice(i, i + 200);
+    const known = chunk.filter((e) => e.id in state.known).map((e) => e.id);
+    if (known.length) {
+      const { data: prev } = await supabase.from('cups').select('id,data').in('id', known);
+      const next = new Map(chunk.map((e) => [e.id, e.photoUri]));
+      for (const r of prev ?? []) {
+        const was = (r.data as { photoUri?: string | null })?.photoUri;
+        if (isLocalPhoto(was) && was !== next.get(r.id as string)) replaced.push(was);
+      }
+    }
+    const rows = chunk.map((e) => ({ user_id: uid, id: e.id, data: e, cup_at: e.createdAt, deleted: false, updated_at: now }));
     const { error } = await supabase.from('cups').upsert(rows);
     if (error) throw error;
+  }
+  if (replaced.length) {
+    await bucket()
+      .remove(replaced.map((p) => remotePath(uid, p)))
+      .catch(() => {});
+    state.photos = state.photos.filter((p) => !replaced.includes(p));
   }
   if (plan.deleteRemote.length) {
     // Silinecek fincanların fotoğraf yolları (kısmi çekimde satır gelmemiş olabilir)
