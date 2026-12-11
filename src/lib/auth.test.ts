@@ -15,7 +15,15 @@ const sb = {
   rpc: vi.fn(),
   functions: { invoke: vi.fn() },
 };
-const sync = { syncFresh: vi.fn(), hasUnsyncedCups: vi.fn(), wipeRemoteData: vi.fn(), removeAllRemotePhotos: vi.fn() };
+const resume = vi.fn();
+const sync = {
+  syncFresh: vi.fn(),
+  hasUnsyncedCups: vi.fn(),
+  wipeRemoteData: vi.fn(),
+  removeAllRemotePhotos: vi.fn(),
+  pauseSync: vi.fn(async () => resume),
+  resetSyncState: vi.fn(async () => {}),
+};
 const deleteAllData = vi.fn();
 const linkPurchasesUser = vi.fn();
 const apple = { isAvailableAsync: vi.fn(), signInAsync: vi.fn() };
@@ -125,6 +133,9 @@ describe('deleteAllDataEverywhere', () => {
     expect(await A.deleteAllDataEverywhere()).toBe(false);
     expect(deleteAllData).not.toHaveBeenCalled();
     expect(sb.auth.signOut).not.toHaveBeenCalled();
+    // Silme sırasında eşitleme durdurulur ve sonra yeniden açılır
+    expect(sync.pauseSync).toHaveBeenCalled();
+    expect(resume).toHaveBeenCalled();
   });
 
   it('oturum açıkken başarılıysa uzak + yerel silinir', async () => {
@@ -190,6 +201,9 @@ describe('deleteAccount', () => {
     expect(await A.deleteAccount()).toBe(false);
     expect(deleteAllData).not.toHaveBeenCalled();
     expect(kv.has('cupped.auth')).toBe(true);
+    // Fotoğraflar silindi ama hesap kaldı: eşitleme kaydı sıfırlanır (fotoğraflar yeniden yüklensin), eşitleme yeniden açılır
+    expect(sync.resetSyncState).toHaveBeenCalled();
+    expect(resume).toHaveBeenCalled();
   });
 
   it('rpc istisnası da false döner', async () => {

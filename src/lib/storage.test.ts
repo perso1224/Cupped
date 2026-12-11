@@ -15,7 +15,7 @@ vi.mock('@react-native-async-storage/async-storage', () => ({
 vi.mock('expo-file-system', () => ({ Directory: class {}, File: class {}, Paths: {} }));
 vi.mock('expo-image-manipulator', () => ({ ImageManipulator: {}, SaveFormat: {} }));
 
-const { importBackup, loadEntries, saveEntry, consumeRecoveryNotice, deleteAllData } = await import('./storage');
+const { importBackup, loadEntries, saveEntry, consumeRecoveryNotice, deleteAllData, loadMetrics } = await import('./storage');
 const { scoreCup } = await import('./scoring');
 type CupEntry = import('./types').CupEntry;
 
@@ -69,6 +69,17 @@ describe('veri katmanı', () => {
     const all = await loadEntries();
     expect(all.find((e) => e.id === 'old')!.parts.discovery).toBe(25);
     expect(all.find((e) => e.id === 'local')!.parts.discovery).toBe(0);
+  });
+
+  it('eski fincanlı yedek yeni kurulumda denemeyi bitirmez: deneme başlangıcı yedekteki an ya da şimdi', async () => {
+    const backup = { app: 'Cupped', format: 1, entries: [cup('old', '2025-01-10T09:00:00.000Z', null)] };
+    const before = Date.now();
+    await importBackup(JSON.stringify(backup));
+    expect(Date.parse((await loadMetrics()).trialStartedAt!)).toBeGreaterThanOrEqual(before);
+    await deleteAllData();
+    const withStart = { ...backup, metrics: { trialStartedAt: '2026-11-01T00:00:00.000Z' } };
+    await importBackup(JSON.stringify(withStart));
+    expect((await loadMetrics()).trialStartedAt).toBe('2026-11-01T00:00:00.000Z');
   });
 
   it('bilinmeyen (daha yeni sürüm) alanlar kayıtta korunur', async () => {

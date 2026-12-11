@@ -113,6 +113,13 @@ export async function createCup(f: CupForm): Promise<CreateResult> {
       parts,
       palateTypeId,
     };
+    // Deneme başlangıcı fincandan ÖNCE yazılır: fincan listesi güncellenince deneme hesabı kayıtlı anı görsün
+    // (yoksa geçmiş tarihli ilk fincanın tarihi deneme başlangıcı sanılabilir)
+    if (!(await loadMetrics()).trialStartedAt) {
+      await updateMetrics((m) => {
+        if (!m.trialStartedAt) m.trialStartedAt = new Date().toISOString();
+      }).catch(() => {});
+    }
     saveStage.current = 'fincan yazılıyor';
     await saveEntry(newEntry);
     saved = true;

@@ -307,15 +307,22 @@ export function importBackup(json: string): Promise<number> {
     // rescoreAfter "fromIso"dan SONRAKİLERİ yeniler; en eski eklenen fincanın kendisi de dahil olsun diye 1 ms önce
     const from = oldest ? new Date(Date.parse(oldest) - 1).toISOString() : null;
     await writeEntries(from ? rescoreAfter(merged, from) : merged);
+    const backupMetrics = (data as { metrics?: { reminderEnabled?: unknown; trialStartedAt?: unknown } }).metrics;
+    const m = await loadMetrics();
+    let metricsChanged = false;
     // Hatırlatma açık/kapalı bilgisi ölçümlerde duruyor: bu telefonda henüz seçilmediyse yedektekini al
-    const backupReminder = (data as { metrics?: { reminderEnabled?: unknown } }).metrics?.reminderEnabled;
-    if (typeof backupReminder === 'boolean') {
-      const m = await loadMetrics();
-      if (m.reminderEnabled === null) {
-        m.reminderEnabled = backupReminder;
-        await writeMetrics(m);
-      }
+    if (typeof backupMetrics?.reminderEnabled === 'boolean' && m.reminderEnabled === null) {
+      m.reminderEnabled = backupMetrics.reminderEnabled;
+      metricsChanged = true;
     }
+    // Deneme başlangıcı: yedekteki kayıtlı an, yoksa şimdi. Kayıtlı an hiç olmazsa en eski fincan sayılırdı;
+    // eski fincanlı bir yedek yeni kurulumda denemeyi anında bitirmesin.
+    if (added.length && !m.trialStartedAt) {
+      const t = typeof backupMetrics?.trialStartedAt === 'string' ? Date.parse(backupMetrics.trialStartedAt) : NaN;
+      m.trialStartedAt = Number.isNaN(t) ? new Date().toISOString() : new Date(t).toISOString();
+      metricsChanged = true;
+    }
+    if (metricsChanged) await writeMetrics(m);
     // Ayarlar: bu telefonda hâlâ varsayılanlar kullanılıyorsa yedekteki ayarları al (hatırlatma saati, kafein…)
     if (data.settings && (await settingsAreDefault())) await writeSettings(normalizeSettings(data.settings));
     return added.length;

@@ -215,6 +215,16 @@ describe('eşitleme', () => {
     expect(db.cups).toHaveLength(0);
   });
 
+  it('silme sırasında (pauseSync) eşitleme çalışmaz; yeniden açılınca çalışır', async () => {
+    phone.entries = [cup('a')];
+    const resume = await sync.pauseSync();
+    expect(await sync.syncNow()).toBe('error');
+    expect(db.cups).toHaveLength(0);
+    resume();
+    expect(await sync.syncNow()).toBe('ok');
+    expect(liveCups()).toEqual(['a']);
+  });
+
   it('telefondaki fincanlar ve fotoğrafları hesaba gider; sonra gönderilmemiş fincan kalmaz', async () => {
     phone.entries = [cup('a', { photoUri: 'photos/a.jpg' }), cup('b')];
     phone.photos.add('photos/a.jpg');

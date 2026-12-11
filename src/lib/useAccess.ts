@@ -63,10 +63,13 @@ export function useAccess(): Access | null {
     () => (entries && metrics ? trialStart(metrics.trialStartedAt, entries.map((e) => e.createdAt)) : null),
     [entries, metrics],
   );
-  // Kalıcı kayda yaz (Anahtar Zinciri): veriler silinse de deneme baştan başlamasın
+  // Kalıcı kayda yaz (Anahtar Zinciri): veriler silinse de deneme baştan başlamasın. Yalnız kayıtlı an varken:
+  // ilk fincan geçmiş tarihle eklenirken ya da hesaptan geri yüklenirken ölçümler henüz yazılmamış olabilir;
+  // o arada en eski fincanın tarihi kalıcı kayda geçerse deneme kalıcı olarak kısalırdı.
+  const savedStart = metrics?.trialStartedAt ?? null;
   useEffect(() => {
-    if (guard && localStart) rememberTrialStart(localStart.toISOString());
-  }, [guard, localStart]);
+    if (guard && savedStart && localStart) rememberTrialStart(localStart.toISOString());
+  }, [guard, savedStart, localStart]);
   return useMemo(() => {
     if (pv) return previewAccess(pv);
     if (!entries || !metrics) return null;

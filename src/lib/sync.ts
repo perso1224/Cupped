@@ -189,8 +189,33 @@ let changedLocally = false;
 let running: Promise<SyncResult> | null = null;
 let again = false;
 
+let paused = 0;
+
+/**
+ * Silme işlemleri (Verilerimi sil, hesabı sil) sırasında eşitlemeyi durdurur: sürmekte olan eşitleme bitene kadar bekler,
+ * zamanlanmış olanı iptal eder. Yoksa arada çalışan bir eşitleme silinen fincanları/fotoğrafları hesaba geri yazabilir.
+ * Dönen fonksiyon eşitlemeyi yeniden açar.
+ */
+export async function pauseSync(): Promise<() => void> {
+  paused += 1;
+  clearTimeout(timer);
+  while (running) await running.catch(() => {});
+  let done = false;
+  return () => {
+    if (done) return;
+    done = true;
+    paused = Math.max(0, paused - 1);
+  };
+}
+
+/** Telefondaki eşitleme kaydını siler: sonraki eşitleme her şeyi (fotoğraflar dahil) baştan karşılaştırıp yükler. */
+export async function resetSyncState(): Promise<void> {
+  await AsyncStorage.removeItem(STATE_KEY).catch(() => {});
+}
+
 /** Eşitlemeyi şimdi çalıştırır (aynı anda bir tane; sürerken gelen istek bitince bir kez daha çalışır). */
 export function syncNow(): Promise<SyncResult> {
+  if (paused) return Promise.resolve('error');
   if (running) {
     again = true;
     return running;
@@ -251,6 +276,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 /** Kısa bir bekleme sonrası eşitler (art arda değişiklikler tek seferde gitsin). */
 export function scheduleSync(ms = 3000) {
   clearTimeout(timer);
+  if (paused) return;
   timer = setTimeout(() => void syncNow(), ms);
 }
 

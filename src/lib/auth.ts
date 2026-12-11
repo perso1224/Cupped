@@ -10,7 +10,7 @@ import { ACCOUNT } from '../config/brand';
 import { linkPurchasesUser } from './purchases';
 import { deleteAllData } from './storage';
 import { supabase } from './supabase';
-import { hasUnsyncedCups, removeAllRemotePhotos, syncFresh, wipeRemoteData } from './sync';
+import { hasUnsyncedCups, pauseSync, removeAllRemotePhotos, resetSyncState, syncFresh, wipeRemoteData } from './sync';
 
 export type SignInResult = 'ok' | 'cancelled' | 'unavailable' | 'error';
 
@@ -156,11 +156,17 @@ export async function forceSignOut(): Promise<void> {
 
 /** "Verilerimi sil" (hesap kalır): hesaptaki fincanlar ve fotoğraflar da silinir, sonra telefondakiler; oturum kapanır. */
 export async function deleteAllDataEverywhere(): Promise<boolean> {
-  if (session && !(await wipeRemoteData())) return false;
-  await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
-  await googleSignOut();
-  await deleteAllData();
-  return true;
+  // Silme sürerken eşitleme durur (arada çalışan eşitleme silinenleri hesaba geri yazmasın)
+  const resume = await pauseSync();
+  try {
+    if (session && !(await wipeRemoteData())) return false;
+    await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+    await googleSignOut();
+    await deleteAllData();
+    return true;
+  } finally {
+    resume();
+  }
 }
 
 /**
@@ -189,17 +195,31 @@ export async function deleteAccount(): Promise<boolean | 'cancelled'> {
     const r = await revokeApple();
     if (r === 'cancelled') return 'cancelled';
   }
+  // Silme sürerken eşitleme durur (arada fotoğraf yeniden yüklenmesin)
+  const resume = await pauseSync();
   try {
-    // Fotoğraflar silinemezse hesap silinmez (sahipsiz fotoğraf kalmasın); kullanıcı yeniden dener
-    if (!(await removeAllRemotePhotos(uid))) return false;
-    const { error } = await supabase.rpc('delete_my_account');
-    if (error) return false;
-  } catch {
-    return false;
+    try {
+      // Fotoğraflar silinemezse hesap silinmez (sahipsiz fotoğraf kalmasın); kullanıcı yeniden dener
+      if (!(await removeAllRemotePhotos(uid))) {
+        await resetSyncState();
+        return false;
+      }
+      const { error } = await supabase.rpc('delete_my_account');
+      if (error) {
+        // Hesap kaldı ama fotoğrafları silindi: eşitleme kaydı sıfırlanır, sonraki eşitleme fotoğrafları yeniden yükler
+        await resetSyncState();
+        return false;
+      }
+    } catch {
+      await resetSyncState();
+      return false;
+    }
+    await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+    await googleSignOut();
+    await AsyncStorage.removeItem('cupped.auth').catch(() => {});
+    await deleteAllData();
+    return true;
+  } finally {
+    resume();
   }
-  await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
-  await googleSignOut();
-  await AsyncStorage.removeItem('cupped.auth').catch(() => {});
-  await deleteAllData();
-  return true;
 }

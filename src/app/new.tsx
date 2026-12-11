@@ -314,6 +314,11 @@ export default function NewCup() {
 
   async function save() {
     if (!method || !where || savingRef.current) return;
+    // Ekran açıkken deneme bittiyse (ör. gece yarısını geçti) kayıt yerine abonelik sayfası
+    if (blocked) {
+      router.replace('/paywall');
+      return;
+    }
     savingRef.current = true;
     setSaving(true);
     // Teşhis: kayıt 20 sn'de bitmezse hangi adımda takıldığı gösterilir (ilk gerçek cihaz denemesinde bir kez takıldı)
