@@ -2,7 +2,7 @@
 
 Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku; tamamını okuma).
 
-## OTONOM ÇALIŞMA (11 Ara, sahip birkaç saat yok; soru sorma, derleme BAŞLATMA)
+## OTONOM ÇALIŞMA (11 Ara) — BİTTİ, son yayın 2b74e48 (runtime aynı, telefonlara gidiyor; worker yüklendi)
 Plan: 1) iki sonnet ajanı: (a) mantık hata avı (sync/auth/access/paywall/cupSave/trialGuard), (b) Türkçe metin + ekran tutarlılığı ('skor' kalıntıları, yazım). 2) Bulguları doğrula, düzelt, testler, branch + main (OTA preview, yalnız sahibin cihazları). 3) Zaman kalırsa: eksik testler, docs. Yerel (native) değişiklik YOK (derleme ister).
 Durum (11 Ara):
 - YAPILDI: rollback.yml kanal seçer; App Accessibility cevap taslağı (APP_STORE.md); metin düzeltmeleri (isteğe bağlı giriş, keşif puanı, tadım puanı, dilbilgisi, index.html başlıklar); hata düzeltmeleri c110b8c (OTA): trialStartedAt fincandan önce yazılır + Anahtar Zinciri yalnız kayıtlı anla, importBackup trialStartedAt, pauseSync/resetSyncState (Verilerimi sil + hesap silme), new.tsx save'de blocked kontrolü. 308 test.
