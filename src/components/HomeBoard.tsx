@@ -216,8 +216,9 @@ export const boardStyles = themed(() => StyleSheet.create({
   noteHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   menuLine: { flexDirection: 'row', alignItems: 'center', paddingVertical: 7 },
   menuDot: { width: 8, height: 8, borderRadius: 4, marginRight: 10 },
-  menuLabel: { fontSize: 15, fontWeight: '600', color: BOARD.text },
+  // Büyük yazıda etiket alt satıra geçer, puan hiç kısalmaz ("+…" olmasın)
+  menuLabel: { fontSize: 15, fontWeight: '600', color: BOARD.text, flexShrink: 1 },
   // Tüm kenarlı ince kutu: iOS tek kenarda noktalı çizgiyi desteklemiyor
-  menuLeader: { flex: 1, height: 1, marginHorizontal: 8, marginTop: 6, borderWidth: 1, borderRadius: 1, borderStyle: 'dotted', borderColor: BOARD.muted, opacity: 0.5 },
-  menuValue: { fontSize: 17, fontFamily: fonts.display, color: BOARD.text, maxWidth: '55%', flexShrink: 1 },
+  menuLeader: { flex: 1, minWidth: 12, height: 1, marginHorizontal: 8, marginTop: 6, borderWidth: 1, borderRadius: 1, borderStyle: 'dotted', borderColor: BOARD.muted, opacity: 0.5 },
+  menuValue: { fontSize: 17, fontFamily: fonts.display, color: BOARD.text, maxWidth: '55%', flexShrink: 0 },
 }));

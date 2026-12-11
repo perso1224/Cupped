@@ -212,7 +212,7 @@ export default function Onboarding() {
     content = (
       <Question title={tr.onboarding.nickQ} hint={tr.onboarding.nickHint}>
         <TextInput
-            maxFontSizeMultiplier={1.4}
+            maxFontSizeMultiplier={2}
           value={a.nickname}
           onChangeText={(t) => setA((p) => ({ ...p, nickname: t.slice(0, 24) }))}
           accessibilityLabel={tr.onboarding.nickQ}
@@ -338,7 +338,8 @@ const styles = themed(() => StyleSheet.create({
   optionOn: { backgroundColor: colors.black, borderColor: colors.black },
   optionText: { fontSize: 17, fontWeight: '700', color: colors.text },
   input: {
-    height: 56,
+    minHeight: 56,
+    paddingVertical: 10,
     borderRadius: 16,
     backgroundColor: colors.card,
     borderWidth: 1,

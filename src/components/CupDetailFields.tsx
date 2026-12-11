@@ -66,7 +66,7 @@ export function DetailFields({
     <Text accessibilityRole="header" style={formStyles.label}>{tr.capture.originLabel}</Text>
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       <TextInput
-      maxFontSizeMultiplier={1.4}
+      maxFontSizeMultiplier={2}
         inputAccessoryViewID={KB_DONE}
         value={origin}
         onChangeText={setOrigin}
@@ -110,7 +110,7 @@ export function DetailFields({
     </View>
     <View style={{ flexDirection: 'row' }}>
       <TextInput
-      maxFontSizeMultiplier={1.4}
+      maxFontSizeMultiplier={2}
       inputAccessoryViewID={KB_DONE}
         value={dose}
         onChangeText={setDose}
@@ -121,7 +121,7 @@ export function DetailFields({
         style={[formStyles.input, { flex: 1, flexBasis: 0, minWidth: 0, marginRight: 8 }]}
       />
       <TextInput
-      maxFontSizeMultiplier={1.4}
+      maxFontSizeMultiplier={2}
       inputAccessoryViewID={KB_DONE}
         value={water}
         onChangeText={setWater}
@@ -142,7 +142,7 @@ export function DetailFields({
 
     <Text accessibilityRole="header" style={formStyles.label}>{tr.capture.noteLabel}</Text>
     <TextInput
-      maxFontSizeMultiplier={1.4}
+      maxFontSizeMultiplier={2}
       inputAccessoryViewID={KB_DONE}
       value={note}
       onChangeText={setNote}
@@ -151,7 +151,7 @@ export function DetailFields({
       maxLength={500}
       placeholderTextColor={colors.muted}
       multiline
-      style={[formStyles.input, { height: 90, paddingTop: 14, textAlignVertical: 'top' }]}
+      style={[formStyles.input, { minHeight: 90, paddingTop: 14, textAlignVertical: 'top' }]}
     />
     {note.length >= 400 ? <Text style={formStyles.limitHint}>{tr.capture.placeLimit(note.length, 500)}</Text> : null}
     </>
@@ -168,7 +168,8 @@ export const formStyles = themed(() => StyleSheet.create({
   originBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.black, borderRadius: 14, paddingHorizontal: 12, height: 50 },
   originBtnText: { color: colors.white, fontSize: 14, fontWeight: '700' },
   input: {
-    height: 50,
+    minHeight: 50,
+    paddingVertical: 10,
     borderRadius: 14,
     backgroundColor: colors.card,
     borderWidth: 1,

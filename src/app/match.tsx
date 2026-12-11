@@ -155,7 +155,7 @@ export default function MatchScreen() {
         <View style={styles.box}>
           <Text style={styles.label}>{tr.match.friendCode}</Text>
           <TextInput
-            maxFontSizeMultiplier={1.3}
+            maxFontSizeMultiplier={1.5}
             value={input}
             // Arkadaşın gönderdiği mesajın tamamı yapıştırılırsa içindeki kod ayıklanır
             onChangeText={(t) => {
@@ -308,7 +308,8 @@ const styles = themed(() => StyleSheet.create({
   code: { fontSize: 40, fontFamily: fonts.heavy, color: colors.text, marginTop: 6, paddingRight: 6 },
   muted: { ...type.subhead, marginTop: 6 },
   input: {
-    height: 54,
+    minHeight: 54,
+    paddingVertical: 8,
     borderRadius: 14,
     backgroundColor: colors.bg,
     borderWidth: 1,

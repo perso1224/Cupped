@@ -273,7 +273,7 @@ export default function SettingsScreen() {
           title={tr.settings.nickname}
           right={
             <TextInput
-            maxFontSizeMultiplier={1.4}
+            maxFontSizeMultiplier={2}
               value={nickValue}
               onChangeText={setNick}
               onEndEditing={saveNick}

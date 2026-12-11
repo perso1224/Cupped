@@ -17,11 +17,21 @@ export function Chip({ label, selected, onPress }: { label: string; selected: bo
       accessibilityState={{ selected }}
       style={[styles.chip, selected && styles.chipSelected]}
     >
-      <Text style={[styles.chipText, selected && styles.chipTextSelected]} numberOfLines={1} maxFontSizeMultiplier={1.5}>
+      <Text style={[styles.chipText, selected && styles.chipTextSelected]} numberOfLines={1} maxFontSizeMultiplier={2}>
         {label}
       </Text>
     </PressScale>
   );
+}
+
+/** Düğme yazısı en fazla 2 kat büyür (Apple "Büyük yazı" desteği için en az %200 ister). */
+const PILL_FONT_MAX = 2;
+
+function asMinHeight(style: StyleProp<ViewStyle>): StyleProp<ViewStyle> {
+  const flat = StyleSheet.flatten(style);
+  if (!flat || typeof flat.height !== 'number') return style;
+  const { height, ...rest } = flat;
+  return { ...rest, minHeight: Math.max(height, (rest.minHeight as number | undefined) ?? 0) };
 }
 
 export function PillButton({
@@ -43,6 +53,8 @@ export function PillButton({
   /** iPhone iOS 26+'da Liquid Glass kapsül (paylaş gibi düğmeler); diğerlerinde `variant` görünümü. */
   glass?: boolean;
 }) {
+  // Ekranların verdiği sabit yükseklik en az yükseklik sayılır: büyük yazıda düğme uzar, yazı taşmaz
+  style = asMinHeight(style);
   if (glass && GLASS) {
     return (
       <PressScale
@@ -56,7 +68,7 @@ export function PillButton({
         <GlassSurface style={styles.glassFill} interactive />
         <View style={styles.pillInner}>
           {icon ? <Icon name={icon} size={18} color={colors.text} /> : null}
-          <Text style={[styles.pillText, { color: colors.text }]} maxFontSizeMultiplier={1.4}>{label}</Text>
+          <Text style={[styles.pillText, { color: colors.text }]} maxFontSizeMultiplier={PILL_FONT_MAX}>{label}</Text>
         </View>
       </PressScale>
     );
@@ -79,7 +91,7 @@ export function PillButton({
     >
       <View style={styles.pillInner}>
         {icon ? <Icon name={icon} size={18} color={fg} /> : null}
-        <Text style={[styles.pillText, { color: fg }]} maxFontSizeMultiplier={1.4}>{label}</Text>
+        <Text style={[styles.pillText, { color: fg }]} maxFontSizeMultiplier={PILL_FONT_MAX}>{label}</Text>
       </View>
     </PressScale>
   );
@@ -127,7 +139,7 @@ export function Segmented<T extends string>({
             accessibilityState={{ selected: on }}
             hitSlop={{ top: 6, bottom: 6 }}
           >
-            <Text style={[styles.segmentText, on && { opacity: 1, fontWeight: '700' }]} maxFontSizeMultiplier={1.3}>{o.label}</Text>
+            <Text style={[styles.segmentText, on && { opacity: 1, fontWeight: '700' }]} maxFontSizeMultiplier={1.6}>{o.label}</Text>
           </PressScale>
         );
       })}
@@ -141,7 +153,7 @@ export function Card({ children, style }: { children: React.ReactNode; style?: S
 
 const styles = themed(() => StyleSheet.create({
   segment: { flexDirection: 'row', backgroundColor: colors.line, borderRadius: 10, padding: 2 },
-  segmentItem: { flex: 1, height: 36, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  segmentItem: { flex: 1, minHeight: 36, paddingVertical: 4, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   segmentOn: { position: 'absolute', top: 2, left: 2, height: 36, borderRadius: 8, backgroundColor: colors.card, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
   // Seçili olmayan yazı da okunur kontrastta (gri zemin üstünde gri yazı yetmiyordu)
   segmentText: { fontSize: 14, fontWeight: '500', color: colors.text, opacity: 0.75 },
@@ -160,8 +172,9 @@ const styles = themed(() => StyleSheet.create({
   chipText: { fontSize: 15, fontWeight: '600', color: colors.text },
   chipTextSelected: { color: colors.white },
   pill: {
-    // Yükseklik sabit (bazı ekranlar 46/36 verir); büyük yazıda taşmasın diye yazı ölçeği sınırlı (maxFontSizeMultiplier)
-    height: 56,
+    // En az 56 (ekranların verdiği yükseklik de en az sayılır); büyük yazıda düğme uzar
+    minHeight: 56,
+    paddingVertical: 8,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',

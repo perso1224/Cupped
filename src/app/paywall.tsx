@@ -466,7 +466,7 @@ const styles = StyleSheet.create({
   legalLinks: { flexDirection: 'row', justifyContent: 'center', gap: 22, marginTop: 10 },
   legalLink: { fontSize: 12, color: P.muted, textDecorationLine: 'underline' },
   footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 12, backgroundColor: P.bg, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: P.line },
-  cta: { height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: P.gold },
+  cta: { minHeight: 54, paddingVertical: 8, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: P.gold },
   ctaText: { fontSize: 17, fontWeight: '700', color: P.ink },
   cancelNote: { fontSize: 12, color: P.faint, textAlign: 'center', marginTop: 8 },
   welcome: { flex: 1, alignItems: 'center', justifyContent: 'center' },

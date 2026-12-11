@@ -70,7 +70,7 @@ export function OriginPicker({
         <View style={styles.search}>
           <Icon name="search" size={18} color={colors.muted} />
           <TextInput
-            maxFontSizeMultiplier={1.4}
+            maxFontSizeMultiplier={2}
             value={q}
             onChangeText={setQ}
             accessibilityLabel={tr.capture.originSearch}
@@ -148,7 +148,8 @@ const styles = themed(() => StyleSheet.create({
     backgroundColor: colors.card,
     borderRadius: 12,
     paddingHorizontal: 12,
-    height: 44,
+    minHeight: 44,
+    paddingVertical: 6,
   },
   searchInput: { flex: 1, fontSize: 16, color: colors.text },
   hint: { ...type.footnote, marginHorizontal: layout.screenPad, marginTop: 8, marginBottom: 4 },

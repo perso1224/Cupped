@@ -465,7 +465,7 @@ export default function NewCup() {
         </View>
         <View style={styles.inputRow}>
           <TextInput
-              maxFontSizeMultiplier={1.4}
+              maxFontSizeMultiplier={2}
               inputAccessoryViewID={KB_DONE}
             value={typed}
             onChangeText={(t) => {

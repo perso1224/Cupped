@@ -179,7 +179,8 @@ const styles = themed(() => StyleSheet.create({
   backPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: 36,
+    minHeight: 36,
+    paddingVertical: 4,
     paddingLeft: 4,
     paddingRight: 12,
     borderRadius: 18,

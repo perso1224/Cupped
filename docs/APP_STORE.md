@@ -204,7 +204,7 @@ Yalnız gerçekten desteklenenler işaretlenmeli (Apple yanlış beyanı reddede
 | Reduced Motion (Azaltılmış hareket) | Evet | motion.tsx, BrandIntro, ScoreRing, Tour vb. sistem ayarını okuyor |
 | Sufficient Contrast (Yeterli kontrast) | Evet | 5 Ara kontrast düzeltmeleri |
 | VoiceOver | iPhone'da baştan sona (fincan ekleme, ana sayfa, ayarlar) denendikten sonra | 6 Ara ekran okuyucu düzeltmeleri; tam tur denenmedi |
-| Larger Text (Büyük yazı) | Hayır (şimdilik) | Bazı metinlerde yazı büyütme sınırlı (maxFontSizeMultiplier); Apple en az %200 ister |
+| Larger Text (Büyük yazı) | Cihazda en büyük yazıyla denendikten sonra Evet | 11 Ara: düğme ve yazı alanları 2 kata kadar büyür (sekme/hafta şeridi etiketleri sınırlı, iOS sistem çubukları gibi) |
 | Voice Control, Differentiate Without Color | Hayır (denenmedi) | |
 | Captions, Audio Descriptions | Uygulanamaz | Uygulamada video yok |
 
