@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tr } from '../i18n/tr';
 import { useProfile } from '../lib/useProfile';
 import { colors, isDark, tint, themed } from '../theme';
@@ -30,6 +31,7 @@ function TabIcon({ ion, size, color }: { ion: string; sf?: string; size: number;
  * arkasında kayan vurgu; altında ayrı yuvarlak "+" düğmesi. İçerik menünün arkasından akmaz, yanında kalır.
  */
 export function SideBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
+  const insets = useSafeAreaInsets();
   const visible = state.routes.filter((r) => ITEMS[r.name]);
   const active = visible.findIndex((r) => r.key === state.routes[state.index]?.key);
   const [y] = useState(() => new Animated.Value(PAD + Math.max(active, 0) * ITEM_H));
@@ -42,7 +44,7 @@ export function SideBar({ state, descriptors, emitter, navigateToTab }: BottomTa
   }, [active, y]);
 
   return (
-    <View style={styles.wrap} pointerEvents="box-none">
+    <View style={[styles.wrap, { left: 16 + insets.left }]} pointerEvents="box-none">
       <GlassSurface style={styles.pill} fallback={styles.pillSolid} interactive>
         <View style={styles.col} accessibilityRole="tablist">
           {active >= 0 ? <Animated.View pointerEvents="none" style={[styles.highlight, { transform: [{ translateY: y }] }]} /> : null}

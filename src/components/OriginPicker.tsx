@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Modal, Platform, SectionList, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, SectionList, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { applyOrigin, filterOrigins, originOptions, type OriginOption } from '../config/origins';
 import { tr, upper } from '../i18n/tr';
@@ -47,7 +47,8 @@ export function OriginPicker({
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={close}>
-      <View style={styles.screen}>
+      {/* Android: klavye açıkken listenin son satırları da kaydırılıp görülebilsin (iOS'ta liste kendisi ayarlıyor) */}
+      <KeyboardAvoidingView behavior={Platform.OS === 'android' ? 'padding' : undefined} style={styles.screen}>
         <View style={[styles.head, { paddingTop: 16 + topInset }]}>
           <CloseButton onPress={close} />
           <Text accessibilityRole="header" style={styles.title}>{tr.capture.originPickerTitle}</Text>
@@ -116,7 +117,7 @@ export function OriginPicker({
             );
           }}
         />
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

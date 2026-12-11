@@ -48,7 +48,16 @@ beforeEach(() => {
 });
 
 describe('kayıtta fotoğraf kontrolü', () => {
-  it('fotoğrafsız kayıt "skipped"', async () => {
+  it('fotoğraf kopyalanamazsa fincan yine kaydedilir ama photoLost bildirilir', async () => {
+    db.failPhoto = true;
+    const r = await createCup(form({ photo: 'file:///tmp/a.jpg', photoCheck: 'coffee' }));
+    expect(r.ok && r.photoLost).toBe(true);
+    expect(db.list[0].photoUri).toBeNull();
+    db.failPhoto = false;
+    const r2 = await createCup(form({ photo: 'file:///tmp/b.jpg' }));
+    expect(r2.ok && r2.photoLost).toBeFalsy();
+  });
+    it('fotoğrafsız kayıt "skipped"', async () => {
     await createCup(form());
     expect(db.list[0].photoCheck).toBe('skipped');
   });

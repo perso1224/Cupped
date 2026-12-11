@@ -69,7 +69,7 @@ export function movedToDay(origIso: string, when: When, now: Date = new Date()):
 export const EVOLUTION_RULES = { minHistory: 5, minDays: 7 };
 
 export type CreateResult =
-  | { ok: true; id: string; badges: string; evolvedFrom?: string; evolvedTo?: string }
+  | { ok: true; id: string; badges: string; evolvedFrom?: string; evolvedTo?: string; photoLost?: boolean }
   | { ok: false };
 
 /** Teşhis: kaydın şu an hangi adımda olduğu (takılırsa ekranda gösterilir). */
@@ -78,6 +78,7 @@ export const saveStage = { current: 'başlamadı' };
 /** Yeni fincanı kaydeder. Başarısızsa kopyalanan fotoğraf silinir ve { ok: false } döner (fırlatmaz). */
 export async function createCup(f: CupForm): Promise<CreateResult> {
   let photoUri: string | null = null;
+  let photoLost = false;
   let saved = false;
   let savedId = '';
   try {
@@ -97,6 +98,7 @@ export async function createCup(f: CupForm): Promise<CreateResult> {
         photoUri = await persistPhoto(f.photo, id, { width: f.photoWidth });
       } catch {
         photoUri = null; // geçici dosya iOS tarafından silinir; adresini saklamak boş fotoğraf demek
+        photoLost = true; // fincan yine kaydedilir; kullanıcıya fotoğrafın kaydedilemediği söylenir
       }
     }
     const newEntry: CupEntry = {
@@ -144,14 +146,14 @@ export async function createCup(f: CupForm): Promise<CreateResult> {
       if (evolved) m.lastEvolutionAt = new Date().toISOString();
     }).catch(() => {});
     refreshReminder();
-    return { ok: true, id, badges: fresh.join(','), ...(evolved ? { evolvedFrom: typeBefore!, evolvedTo: typeAfter } : {}) };
+    return { ok: true, id, badges: fresh.join(','), ...(evolved ? { evolvedFrom: typeBefore!, evolvedTo: typeAfter } : {}), ...(photoLost ? { photoLost } : {}) };
   } catch {
     // Kayıt yazılamadıysa kopyalanan fotoğraf dosyası sahipsiz kalmasın
     if (photoUri && !saved) discardPhoto(photoUri);
     // Fincan yazıldıysa sonraki adımlar (rozet, istatistik) aksasa da kayıt başarılıdır; yoksa yeniden denemede çift fincan olur
     if (saved) {
       refreshReminder();
-      return { ok: true, id: savedId, badges: '' };
+      return { ok: true, id: savedId, badges: '', ...(photoLost ? { photoLost } : {}) };
     }
     return { ok: false };
   }

@@ -3,7 +3,7 @@ import { useContentSize, usePagePad } from '../lib/contentWidth';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useLocalSearchParams } from 'expo-router';
 import { QRCode } from '../components/QRCode';
-import { Alert, BackHandler, Keyboard, Platform, ScrollView, Share, StyleSheet, Text, TextInput, View, type TextProps } from 'react-native';
+import { Alert, BackHandler, Keyboard, KeyboardAvoidingView, Platform, ScrollView, Share, StyleSheet, Text, TextInput, View, type TextProps } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bean } from '../components/coffee';
@@ -110,7 +110,8 @@ export default function MatchScreen() {
   const cardH = (cardW * 16) / 9;
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+    // Android'de klavye kod alanını ve Bul düğmesini örtmesin (iOS'ta ScrollView kendisi ayarlıyor)
+    <KeyboardAvoidingView behavior={Platform.OS === 'android' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.bg }}>
     <ScrollView showsVerticalScrollIndicator={false}
       style={{ flex: 1, backgroundColor: colors.bg }}
       contentContainerStyle={{ paddingTop: insets.top + layout.topPad, paddingHorizontal: layout.screenPad + pagePad, paddingBottom: insets.bottom + 40 }}
@@ -214,7 +215,7 @@ export default function MatchScreen() {
         </View>
       </View>
     ) : null}
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

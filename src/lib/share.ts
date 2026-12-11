@@ -91,14 +91,20 @@ export async function shareViewAsImage(ref: RefObject<unknown>, source: ShareSou
     height: STORY_PX.height / scale,
   });
   recordShare(source, 'tap').catch(() => {});
-  // Android'de Instagram dosyayı paylaşımdan sonra okur: o yolda geçici dosya hemen silinmemeli.
-  let keepFile = false;
+  // Android'de seçilen uygulama (Instagram, WhatsApp…) dosyayı paylaşım penceresi kapandıktan sonra okuyabilir:
+  // geçici dosya hemen silinmez, 2 dk sonra silinir.
+  const keepFile = Platform.OS === 'android';
   try {
     const target = await chooseTarget();
     if (target === 'cancel') return false;
     if (target === 'story') {
-      keepFile = Platform.OS === 'android';
-      await shareToInstagramStory(asFileUrl(uri));
+      // Hikaye düzenleyicisinde vazgeçmek hata değildir (react-native-share "User did not share" ile reddeder)
+      try {
+        await shareToInstagramStory(asFileUrl(uri));
+      } catch (e) {
+        if (/did not share|cancel/i.test(String((e as { message?: unknown })?.message ?? e))) return false;
+        throw e;
+      }
       await recordShare(source, 'completed', 'instagram-stories', cupId).catch(() => {});
       bumpCounter('shares').catch(() => {});
       return true;
@@ -113,7 +119,7 @@ export async function shareViewAsImage(ref: RefObject<unknown>, source: ShareSou
   } finally {
     try {
       if (!keepFile) releaseCapture(uri);
-      // Instagram dosyayı okuduktan sonra sil (telefonda paylaşılan görseller birikmesin)
+      // Uygulama dosyayı okuduktan sonra sil (telefonda paylaşılan görseller birikmesin)
       else setTimeout(() => { try { releaseCapture(uri); } catch {} }, 120000);
     } catch {
       // geçici dosya temizlenemese de sorun değil

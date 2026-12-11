@@ -234,6 +234,7 @@ export const tr = {
     openSettings: 'Ayarlar\'ı aç',
     cameraError: 'Fotoğraf çekilemedi. Tekrar dener misin?',
     saveError: 'Fincan kaydedilemedi. Lütfen tekrar dene.',
+    photoLost: 'Fincan kaydedildi ama fotoğraf kaydedilemedi. Fincanı açıp düzenleyerek fotoğraf ekleyebilirsin.',
     saveSlow: 'Kayıt uzun sürüyor. Biraz bekle; olmazsa uygulamayı kapatıp yeniden dene.',
     editTitle: 'Fincanı düzenle',
     shutter: 'Fotoğraf çek',

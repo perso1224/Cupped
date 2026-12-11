@@ -7,6 +7,7 @@ Plan: 1) iki sonnet ajanı: (a) mantık hata avı (sync/auth/access/paywall/cupS
 Durum (11 Ara):
 - YAPILDI: rollback.yml kanal seçer; App Accessibility cevap taslağı (APP_STORE.md); metin düzeltmeleri (isteğe bağlı giriş, keşif puanı, tadım puanı, dilbilgisi, index.html başlıklar); hata düzeltmeleri c110b8c (OTA): trialStartedAt fincandan önce yazılır + Anahtar Zinciri yalnız kayıtlı anla, importBackup trialStartedAt, pauseSync/resetSyncState (Verilerimi sil + hesap silme), new.tsx save'de blocked kontrolü. 308 test.
 - 2. tur (ekranlar + tarih/saat denetimi): özet ekranı ilk slaytta geri dokununca otomatik ilerleme durmuyor; ipucu turunda çift dokunuş korunuyor; 'hesapsız devam' kayıt hatası gösteriliyor; günün önerisi yaz saatinde kaymıyor. Tarih/seri/hatırlatma mantığı temiz bulundu.
+- 3. tur (paylaşım/kamera/widget + Android): Android klavye: match.tsx ve OriginPicker KeyboardAvoidingView; SideBar sol çentik boşluğu; Android paylaşımda geçici dosya 2 dk sonra silinir (WhatsApp vb. okuyabilsin); Instagram hikayesinden vazgeçmek hata göstermez; fotoğraf kaydedilemezse uyarı (photoLost). Bırakılanlar: düzenlemede eski fotoğraf hesapta kalır (küçük depolama israfı), Android'de paylaşım her zaman 'tamamlandı' sayılır, bildirim izni sonradan kapatılırsa ayarlarda gösterilmez. Sonraki derlemeye: Android widget onDisabled'da alarmı iptal.
 - docs/YAYIN_GUNU.md: yayın günü kontrol listesi.
 - Android abonelik hazırlığı: purchases.ts ANDROID_API_KEY (null) + docs/ABONELIK_PLANI.md Android adımları.
 - SAHİBE SÖYLE: ASC sürüm 1.0 Notes + abonelik inceleme notu + TestFlight notu '5 kez dokun' diyor; mağaza derlemesinde o bölüm kapalı (IS_STORE_BUILD). Yeni İngilizce not docs/APP_STORE.md 'App Review notu' bölümünde; sahip ASC'ye yapıştıracak.
@@ -90,6 +91,7 @@ Durum (11 Ara):
 - Öneri: deneme Android APK linki + birkaç iPhone Ad Hoc (register-device) ile başlasın.
 
 ## Derleme bekleyenler (sahip "derlemeyi gönder" demeden derleme başlatma)
+- (11 Ara) Android widget: son widget kaldırılınca gece yarısı alarmını iptal et (CuppedWidgetBase.onDisabled, requestCode 4201). Küçük, zararsız; bir sonraki derlemeyle.
 - 7 Ara DERLEME TAMAM (bd5808d; iPhone adhoc + Android ikisi de başarılı): iPad sekme çubuğu sola kayma (patchDeps KVO), widget metinleri 'tadım puanı', Android widget BOOT_COMPLETED/MY_PACKAGE_REPLACED. Cihazda denenecek: iPad sekme geçişleri, Android yeniden başlatma sonrası widget.
 - Öneri (6 Ara, sahip onayı gerekmez, bir sonraki derlemeyle): fotoğraflar için expo-image (disk önbelleği, akıcı liste; CupRow, CupDetail, wall, ShareCard). 
 - KURAL: targets/, modules/, app.json, package.json, scripts/patchDeps.mjs değişirse parmak izi değişir → derleme olmadan güncelleme gitmez. Kurulu sürüm runtime: ios ecffe5e / android 021457b (b12768d).

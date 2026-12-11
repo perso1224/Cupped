@@ -345,6 +345,8 @@ export default function NewCup() {
       ...(r.evolvedFrom && r.evolvedTo ? { evolvedFrom: r.evolvedFrom, evolvedTo: r.evolvedTo } : {}),
     };
     router.replace({ pathname: '/result/[id]', params: { id: r.id, fresh: '1', ...extra } });
+    // Fotoğraf kopyalanamadıysa fincan fotoğrafsız kaydedildi: sessizce kaybolmasın
+    if (r.photoLost) Alert.alert(tr.capture.photoLost);
   }
 
   /** Düzenleme: skor, fincanın kendi tarihindeki geçmişe göre yeniden hesaplanır; kimlik korunur. */
