@@ -204,13 +204,7 @@ export function scoreCup(input: CupInput, history: CupEntry[], at: string = new 
 
   const discovery = discoveryPoints(input, ix, at);
 
-  let selectivity = 0;
-  if (input.venueKind === 'chain' && input.placeName) {
-    const chain = matchChain(input.placeName);
-    // Sondan geriye, aynı zincire art arda kaç ziyaret var? (bu fincan dahil)
-    const streak = 1 + (chain && ix.chain === chain ? ix.chainRun : 0);
-    if (streak >= SCORING.selectivity.sameChainStreakFrom) selectivity = SCORING.selectivity.penalty;
-  }
+  const selectivity = selectivityPoints(input, ix);
 
   const raw = base + effort + depth + discovery + selectivity;
   const total = Math.max(SCORING.min, Math.min(SCORING.max, raw));
@@ -218,6 +212,15 @@ export function scoreCup(input: CupInput, history: CupEntry[], at: string = new 
 }
 
 /** Skorun nereden geldiği, kısa: "Emek +25 · Keşif +15" (taban ve 0 olan parçalar yazılmaz). */
+/** Aynı zincire art arda gitme cezası (geçmiş özetine göre; yeniden puanlamada da aynı kural). */
+export function selectivityPoints(input: { venueKind?: CupEntry['venueKind']; placeName?: string | null }, ix: HistoryIndex): number {
+  if (input.venueKind !== 'chain' || !input.placeName) return 0;
+  const chain = matchChain(input.placeName);
+  // Sondan geriye, aynı zincire art arda kaç ziyaret var? (bu fincan dahil)
+  const streak = 1 + (chain && ix.chain === chain ? ix.chainRun : 0);
+  return streak >= SCORING.selectivity.sameChainStreakFrom ? SCORING.selectivity.penalty : 0;
+}
+
 export function partsSummary(parts: ScoreParts, labels: Record<'effort' | 'discovery' | 'depth' | 'selectivity', string>): string {
   return (['effort', 'discovery', 'depth', 'selectivity'] as const)
     .filter((k) => parts[k] !== 0)

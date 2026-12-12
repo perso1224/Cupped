@@ -101,3 +101,13 @@ describe('tek geçişli yeniden puanlama', () => {
     expect(Date.now() - t0).toBeLessThan(1000);
   });
 });
+
+describe('zincir cezası yeniden puanlamada', () => {
+  it('eski kayıttaki zincir cezası (kural artık 0) yeniden puanlanınca kalkar', () => {
+    const old = { ...cup('C', 5, 'Starbucks', 0), venueKind: 'chain' as const, score: 50, parts: { base: 40, effort: 15, depth: 0, discovery: 0, selectivity: -5 } };
+    const out = rescoreAfter([old, cup('A', 1, 'Starbucks', 0)], at(2));
+    const c = out.find((e) => e.id === 'C')!;
+    expect(c.parts.selectivity).toBe(0);
+    expect(c.score).toBe(c.parts.base + c.parts.effort + c.parts.depth + c.parts.discovery);
+  });
+});
