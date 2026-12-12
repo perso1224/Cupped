@@ -238,7 +238,7 @@ Aynı sayfa, içinde iletişim e-postası olduğu için Destek URL'si olarak da 
 
 ## 4. İngilizce mağaza metinleri (11 Ara taslak; İngilizce açılınca)
 
-Uygulamada İngilizce hazır ama kapalı (`src/i18n/lang.ts`). Açılınca App Store Connect'te "English (U.S.)" yerelleştirmesi eklenir, ülkeler açılır; gizlilik/koşullar: `https://perso1224.github.io/Cupped/en/privacy.html`, `.../en/terms.html`.
+12 Ara YAPILDI (scripts/ascListing.mjs, Actions > "App Store sayfası"): en-US yerelleştirme eklendi, İngilizce ad **Cupped: Coffee Diary** ("Cupped" ve "Cupped: Coffee Journal" başka hesapta), 174 ülke açık (Çin kapalı), abonelikler 174 ülkede. Ekran görüntüleri verilmezse Türkçeninkiler kullanılır. gizlilik/koşullar: `https://perso1224.github.io/Cupped/en/privacy.html`, `.../en/terms.html`.
 
 **Subtitle (30):** `Every cup, a palate profile`
 
