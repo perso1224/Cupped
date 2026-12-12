@@ -88,8 +88,21 @@ const infoLocs = await all(`/v1/appInfos/${info.id}/appInfoLocalizations`);
 console.log('Uygulama bilgisi dilleri:', infoLocs.map((l) => l.attributes.locale).join(', '));
 const infoEn = infoLocs.find((l) => l.attributes.locale === 'en-US');
 const infoAttrs = { name: EN.name, subtitle: EN.subtitle, privacyPolicyUrl: EN.privacyPolicyUrl };
+// Ad başka hesapta kullanılıyorsa sıradaki aday denenir (409 DUPLICATE_NAME)
+const NAMES = [EN.name, 'Cupped: Coffee Diary', 'Cupped Coffee Journal', 'Cupped - Coffee Log', 'Cupped: Palate Diary'];
 if (infoEn) await write('PATCH', `/v1/appInfoLocalizations/${infoEn.id}`, { data: { type: 'appInfoLocalizations', id: infoEn.id, attributes: infoAttrs } }, 'en-US uygulama bilgisi güncellendi');
-else await write('POST', '/v1/appInfoLocalizations', { data: { type: 'appInfoLocalizations', attributes: { locale: 'en-US', ...infoAttrs }, relationships: { appInfo: { data: { type: 'appInfos', id: info.id } } } } }, 'en-US uygulama bilgisi eklendi');
+else if (!APPLY) console.log('(dry) en-US uygulama bilgisi eklenecek');
+else {
+  for (const name of NAMES) {
+    const r = await api('POST', '/v1/appInfoLocalizations', { data: { type: 'appInfoLocalizations', attributes: { locale: 'en-US', ...infoAttrs, name }, relationships: { appInfo: { data: { type: 'appInfos', id: info.id } } } } });
+    if (r.ok) {
+      failures = 0;
+      console.log(`✔ en-US uygulama bilgisi eklendi · ad: ${name}`);
+      break;
+    }
+    console.log(`  ad kabul edilmedi: ${name}`);
+  }
+}
 
 // 2) Sürüm sayfası (açıklama, anahtar kelimeler…) – hazırlanan iOS sürümü
 const versions = await all(`/v1/apps/${app.id}/appStoreVersions?filter[platform]=IOS`);
