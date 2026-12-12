@@ -149,6 +149,12 @@ async function syncCups(uid: string, state: SyncState) {
     const { error } = await supabase.from('cups').upsert(rows);
     if (error) throw error;
   }
+  // Gönderilenler hemen "bilinen" kaydedilir: eşitleme aşağıda yarıda kalırsa, sonra telefonda silinen fincan
+  // "hesapta yeni" sanılıp geri inmesin
+  if (plan.upload.length) {
+    for (const e of plan.upload) if (plan.known[e.id]) state.known[e.id] = plan.known[e.id];
+    await saveState(state);
+  }
   if (replaced.length) {
     await bucket()
       .remove(replaced.map((p) => remotePath(uid, p)))

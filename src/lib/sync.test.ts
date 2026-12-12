@@ -18,6 +18,7 @@ const calls = { reminder: 0, uploads: [] as string[] };
 let session: { user: { id: string } } | null = { user: { id: 'u1' } };
 let authError: Error | null = null;
 let failCupsUpsert = false;
+let failApply = false;
 
 /** Supabase sorgu zincirinin küçük bir taklidi (yalnız eşitlemenin kullandığı adımlar). */
 class Query {
@@ -149,6 +150,7 @@ vi.mock('./storage', () => ({
   },
   loadEntries: async () => phone.entries,
   applyRemoteEntries: async (down: CupEntry[], del: string[]) => {
+    if (failApply) throw new Error('disk');
     phone.entries = phone.entries.filter((e) => !del.includes(e.id) && !down.some((d) => d.id === e.id)).concat(down);
   },
   photoFile: (p: string) => ({ exists: phone.photos.has(p) }),
@@ -203,6 +205,7 @@ beforeEach(async () => {
   session = { user: { id: 'u1' } };
   authError = null;
   failCupsUpsert = false;
+  failApply = false;
   vi.resetModules();
   sync = await import('./sync');
 });
@@ -289,6 +292,17 @@ describe('eşitleme', () => {
     expect(liveCups()).toEqual(['b']);
     expect(db.cups.find((r) => r.id === 'a')?.deleted).toBe(true);
     expect(bucketFiles.has('u1/a.jpg')).toBe(false);
+  });
+
+  it('gönderimden sonra yarıda kalan eşitlemede gönderilen fincan sonra silinirse geri inmez', async () => {
+    phone.entries = [cup('a')];
+    failApply = true;
+    expect(await sync.syncNow()).toBe('error');
+    failApply = false;
+    phone.entries = [];
+    await sync.syncNow();
+    expect(phone.entries).toEqual([]);
+    expect(liveCups()).toEqual([]);
   });
 
   it('başka cihazda silinen fincan bu telefondan da silinir', async () => {
