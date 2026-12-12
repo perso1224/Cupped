@@ -22,8 +22,8 @@ import java.util.Locale
 object CuppedWidgets {
   const val PREFS = "cupped_widget"
   const val KEY = "widget"
-  private val DAY_LETTERS = arrayOf("Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz")
-  private val DAY_NAMES = arrayOf("Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar")
+  private val DAY_LETTER_RES = intArrayOf(R.string.cupped_widget_d1s, R.string.cupped_widget_d2s, R.string.cupped_widget_d3s, R.string.cupped_widget_d4s, R.string.cupped_widget_d5s, R.string.cupped_widget_d6s, R.string.cupped_widget_d7s)
+  private val DAY_NAME_RES = intArrayOf(R.string.cupped_widget_d1, R.string.cupped_widget_d2, R.string.cupped_widget_d3, R.string.cupped_widget_d4, R.string.cupped_widget_d5, R.string.cupped_widget_d6, R.string.cupped_widget_d7)
   private val DOT_IDS = intArrayOf(R.id.cw_dot0, R.id.cw_dot1, R.id.cw_dot2, R.id.cw_dot3, R.id.cw_dot4, R.id.cw_dot5, R.id.cw_dot6)
   private val LABEL_IDS = intArrayOf(R.id.cw_lbl0, R.id.cw_lbl1, R.id.cw_lbl2, R.id.cw_lbl3, R.id.cw_lbl4, R.id.cw_lbl5, R.id.cw_lbl6)
 
@@ -68,15 +68,19 @@ object CuppedWidgets {
     val s = summary(context)
     val v = RemoteViews(context.packageName, layout)
     v.setTextViewText(R.id.cw_streak, s.streak.toString())
-    v.setTextViewText(R.id.cw_streak_label, if (s.streak > 0) "günlük seri" else "seri başlat")
-    v.setContentDescription(R.id.cw_streak, if (s.streak > 0) "${s.streak} günlük seri" else "Seri yok")
+    v.setTextViewText(R.id.cw_streak_label, context.getString(if (s.streak > 0) R.string.cupped_widget_streak_label else R.string.cupped_widget_streak_start))
+    v.setContentDescription(R.id.cw_streak, if (s.streak > 0) context.getString(R.string.cupped_widget_streak_cd, s.streak) else context.getString(R.string.cupped_widget_no_streak))
     v.setTextViewText(
       R.id.cw_today,
-      if (s.today > 0) "Bugün ${s.today} fincan" else "Bugün henüz fincan yok",
+      if (s.today > 0) {
+        context.resources.getQuantityString(R.plurals.cupped_widget_today_cups, s.today, s.today)
+      } else {
+        context.getString(R.string.cupped_widget_today_none)
+      },
     )
     if (wide) {
       for (i in 0 until 7) {
-        v.setTextViewText(LABEL_IDS[i], DAY_LETTERS[i])
+        v.setTextViewText(LABEL_IDS[i], context.getString(DAY_LETTER_RES[i]))
         val bg = when {
           s.week[i] -> R.drawable.cupped_widget_dot_done
           i == s.todayIndex -> R.drawable.cupped_widget_dot_today
@@ -84,11 +88,15 @@ object CuppedWidgets {
         }
         v.setInt(DOT_IDS[i], "setBackgroundResource", bg)
         v.setTextViewText(DOT_IDS[i], if (s.week[i]) "✓" else "")
-        v.setContentDescription(DOT_IDS[i], DAY_NAMES[i] + if (s.week[i]) ": kahve var" else ": kahve yok")
+        v.setContentDescription(DOT_IDS[i], context.getString(if (s.week[i]) R.string.cupped_widget_day_yes else R.string.cupped_widget_day_no, context.getString(DAY_NAME_RES[i])))
       }
       v.setTextViewText(
         R.id.cw_week,
-        if (s.weekCups > 0) "Bu hafta ${s.weekCups} fincan · ort. ${s.weekAvg}" else "Bu hafta henüz fincan yok",
+        if (s.weekCups > 0) {
+          context.resources.getQuantityString(R.plurals.cupped_widget_week_cups, s.weekCups, s.weekCups, s.weekAvg)
+        } else {
+          context.getString(R.string.cupped_widget_week_none)
+        },
       )
     }
     // Dokununca: widget → uygulama, "+" → yeni fincan
@@ -140,6 +148,23 @@ abstract class CuppedWidgetBase(private val layout: Int, private val wide: Boole
   override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
     for (id in ids) manager.updateAppWidget(id, CuppedWidgets.render(context, layout, wide))
     CuppedWidgets.scheduleMidnight(context)
+  }
+
+  // Son widget kaldırılınca gece yarısı alarmını iptal et
+  override fun onDisabled(context: Context) {
+    try {
+      val manager = AppWidgetManager.getInstance(context)
+      val remaining = manager.getAppWidgetIds(ComponentName(context, CuppedStreakWidget::class.java)).size +
+        manager.getAppWidgetIds(ComponentName(context, CuppedWeekWidget::class.java)).size
+      if (remaining == 0) {
+        val intent = Intent(context, CuppedStreakWidget::class.java).setAction(CuppedWidgets.ACTION_MIDNIGHT)
+        val pi = PendingIntent.getBroadcast(context, 4201, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        (context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager)?.cancel(pi)
+      }
+    } catch (_: Exception) {
+      // iptal edilemezse alarm zaten zararsız (widget yoksa updateAll bir şey çizmez)
+    }
+    super.onDisabled(context)
   }
 
   // Gece yarısı, saat/saat dilimi değişince, yeniden başlatma ve güncellemeden sonra tüm widget'lar yeniden çizilir (alarm da yeniden kurulur)

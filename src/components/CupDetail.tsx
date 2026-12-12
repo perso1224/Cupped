@@ -1,7 +1,8 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useContentSize, sidePad } from '../lib/contentWidth';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Alert, Animated, Image, Platform, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import { AccessibilityInfo, Alert, Animated, Platform, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { placeLabel, ShareCard, type CardHandle } from './ShareCard';
 import { CupGauge } from './coffee';
@@ -190,7 +191,7 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
         {/* Fotoğraf ekranın yıldızı: üstte tam genişlik. Fotoğraf yoksa sıcak bir yer tutucu. */}
         <View style={[styles.hero, { height: heroH }]}>
           {photo ? (
-            <Image source={{ uri: photo }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityIgnoresInvertColors />
+            <Image source={{ uri: photo }} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk" accessibilityIgnoresInvertColors />
           ) : (
             <Icon name="cafe" size={64} color={colors.accent} />
           )}

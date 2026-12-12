@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="cupped_widget_streak">Cupped · Streak</string>
+  <string name="cupped_widget_week">Cupped · Week</string>
+  <string name="cupped_widget_streak_desc">Your streak and today\'s cups. Tap + to add quickly.</string>
+  <string name="cupped_widget_week_desc">Your week\'s stamps, streak and average tasting score.</string>
+  <string name="cupped_widget_streak_label">day streak</string>
+  <string name="cupped_widget_streak_start">start a streak</string>
+  <string name="cupped_widget_streak_cd">%1$d day streak</string>
+  <string name="cupped_widget_no_streak">No streak</string>
+  <string name="cupped_widget_today_none">No cups today</string>
+  <string name="cupped_widget_week_none">No cups this week</string>
+  <string name="cupped_widget_day_yes">%1$s: had coffee</string>
+  <string name="cupped_widget_day_no">%1$s: no coffee</string>
+  <string name="cupped_widget_d1s">Mo</string>
+  <string name="cupped_widget_d1">Monday</string>
+  <string name="cupped_widget_d2s">Tu</string>
+  <string name="cupped_widget_d2">Tuesday</string>
+  <string name="cupped_widget_d3s">We</string>
+  <string name="cupped_widget_d3">Wednesday</string>
+  <string name="cupped_widget_d4s">Th</string>
+  <string name="cupped_widget_d4">Thursday</string>
+  <string name="cupped_widget_d5s">Fr</string>
+  <string name="cupped_widget_d5">Friday</string>
+  <string name="cupped_widget_d6s">Sa</string>
+  <string name="cupped_widget_d6">Saturday</string>
+  <string name="cupped_widget_d7s">Su</string>
+  <string name="cupped_widget_d7">Sunday</string>
+  <plurals name="cupped_widget_today_cups">
+    <item quantity="one">%1$d cup today</item>
+    <item quantity="other">%1$d cups today</item>
+  </plurals>
+  <plurals name="cupped_widget_week_cups">
+    <item quantity="one">%1$d cup this week · avg. %2$d</item>
+    <item quantity="other">%1$d cups this week · avg. %2$d</item>
+  </plurals>
+</resources>

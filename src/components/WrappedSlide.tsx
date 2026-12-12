@@ -1,6 +1,7 @@
 // Damak Özeti slaytları: her slayt türünün çizimi ve renk teması. Ölçüler slayt genişliğine (u = %1) bağlı;
 // aynı çizim hem ekranda hem paylaşılan 9:16 görselde kullanılır.
-import { Animated, Image, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import { Animated, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { Icon } from './Icon';
 import { placeLabel } from './ShareCard';
@@ -188,7 +189,7 @@ export function SlideView({
       body = (
         <View style={{ flex: 1 }}>
           {photoUrl(slide.entry.photoUri) ? (
-            <Image source={{ uri: photoUrl(slide.entry.photoUri)! }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+            <Image source={{ uri: photoUrl(slide.entry.photoUri)! }} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk" />
           ) : (
             <View style={[StyleSheet.absoluteFill, { alignItems: 'center', paddingTop: H * 0.14 }]}>
               <Icon name="cafe" size={u * 30} color={theme.accent} />

@@ -9,7 +9,7 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 - Aynı anda başka bir oturum metin/emoji sadeleştirmesi yapıyor olabilir (12 Ara): metin dosyalarında çakışma riskine dikkat; önce `git pull`.
 
 ## 1. Genel durum (12 Ara)
-- Uygulama hazır; iPhone/iPad/Android'de çalışıyor, güncellemeler (OTA) telefonlara gidiyor. Son yayın: main 41253b9 (Wall damak tipi düzeltmesi). Kurulu derleme runtime: ios ab0f7e3 / android c8ee6be (7 Ara derlemesi bd5808d).
+- Uygulama hazır; iPhone/iPad/Android'de çalışıyor, güncellemeler (OTA) telefonlara gidiyor. Son yayın: main 41253b9 (Wall damak tipi düzeltmesi). Kurulu derleme runtime: ios ab0f7e3 / android c8ee6be (7 Ara derlemesi). 12 Ara: yeni derleme gönderildi (yama + expo-image), yeni runtime ios 9567b93 / android 9e91ec4 — eski kurulumlara OTA artık GİTMEZ, yeni derleme kurulmalı.
 - Dil: Türkçe + İngilizce AÇIK (12 Ara). Telefon dili tr olmayan İngilizce görür. Widget yazıları ve izin pencereleri hâlâ Türkçe (bekleyen yama, bölüm 6).
 - App Store: sayfa TR + EN hazır, 174 ülke açık (Çin kapalı), fiyatlar ayarlı, Küçük İşletme %15 ONAYLI, DSA ONAYLI. Eksik: ekran görüntüleri + mağaza derlemesi + gönderim.
 - Google Play: metinler ve kapak görseli hazır; geliştirici hesabı YOK (14 Ara haftası).
@@ -55,6 +55,7 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 Ayrıca iPhone'da da: en büyük yazıyla ana sayfa/form/ayarlar; VoiceOver ile fincan ekleme ("Fincan kaydedildi. Tadım puanı X" duyurusu).
 
 ## 6. Derleme bekleyenler (sahip "gönder" deyince, tek derlemede)
+- 12 Ara GÖNDERİLDİ: aşağıdaki yama + expo-image (CupRow, CupDetail, wall, WrappedSlide). Şu an bekleyen yok. Derleme sonucu kontrol edilecek.
 - HAZIR YAMA: `git apply docs/derleme-bekleyen/sonraki-derleme.patch` (sonra yama dosyasını sil). İçerik:
   - iOS widget İngilizce: `L(tr, en)` + `widgetIsTurkish`; AddCupIntent'te `LocalizedStringResource(String.LocalizationValue(L(...)))` — derlemede kontrol et.
   - Android widget: values-en/cupped_widget.xml, Kotlin metinleri string kaynaklarından, son widget kaldırılınca gece yarısı alarmı iptali (onDisabled).

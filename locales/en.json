@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Camera access is needed to take a photo of your cup. If you sign in, your photos are backed up to your account, visible only to you.",
+    "NSPhotoLibraryUsageDescription": "Photo access is needed so you can pick a cup photo from your library.",
+    "NSPhotoLibraryAddUsageDescription": "Needed so you can save share cards to your photos.",
+    "CFBundleDisplayName": "Cupped"
+  }
+}

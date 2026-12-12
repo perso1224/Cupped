@@ -22,7 +22,8 @@
         ],
         "NSPhotoLibraryAddUsageDescription": "Paylaşım kartını fotoğraflarına kaydedebilmen için gerekiyor.",
         "CFBundleLocalizations": [
-          "tr"
+          "tr",
+          "en"
         ]
       },
       "privacyManifests": {
@@ -56,6 +57,10 @@
       "favicon": "./assets/favicon.png"
     },
     "scheme": "cupped",
+    "locales": {
+      "tr": "./locales/tr.json",
+      "en": "./locales/en.json"
+    },
     "owner": "perso1224",
     "runtimeVersion": {
       "policy": "fingerprint"
@@ -105,7 +110,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Fincanının fotoğrafını çekmek için kameraya erişim gerekiyor. Fotoğraflar telefonunda kalır; sadece sen paylaşırsan çıkar.",
+          "cameraPermission": "Fincanının fotoğrafını çekmek için kameraya erişim gerekiyor. Giriş yaparsan fotoğrafların yalnızca senin erişebildiğin hesabına yedeklenir; başka kimse göremez.",
           "recordAudioAndroid": false,
           "microphonePermission": false
         }
@@ -115,7 +120,7 @@
         {
           "photosPermission": "Fincan fotoğrafını galeriden seçebilmen için fotoğraflarına erişim gerekiyor.",
           "microphonePermission": false,
-          "cameraPermission": "Fincanının fotoğrafını çekmek için kameraya erişim gerekiyor. Fotoğraflar telefonunda kalır; sadece sen paylaşırsan çıkar."
+          "cameraPermission": "Fincanının fotoğrafını çekmek için kameraya erişim gerekiyor. Giriş yaparsan fotoğrafların yalnızca senin erişebildiğin hesabına yedeklenir; başka kimse göremez."
         }
       ],
       "expo-font",

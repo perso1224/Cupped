@@ -10,4 +10,34 @@
   <string name="cupped_widget_week">Cupped · Hafta</string>
   <string name="cupped_widget_streak_desc">Serin ve bugünkü fincanların. + ile hızlı ekle.</string>
   <string name="cupped_widget_week_desc">Haftanın damgaları, serin ve ortalama tadım puanın.</string>
+  <string name="cupped_widget_streak_label">günlük seri</string>
+  <string name="cupped_widget_streak_start">seri başlat</string>
+  <string name="cupped_widget_streak_cd">%1$d günlük seri</string>
+  <string name="cupped_widget_no_streak">Seri yok</string>
+  <string name="cupped_widget_today_none">Bugün henüz fincan yok</string>
+  <string name="cupped_widget_week_none">Bu hafta henüz fincan yok</string>
+  <string name="cupped_widget_day_yes">%1$s: kahve var</string>
+  <string name="cupped_widget_day_no">%1$s: kahve yok</string>
+  <string name="cupped_widget_d1s">Pt</string>
+  <string name="cupped_widget_d1">Pazartesi</string>
+  <string name="cupped_widget_d2s">Sa</string>
+  <string name="cupped_widget_d2">Salı</string>
+  <string name="cupped_widget_d3s">Ça</string>
+  <string name="cupped_widget_d3">Çarşamba</string>
+  <string name="cupped_widget_d4s">Pe</string>
+  <string name="cupped_widget_d4">Perşembe</string>
+  <string name="cupped_widget_d5s">Cu</string>
+  <string name="cupped_widget_d5">Cuma</string>
+  <string name="cupped_widget_d6s">Ct</string>
+  <string name="cupped_widget_d6">Cumartesi</string>
+  <string name="cupped_widget_d7s">Pz</string>
+  <string name="cupped_widget_d7">Pazar</string>
+  <plurals name="cupped_widget_today_cups">
+    <item quantity="one">Bugün %1$d fincan</item>
+    <item quantity="other">Bugün %1$d fincan</item>
+  </plurals>
+  <plurals name="cupped_widget_week_cups">
+    <item quantity="one">Bu hafta %1$d fincan · ort. %2$d</item>
+    <item quantity="other">Bu hafta %1$d fincan · ort. %2$d</item>
+  </plurals>
 </resources>

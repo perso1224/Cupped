@@ -1,7 +1,8 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useContentSize } from '../lib/contentWidth';
 import { useMemo, useRef, useState } from 'react';
-import { Alert, Image, ScrollView, StyleSheet, Text, View, type TextProps } from 'react-native';
+import { Image } from 'expo-image';
+import { Alert, ScrollView, StyleSheet, Text, View, type TextProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bean } from '../components/coffee';
 import { CloseButton } from '../components/NavButtons';
@@ -103,7 +104,7 @@ export default function Wall() {
                   {days.map((d) => {
                     const uri = d.best?.photoUri ? thumbUrl(d.best.photoUri) : null;
                     const base = { width: cell, height: cellH, marginRight: gap, borderRadius: cell * 0.22 };
-                    if (uri) return <Image key={d.key} source={{ uri }} style={base} />;
+                    if (uri) return <Image key={d.key} source={{ uri }} style={base} cachePolicy="memory-disk" />;
                     // Skora göre üç ton (düşük / orta / yüksek)
                     if (d.best) return <View key={d.key} style={[base, { backgroundColor: th.accent, opacity: d.best.score >= 80 ? 1 : d.best.score >= 60 ? 0.7 : 0.42 }]} />;
                     // Gelecek günler çizilmez (yer tutar); geçmiş boş gün çok sönük

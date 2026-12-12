@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useContentSize } from '../lib/contentWidth';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import { StyleSheet, Text, View } from 'react-native';
 import { Stars } from './Stars';
 import { MethodGlyph } from './Glyph';
 import { PressScale } from './motion';
@@ -33,7 +34,7 @@ export function CupRow({ entry, timeOnly, plain }: { entry: CupEntry; timeOnly?:
     <PressScale onPress={() => router.push(`/cup/${entry.id}`)} scaleTo={0.97}>
       <Wrap style={plain ? styles.plainRow : styles.row}>
         {thumb ? (
-          <Image source={{ uri: thumb }} style={[styles.thumb, { width: size, height: size }]} />
+          <Image source={{ uri: thumb }} style={[styles.thumb, { width: size, height: size }]} cachePolicy="memory-disk" recyclingKey={thumb} />
         ) : (
           // Fotoğrafsız fincan: yöntemin kendi simgesi, sade zeminde
           <View style={[styles.thumb, styles.thumbEmpty, { width: size, height: size, backgroundColor: colors.surface }]}>

@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Fincanının fotoğrafını çekmek için kameraya erişim gerekiyor. Giriş yaparsan fotoğrafların yalnızca senin erişebildiğin hesabına yedeklenir; başka kimse göremez.",
+    "NSPhotoLibraryUsageDescription": "Fincan fotoğrafını galeriden seçebilmen için fotoğraflarına erişim gerekiyor.",
+    "NSPhotoLibraryAddUsageDescription": "Paylaşım kartını fotoğraflarına kaydedebilmen için gerekiyor.",
+    "CFBundleDisplayName": "Cupped"
+  }
+}
