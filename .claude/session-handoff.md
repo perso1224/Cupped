@@ -1,132 +1,95 @@
-# Cupped: kısa durum notu (yeni oturum buradan başlar)
+# Cupped: durum notu (yeni oturum buradan başlar) — 12 Ara 2026 yeniden yazıldı
 
-Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku; tamamını okuma).
+Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku). Yayın günü adımları: docs/YAYIN_GUNU.md. Mağaza metinleri ve form cevapları: docs/APP_STORE.md. Abonelik planı: docs/ABONELIK_PLANI.md.
 
-- İNGİLİZCE AÇIK (12 Ara, sahip kararı): lang.ts ENGLISH_ENABLED=true; telefon dili tr olmayan İngilizce görür; testlerde (NODE_ENV=test) hep Türkçe. Hâlâ Türkçe kalanlar: widget metinleri ve iOS/Android izin metinleri (app.json; yerel, sonraki derlemeye: expo locales ile İngilizce izin metinleri). Mağaza 12 Ara YAPILDI (sahip 'sen ayarla'): en-US sayfa (ad Cupped: Coffee Diary), 174 ülke (Çin hariç), abonelikler 174 ülkede; araç scripts/ascListing.mjs + asc-listing.yml (dry/apply). Fiyatlar 12 Ara plandaki gibi: ABD 3,99/24,99 $, 172 ülke Apple eşdeğeri (scripts/ascPrices.mjs, mode prices-*), Türkiye 79,99/499,99 TL dokunulmadı.
+## 0. Yeni oturumda ilk iş
+- 14 Ara haftasıysa: sahibe "Android denemeleri" listesini (bölüm 5) hatırlat; Play Console hesabı + Android abonelik + ekran görüntüleri o hafta.
+- Sahip kısa, sade Türkçe ister; uzun yazınca "çok uzun yazdın" der. Az soru, öneriyle git.
+- Derleme BAŞLATMA (sahip "derlemeyi gönder" demeden). Native değişiklik main'e gitmez (bkz. bölüm 6).
+- Aynı anda başka bir oturum metin/emoji sadeleştirmesi yapıyor olabilir (12 Ara): metin dosyalarında çakışma riskine dikkat; önce `git pull`.
 
-## OTONOM ÇALIŞMA 3 — BİTTİ (11 Ara akşam; sahip "niye durdun" dedi: iş bitince yeni işe kendiliğinden geç, soru sorma, derleme başlatma)
-Sıra: 1) İngilizce mağaza metinleri (APP_STORE.md) + docs/en/privacy.html + docs/en/terms.html (yalnız site) 2) Koyu tema + küçük ekran (375x667) görsel tarama, bulunanları düzelt 3) vitest coverage ile test edilmeyen lib kodları için test. Durum: 1 BİTTİ (docs/en/privacy.html, docs/en/terms.html, TR sayfalarda English bağlantısı; brand.ts PRIVACY_URL/TERMS_URL dile göre; APP_STORE.md bölüm 4 İngilizce mağaza metinleri). 2 BİTTİ (koyu tema + 375x667: ana sayfa, ilerleme, pasaport, profil, ayarlar, fincan, duvar, geçmiş temiz). 3 BİTTİ: yeni testler useAccess (13, jest), reminders.more (12), share (15; react-native-share require için Module._load yaması), store/photos (18), store/metrics (17), survey, settingsStore. vitest 376 + jest 93. Kapsam ölçümü: npm i --no-save @vitest/coverage-v8@5.1.1 && npx vitest run --coverage.
+## 1. Genel durum (12 Ara)
+- Uygulama hazır; iPhone/iPad/Android'de çalışıyor, güncellemeler (OTA) telefonlara gidiyor. Son yayın: main 41253b9 (Wall damak tipi düzeltmesi). Kurulu derleme runtime: ios ab0f7e3 / android c8ee6be (7 Ara derlemesi bd5808d).
+- Dil: Türkçe + İngilizce AÇIK (12 Ara). Telefon dili tr olmayan İngilizce görür. Widget yazıları ve izin pencereleri hâlâ Türkçe (bekleyen yama, bölüm 6).
+- App Store: sayfa TR + EN hazır, 174 ülke açık (Çin kapalı), fiyatlar ayarlı, Küçük İşletme %15 ONAYLI, DSA ONAYLI. Eksik: ekran görüntüleri + mağaza derlemesi + gönderim.
+- Google Play: metinler ve kapak görseli hazır; geliştirici hesabı YOK (14 Ara haftası).
+- Supabase: 0001-0004 SQL çalıştırıldı; quick-function (Apple jeton iptali) güncel kod yüklü (yalnız giriş yapmış Apple kullanıcısı çağırabilir).
+- Testler: vitest 376 + jest 94 geçiyor.
 
-## OTONOM ÇALIŞMA 2 (11 Ara) — 5 adımın hepsi BİTTİ
-Sıra: 1) Büyük yazı desteği (Dynamic Type/fontScale ≥2x; maxFontSizeMultiplier sınırları, taşan düzenler) 2) Ekran okuyucu turu (etiket/rol/sıra; fincan ekleme, ana sayfa, ayarlar) 3) Çok fincanla performans (5k-20k; ölçüm + iyileştirme) 4) İngilizce altyapı (anahtar KAPALI, Türkçe değişmez; en.ts çeviri) 5) Eksik ekran testleri.
-Her adım: testler + main'e OTA. Durum: 1 BİTTİ (düğmeler/yazı alanları minHeight, yazı sınırı 2x; ana sayfa puan satırı kesilmiyor; web'de 2x yazıyla ana sayfa/ayarlar/ödeme/form kontrol edildi). 2 BİTTİ (çipler radyo/onay kutusu + checked, anahtarlı satır tek etiket, satır etiketleri virgüllü, foto önizleme imagebutton, detay aç/kapa expanded, kayıt sonrası 'Fincan kaydedildi. Tadım puanı X' duyurusu + puan kartı tek cümle, başlık rolü, ödeme planı checked, tr.a11y.close). 3 BİTTİ: syncMerge normHash WeakMap önbelleği (planMerge 20k: 205→25 ms; fincan nesneleri yerinde değiştirilmez varsayımı, grep ile doğrulandı). Ana sayfa/profil hesapları zaten optimize; gerçekçi yoğun kullanıcıda (3k fincan) ~30 ms masaüstü. 4 BİTTİ: İngilizce altyapı KAPALI (src/i18n/lang.ts ENGLISH_ENABLED=false; açmak için true + mağazada ülkeler). tr.ts trTR+Strings tipi, en.ts tam çeviri (tsc denetimli), enData.ts (rozet/damak tipi/seviye), home/insights metinleri tr.nudge/tr.insight'e taşındı ('Skor'→'Tadım puanı'), tarih biçimleri LOCALE. Web'de İngilizce kontrol edildi (4 ekran). Kalan İngilizce eksikleri: config/origins (menşe adları veri), widget metinleri (native), mağaza/gizlilik sayfaları, bildirim metinleri tr'de olduğu için tamam. 5 BİTTİ: Misc.screen.tsx (Gizlilik, Damak Evrimi, Pasaport) 80 ekran testi. (Ölçüm: 20k fincanda ana sayfa ~105 ms masaüstü; en yavaşlar dailyNudge 27, computePalateTypeId 24, favorites 13; planMerge 205, entryHash 106, parseEntries 63; bench dosyası src/lib/zz_bench.test.ts commit EDİLMEZ).
+## 2. Yayına kadar kalanlar (sıralı)
+1. 14 Ara haftası (sahip): Android denemeleri (bölüm 5), Google Play geliştirici hesabı, Play'de abonelik ürünleri, iPhone + Android ekran görüntüleri.
+2. Android abonelik (Play hesabı açılınca): RevenueCat Android uygulaması + `goog_` anahtarı → `src/lib/purchases.ts` ANDROID_API_KEY (OTA yeter). Adımlar docs/ABONELIK_PLANI.md sonunda. Anahtar boşken Android'de herkes ücretsiz.
+3. Yayından hemen önce (Claude): bekleyen yamayı uygula + mağaza derlemeleri (iOS: expo-update.yml ios_build=true → TestFlight/App Store, production kanalı; Android: android.yml store=true → .aab). `SUBSCRIPTION_LAUNCH` (src/lib/access.ts) yayın tarihi. Kontrol listesi docs/YAYIN_GUNU.md.
+4. Sahip: gerçek satın alma testi (sandbox hesabı; en sonda), App Store Connect'te sürüm 1.0'a yeni derlemeyi seç (eski build 18'i kaldır), taslak gönderime (Draft Submission) Cupped Premium grubu + sürüm 1.0 ekle → Submit for Review. "Manually release" seçili.
+5. Apple: TestFlight hatası (bölüm 7) — yayını engellemiyor.
 
-## OTONOM ÇALIŞMA (11 Ara) — BİTTİ, son yayın 2b74e48 (runtime aynı, telefonlara gidiyor; worker yüklendi)
-Plan: 1) iki sonnet ajanı: (a) mantık hata avı (sync/auth/access/paywall/cupSave/trialGuard), (b) Türkçe metin + ekran tutarlılığı ('skor' kalıntıları, yazım). 2) Bulguları doğrula, düzelt, testler, branch + main (OTA preview, yalnız sahibin cihazları). 3) Zaman kalırsa: eksik testler, docs. Yerel (native) değişiklik YOK (derleme ister).
-Durum (11 Ara):
-- YAPILDI: rollback.yml kanal seçer; App Accessibility cevap taslağı (APP_STORE.md); metin düzeltmeleri (isteğe bağlı giriş, keşif puanı, tadım puanı, dilbilgisi, index.html başlıklar); hata düzeltmeleri c110b8c (OTA): trialStartedAt fincandan önce yazılır + Anahtar Zinciri yalnız kayıtlı anla, importBackup trialStartedAt, pauseSync/resetSyncState (Verilerimi sil + hesap silme), new.tsx save'de blocked kontrolü. 308 test.
-- 2. tur (ekranlar + tarih/saat denetimi): özet ekranı ilk slaytta geri dokununca otomatik ilerleme durmuyor; ipucu turunda çift dokunuş korunuyor; 'hesapsız devam' kayıt hatası gösteriliyor; günün önerisi yaz saatinde kaymıyor. Tarih/seri/hatırlatma mantığı temiz bulundu.
-- 3. tur (paylaşım/kamera/widget + Android): Android klavye: match.tsx ve OriginPicker KeyboardAvoidingView; SideBar sol çentik boşluğu; Android paylaşımda geçici dosya 2 dk sonra silinir (WhatsApp vb. okuyabilsin); Instagram hikayesinden vazgeçmek hata göstermez; fotoğraf kaydedilemezse uyarı (photoLost). Düzenlemede değişen fotoğrafın eskisi hesaptan silinir (sync.ts). Bırakılanlar: Android'de paylaşım her zaman 'tamamlandı' sayılır, Sonraki derlemeye: Android widget onDisabled'da alarmı iptal.
-- Ayarlar: bildirim izni telefonda kapalıysa (ve bir bildirim açık görünüyorsa) uyarı + 'Bildirim ayarlarını aç' satırı; izin reddinde uyarıda 'Ayarlar'ı aç' düğmesi.
-- GÜVENLİK TURU (11 Ara): açık yok. Yapılan: worker '..' reddi (+test), imza anahtarı yoksa yayın durur, eas-logs girdi env'den. SAHİBE SÖYLE: (1) 0004 SQL ÇALIŞTIRILDI (12 Ara); (2) quick-function YENİ KOD YÜKLENDİ (12 Ara; yalnız giriş yapmış Apple kullanıcısı çağırabilir). Öneriler (sahip kararı): imza anahtarını GitHub Environment'a koy + main dal koruması; eas-cli sürümünü sabitle; Ad Hoc IPA herkese açık depoda (kayıtlı cihaz UDID'leri görünür).
-- docs/YAYIN_GUNU.md: yayın günü kontrol listesi.
-- Android abonelik hazırlığı: purchases.ts ANDROID_API_KEY (null) + docs/ABONELIK_PLANI.md Android adımları.
-- (12 Ara: sürüm 1.0 inceleme notu araçla GÜNCELLENDİ, store/review-notes.txt) ESKİ: ASC sürüm 1.0 Notes + abonelik inceleme notu + TestFlight notu '5 kez dokun' diyor; mağaza derlemesinde o bölüm kapalı (IS_STORE_BUILD). Yeni İngilizce not docs/APP_STORE.md 'App Review notu' bölümünde; sahip ASC'ye yapıştıracak.
-- BİLEREK BIRAKILDI: tüm fincanları tek tek silen (≥3 bilinen) kullanıcıda hesaptakiler geri iner (sync.ts güvenlik koruması); kurucu üyelik geçmiş tarihli fincanla sayılabilir (risk kabul).
+## 3. Sahip kararları (değiştirme)
+- Abonelik: 14 gün ücretsiz deneme ilk fincandan (kart istemez), sonra yalnız YENİ fincan eklemek Premium; geçmiş/duvar/yedek ücretsiz. Fiyat: TR 79,99/499,99 TL; ABD 3,99/24,99 $; diğer 172 ülke Apple eşdeğeri. Kurucu üye: yayından önce ≥5 fincan → 1 yıl ücretsiz (geçmiş tarihli fincanla kandırılabilir; risk kabul).
+- Giriş isteğe bağlı (Apple/Google). Kullanıcı denemesi (10-20 kişi) YAPILMAYACAK.
+- App Store adı TR: "Cupped"; EN: "Cupped: Coffee Diary" ("Cupped" ve "Cupped: Coffee Journal" başka hesapta). Telif "2026 Cupped". Kategori Yemek ve İçecek + Yaşam Tarzı, yaş 4+. Mac ve Vision Pro kapalı. Çin kapalı (ICP yok).
+- Puan: "Tadım Puanı" + yıldız; seviye yalnız adıyla (sayı yok). Logo/ikon ESKİ hâliyle kalır. Rozetler ŞİMDİLİK KALSIN (başka oturum denetimi: görsel AI kokusunun kaynağı rozetler 9/10; öneri vize damgası üslubunda kodla çizim — sahip ileride karar verecek).
+- iOS derlemesi yalnız elle. Yayın main'den: `git push origin HEAD:main` (sahip izinli).
 
-## YAYIN ÖNCESİ EKSİKLER (8 Ara; bitince sil)
-(Sahip 8 Ara: kullanıcı denemesi YOK; giriş isteğe bağlı KALIR; rozetler böyle kalır; iPhone denemeleri tamam dedi.)
-1. Android denemeleri + Play Console geliştirici hesabı + Google Play aboneliği: 14 Ara haftası.
-2. Abonelik: Küçük İşletme ONAYLANDI (12 Ara, komisyon %15); Ad Hoc'ta satın alma Apple hesabı e-posta/şifre sorar = sandbox (normal; TestFlight/mağazada Face ID). Sahip sandbox hesabı açmadı; sandbox gerçek satın alma testi EN SONDA; çıkış günü SUBSCRIPTION_LAUNCH.
-3. Mağaza (8 Ara hazırlandı, docs/APP_STORE.md): açıklamaya abonelik paragrafı, Play metinleri/tablo, docs/kosullar.html (Android ödeme ekranı bunu açar). KALAN: ekran görüntüleri (iPhone + Android, 14 Ara haftası), Play kapak görseli HAZIR (store/google-play-kapak.png), telif = 2026 Cupped (karar), ASC'de abonelik görünen adları + inceleme ekranı, ASC gizlilik etiketleri GİRİLDİ (8 Ara, 9 tür, APP_STORE.md tablosuyla aynı). App Compliance bakıldı: DSA tamam; Çin için 2 eksik (Security Assessment, AI içerik) - sahip Çin'i satıştan ÇIKARIYOR (8 Ara; ICP yok). ASC fiyat: Türkiye tabanlı, ücretsiz (8 Ara). Ülke: yalnız Türkiye ile çıkış (sahip kararı); İngilizce + tüm ülkeler çıkıştan sonraki ilk büyük iş (öneri, sahip onayı bekliyor). Ülke = yalnız Türkiye (Çin dahil diğerleri kapalı), Mac ve Vision Pro kapatıldı, kaydedildi (8 Ara). ASC abonelik (8 Ara): grup adları TR/EN tamam; aylık Ready for Review; yıllık 499,99 TL, ülke Türkiye, inceleme notu; iki plan da taslak gönderimde, 'Ready for Review'. Yayın günü taslağa grup + uygulama sürümü 1.0 eklenip gönderilecek. Sürüm 1.0 sayfası (8 Ara): tanıtım, açıklama, anahtar kelimeler, URL'ler, telif, inceleme notu GİRİLDİ; elle yayın seçili. App Information: ad 'Cupped' (sahip), alt başlık, Yemek ve İçecek + Yaşam Tarzı, yaş 4+, içerik hakları tamam. İsteğe bağlı ileride: App Store Server Notifications URL'si (RevenueCat). Build 18 eski: yayın günü mağaza derlemesiyle değiştir. Ekran görüntüleri 14 Ara haftası. Diğer ülke fiyatları plandan farklı (yıllık 9,99$ vs 24,99$), Türkiye dışı kapalı olduğu için önemsiz.
-4. MAĞAZA KANALI KURULDU (8 Ara): app.config.js kanalı CUPPED_CHANNEL'dan alır (yoksa preview; preview parmak izi değişmedi). eas.json testflight/production profilleri CUPPED_CHANNEL=production (TestFlight derlemesi = App Store sürümü). Mağazaya güncelleme: Actions > Expo'ya yayınla > Run workflow > channel=production (push'lar hep preview). Android mağaza: android.yml > store=açık → .aab artifact (publish işi atlanır). rollback.yml artık kanal seçer (varsayılan preview; 11 Ara). Mağaza derlemesi henüz alınmadı (yayın öncesi alınacak).
+## 4. Çalışma kuralları (teknik)
+- Dal: `claude/expo-setup-guide-9xz45k` (PR açma). Yayın: main'e push → expo-update.yml (test + lint + OTA preview). İş akışı dosyası değişen commit'i `[skip ci]` ile gönder (adhoc/android kendi dosyası değişince derleme başlatır). `[skip ci]` ile giden kod değişikliği OTA'ya gitmez: gerekirse Actions > "Expo'ya yayınla" elle (channel=preview).
+- Kontroller: `npx tsc --noEmit`, `CI=1 npx expo lint`, `npx vitest run`, `npx jest`.
+- PARMAK İZİ KURALI: targets/, modules/, app.json, package.json (scripts/bağımlılık), scripts/patchDeps.mjs değişirse runtime değişir → kurulu telefonlara güncelleme GİTMEZ. Bu tür değişiklikler `docs/derleme-bekleyen/*.patch` olarak bekletilir, derlemeden hemen önce uygulanır. Kontrol: `npx expo-updates runtimeversion:resolve --platform ios` = ab0f7e3….
+- app.config.js: kanal CUPPED_CHANNEL'dan (yoksa preview). Mağaza derlemesi production kanalı; mağazaya OTA yalnız elle (expo-update channel=production). Geri alma: Actions > "Güncellemeyi geri al" (kanal seçilir).
+- i18n: `src/i18n/tr.ts` (trTR + `Strings` tipi), `en.ts` (tsc denetimli), `enData.ts` (rozet/damak tipi/seviye), `lang.ts` (ENGLISH_ENABLED, LANG, LOCALE; testlerde hep tr). Yeni metin = tr.ts + en.ts ikisine birden. Tarih biçimi LOCALE ile; scoring/origins veri anahtarları 'tr-TR' kalır.
+- Tema: theme.ts `themed(() => StyleSheet.create(...))`; modül düzeyinde renk okuma yok.
+- Büyük yazı: düğme/yazı alanı minHeight, maxFontSizeMultiplier 2 (sekme/hafta şeridi etiketleri 1.2-1.3).
+- Bu ortamdan erişilemeyen: supabase.co, docs.expo.dev, api.expo.dev (`npx expo install` çalışmaz, npm ile sabitle), api.appstoreconnect.apple.com (ASC işleri GitHub Actions'ta).
+- Ajan: yalnız sahip isterse, en fazla 2, sonnet. Ekran görüntüsü: tek montaj, deviceScaleFactor 1. Web önizleme: `npx expo export -p web` + scratchpad'deki serve.mjs/shots*.cjs (localStorage'a örnek veri).
 
-## HATIRLAT: Android denemeleri (sahip 14 Ara haftası yapacak; o hafta oturum başında listeyi hatırlat)
-1. Kurulum: son Android APK (.../android) kurulu mu, güncelleme geliyor mu (imzalı OTA).
+## 5. HATIRLAT: Android denemeleri (14 Ara haftası; o hafta oturum başında listeyi ver)
+1. Kurulum: son APK (https://cupped-updates.beratyapar4.workers.dev/android) kurulu mu, güncelleme geliyor mu.
 2. Giriş: Google ile giriş, çıkış, yeniden giriş (fincanlar geri gelir), iPhone↔Android eşitleme, internetsiz kayıt, hesap silme.
-3. Klavye: Ayarlar alt alanlarında klavye örtüyor mu.
-4. Geri tuşu: geri yükleme ekranında uygulamayı kapatmamalı.
-5. Tema: canlı tema değişimi (yeniden yüklemesiz).
-6. Ana sayfa: kart döngüsü, seviye yazısı, yeni fincan simgesi, hızlı kayıt, uçak modunda açılış, "Serini kurtar".
-7. Özet ekranı: alt boşluk ve "Bu slaytı paylaş" (story paylaşımı).
-8. Bildirim simgesi; widget gece yarısı yenilemesi.
-9. Tablet (varsa): yan menü, yatay ekran.
+3. Klavye: Ayarlar alt alanları, Damak Uyumu kod alanı, menşe arama (11 Ara KeyboardAvoidingView eklendi).
+4. Geri tuşu: geri yükleme ekranında uygulamayı kapatmamalı; açılır pencerelerde pencereyi kapatmalı.
+5. Tema: canlı tema değişimi.
+6. Ana sayfa: kart döngüsü, seviye yazısı, hızlı kayıt, uçak modunda açılış, "Serini kurtar".
+7. Özet ekranı: alt boşluk ve "Bu slaytı paylaş"; WhatsApp'a paylaşılan görsel boş gitmemeli.
+8. Bildirim simgesi; widget gece yarısı yenilemesi ve telefon yeniden başlatıldıktan sonra.
+9. Büyük yazı (telefon ayarı en büyük) ve TalkBack ile bir fincan ekleme.
+10. Tablet (varsa): yan menü, yatay ekran.
+Ayrıca iPhone'da da: en büyük yazıyla ana sayfa/form/ayarlar; VoiceOver ile fincan ekleme ("Fincan kaydedildi. Tadım puanı X" duyurusu).
 
-- Rozetler (12 Ara): başka oturum denetimi 'görsel AI kokusu rozetlerden (9/10)'; öneri vize damgası üslubunda kodla çizim. Sahip: ŞİMDİLİK KALSIN.
+## 6. Derleme bekleyenler (sahip "gönder" deyince, tek derlemede)
+- HAZIR YAMA: `git apply docs/derleme-bekleyen/sonraki-derleme.patch` (sonra yama dosyasını sil). İçerik:
+  - iOS widget İngilizce: `L(tr, en)` + `widgetIsTurkish`; AddCupIntent'te `LocalizedStringResource(String.LocalizationValue(L(...)))` — derlemede kontrol et.
+  - Android widget: values-en/cupped_widget.xml, Kotlin metinleri string kaynaklarından, son widget kaldırılınca gece yarısı alarmı iptali (onDisabled).
+  - app.json `locales` (locales/tr.json, locales/en.json: kamera/foto izin metinleri) + CFBundleLocalizations [tr, en]. Kamera metni düzeltildi: "Giriş yaparsan fotoğrafların yalnızca senin erişebildiğin hesabına yedeklenir" (eski "telefonunda kalır" yanlıştı).
+  - Xcode/Gradle'da hiç derlenmedi: ilk derleme hatası buradan çıkabilir.
+- Öneri (onay gerekmez, sonraki derlemeyle): fotoğraflar için expo-image (disk önbelleği).
+- Derleme yolları: iPhone Ad Hoc `adhoc.yml` (~50 dk, Intel Mac) → https://cupped-updates.beratyapar4.workers.dev/install; Android `android.yml` (~15 dk) → …/android. Yeni iPhone kaydı: `register-device.yml`. Android imza: gizli değer ANDROID_SIGNING. OTA imza: UPDATES_SIGNING_KEY (yoksa yayın durur).
 
-## Proje
-- Expo SDK 58 / RN, Türkçe arayüz. Sahip teknik değil, kısa ve sade Türkçe ister. iPhone + iPad + Android telefon kullanıyor.
-- Dal: `claude/expo-setup-guide-9xz45k`'da çalış (PR açma). YAYIN ARTIK `main`'den (5 Ara, sahip kararı): yayınlamak için `git push origin HEAD:main` (ileri sarma; sahip bu adıma izin verdi). main'e push: test + lint + OTA yayını (`expo-update.yml`). Derlemeleri elle `ref=main` ile başlat. İş akışı dosyası değişen commit'i main'e `[skip ci]` ile gönder (yoksa adhoc/android kendi dosyası değişince derleme başlatır).
-- Kontroller: `npx tsc --noEmit`, `CI=1 npx expo lint`, `npx vitest run` (~295 test), `npx jest` (ekran, ~75 test; tüm ekranlar).
+## 7. Apple tarafı
+- TestFlight: Apple arka uç hatası (beta sözleşmesi kaydı eksik). Dış gruba gönderim API 422, sitede "Submit for Review" düğmesi yok; internal gruba da davet gitmiyor. Vaka 103022674801 üst ekipte (9 Ara). Araç: `testflight-external.yml` + scripts/ascBeta.mjs (Apple düzeltince çalıştır). Yayını engellemiyor.
+- DSA: vaka 103024177018, e-Devlet ikametgâh + İngilizce çeviri ile 10 Ara ONAYLANDI.
+- Küçük İşletme: 12 Ara onaylandı; RevenueCat'e tarih girildi.
+- Ad Hoc kurulumda satın almada Apple hesabı e-posta/şifre sorulması NORMAL (sandbox). Mağaza/TestFlight'ta Face ID penceresi. Sahip sandbox hesabı açmadı.
+- ASC araçları (GitHub Actions, gizli değerler ASC_API_KEY_*): `asc-listing.yml` mode dry/apply (scripts/ascListing.mjs: en-US sayfa, ülkeler, abonelik ülkeleri, inceleme notları — store/en-description.txt, store/review-notes.txt), prices-dry/prices-apply (scripts/ascPrices.mjs). İnceleme notu: "5 kez dokun" YOK (mağaza sürümünde gizli deneme bölümü kapalı: IS_STORE_BUILD); ödeme ekranı Ayarlar > Cupped Premium.
+- App Store Connect'te girilenler: gizlilik etiketleri (9 tür), fiyat ücretsiz, yaş 4+, içerik hakları, sürüm 1.0 metinleri (TR + EN), abonelik grubu + iki plan "Ready for Review" (taslak gönderimde), App Compliance (DSA tamam).
+- İsteğe bağlı ileride: App Accessibility (cevap taslağı APP_STORE.md), App Store Server Notifications (RevenueCat), Nominations (yayından 2-3 hafta önce).
 
-## Dağıtım
-- Güncelleme (OTA): kendi sunucumuz (Cloudflare Worker + GitHub `updates` dalı). `runtimeVersion` = fingerprint (platform başına): yerel kod değişince eski derlemeler güncelleme ALMAZ, yeni derleme kurulmalı.
-- iPhone/iPad: Ad Hoc `adhoc.yml` (GitHub Intel Mac, ~50 dk) → https://cupped-updates.beratyapar4.workers.dev/install. Yeni cihaz: `register-device.yml`. TestFlight yolu var ama sahip kullanmıyor.
-- Android: `android.yml` (~15 dk) → .../android. İmza: GitHub gizli değeri `ANDROID_SIGNING` (şifre:base64, sahipte yedekli); versionCode = run_number.
-- `scripts/patchDeps.mjs` (postinstall): Xcode düzeltmesi + iPad alt menü yaması (react-native-screens 4.30.1 sabit; yama tutmazsa kurulum hata verir).
+## 8. Güvenlik
+- Supabase: RLS tüm tablolarda; 0003 boyut/sayı sınırları; 0004 (12 Ara çalıştırıldı): deneme tarihi gelecek olamaz, fincan sınırı yalnız yeni fincanda, gereksiz yetkiler kaldırıldı.
+- Güncelleme sunucusu (Cloudflare Worker, updates-server/): imzalı manifest, '..' reddi. İmza ayrı işte (npm yok).
+- AÇIK RİSK (sahip kararı bekliyor): depo herkese açık — fiyat planı, e-posta, Ad Hoc IPA (cihaz UDID'leri) ve APK `updates` dalında görünür. Özel yapmak için önce updates dalı + Pages (gizlilik/tanıtım) başka yere (Cloudflare R2 ya da ayrı açık depo) taşınmalı; Claude hazırlayabilir. Diğer öneriler: imza anahtarını GitHub Environment'a koy, main dal koruması, eas-cli sürümünü sabitle.
+- Bilerek bırakılan: tüm fincanlarını tek tek silen (≥3 eşitlenmiş) kullanıcıda hesaptakiler geri iner (sync.ts güvenlik koruması); Android'de paylaşım her zaman "tamamlandı" sayılır.
 
-## Mimari notlar
-- iPad: Apple alt menüsü (traitOverrides compact; çubuk 500pt ortalanmış, viewDidLayoutSubviews yaması). Android tablet (≥700dp): `SideBar.tsx` yan menü + `tabletOrientation.ts` yön kilidi açma. Telefon: iOS NativeTabs, Android `TabBar.tsx`.
-- Geniş ekran: `src/lib/contentWidth.ts` (CONTENT_MAX 640, `usePagePad`, `useContentSize`).
-- Logo: `LogoMark.tsx` (vektör; logo ve parmak izi halkaları sahibin isteğiyle ESKİ hâlinde kalacak). Rozetler eski PNG'ler (sahip yeniden yapacak). Özet slaytları ilk hâli.
-- Widget: iOS `targets/widget`, Android `modules/cupped-widget` (gece yarısı alarmı var).
+## 9. Mimari özet
+- Expo SDK 58, Expo Router (src/app), TypeScript. Veri: AsyncStorage (src/lib/storage.ts + store/*), eşitleme Supabase (sync.ts, syncMerge.ts; WeakMap özet önbelleği), abonelik RevenueCat (purchases.ts), erişim access.ts/useAccess.ts/trialGuard.ts (Anahtar Zinciri).
+- iPad: Apple alt menüsü (patchDeps yaması; KVO ile ortalanır). Android tablet ≥700dp: SideBar + tabletOrientation. Telefon: iOS NativeTabs, Android TabBar.
+- Widget: iOS targets/widget, Android modules/cupped-widget (gece yarısı alarmı, BOOT_COMPLETED).
+- Hata raporu Sentry; analitik yok; toplu istatistik Supabase stats şeması (10 kişiden küçük grup gösterilmez).
+- Supabase projesi nmncminwyykxtljeareb (AB). Google OAuth ve Apple anahtar bilgileri docs/GIRIS_PLANI.md / OTURUM_GECMISI.md.
 
-## Açık işler
-- Platform denetimleri bitti (30 Kas). iPhone: klavye alanları düzeltildi. Android tablet: yan menü/içerik genişliği/yatay kartlar sağlam; katlanır ekranda yön kilidi ekran değişince yeniden ayarlanıyor. Bilinen küçük risk: yatayda sol kenarda çentik olan tablette yan menü içeriğe biraz binebilir (denenmedi).
-- Cihazda doğrulanacak: iPad widget galerisi, Android bildirim simgesi, widget gece yarısı yenilemesi.
-- Karar bekleyen: OTA kod imzalama, production kanalı, Android kesin saatli hatırlatma.
-- Seri kurtarma (30 Kas): dün boşsa ana sayfada "Serini kurtar" kartı → /new?when=yesterday. Şimdilik herkese açık; sahibin briefindeki zorunlu abonelik gelince yalnız abonelere (abonelik henüz yok, RevenueCat planı YOL_HARITASI'nda).
-- Abonelik (30 Kas): plan `docs/ABONELIK_PLANI.md`. Kod hazır ama kapalı (SUBSCRIPTION_LAUNCH null). Paywall: koyu espresso + krema altını renkler (sahip istedi), düzen ve animasyonlar aynı; kullanıcının son 4 haftalık duvarı sırayla dolar, sayılar yükselir, son fotoğraflar düşer, plan kartı yaylanır; sonra her şey durur (sahip "yapay zekâ animasyonu" istemiyor: sonsuz döngü/parıltı/degrade yok). Deneme bölümünde (Sürüm 5 dokunuş) "Abonelik önizlemesi" ile durumlar cihazda denenir. ASC ürünleri + RevenueCat uygulaması hazır (appl_ anahtarı purchases.ts'te). react-native-purchases 11.1.0 bağlandı, iOS derlemesi alındı. RevenueCat ürün/yetki/offering kurulu; 1 Ara cihazda satın al → Apple hesabı soruyor (ürünler yükleniyor). Kalan: sandbox hesabıyla tam alım testi (sahip şimdilik istemedi); Küçük İşletme ONAYLANDI 12 Ara; RevenueCat tarihi GİRİLDİ.
-- OTA düzeltmesi (30 Kas): expo-update.yml'de `eas update:configure` app.json'ı değiştirip parmak izini bozuyordu; kendi sunucu adımı önce `git checkout -- app.json eas.json` yapıyor. Doğrulama: updates dalındaki runtime = derlemedeki (IPA EXUpdates.bundle/fingerprint, APK assets/fingerprint).
-- iPad sekme çubuğu (30 Kas): ilk seçimde iki uca yayılma düzeltildi, sahip cihazda doğruladı (1 Ara).
-
-## Dış denetim önerileri (4 Ara, başka oturum; unutma)
-- YAPILDI (4 Ara akşam, OTA): giriş isteğe bağlı (anket → 'Son adım: hesabın' + 'Şimdilik hesapsız devam et'; Ayarlar/ana sayfa kartı → /account), eşitleme kısmi (lastPulled, server_now RPC), 0002_guvenlik.sql yazıldı (sahip çalıştıracak).
-- 0002 SQL çalıştırıldı, UPDATES_SIGNING_KEY eklendi. İMZA ÇALIŞIYOR (4 Ara 20:15 yayını: '20 manifest imzalandı'). Expo'ya yedek yayın adımı imza sertifikası yüzünden düşüyor (continue-on-error, zararsız; ileride adım kaldırılabilir).
-- expo-update.yml: iOS derlemesi artık YALNIZ ELLE (workflow_dispatch ios_build=true), sahip kararı 4 Ara. Sırada bekleyen 265d31c derlemesi eski ayarla çalışabilir.
-- KARAR (8 Ara): çıkış abonelikle; deneme bizim 14 gün (ilk fincandan, kart istemez; access.ts TRIAL_DAYS zaten böyle), sonra premium. Çıkış günü SUBSCRIPTION_LAUNCH tarihi girilecek. Bekleyen: zorunlu giriş → isteğe bağlı mı (Apple 5.1.1 riski); Android abonelik; kapsamı dondurup 20+ kişiyle deneme.
-- Tema CANLI (4 Ara, OTA): theme.ts `export let colors/type/tint/isDark` + `themed(() => StyleSheet.create(...))` (modül düzeyinde renk okuyan her şey themed içinde olmalı) + ThemeScope (kök Stack screenLayout, sekme ekranları withThemeScope, TabBar/SideBar). Ayarlar ve telefon görünümü yeniden yüklemesiz. Değişince ekran içi yeniden kurulur (form yazısı kaybolabilir). Yazı girilen ekranlarda (/new, /onboarding, /login) telefon teması ekran kapanınca uygulanır (_layout FORM_ROUTES). Expo'ya yedek yayın adımı kaldırıldı.
-- 5 Ara: skor adı 'Tadım Puanı' (tr.ts, widget metinleri, mağaza/README). Ekranlar bölündü: ana sayfa tahtası components/HomeBoard.tsx, fincan formu ayrıntı bölümü components/CupDetailFields.tsx (formStyles, KB_DONE). Web'de duman testi geçti.
-
-## 7 uzman denetimi (5 Ara; ortalama 6.6) — YAPILANLAR ve KALANLAR
-- YAPILDI (5 Ara, OTA): çıkışta taze eşitleme + hasUnsyncedCups doğrulaması; eşitleme loadEntriesForSync (okunamazsa hata; telefonda 0 fincan + known≥3 ise hesaptakiler silinmez, yeniden iner); 5 MB üstü fotoğraf küçültülür/atlanır (photoBytesForUpload); zincir: 'gloria'/'nero' takma adları kaldırıldı, Costa 'costa rica' istisnası; "Verilerimi sil" satırları deleted işaretler (diğer cihazlar da siler), fotoğraf silinemezse hesap/veri silme durur; eşitleme sonrası widget+hatırlatma yenilenir; FORM_ROUTES'a /match ve /settings; paylaşım linki BRAND.storeUrl = tanıtım sayfası (arkadaş kodu mesajı + iPhone görsel paylaşımı); APP_STORE.md gizlilik tablosu ve inceleme notu güncel, index.html; imzalama ayrı 'sign' işinde (npm yok).
-- Apple jeton iptali (5 Ara): kod hazır (supabase/functions/quick-function, Supabase'de YÜKLÜ + 4 secret EKLİ; auth.ts revokeApple; Apple girişli kullanıcı hesabı silerken Face ID onayı). Apple anahtarı: Key ID GH68WD3934, Team ID 8SU4USQK9K (.p8 sahipte). Cihazda denenecek (Apple girişli deneme hesabını silerek).
-- YAPILDI (5 Ara): tanıtım ekranı büyük yazıda kaydırılabilir (onboarding içerik ScrollView). OTA ile yayında.
-- YAPILDI (5 Ara): kontrast (pasaport vize/damga yazıları koyu temada açık ton + turuncu yerine accentText, kafein uyarısı colors.danger, paywall faint 0.55, tertiary açık #9E968C / koyu #766B61). Testler: sync.test.ts (sahte Supabase), purchases.test.ts (sahte RevenueCat, require önbelleği), trialGuard.test.ts; 267 test. Bilinen sınır: saat >2 gün geri alınırsa deneme koruması işlemez (bilerek).
-- YAPILDI (6 Ara, mimari): GERİ ALMA: Actions > 'Güncellemeyi geri al' (rollback.yml; updateManifest.mjs rollback: manifest.prev.json yeni id/tarihle yeniden yayın + imza; tekrar çalıştırmak ileri alır). storage.ts bölündü → src/lib/store/{queue,photos,profile,settingsStore,metrics}.ts (storage.ts hepsini yeniden dışa verir, içe aktarmalar aynı). new.tsx kamera adımı → components/CameraStep.tsx. Ölü kod silindi: levelFor/LEVELS, weeklyRecordBefore, set/consumeReturnRoute, themeScreenLayout, ENTITLEMENT.
-- YAPILDI (6 Ara): ana sayfa 5 bilgi kartı → components/PromptCard.tsx; özet slaytları → components/WrappedSlide.tsx (wrapped.tsx 354 satır). EKRAN TESTLERİ: jest-expo + @testing-library/react-native 14 (render/fireEvent async, await gerekir), `npx jest` (src/__screens__/*.screen.tsx, setup.tsx; @jest/globals içe aktarımı). 21 ekran testi (tanıtım, kamera adımı, özet slaytları, PromptCard). expo-update.yml'de çalışıyor. devDependencies parmak izini değiştirmedi (yalnız package.json scripts ve yerel paketler etkiler); `npx expo install` bu ortamda çalışmıyor (api.expo.dev kapalı), npm ile sürüm sabitlendi.
-- GÜVENLİK (6 Ara): 0003_sinirlar.sql (cups 32 KB, user_state 256 KB, 20.000 fincan) SAHİP ÇALIŞTIRDI. quick-function hata ayrıntısı gizleme kodu 7 Ara Supabase.e YÜKLENDİ (sahip deploy etti). Güvenlik değerlendirmesi 8/10.
-- HATA DÜZELTMELERİ (6 Ara, derin inceleme): aynı hesapla yeniden girişte geri yükleme atlanıyordu (_layout prevUid ile sıfırlanır); geri yükleme başarısızsa 'Çıkış yap' (leaveBeforeRestore, veri silmez); 'bir tane daha' formunda dokunmadan Kapat soru sormaz (prefill); ayarlarda çıkış/hesap silme hataları gösterilir; kahve kontrolü catch; deneme süresi uygulama öne gelince yeniden hesaplanır. Ertelenen 3 küçük hata da düzeltildi (gece yarısı yenileme, hesap ekranı goBack, takma ad). Performans: weekStrip/scoreTrend tek geçiş; planMerge 5k'da ~150 → ~80 ms (stableStringify hızlandı, hash biçimi aynı; eski uygulamayla birebir test).
-- 6 Ara akşam: Android geri tuşu geri yükleme ekranında kapatmaz; erişilebilirlik: seçim pencereleri (ChoiceSheet/InfoSheet) içindeki seçenekler ekran okuyucuda görünür oldu (arka plan tek öğe yapıyordu), duvar posteri tek resim olarak okunur, tanıtım seçenekleri radyo, geri yükleme duyurulur. Açık kalan (cihazda doğrulanmalı): Android'de Ayarlar alt alanlarında klavye örtmesi (settings KeyboardAvoidingView yok); widget gece yarısı alarmı yeniden başlatmada silinir (BOOT_COMPLETED yok, yerel derleme ister).
-- 6 Ara gece (ilk kullanım deneyimi): internetsiz açılış en fazla 1,5 sn bekler (auth.ts zaman aşımı; supabase yenilemeyi 30 sn dener); fotoğraf form doldurulurken küçültülür (prepareShrink); küçük kopya arka planda. Ana sayfa/profil hesapları 2-6 kat hızlı (palate/progress/home/insights; perfEquivalence.test.ts eski uygulamayla birebir). sortedByDate girdiyi döndürebilir: sonucu değiştirme.
-- 7 Ara: ana sayfa kartları sonsuz döngü (son karttan ileri → ilk kart kayarak gelir; 6e52ec3, yayında).
-- 7 Ara: CupGauge yeniden çizildi (tabak, ince çizgi; yayında). Uygulama simgesi incelendi: icon.png zaten kusursuz (vektörden 8x yeniden çizim farkı 0,25/255), değişiklik yok; sahip logoyu değiştirmek istemiyor. İstenirse 'A' seçeneği (daha havadar halkalar) LogoMark + assets tek seferde güncellenebilir (derleme ister).
-- Cihazda (7 Ara, iPhone): uçak modunda açılış hızlı, hızlı kayıt çalışıyor, yeni fincan simgesi iyi. Seviye yazısı geldi. KALAN: Android ayarlarda klavye.
-- PUAN KARARI (7 Ara): yalnız seviye sayısız (adı + "sıradaki: X", çubuk kaldı; kahve puanı/kalan puan yazısı yok). Tadım Puanı, yıldız, haftalık skor aynen kaldı.
-- YAPILDI (8 Ara): ödeme ekranı maddeleri artık yeni fincan kaydını satıyor (sınırsız fincan, seri, damak tipi, duvar dolar) + "abone olmasan da geçmiş fincanların, duvarın ve yedeğin hep senin" notu.
-
-## TestFlight (5 Ara) — APPLE HESAP HATASI, destek bekleniyor
-- Dış gruba gönderim API ile de 422 ENTITY_UNPROCESSABLE "error processing your request"; davet e-postaları gitmiyor. Tüm Test Information, iletişim, şifreleme beyanı dolu (doğrulandı). Derleme 24 'cup' dış grubuna eklendi.
-- Teşhis: Eki-Kas 2026 yeni hesaplarda bilinen Apple arka uç hatası (takım beta sözleşmesi kaydı eksik, BETA_CONTRACT_MISSING); düzeltmeyi yalnız Apple mühendisi yapıyor (forum 857429, 857572, 814565). Sahip destek talebine ekleyecek. DSA 'In Review' (25 Kas'tan beri) TestFlight'ı engellemiyor (Apple belgesi).
-- 8 Ara yeniden denendi: derleme 24 'cup' grubunda, test bilgileri güncel; API yine 422, web'de Submit for Review düğmesi hiç yok. Apple desteği bekleniyor. 9 Ara: Apple yanıtladı, vaka 103022674801 üst ekibe (senior administration) aktarıldı; onlar dönecek. 9 Ara akşam sahip vakaya ek yazdı: internal gruba da davet gelmiyor (admin olmasına rağmen) + DSA vakası numarası. 8 Ara akşam ASC sitesi+uygulaması 'something went wrong / No Apps' (Apple kesintisi sanıldı).
-- DSA (9 Ara): Apple adres belgesi istedi (vaka 103024177018, yükleme linki 7 gün geçerli ~16 Ara). 9 Ara: e-Devlet Yerleşim Yeri belgesi + İngilizce çeviri yüklendi, Stephan'a cevap verildi. 10 Ara: Apple DSA'yı ONAYLADI (bilgiler AB'de yayında). BİTTİ.
-- Araç: `testflight-external.yml` (elle, ref=main) + scripts/ascBeta.mjs: son derlemeyi dış gruplara ekler, incelemeye gönderir, Apple'ın gerçek hata mesajını yazar (kişisel bilgi yazmaz; depo herkese açık). Apple düzeltince bunu çalıştır.
-- Öneri: deneme Android APK linki + birkaç iPhone Ad Hoc (register-device) ile başlasın.
-
-## Derleme bekleyenler (sahip "derlemeyi gönder" demeden derleme başlatma)
-- SONRAKİ DERLEME HAZIR YAMA (12 Ara): `git apply docs/derleme-bekleyen/sonraki-derleme.patch` (sonra patch dosyasını sil). İçerik: iOS widget İngilizce (L() + widgetIsTurkish; AddCupIntent LocalizedStringResource(String.LocalizationValue(L(...))) derlenince kontrol), Android widget values-en + Kotlin string kaynakları + onDisabled alarm iptali, app.json locales (tr/en izin metinleri; kamera metni düzeltildi: giriş yapınca hesaba yedeklenir) + CFBundleLocalizations [tr,en]. Xcode/Gradle'da derlenmedi: ilk derlemede hata çıkarsa buradan. Parmak izi değişir → derlemeden hemen önce uygula.
-- 7 Ara DERLEME TAMAM (bd5808d; iPhone adhoc + Android ikisi de başarılı): iPad sekme çubuğu sola kayma (patchDeps KVO), widget metinleri 'tadım puanı', Android widget BOOT_COMPLETED/MY_PACKAGE_REPLACED. Cihazda denenecek: iPad sekme geçişleri, Android yeniden başlatma sonrası widget.
-- Öneri (6 Ara, sahip onayı gerekmez, bir sonraki derlemeyle): fotoğraflar için expo-image (disk önbelleği, akıcı liste; CupRow, CupDetail, wall, ShareCard). 
-- KURAL: targets/, modules/, app.json, package.json, scripts/patchDeps.mjs değişirse parmak izi değişir → derleme olmadan güncelleme gitmez. Kurulu sürüm runtime: ios ecffe5e / android 021457b (b12768d).
-- OTA KOD İMZALAMA: DERLEME TAMAM 4 Ara (b12768d; iPhone Ad Hoc + Android, imzalı + canlı tema). certs/certificate.pem artık depoda (.gitignore istisnası; eksikti, derleme düşüyordu). Android ilk denemede Gradle foojay eklentisi inmedi (geçici), yeniden çalıştırınca geçti. Cihazda denenecek. Eski not: app.json updates.codeSigningCertificate ./certs/certificate.pem (keyid main). Altyapı (signManifests.mjs, worker expo-signature) yayında. DERLEMEDEN ÖNCE sahip GitHub gizli değeri UPDATES_SIGNING_KEY'i eklemeli (özel anahtar sahipte); yoksa imzalı derlemeye güncelleme gitmez.
-- HESAP/GİRİŞ: 4 Ara 6dc0d8f derlemesi iPhone + Android TAMAMLANDI (kurulum ve cihaz denemesi bekleniyor). expo-apple-authentication, @react-native-google-signin/google-signin 17, @supabase/supabase-js, expo-crypto; app.json usesAppleSignIn + iosUrlScheme. Kod: src/lib/{supabase,auth,sync,syncMerge}.ts, src/app/login.tsx, components/RestoreScreen.tsx, _layout kapıları (giriş → hesaptan geri yükleme → tanıtım), Ayarlar > Hesap (çıkış, hesabı sil; "Verilerimi sil" hesaptan da siler). Gizlilik metni + docs/gizlilik.html güncellendi. Denenecek: yeni kurulum, mevcut kullanıcı girişi (fincanlar yüklenir), sil-yeniden kur, iPhone↔Android eşitleme, internetsiz kayıt, çıkış, hesap silme. İlk açılış sırası (sahip, 4 Ara): anket (onboarding, cevaplar girişe kadar src/lib/survey.ts'te; karşılama sayfasında 'Zaten hesabım var') → giriş → hesaptan geri yükleme (hesapta profil varsa anket atılır) → ana sayfada ekran üstü ipuçları (components/Tour.tsx; seri, hafta, ilk fincan kartı, menü) → ilk fincan. Kalan: App Store gizlilik etiketleri + Play veri formu (docs/APP_STORE.md), Android'de Apple girişi (2. aşama), web'de giriş yok.
-- (boş) 3 Ara f72b224 derlemesi (Sentry DSN, Meta App ID, özet ekranı, Bize yaz) iPhone + Android tamamlandı. Sonraki derleme: hesap/giriş (Apple + Google + Supabase) yerel kodu.
-- Abonelik/deneme koruması notları: trialGuard.ts (Anahtar Zinciri), FOUNDER_MIN_CUPS, sandbox tam alım testi bekliyor; Küçük İşletme onayı bekleniyor.
-
-## Tanıtım filmi (BİTTİ)
-- 5 Ara: film, plan ve Remotion kaynağı + Remotion skill'leri ayrı gizli depoya taşındı: perso1224/Video (README orada). Uygulama iki platformda yayınlandıktan sonra paylaşılacak.
-
-## Ajan denetimi düzeltmeleri (3 Ara akşam, OTA)
-- Hata avı (9 bulgu hepsi): deneme = yalnız trialStartedAt (fincan tarihi değil); trialGuard ileri saat sıçramasını (>2 gün) yok sayar; satın alma yoksa (Android) erişim 'off'; ana sayfa AppState ile yenilenir; Android story geçici dosyası 2 dk sonra silinir; özet paylaşımı duraklatmayı korur; özet mekan adı matchChain; kayıt yazıldıysa sonraki hata "kaydedilemedi" demez; new.tsx try/finally.
-- UX (ilk kez kullanan ajanı, seçilenler): yıldızsız sonuçta ayrı açıklama, bildirim kartı 2. fincandan sonra, özette <3 fincanda yöntem/ev/mekan/keşif slaytı yok, kamera izni ekranında "Fotoğrafsız devam et". Sahibe sorulacak: formda "Kafe" seçeneği, puan/seviye anlatımı, saat ayarları tutarlılığı.
-
-## Hesap ve giriş (3-4 Ara, kuruldu)
-- Plan: `docs/GIRIS_PLANI.md` (giriş 4 Ara'dan beri İSTEĞE BAĞLI, Apple + Google, Supabase AB, fotoğraflar da yüklenir, yalnız toplu istatistik). Supabase projesi açıldı: https://nmncminwyykxtljeareb.supabase.co, publishable anahtar sb_publishable_P16lwaP1etRZwuKXXCS--A_FiFy-5GH (gizli değil). Şema: supabase/migrations/0001_hesap.sql + 0002_guvenlik.sql (ikisi de çalıştırıldı). Bu ortamdan supabase.co erişilemiyor. Apple: App ID yetkisi + Supabase Apple (Client ID com.perso1224.cupped) yapıldı. Android imza SHA-1: A1:42:F2:CE:55:DB:E5:E4:17:4D:C7:B8:4F:3B:8B:CC:49:4E:E9:16 (APK dan). Google Cloud projesi 'Cupped' yayında (In production). Google OAuth: web 250110347197-hgsm7n377b72kqk71t28t769tktr9lhv.apps.googleusercontent.com, ios 250110347197-12ke64693ms2qg5clk957knp0fmcg875.apps.googleusercontent.com (Android istemcisi SHA-1 ile oluşturuldu). docs.expo.dev bu ortamdan açılmıyor.
-
-## Son uygulama değişikliği (3 Ara, OTA)
-- Özet ekranı (`src/app/wrapped.tsx`): slayt ekranın altına uzanır, "Bu slaytı paylaş" slaytın üstünde havada (krem slaytta koyu). Paylaşılan görsel yine 9:16. Cihazda denenecek: iPhone + Android alt boşluk, iOS 26 cam düğme.
-
-## Sıradaki adım (5 Ara)
-- Sahip kararı bekleyen: deneme başlangıcı (Android + Ad Hoc iPhone), ücretsiz deneme türü, Android abonelik, puan sistemlerini sadeleştirme, Android kesin saatli hatırlatma.
-- Sahibin yapacakları: cihaz denemeleri (giriş/çıkış/eşitleme, canlı tema, Apple ile hesap silme), destek e-postası, Apple talebine beta sözleşmesi cümlesi, rozet resimleri.
-- Bekleyen derleme yok (widget metni değişikliği bir sonraki derlemeyle).
+## 10. 11-12 Ara'da yapılanlar (özet)
+- Hata avı (4 ajan turu): deneme başlangıcı geçmiş tarihli fincan/yedekle kısalmaz; silme sırasında eşitleme durur (pauseSync); hesap silme hatasında fotoğraflar yeniden yüklenir; düzenlemede eski fotoğraf hesaptan silinir; Android paylaşım dosyası 2 dk sonra silinir; Instagram vazgeçme hata değil; fotoğraf kaydedilemezse uyarı; özet otomatik ilerleme; ipucu turu çift dokunuş; bildirim izni kapalıysa Ayarlar'da uyarı; Android klavye (match, OriginPicker); SideBar çentik boşluğu.
+- Büyük yazı, ekran okuyucu (çipler radyo/onay kutusu, ayar satırları tek cümle, kayıt sonrası duyuru), performans (eşitleme 20k fincanda 205→25 ms).
+- İngilizce: uygulama + gizlilik/koşullar sayfaları (docs/en/) + mağaza; Türkçede "Skor" kalıntıları "Tadım puanı" oldu.
+- Fincan Duvarı damak tipi artık diğer ekranlarla aynı (yalnız yıl hesabı çelişiyordu).
+- Güvenlik turu: worker, imza, Supabase 0004, quick-function auth.
+- Testler: useAccess, reminders, share, photos, metrics, survey, settingsStore, Misc ekranlar.
+- Google Play kapak görseli: store/google-play-kapak.png.
