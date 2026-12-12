@@ -2,6 +2,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { normalizeSettings, type Settings } from '../settings';
 import { enqueue } from './queue';
+import { readJsonStrict } from './readKey';
 
 const SETTINGS_KEY = 'cupped.settings.v1';
 
@@ -26,11 +27,14 @@ export function loadSettings(): Promise<Settings> {
   if (!settingsLoading) {
     settingsLoading = (async () => {
       try {
-        settingsCache = normalizeSettings(JSON.parse((await AsyncStorage.getItem(SETTINGS_KEY)) ?? 'null'));
+        settingsCache = normalizeSettings(await readJsonStrict(SETTINGS_KEY));
+        settingsLoaded = true;
       } catch {
-        settingsCache = normalizeSettings(null);
+        // Okunamadı: ekran varsayılanlarla çizilir ama "yüklendi" sayılmaz; sonraki çağrı yeniden okur
+        // (yoksa ilk değişiklik varsayılanları kayıtlı ayarların üzerine yazardı)
+        settingsLoading = null;
+        return settingsCache;
       }
-      settingsLoaded = true;
       settingsListeners.forEach((fn) => fn(settingsCache));
       return settingsCache;
     })();
@@ -40,7 +44,9 @@ export function loadSettings(): Promise<Settings> {
 
 export function updateSettings(patch: Partial<Settings>): Promise<Settings> {
   return enqueue(async () => {
-    const next = normalizeSettings({ ...(await loadSettings()), ...patch });
+    const cur = await loadSettings();
+    if (!settingsLoaded) throw new Error('settings unreadable'); // kayıtlı ayarlar ezilmesin
+    const next = normalizeSettings({ ...cur, ...patch });
     await writeSettings(next);
     return next;
   });

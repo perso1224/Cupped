@@ -1,9 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mem = new Map<string, string>();
+let failReads = 0;
 vi.mock('@react-native-async-storage/async-storage', () => ({
   default: {
-    getItem: async (k: string) => mem.get(k) ?? null,
+    getItem: async (k: string) => {
+      if (failReads > 0) {
+        failReads--;
+        throw new Error('busy');
+      }
+      return mem.get(k) ?? null;
+    },
     setItem: async (k: string, v: string) => void mem.set(k, v),
   },
 }));
@@ -12,7 +19,25 @@ const m = await import('./metrics');
 const MK = 'cupped.metrics.v1';
 const CK = 'cupped.counters.v1';
 
-beforeEach(() => mem.clear());
+beforeEach(() => {
+  mem.clear();
+  failReads = 0;
+});
+
+describe('okuma hatası', () => {
+  it('updateMetrics okuyamazsa kayıtlı ölçümleri ezmez (deneme başlangıcı kalır)', async () => {
+    mem.set(MK, JSON.stringify({ trialStartedAt: '2026-12-01T10:00:00.000Z', activeDays: ['2026-12-01'] }));
+    failReads = 3;
+    await expect(m.updateMetrics((x) => void x.activeDays.push('2026-12-13'))).rejects.toThrow();
+    expect(JSON.parse(mem.get(MK)!).trialStartedAt).toBe('2026-12-01T10:00:00.000Z');
+  });
+  it('anlık hata yeniden denenir', async () => {
+    mem.set(MK, JSON.stringify({ trialStartedAt: '2026-12-01T10:00:00.000Z' }));
+    failReads = 1;
+    const r = await m.updateMetrics(() => {});
+    expect(r.trialStartedAt).toBe('2026-12-01T10:00:00.000Z');
+  });
+});
 
 describe('loadMetrics', () => {
   it('kayıt yoksa boş ölçümler', async () => {

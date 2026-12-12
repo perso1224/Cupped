@@ -2,6 +2,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { appLabel, normalizeMetrics, type Metrics, type ShareSource } from '../metrics';
 import { enqueue } from './queue';
+import { readJsonStrict } from './readKey';
 
 const METRICS_KEY = 'cupped.metrics.v1';
 const COUNTERS_KEY = 'cupped.counters.v1';
@@ -35,7 +36,7 @@ export function replaceMetrics(m: unknown): Promise<Metrics> {
 
 export function updateMetrics(fn: (m: Metrics) => void): Promise<Metrics> {
   return enqueue(async () => {
-    const m = await loadMetrics();
+    const m = normalizeMetrics(await readJsonStrict(METRICS_KEY)); // okunamazsa yazılmaz (kayıt ezilmesin)
     fn(m);
     await AsyncStorage.setItem(METRICS_KEY, JSON.stringify(m));
     return m;
@@ -87,7 +88,8 @@ export async function loadCounters(): Promise<Counters> {
 
 export function bumpCounter(name: keyof Counters): Promise<void> {
   return enqueue(async () => {
-    const c = await loadCounters();
+    const data = (await readJsonStrict(COUNTERS_KEY)) as Partial<Counters> | null; // okunamazsa sayaç sıfırlanmasın
+    const c: Counters = { cardsGenerated: Number(data?.cardsGenerated) || 0, shares: Number(data?.shares) || 0 };
     c[name] += 1;
     await AsyncStorage.setItem(COUNTERS_KEY, JSON.stringify(c));
   });
