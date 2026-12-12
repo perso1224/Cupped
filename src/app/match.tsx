@@ -65,7 +65,7 @@ export default function MatchScreen() {
     if (scanned.current) return;
     const code = extractCode(data);
     if (!code) {
-      setErr(tr.match.scanInvalid);
+      if (err !== tr.match.scanInvalid) setErr(tr.match.scanInvalid); // tarayıcı her karede çağırır
       return;
     }
     scanned.current = true;
@@ -79,7 +79,8 @@ export default function MatchScreen() {
     const friend = decodeCode(raw);
     if (!friend || !mine) {
       setResult(null); // eski sonuç ekranda kalıp yanıltmasın
-      setErr(tr.match.invalid);
+      // Kod geçerli ama henüz fincan yok: arkadaşın kodu bozuk sanılmasın
+      setErr(friend ? tr.match.needCups : tr.match.invalid);
       return;
     }
     if (myCode && canonicalCode(raw) === canonicalCode(myCode)) {
@@ -93,6 +94,16 @@ export default function MatchScreen() {
 
   // Bağlantıyla gelince: kayıtlar yüklenip kendi profilin hazır olduğunda bir kez karşılaştır
   const autoRan = useRef(false);
+  // Ekran açıkken yeni bir bağlantı/QR gelirse (parametre değişir) yeni kod yazılır ve yeniden karşılaştırılır
+  const lastLink = useRef(linkCode);
+  useEffect(() => {
+    if (!linkCode || linkCode === lastLink.current) return;
+    lastLink.current = linkCode;
+    autoRan.current = false;
+    setResult(null);
+    setErr(null);
+    setInput(extractCode(String(linkCode)) ?? String(linkCode));
+  }, [linkCode]);
   useEffect(() => {
     if (autoRan.current || !linkCode || !mine) return;
     autoRan.current = true;
@@ -160,7 +171,8 @@ export default function MatchScreen() {
             // Arkadaşın gönderdiği mesajın tamamı yapıştırılırsa içindeki kod ayıklanır
             onChangeText={(t) => {
               setErr(null);
-              setInput((t.length > 8 ? (extractCode(t) ?? t) : t).replace(/[İı]/g, '1').toUpperCase().slice(0, 7));
+              const v = t.trim(); // baştaki/sondaki boşluk son harfi kesmesin
+              setInput((v.length > 8 ? (extractCode(v) ?? v) : v).replace(/[İı]/g, '1').toUpperCase().slice(0, 7));
             }}
             accessibilityLabel={tr.match.friendCode}
             placeholder={tr.match.placeholder}

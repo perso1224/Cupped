@@ -518,6 +518,7 @@ export const en: Strings = {
     friendCode: "Your friend's code",
     placeholder: 'e.g. 975-2NQ',
     ownCode: "This is your own code. Enter your friend's code.",
+    needCups: "Your friend's code is ready. Add your first cup to compare.",
     codeNote: 'Your code changes along with your taste; send your friend the latest one.',
     find: 'Find match',
     invalid: "Couldn't read the code. Mind checking the letters?",
