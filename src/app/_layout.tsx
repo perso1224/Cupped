@@ -4,16 +4,16 @@ import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
 import { Fraunces_700Bold } from '@expo-google-fonts/fraunces/700Bold';
 import { Fraunces_800ExtraBold } from '@expo-google-fonts/fraunces/800ExtraBold';
 import { useFonts } from '@expo-google-fonts/fraunces/useFonts';
-import { usePathname } from 'expo-router';
+import { usePathname, type ErrorBoundaryProps } from 'expo-router';
 import { Stack } from 'expo-router/stack';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Appearance, AppState, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Alert, Appearance, AppState, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { sidePad } from '../lib/contentWidth';
 import { refreshSubscription } from '../lib/purchases';
 import { loadTrialGuard } from '../lib/trialGuard';
-import { initCrashReport, withCrashReport } from '../lib/crashReport';
+import { initCrashReport, reportError, withCrashReport } from '../lib/crashReport';
 import { unlockTabletOrientation } from '../lib/tabletOrientation';
 import { syncNavigationBar } from '../lib/systemBars';
 import { BrandIntro } from '../components/BrandIntro';
@@ -50,7 +50,9 @@ SplashScreen.setOptions({ fade: true, duration: 150 });
 
 /** Aynı ekranın hızlı çift dokunuşla iki kez açılmasını engeller. */
 /** Yazı girilen ekranlar: telefonun teması bunlar açıkken değil, kapanınca değişir. */
-const FORM_ROUTES = new Set(['/new', '/onboarding', '/login', '/match', '/settings']);
+const FORM_ROUTES = new Set(['/new', '/onboarding', '/login', '/match', '/settings', '/account', '/paywall']);
+/** Hesaptan geri yükleme en fazla bu kadar beklenir; sonra "başarısız" ekranı (yeniden dene / çık). */
+const RESTORE_TIMEOUT_MS = 30_000;
 
 const single = { dangerouslySingular: true } as const;
 
@@ -82,7 +84,10 @@ function RootLayout() {
   const runRestore = useCallback((id: string) => {
     if (restoringUid.current === id) return;
     restoringUid.current = id;
-    syncNow().then((r) => {
+    // Bağlantı takılırsa (istek hiç dönmezse) geri yükleme ekranı sonsuza dek dönmesin: süre dolunca "başarısız"
+    // ekranı (yeniden dene / çık) gösterilir. Eşitleme arkada sürerse ve profil gelirse ekran kendiliğinden geçer.
+    const timeout = new Promise<'error'>((res) => setTimeout(() => res('error'), RESTORE_TIMEOUT_MS));
+    void Promise.race([syncNow(), timeout]).then((r) => {
       restoringUid.current = null;
       setRestore({ uid: id, state: r === 'error' ? 'failed' : 'done' });
     });
@@ -113,12 +118,17 @@ function RootLayout() {
     }
     if (pendingProfile) {
       void (async () => {
-        await setTourPending(true);
-        await saveProfile(pendingProfile);
-        await setSurvey(null);
+        try {
+          await setTourPending(true);
+          await saveProfile(pendingProfile);
+          await setSurvey(null);
+        } catch {
+          // Telefon hafızası hatası: dönen ekranda kalınmasın, "başarısız" ekranından yeniden denenir
+          if (uid) setRestore({ uid, state: 'failed' });
+        }
       })();
     }
-  }, [restored, profile, survey, pendingProfile]);
+  }, [restored, profile, survey, pendingProfile, uid]);
   const restoring = !!uid && profile === null && !(restored && !pendingProfile);
 
   // H4: uygulamanın açıldığı günleri kaydet; hatırlatmayı güncel tut.
@@ -253,3 +263,30 @@ function RootLayout() {
 }
 
 export default withCrashReport(RootLayout);
+
+/**
+ * Bir ekran çizilirken hata olursa Expo Router'ın varsayılan (İngilizce, temasız) ekranı yerine bu gösterilir.
+ * Bilerek sade: tema/yazı tipi yüklenemediyse de çizilebilsin.
+ */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  useEffect(() => reportError(error), [error]);
+  return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, backgroundColor: colors.bg }}>
+      <Text accessibilityRole="header" maxFontSizeMultiplier={2} style={{ fontSize: 22, fontWeight: '700', color: colors.text, textAlign: 'center' }}>
+        {tr.settings.crashTitle}
+      </Text>
+      <Text maxFontSizeMultiplier={2} style={{ marginTop: 10, fontSize: 16, color: colors.muted, textAlign: 'center' }}>
+        {tr.settings.crashBody}
+      </Text>
+      <Pressable
+        onPress={() => void retry()}
+        accessibilityRole="button"
+        style={{ marginTop: 24, minHeight: 48, paddingHorizontal: 28, justifyContent: 'center', borderRadius: 24, backgroundColor: colors.text }}
+      >
+        <Text maxFontSizeMultiplier={2} style={{ fontSize: 16, fontWeight: '700', color: colors.bg }}>
+          {tr.settings.crashRetry}
+        </Text>
+      </Pressable>
+    </View>
+  );
+}

@@ -23,11 +23,22 @@ export function cachedProfile(): Profile | null | undefined {
 
 export async function loadProfile(): Promise<Profile | null> {
   if (profileCache !== undefined) return profileCache;
+  // Okuma anlık hata verirse (açılışta depolama meşgul) birkaç kez denenir: hemen "profil yok" sayılsa
+  // kayıtlı kullanıcıya anket açılır ve bitirince gerçek profilin üzerine yazılırdı.
+  let raw: string | null = null;
+  for (let i = 0; ; i++) {
+    try {
+      raw = await AsyncStorage.getItem(PROFILE_KEY);
+      break;
+    } catch {
+      if (i >= 2) return null; // önbelleğe yazılmaz: sonraki çağrı yeniden okur
+      await new Promise((r) => setTimeout(r, 150 * (i + 1)));
+    }
+  }
   try {
-    const raw = await AsyncStorage.getItem(PROFILE_KEY);
     profileCache = raw ? normalizeProfile(JSON.parse(raw)) : null;
   } catch {
-    profileCache = null;
+    profileCache = null; // bozuk kayıt: kurtarılamaz
   }
   return profileCache;
 }

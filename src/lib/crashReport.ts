@@ -28,6 +28,16 @@ export function initCrashReport() {
   }
 }
 
+/** Ekranın hata sınırının yakaladığı hatayı raporlar (sınır yakalayınca Sentry.wrap görmez). */
+export function reportError(e: unknown) {
+  if (!enabled) return;
+  try {
+    Sentry.captureException(e);
+  } catch {
+    // raporlanamazsa önemli değil
+  }
+}
+
 /** Kök bileşeni sarar (yakalanmayan hatalar raporlanır). Kapalıyken bileşen olduğu gibi döner. */
 export function withCrashReport<P extends Record<string, unknown>>(Root: ComponentType<P>): ComponentType<P> {
   return enabled ? Sentry.wrap(Root) : Root;
