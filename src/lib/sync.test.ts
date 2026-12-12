@@ -16,6 +16,7 @@ const phone = {
 };
 const calls = { reminder: 0, uploads: [] as string[] };
 let session: { user: { id: string } } | null = { user: { id: 'u1' } };
+let authError: Error | null = null;
 let failCupsUpsert = false;
 
 /** Supabase sorgu zincirinin küçük bir taklidi (yalnız eşitlemenin kullandığı adımlar). */
@@ -113,7 +114,7 @@ vi.mock('expo-file-system', () => ({
 vi.mock('./reminders', () => ({ refreshReminder: async () => void calls.reminder++ }));
 vi.mock('./supabase', () => ({
   supabase: {
-    auth: { getSession: async () => ({ data: { session } }), onAuthStateChange: () => {} },
+    auth: { getSession: async () => ({ data: { session }, error: authError }), onAuthStateChange: () => {} },
     rpc: async () => ({ data: new Date().toISOString(), error: null }),
     from: (t: 'cups' | 'user_state') => {
       return new Query(t);
@@ -200,6 +201,7 @@ beforeEach(async () => {
   calls.reminder = 0;
   calls.uploads = [];
   session = { user: { id: 'u1' } };
+  authError = null;
   failCupsUpsert = false;
   vi.resetModules();
   sync = await import('./sync');
@@ -213,6 +215,15 @@ describe('eşitleme', () => {
     phone.entries = [cup('a')];
     expect(await sync.syncNow()).toBe('signedOut');
     expect(db.cups).toHaveLength(0);
+  });
+
+  it('oturum internetsiz yenilenemezse (session null + hata) "çıkılmış" değil hata sayılır', async () => {
+    session = null;
+    authError = new Error('network');
+    phone.entries = [cup('a')];
+    expect(await sync.syncNow()).toBe('error');
+    expect(await sync.hasUnsyncedCups()).toBe(true);
+    expect(await sync.wipeRemoteData()).toBe(false);
   });
 
   it('silme sırasında (pauseSync) eşitleme çalışmaz; yeniden açılınca çalışır', async () => {

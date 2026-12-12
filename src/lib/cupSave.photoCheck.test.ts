@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CupEntry } from './types';
 
-const db = vi.hoisted(() => ({ list: [] as CupEntry[], failPhoto: false }));
+const db = vi.hoisted(() => ({ list: [] as CupEntry[], failPhoto: false, metrics: { celebratedBadges: [] as string[], lastEvolutionAt: null as string | null, trialStartedAt: null as string | null } }));
 
 vi.mock('./storage', () => ({
   loadEntries: async () => [...db.list],
@@ -17,8 +17,8 @@ vi.mock('./storage', () => ({
     db.list = db.list.map((x) => (x.id === e.id ? e : x));
   },
   discardPhoto: () => {},
-  loadMetrics: async () => ({ celebratedBadges: [], lastEvolutionAt: null }),
-  updateMetrics: async () => {},
+  loadMetrics: async () => ({ ...db.metrics }),
+  updateMetrics: async (fn: (m: typeof db.metrics) => void) => fn(db.metrics),
 }));
 vi.mock('./reminders', () => ({ refreshReminder: () => {} }));
 
@@ -45,6 +45,22 @@ const form = (over: Partial<Parameters<typeof createCup>[0]> = {}) => ({
 beforeEach(() => {
   db.list = [];
   db.failPhoto = false;
+  db.metrics = { celebratedBadges: [], lastEvolutionAt: null, trialStartedAt: null };
+});
+
+describe('deneme başlangıcı', () => {
+  it('ilk fincanda "şimdi" yazılır', async () => {
+    const t0 = Date.now();
+    await createCup(form());
+    expect(Date.parse(db.metrics.trialStartedAt!)).toBeGreaterThanOrEqual(t0);
+  });
+  it('kaydı olmayan eski kurulumda en eski fincanın tarihi yazılır (kurucu üyelik kaybolmaz)', async () => {
+    await createCup(form());
+    db.list[0].createdAt = '2026-01-05T10:00:00.000Z';
+    db.metrics.trialStartedAt = null;
+    await createCup(form());
+    expect(db.metrics.trialStartedAt).toBe('2026-01-05T10:00:00.000Z');
+  });
 });
 
 describe('kayıtta fotoğraf kontrolü', () => {

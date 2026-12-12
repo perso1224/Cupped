@@ -131,7 +131,9 @@ async function googleSignOut() {
  */
 export async function signOut(): Promise<'ok' | 'syncFailed'> {
   // Sürmekte olan eşitleme yeni eklenen fincanı kapsamayabilir: baştan eşitle ve hepsinin gittiğini doğrula
-  if ((await syncFresh()) === 'error' || (await hasUnsyncedCups())) return 'syncFailed';
+  // Uygulama girişli görünürken eşitleme "çıkılmış" derse de (oturum okunamadı) fincanların gittiği doğrulanamaz
+  const r = await syncFresh();
+  if (r === 'error' || (r === 'signedOut' && session) || (await hasUnsyncedCups())) return 'syncFailed';
   await supabase.auth.signOut().catch(() => {});
   await googleSignOut();
   await deleteAllData();

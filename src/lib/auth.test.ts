@@ -99,6 +99,13 @@ describe('signOut', () => {
     expect(deleteAllData).not.toHaveBeenCalled();
   });
 
+  it('girişliyken eşitleme oturumu okuyamazsa ("signedOut") çıkmaz ve veriyi silmez', async () => {
+    await load(session());
+    sync.syncFresh.mockResolvedValue('signedOut');
+    expect(await A.signOut()).toBe('syncFailed');
+    expect(deleteAllData).not.toHaveBeenCalled();
+  });
+
   it('eşitlenmemiş fincan varsa çıkmaz ve veriyi silmez', async () => {
     await load(session());
     sync.hasUnsyncedCups.mockResolvedValue(true);

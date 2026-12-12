@@ -240,9 +240,10 @@ export function syncNow(): Promise<SyncResult> {
   }
   running = (async (): Promise<SyncResult> => {
     try {
-      const { data } = await supabase.auth.getSession();
+      // Süresi dolmuş oturum internetsiz yenilenemezse Supabase session: null + error döner: bu "çıkılmış" değil hatadır
+      const { data, error: authError } = await supabase.auth.getSession();
       const uid = data.session?.user.id;
-      if (!uid) return 'signedOut';
+      if (!uid) return authError ? 'error' : 'signedOut';
       const state = await loadState(uid);
       changedLocally = false;
       try {
@@ -279,9 +280,9 @@ export async function syncFresh(): Promise<SyncResult> {
 /** Telefonda hesaba henüz gitmemiş fincan (eklenen, değişen ya da silinen) var mı? Okunamazsa "var" sayılır. */
 export async function hasUnsyncedCups(): Promise<boolean> {
   try {
-    const { data } = await supabase.auth.getSession();
+    const { data, error } = await supabase.auth.getSession();
     const uid = data.session?.user.id;
-    if (!uid) return false;
+    if (!uid) return !!error; // oturum yenilenemediyse (internet yok) "gitmemiş olabilir" say
     const [state, local] = await Promise.all([loadState(uid), loadEntriesForSync()]);
     const ids = new Set(local.map((e) => e.id));
     return local.some((e) => state.known[e.id] !== entryHash(e)) || Object.keys(state.known).some((id) => !ids.has(id));
@@ -330,9 +331,9 @@ export async function removeAllRemotePhotos(uid: string): Promise<boolean> {
 
 /** "Verilerimi sil": hesaptaki fincanlar ve fotoğraflar da silinir (hesap kalır). */
 export async function wipeRemoteData(): Promise<boolean> {
-  const { data } = await supabase.auth.getSession();
+  const { data, error: authError } = await supabase.auth.getSession();
   const uid = data.session?.user.id;
-  if (!uid) return true;
+  if (!uid) return !authError; // oturum yenilenemediyse hesaptakiler silinemedi: başarı sayılmaz
   // Satırlar silinmez, "silindi" işaretlenir: diğer cihazlar eşitlemede bunu görüp kendi kopyalarını da siler
   // (satır tamamen silinseydi diğer cihaz hiçbir şey görmez, bir fincanı düzenleyince hepsini geri yüklerdi).
   const { error } = await supabase.from('cups').update({ deleted: true, data: {}, updated_at: new Date().toISOString() }).eq('user_id', uid);

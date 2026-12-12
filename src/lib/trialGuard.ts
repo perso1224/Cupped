@@ -68,4 +68,5 @@ export function rememberTrialStart(iso: string) {
   if (guard.start && Date.parse(guard.start) <= Date.parse(iso)) return;
   guard = { ...guard, start: iso };
   write(START_KEY, iso);
+  for (const fn of listeners) fn(); // ekrandaki deneme hesabı eski başlangıçla kalmasın
 }

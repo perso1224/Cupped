@@ -1,3 +1,4 @@
+import { trialStart } from './access';
 import { computePalateTypeId } from './palate';
 import { earnedBadges } from './progress';
 import { refreshReminder } from './reminders';
@@ -117,9 +118,12 @@ export async function createCup(f: CupForm): Promise<CreateResult> {
     };
     // Deneme başlangıcı fincandan ÖNCE yazılır: fincan listesi güncellenince deneme hesabı kayıtlı anı görsün
     // (yoksa geçmiş tarihli ilk fincanın tarihi deneme başlangıcı sanılabilir)
+    // Kayıtsız ama fincanı olan eski kurulum: o ana kadar gösterilen başlangıç (en eski fincan) yazılır,
+    // "şimdi" yazılsaydı yayından önce başlamış kullanıcı kurucu üyeliğini ilk yeni fincanda kaybederdi.
     if (!(await loadMetrics()).trialStartedAt) {
+      const firstStart = (trialStart(null, history.map((e) => e.createdAt)) ?? new Date()).toISOString();
       await updateMetrics((m) => {
-        if (!m.trialStartedAt) m.trialStartedAt = new Date().toISOString();
+        if (!m.trialStartedAt) m.trialStartedAt = firstStart;
       }).catch(() => {});
     }
     saveStage.current = 'fincan yazılıyor';
