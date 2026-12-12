@@ -1,5 +1,6 @@
 # App Store sayfası: İngilizce yerelleştirme + tüm ülkeler (Çin hariç) + abonelik ülkeleri (scripts/ascListing.mjs).
 # Elle: Actions > bu iş > Run workflow. Önce mode=dry (yalnız bakar), sonra mode=apply.
+# prices-dry / prices-apply: abonelik fiyatları (scripts/ascPrices.mjs; ABD 3,99/24,99 $, Türkiye dokunulmaz).
 name: App Store sayfası (İngilizce ve ülkeler)
 
 on:
@@ -8,7 +9,7 @@ on:
       mode:
         description: "dry: yalnız mevcut durumu göster · apply: değiştir"
         type: choice
-        options: [dry, apply]
+        options: [dry, apply, prices-dry, prices-apply]
         default: dry
 
 jobs:
@@ -19,6 +20,7 @@ jobs:
         with:
           sparse-checkout: |
             scripts/ascListing.mjs
+            scripts/ascPrices.mjs
             store/en-description.txt
           sparse-checkout-cone-mode: false
           persist-credentials: false
@@ -31,4 +33,9 @@ jobs:
           ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
           ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
           MODE: ${{ inputs.mode }}
-        run: node scripts/ascListing.mjs "$MODE"
+        run: |
+          case "$MODE" in
+            prices-dry) node scripts/ascPrices.mjs dry ;;
+            prices-apply) node scripts/ascPrices.mjs apply ;;
+            *) node scripts/ascListing.mjs "$MODE" ;;
+          esac
