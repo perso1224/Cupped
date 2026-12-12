@@ -21,7 +21,7 @@ Durum (11 Ara):
 - GÜVENLİK TURU (11 Ara): açık yok. Yapılan: worker '..' reddi (+test), imza anahtarı yoksa yayın durur, eas-logs girdi env'den. SAHİBE SÖYLE: (1) 0004 SQL ÇALIŞTIRILDI (12 Ara); (2) quick-function YENİ KOD YÜKLENDİ (12 Ara; yalnız giriş yapmış Apple kullanıcısı çağırabilir). Öneriler (sahip kararı): imza anahtarını GitHub Environment'a koy + main dal koruması; eas-cli sürümünü sabitle; Ad Hoc IPA herkese açık depoda (kayıtlı cihaz UDID'leri görünür).
 - docs/YAYIN_GUNU.md: yayın günü kontrol listesi.
 - Android abonelik hazırlığı: purchases.ts ANDROID_API_KEY (null) + docs/ABONELIK_PLANI.md Android adımları.
-- SAHİBE SÖYLE: ASC sürüm 1.0 Notes + abonelik inceleme notu + TestFlight notu '5 kez dokun' diyor; mağaza derlemesinde o bölüm kapalı (IS_STORE_BUILD). Yeni İngilizce not docs/APP_STORE.md 'App Review notu' bölümünde; sahip ASC'ye yapıştıracak.
+- (12 Ara: sürüm 1.0 inceleme notu araçla GÜNCELLENDİ, store/review-notes.txt) ESKİ: ASC sürüm 1.0 Notes + abonelik inceleme notu + TestFlight notu '5 kez dokun' diyor; mağaza derlemesinde o bölüm kapalı (IS_STORE_BUILD). Yeni İngilizce not docs/APP_STORE.md 'App Review notu' bölümünde; sahip ASC'ye yapıştıracak.
 - BİLEREK BIRAKILDI: tüm fincanları tek tek silen (≥3 bilinen) kullanıcıda hesaptakiler geri iner (sync.ts güvenlik koruması); kurucu üyelik geçmiş tarihli fincanla sayılabilir (risk kabul).
 
 ## YAYIN ÖNCESİ EKSİKLER (8 Ara; bitince sil)
