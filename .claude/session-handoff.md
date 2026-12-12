@@ -75,7 +75,7 @@ Ayrıca iPhone'da da: en büyük yazıyla ana sayfa/form/ayarlar; VoiceOver ile 
 ## 8. Güvenlik
 - Supabase: RLS tüm tablolarda; 0003 boyut/sayı sınırları; 0004 (12 Ara çalıştırıldı): deneme tarihi gelecek olamaz, fincan sınırı yalnız yeni fincanda, gereksiz yetkiler kaldırıldı.
 - Güncelleme sunucusu (Cloudflare Worker, updates-server/): imzalı manifest, '..' reddi. İmza ayrı işte (npm yok).
-- AÇIK RİSK (sahip kararı bekliyor): depo herkese açık — fiyat planı, e-posta, Ad Hoc IPA (cihaz UDID'leri) ve APK `updates` dalında görünür. Özel yapmak için önce updates dalı + Pages (gizlilik/tanıtım) başka yere (Cloudflare R2 ya da ayrı açık depo) taşınmalı; Claude hazırlayabilir. Diğer öneriler: imza anahtarını GitHub Environment'a koy, main dal koruması, eas-cli sürümünü sabitle.
+- KARAR (12 Ara): depo açık KALIR, düzen bozulmaz (son 2 haftada sayfayı yalnız 1 kişi=sahip görmüş). Bilinen risk: depo herkese açık — fiyat planı, e-posta, Ad Hoc IPA (cihaz UDID'leri) ve APK `updates` dalında görünür. Özel yapmak için önce updates dalı + Pages (gizlilik/tanıtım) başka yere (Cloudflare R2 ya da ayrı açık depo) taşınmalı; Claude hazırlayabilir. Diğer öneriler: imza anahtarını GitHub Environment'a koy, main dal koruması, eas-cli sürümünü sabitle.
 - Bilerek bırakılan: tüm fincanlarını tek tek silen (≥3 eşitlenmiş) kullanıcıda hesaptakiler geri iner (sync.ts güvenlik koruması); Android'de paylaşım her zaman "tamamlandı" sayılır.
 
 ## 9. Mimari özet
