@@ -105,7 +105,12 @@ Düzeltilen (hepsi testli, JS/OTA):
 - İngilizce telefonda menşe seçici tamamen Türkçeydi (Kolombiya, Güney Amerika…). Neden: liste İngilizceden önce yazıldı, i18n turu config/ verisini atladı.
 - Ayarlar hatırlatma/bildirim anahtarları hata olunca sessiz kalıyordu → uyarı. Düzenleme kaydı beklenmeyen hatada kilitlenmiyor. Abonelik sayfasında çift dokunuşla iki satın alma başlamıyor.
 - İngilizce telefonda Türkçe kalanlar düzeltildi: günlük hatırlatma bildirimi, "35 dk önce", "3 fincan", Duvar ay adları, Android bildirim kanalı adı, geri bildirim e-postasındaki "Sürüm".
+- 2. tur: yeniden puanlamada zincir cezası güncelleniyor (eski -5 kalıntısı temizlenir); geri yükleme ekranı bağlantı takılırsa 30 sn sonra "yeniden dene/çık" gösterir (önceden sonsuza dek dönebiliyordu); açılışta anlık okuma hatası profili "yok" saymıyor (kayıtlı kullanıcıya anket açılıp profili ezebiliyordu); ekran çizim hatasında kendi TR/EN "Tekrar dene" ekranı + Sentry raporu.
+NEDEN TEKRARLIYOR (sahibe): deneme/abonelik hataları 3, 6, 11, 12 Ara'da ayrı ayrı düzeltildi, bu gece yine çıktı. Kök neden: deneme başlangıcı 4 yerde tutuluyor (metrics.trialStartedAt, Anahtar Zinciri, Supabase trial_started_at, en eski fincan yedeği) ve her biri ayrı kurallarla birbirini düzeltiyor. Kalıcı çözüm tek kaynak (ör. Anahtar Zinciri + sunucu, en erken olan) — büyük değişiklik, yayından sonra önerilir.
 Bırakılan (karar/test gerekir):
+- İkinci cihazda giriş: fincanlar birleşir ama profil/ayarlar için "son eşitleyen kazanır" (rozetler fincandan hesaplandığı için kaybolmaz). Birleştirme tasarımı ister.
+- Çıkış/hesap silme sırasında uygulama tam o anda kapanırsa telefonda veri kalabilir (çok küçük pencere); "silme bekliyor" işareti ile çözülebilir.
+- Yeni fincan formu açıkken bildirime dokunulursa o dokunuş kaybolur (form korunuyor, bilerek).
 - Küçük önbellek artıkları (vazgeçilen fotoğrafın küçültülmüş kopyası, yedek JSON'u paylaşımdan sonra önbellekte kalır): düşük öncelik.
 - Yolculukta saat dilimi değişirse bildirimler uygulama açılana kadar eski saate göre gelir (tarih tetikleyicisi; kabul).
 - RevenueCat: anonim satın alıp sonra başka cihazda kullanılmış hesaba girişte abonelik "yok" görünebilir (Geri yükle ile düzelir). Sandbox satın alma testinde denenmeli; çözüm syncPurchases (iOS'ta Apple hesabı sorabilir).
