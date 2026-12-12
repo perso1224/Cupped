@@ -130,21 +130,29 @@ export default function SettingsScreen() {
     ]);
   }
 
-  async function toggleReminder(v: boolean) {
-    const ok = await setReminderEnabled(v);
-    if (v && !ok) deniedAlert();
-    else if (v) Alert.alert(tr.profile.reminderOn(timeLabel(settings.reminderHour, settings.reminderMinute)));
-    reloadMetrics();
+  // Telefon hafızası hatası anahtarı sessizce yanlış konumda bırakmasın: guarded uyarı gösterir
+  function toggleReminder(v: boolean) {
+    return guarded(async () => {
+      try {
+        const ok = await setReminderEnabled(v);
+        if (v && !ok) deniedAlert();
+        else if (v) Alert.alert(tr.profile.reminderOn(timeLabel(settings.reminderHour, settings.reminderMinute)));
+      } finally {
+        reloadMetrics();
+      }
+    });
   }
 
-  async function toggleNotify(key: 'notifyStreak' | 'notifyWeekly' | 'notifyMonthly' | 'notifyComeback', v: boolean) {
-    if (v && !(await ensureNotificationPermission())) {
-      deniedAlert();
-      return;
-    }
-    setBlocked(false);
-    await updateSettings({ [key]: v } as Partial<Settings>);
-    refreshReminder();
+  function toggleNotify(key: 'notifyStreak' | 'notifyWeekly' | 'notifyMonthly' | 'notifyComeback', v: boolean) {
+    return guarded(async () => {
+      if (v && !(await ensureNotificationPermission())) {
+        deniedAlert();
+        return;
+      }
+      setBlocked(false);
+      await updateSettings({ [key]: v } as Partial<Settings>);
+      await refreshReminder();
+    });
   }
 
   async function doExport() {

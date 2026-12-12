@@ -3,6 +3,8 @@
  * kahve çeşitleri (varyete) ve türleri. Seçim, fincandaki menşei metnine yazılır (veri yapısı değişmez).
  */
 
+import { LANG } from '../i18n/lang';
+
 export type OriginCountry = { name: string; regions: string[] };
 export type OriginGroup = { title: string; countries: OriginCountry[] };
 
@@ -109,17 +111,69 @@ export const SPECIES: string[] = ['Arabica', 'Robusta', 'Liberica', 'Excelsa', '
 /** Seçici listesinin düz hali: her satır bir seçenek. */
 export type OriginOption = { label: string; kind: 'origin' | 'variety'; sub?: string; region?: boolean };
 
-export function originOptions(): { title: string; data: OriginOption[] }[] {
+/**
+ * İngilizce adlar (yalnız Türkçeden farklı olanlar). Liste yalnız gösterim içindir: seçilen ad fincanın serbest
+ * menşei metnine yazılır, hiçbir hesap ülke adına bakmaz; bu yüzden İngilizce telefonda İngilizce yazmak güvenli.
+ */
+const EN_NAMES: Record<string, string> = {
+  Afrika: 'Africa',
+  'Orta Doğu': 'Middle East',
+  'Orta Amerika ve Karayipler': 'Central America & Caribbean',
+  'Güney Amerika': 'South America',
+  'Asya ve Pasifik': 'Asia & Pacific',
+  Etiyopya: 'Ethiopia',
+  Ruanda: 'Rwanda',
+  Tanzanya: 'Tanzania',
+  'Elgon Dağı': 'Mount Elgon',
+  'Kongo DC': 'DR Congo',
+  Malavi: 'Malawi',
+  Zambiya: 'Zambia',
+  Zimbabve: 'Zimbabwe',
+  Kamerun: 'Cameroon',
+  'Fildişi Sahili': 'Ivory Coast',
+  'Kosta Rika': 'Costa Rica',
+  Nikaragua: 'Nicaragua',
+  Meksika: 'Mexico',
+  Jamaika: 'Jamaica',
+  'Hawaii (ABD)': 'Hawaii (USA)',
+  'Dominik Cumhuriyeti': 'Dominican Republic',
+  Küba: 'Cuba',
+  'Porto Riko': 'Puerto Rico',
+  Kolombiya: 'Colombia',
+  Brezilya: 'Brazil',
+  Ekvador: 'Ecuador',
+  Bolivya: 'Bolivia',
+  Endonezya: 'Indonesia',
+  Hindistan: 'India',
+  'Papua Yeni Gine': 'Papua New Guinea',
+  Tayland: 'Thailand',
+  Çin: 'China',
+  'Bolaven Platosu': 'Bolaven Plateau',
+  'Doğu Timor': 'East Timor',
+  Filipinler: 'Philippines',
+  Tayvan: 'Taiwan',
+  'Sarı Bourbon': 'Yellow Bourbon',
+  'Etiyopya yerel (heirloom)': 'Ethiopian heirloom',
+  'Harman (blend)': 'Blend',
+};
+
+export function originOptions(lang: 'tr' | 'en' = LANG): { title: string; data: OriginOption[] }[] {
+  const n = (s: string) => (lang === 'en' ? (EN_NAMES[s] ?? s) : s);
+  const en = lang === 'en';
   return [
     ...ORIGIN_GROUPS.map((g) => ({
-      title: g.title,
+      title: n(g.title),
       data: g.countries.flatMap((c) => [
-        { label: c.name, kind: 'origin' as const, sub: c.regions.length ? `${c.regions.length} bölge` : undefined },
-        ...c.regions.map((r) => ({ label: `${c.name} ${r}`, kind: 'origin' as const, region: true })),
+        {
+          label: n(c.name),
+          kind: 'origin' as const,
+          sub: c.regions.length ? `${c.regions.length} ${en ? (c.regions.length === 1 ? 'region' : 'regions') : 'bölge'}` : undefined,
+        },
+        ...c.regions.map((r) => ({ label: `${n(c.name)} ${n(r)}`, kind: 'origin' as const, region: true })),
       ]),
     })),
-    { title: 'Çeşitler', data: VARIETIES.map((v) => ({ label: v, kind: 'variety' as const })) },
-    { title: 'Türler', data: SPECIES.map((v) => ({ label: v, kind: 'variety' as const })) },
+    { title: en ? 'Varieties' : 'Çeşitler', data: VARIETIES.map((v) => ({ label: n(v), kind: 'variety' as const })) },
+    { title: en ? 'Species' : 'Türler', data: SPECIES.map((v) => ({ label: n(v), kind: 'variety' as const })) },
   ];
 }
 

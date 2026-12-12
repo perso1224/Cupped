@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Animated, Image, Linking, Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '../components/Icon';
@@ -242,10 +242,15 @@ export default function Paywall() {
   const live = !!plans;
   const sample = model.cups === 0;
 
+  // Hızlı çift dokunuşta (busy henüz çizilmeden) ikinci satın alma/geri yükleme başlamasın
+  const busyRef = useRef(false);
   async function purchase() {
     if (!live) return Alert.alert(tr.premium.soon);
+    if (busyRef.current) return;
+    busyRef.current = true;
     setBusy(true);
     const r = await buy(selected).catch(() => 'error' as const);
+    busyRef.current = false;
     setBusy(false);
     if (r === 'ok') {
       haptic.success();
@@ -258,8 +263,11 @@ export default function Paywall() {
   }
 
   async function restore() {
+    if (busyRef.current) return;
+    busyRef.current = true;
     setBusy(true);
     const r = await restorePurchases().catch(() => 'error' as const);
+    busyRef.current = false;
     setBusy(false);
     if (r === 'found') {
       haptic.success();

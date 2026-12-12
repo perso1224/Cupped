@@ -355,9 +355,15 @@ export default function NewCup() {
     if (!method || !where || savingRef.current) return;
     savingRef.current = true;
     setSaving(true);
-    const ok = await editCup(orig, { ...form(method, where), photoChanged, dateChanged: when !== 'keep' });
-    savingRef.current = false;
-    setSaving(false);
+    let ok = false;
+    try {
+      ok = await editCup(orig, { ...form(method, where), photoChanged, dateChanged: when !== 'keep' });
+    } catch {
+      ok = false; // beklenmeyen hata form'u "kaydediliyor"da kilitlemesin
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
+    }
     if (!ok) {
       Alert.alert(tr.capture.saveError);
       return;
