@@ -48,7 +48,9 @@ export default function Wall() {
 
   const list = entries.filter((e) => new Date(e.createdAt).getFullYear() === year);
   const wall = yearWall(entries, year, now);
-  const typeId = list.length ? computePalateTypeId(list, { wholePeriod: true }) : null;
+  // Damak tipi her ekranda aynı: ana sayfa, profil ve Damak Kartı'ndaki güncel tip (yalnız bu yılın fincanlarına bakan
+  // ayrı bir hesap, kartla çelişen tip gösteriyordu)
+  const typeId = entries.length ? computePalateTypeId(entries) : null;
   const th = cardTheme(typeId);
   const activeDays = wall.flat().filter((d) => d.best).length;
 

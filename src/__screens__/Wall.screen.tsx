@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 import { render, screen } from '@testing-library/react-native';
 import { tr } from '../i18n/tr';
 import type { CupEntry } from '../lib/types';
+import { computePalateTypeId, getPalateType } from '../lib/palate';
 
 // Fincan Duvarı: kayıtlar ve damak kodu sahte; "şimdi" sabit (2026-12-06).
 let mockEntries: CupEntry[] | null = [];
@@ -59,5 +60,14 @@ describe('Fincan Duvarı', () => {
     await render(<Wall />);
     expect(screen.getByText(tr.wall.sub(3, 2))).toBeTruthy();
     expect(screen.queryByText(tr.wall.empty)).toBeNull();
+  });
+
+  it('damak tipi Damak Kartı ve ana sayfadakiyle aynı (yalnız bu yıla bakan ayrı hesap değil)', async () => {
+    // Geçen yıl çok espresso, bu yıl az filtre: yıl hesabı başka tip verirdi
+    const old = Array.from({ length: 8 }, (_, i) => ({ ...cup(`o${i}`, new Date(2025, 5, 1 + i, 9).toISOString()), notes: [] }));
+    const recent = Array.from({ length: 2 }, (_, i) => ({ ...cup(`n${i}`, new Date(2026, 3, 1 + i, 9).toISOString()), method: 'filter' as const, notes: [] }));
+    mockEntries = [...old, ...recent];
+    await render(<Wall />);
+    expect(screen.getByText(getPalateType(computePalateTypeId(mockEntries)).name)).toBeTruthy();
   });
 });
