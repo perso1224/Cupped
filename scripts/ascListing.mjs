@@ -152,6 +152,9 @@ for (const g of groups) {
     if (en && !locs.some((l) => l.attributes.locale === 'en-US')) {
       await write('POST', '/v1/subscriptionLocalizations', { data: { type: 'subscriptionLocalizations', attributes: { locale: 'en-US', ...en }, relationships: { subscription: { data: { type: 'subscriptions', id: sub.id } } } } }, `${pid} İngilizce ad eklendi`);
     }
+    // Abonelik inceleme notu: "5 kez dokun" yolu mağaza sürümünde yok; ödeme ekranı Ayarlar > Cupped Premium
+    const subNote = 'A 14-day free trial starts with the first saved cup (no payment details needed). After the trial, adding new cups requires Cupped Premium. The subscription screen can be opened any time from Settings > Cupped Premium.';
+    if ((sub.attributes.reviewNote ?? '') !== subNote) await write('PATCH', `/v1/subscriptions/${sub.id}`, { data: { type: 'subscriptions', id: sub.id, attributes: { reviewNote: subNote } } }, `${pid} inceleme notu güncellendi`);
     const terr = territories.filter((t) => !SKIP_TERRITORIES.has(t));
     await write(
       'POST',
