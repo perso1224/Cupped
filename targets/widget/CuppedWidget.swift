@@ -701,7 +701,7 @@ struct CuppedAddControl: ControlWidget {
       }
     }
     .displayName(LocalizedStringResource(String.LocalizationValue(L("Kahve ekle", "Add coffee"))))
-    .description(L("Yeni fincan ekranını açar.", "Opens the new cup screen."))
+    .description(LocalizedStringResource(String.LocalizationValue(L("Yeni fincan ekranını açar.", "Opens the new cup screen."))))
   }
 }
 
