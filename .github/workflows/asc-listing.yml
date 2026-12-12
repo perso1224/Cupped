@@ -1,0 +1,34 @@
+# App Store sayfası: İngilizce yerelleştirme + tüm ülkeler (Çin hariç) + abonelik ülkeleri (scripts/ascListing.mjs).
+# Elle: Actions > bu iş > Run workflow. Önce mode=dry (yalnız bakar), sonra mode=apply.
+name: App Store sayfası (İngilizce ve ülkeler)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry: yalnız mevcut durumu göster · apply: değiştir"
+        type: choice
+        options: [dry, apply]
+        default: dry
+
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/ascListing.mjs
+            store/en-description.txt
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: App Store Connect
+        env:
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+          MODE: ${{ inputs.mode }}
+        run: node scripts/ascListing.mjs "$MODE"
