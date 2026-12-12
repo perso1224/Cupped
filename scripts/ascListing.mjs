@@ -113,6 +113,14 @@ else {
   console.log(`Sürüm ${ver.attributes.versionString} dilleri:`, vLocs.map((l) => l.attributes.locale).join(', '));
   const vEn = vLocs.find((l) => l.attributes.locale === 'en-US');
   const vAttrs = { description: EN.description, keywords: EN.keywords, promotionalText: EN.promotionalText, supportUrl: EN.supportUrl, marketingUrl: EN.marketingUrl };
+  // İnceleme notu (App Review): mağaza sürümünde gizli deneme bölümü kapalı; not ödeme ekranına Ayarlar'dan gider
+  const notes = readFileSync(new URL('../store/review-notes.txt', import.meta.url), 'utf8').trim();
+  const det = (await api('GET', `/v1/appStoreVersions/${ver.id}/appStoreReviewDetail`)).json.data;
+  if (det) {
+    const old = det.attributes.notes ?? '';
+    console.log(`İnceleme notu: ${old.includes('5') && /tap|dokun/i.test(old) ? 'eski (5 dokunuş)' : old ? 'dolu' : 'boş'}`);
+    if (old.trim() !== notes) await write('PATCH', `/v1/appStoreReviewDetails/${det.id}`, { data: { type: 'appStoreReviewDetails', id: det.id, attributes: { notes } } }, 'inceleme notu güncellendi');
+  }
   if (vEn) await write('PATCH', `/v1/appStoreVersionLocalizations/${vEn.id}`, { data: { type: 'appStoreVersionLocalizations', id: vEn.id, attributes: vAttrs } }, 'en-US sürüm metinleri güncellendi');
   else await write('POST', '/v1/appStoreVersionLocalizations', { data: { type: 'appStoreVersionLocalizations', attributes: { locale: 'en-US', ...vAttrs }, relationships: { appStoreVersion: { data: { type: 'appStoreVersions', id: ver.id } } } } }, 'en-US sürüm metinleri eklendi');
 }

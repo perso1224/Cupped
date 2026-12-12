@@ -22,6 +22,7 @@ jobs:
             scripts/ascListing.mjs
             scripts/ascPrices.mjs
             store/en-description.txt
+            store/review-notes.txt
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - uses: actions/setup-node@v4
