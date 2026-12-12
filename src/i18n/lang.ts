@@ -1,8 +1,8 @@
 /**
- * Arayüz dili. İngilizce hazır ama KAPALI (sahip kararı bekliyor): ENGLISH_ENABLED false iken herkes Türkçe görür.
- * Açılınca yalnız telefon dili Türkçe olmayanlar İngilizce görür. Dil, uygulama açılışında bir kez seçilir.
+ * Arayüz dili. İngilizce AÇIK (sahip kararı 12 Ara): telefon dili Türkçe olanlar Türkçe, diğerleri İngilizce görür.
+ * Dil, uygulama açılışında bir kez seçilir. Kapatmak için false (herkes Türkçe).
  */
-export const ENGLISH_ENABLED = false;
+export const ENGLISH_ENABLED = true;
 
 /** Telefonun dili (Hermes/RN'de Intl cihaz dilini verir; okunamazsa Türkçe varsayılır). */
 function deviceLanguage(): string {
@@ -14,6 +14,8 @@ function deviceLanguage(): string {
 }
 
 export type Lang = 'tr' | 'en';
-export const LANG: Lang = ENGLISH_ENABLED && !deviceLanguage().startsWith('tr') ? 'en' : 'tr';
+// Testler Türkçe metinlerle yazıldı: test ortamında (dili ne olursa olsun) Türkçe
+const IN_TESTS = typeof process !== 'undefined' && process.env?.NODE_ENV === 'test';
+export const LANG: Lang = ENGLISH_ENABLED && !IN_TESTS && !deviceLanguage().startsWith('tr') ? 'en' : 'tr';
 /** Sayı/tarih biçimi için yerel ayar (toLocaleString vb.). */
 export const LOCALE = LANG === 'en' ? 'en-US' : 'tr-TR';

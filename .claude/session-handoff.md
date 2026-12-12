@@ -2,6 +2,8 @@
 
 Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku; tamamını okuma).
 
+- İNGİLİZCE AÇIK (12 Ara, sahip kararı): lang.ts ENGLISH_ENABLED=true; telefon dili tr olmayan İngilizce görür; testlerde (NODE_ENV=test) hep Türkçe. Hâlâ Türkçe kalanlar: widget metinleri ve iOS/Android izin metinleri (app.json; yerel, sonraki derlemeye: expo locales ile İngilizce izin metinleri). Mağaza: İngilizce sayfa + ülkeler sahip kararıyla (APP_STORE.md bölüm 4 hazır).
+
 ## OTONOM ÇALIŞMA 3 — BİTTİ (11 Ara akşam; sahip "niye durdun" dedi: iş bitince yeni işe kendiliğinden geç, soru sorma, derleme başlatma)
 Sıra: 1) İngilizce mağaza metinleri (APP_STORE.md) + docs/en/privacy.html + docs/en/terms.html (yalnız site) 2) Koyu tema + küçük ekran (375x667) görsel tarama, bulunanları düzelt 3) vitest coverage ile test edilmeyen lib kodları için test. Durum: 1 BİTTİ (docs/en/privacy.html, docs/en/terms.html, TR sayfalarda English bağlantısı; brand.ts PRIVACY_URL/TERMS_URL dile göre; APP_STORE.md bölüm 4 İngilizce mağaza metinleri). 2 BİTTİ (koyu tema + 375x667: ana sayfa, ilerleme, pasaport, profil, ayarlar, fincan, duvar, geçmiş temiz). 3 BİTTİ: yeni testler useAccess (13, jest), reminders.more (12), share (15; react-native-share require için Module._load yaması), store/photos (18), store/metrics (17), survey, settingsStore. vitest 376 + jest 93. Kapsam ölçümü: npm i --no-save @vitest/coverage-v8@5.1.1 && npx vitest run --coverage.
 
