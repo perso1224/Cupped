@@ -104,7 +104,10 @@ Düzeltilen (hepsi testli, JS/OTA):
 - Deneme kaydı (Anahtar Zinciri) güncellenince ekran hemen yenileniyor.
 - İngilizce telefonda menşe seçici tamamen Türkçeydi (Kolombiya, Güney Amerika…). Neden: liste İngilizceden önce yazıldı, i18n turu config/ verisini atladı.
 - Ayarlar hatırlatma/bildirim anahtarları hata olunca sessiz kalıyordu → uyarı. Düzenleme kaydı beklenmeyen hatada kilitlenmiyor. Abonelik sayfasında çift dokunuşla iki satın alma başlamıyor.
+- İngilizce telefonda Türkçe kalanlar düzeltildi: günlük hatırlatma bildirimi, "35 dk önce", "3 fincan", Duvar ay adları, Android bildirim kanalı adı, geri bildirim e-postasındaki "Sürüm".
 Bırakılan (karar/test gerekir):
+- Küçük önbellek artıkları (vazgeçilen fotoğrafın küçültülmüş kopyası, yedek JSON'u paylaşımdan sonra önbellekte kalır): düşük öncelik.
+- Yolculukta saat dilimi değişirse bildirimler uygulama açılana kadar eski saate göre gelir (tarih tetikleyicisi; kabul).
 - RevenueCat: anonim satın alıp sonra başka cihazda kullanılmış hesaba girişte abonelik "yok" görünebilir (Geri yükle ile düzelir). Sandbox satın alma testinde denenmeli; çözüm syncPurchases (iOS'ta Apple hesabı sorabilir).
 - Aynı fincan iki cihazda aynı saniyelerde düzenlenirse biri kaybolabilir (çok nadir; büyük değişiklik ister).
 - AddCupIntent (Kısayollar) başlığı İngilizce telefonda da "Kahve ekle" (Apple sabit yazı istiyor; ileride Localizable.strings ile).
