@@ -94,3 +94,17 @@ Ayrıca iPhone'da da: en büyük yazıyla ana sayfa/form/ayarlar; VoiceOver ile 
 - Güvenlik turu: worker, imza, Supabase 0004, quick-function auth.
 - Testler: useAccess, reminders, share, photos, metrics, survey, settingsStore, Misc ekranlar.
 - Google Play kapak görseli: store/google-play-kapak.png.
+
+## 11. Gece incelemesi (13 Ara gecesi) — dalda, main'e GİTMEDİ (sahip "yayınla" deyince `git push origin HEAD:main`)
+Düzeltilen (hepsi testli, JS/OTA):
+- YÜKSEK: Oturum süresi dolmuş (1 sa) + internetsiz "Çıkış" hesaba gitmemiş fincanları siliyordu. Neden uzun süre kaldı: Supabase yenileme ağ hatasında `session: null` + error döner; kod null'u "çıkılmış" sayıyordu, testler getSession'ı hep error'sız taklit ediyordu. Artık hata = 'error' (sync, hasUnsyncedCups, wipeRemoteData, signOut).
+- "Verilerimi sil" aynı durumda hesaptakileri silmeden "tamam" diyordu → artık hata uyarısı.
+- Eşitleme gönderimden sonra yarıda kalırsa, sonra silinen fincan geri iniyordu → gönderilenler hemen kaydediliyor.
+- Kayıtsız eski kurulum ilk yeni fincanda kurucu üyeliğini kaybediyordu → en eski fincan tarihi yazılıyor.
+- Deneme kaydı (Anahtar Zinciri) güncellenince ekran hemen yenileniyor.
+- İngilizce telefonda menşe seçici tamamen Türkçeydi (Kolombiya, Güney Amerika…). Neden: liste İngilizceden önce yazıldı, i18n turu config/ verisini atladı.
+- Ayarlar hatırlatma/bildirim anahtarları hata olunca sessiz kalıyordu → uyarı. Düzenleme kaydı beklenmeyen hatada kilitlenmiyor. Abonelik sayfasında çift dokunuşla iki satın alma başlamıyor.
+Bırakılan (karar/test gerekir):
+- RevenueCat: anonim satın alıp sonra başka cihazda kullanılmış hesaba girişte abonelik "yok" görünebilir (Geri yükle ile düzelir). Sandbox satın alma testinde denenmeli; çözüm syncPurchases (iOS'ta Apple hesabı sorabilir).
+- Aynı fincan iki cihazda aynı saniyelerde düzenlenirse biri kaybolabilir (çok nadir; büyük değişiklik ister).
+- AddCupIntent (Kısayollar) başlığı İngilizce telefonda da "Kahve ekle" (Apple sabit yazı istiyor; ileride Localizable.strings ile).
