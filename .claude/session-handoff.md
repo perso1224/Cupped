@@ -55,7 +55,7 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 Ayrıca iPhone'da da: en büyük yazıyla ana sayfa/form/ayarlar; VoiceOver ile fincan ekleme ("Fincan kaydedildi. Tadım puanı X" duyurusu).
 
 ## 6. Derleme bekleyenler (sahip "gönder" deyince, tek derlemede)
-- 12 Ara GÖNDERİLDİ: aşağıdaki yama + expo-image (CupRow, CupDetail, wall, WrappedSlide). Şu an bekleyen yok. Derleme sonucu kontrol edilecek.
+- 12 Ara DERLENDİ (3. denemede, iPhone Ad Hoc + Android APK başarılı, runtime ios 81cca8b / android 2a07122): aşağıdaki yama + expo-image. Ders: AppIntent `static var title/description` SABİT yazı olmalı (L(...) AppIntents meta verisini bozar); ControlWidget .description LocalizedStringResource ister. Sahip iki telefona yeni sürümü kurmalı. Şu an bekleyen yok.
 - HAZIR YAMA: `git apply docs/derleme-bekleyen/sonraki-derleme.patch` (sonra yama dosyasını sil). İçerik:
   - iOS widget İngilizce: `L(tr, en)` + `widgetIsTurkish`; AddCupIntent'te `LocalizedStringResource(String.LocalizationValue(L(...)))` — derlemede kontrol et.
   - Android widget: values-en/cupped_widget.xml, Kotlin metinleri string kaynaklarından, son widget kaldırılınca gece yarısı alarmı iptali (onDisabled).
