@@ -9,7 +9,7 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnızca gerekirse, grep ile oku
 - Aynı anda başka bir oturum metin/emoji sadeleştirmesi yapıyor olabilir (12 Ara): metin dosyalarında çakışma riskine dikkat; önce `git pull`.
 
 ## 1. Genel durum (12 Ara)
-- Uygulama hazır; iPhone/iPad/Android'de çalışıyor, güncellemeler (OTA) telefonlara gidiyor. Son yayın: main 41253b9 (Wall damak tipi düzeltmesi). Kurulu derleme runtime: ios ab0f7e3 / android c8ee6be (7 Ara derlemesi). 12 Ara: yeni derleme gönderildi (yama + expo-image), yeni runtime ios c1d946b / android bb0e79c (21:10 widget düzeltmesiyle yeniden derlendi) — eski kurulumlara OTA artık GİTMEZ, yeni derleme kurulmalı.
+- Uygulama hazır; iPhone/iPad/Android'de çalışıyor, güncellemeler (OTA) telefonlara gidiyor. Son yayın: main 41253b9 (Wall damak tipi düzeltmesi). Kurulu derleme runtime: ios ab0f7e3 / android c8ee6be (7 Ara derlemesi). 12 Ara: yeni derleme gönderildi (yama + expo-image), yeni runtime ios 81cca8b / android 2a07122 (22:25 üçüncü deneme; AppIntent başlığı sabit Türkçe kalmalı) — eski kurulumlara OTA artık GİTMEZ, yeni derleme kurulmalı.
 - Dil: Türkçe + İngilizce AÇIK (12 Ara). Telefon dili tr olmayan İngilizce görür. Widget yazıları ve izin pencereleri hâlâ Türkçe (bekleyen yama, bölüm 6).
 - App Store: sayfa TR + EN hazır, 174 ülke açık (Çin kapalı), fiyatlar ayarlı, Küçük İşletme %15 ONAYLI, DSA ONAYLI. Eksik: ekran görüntüleri + mağaza derlemesi + gönderim.
 - Google Play: metinler ve kapak görseli hazır; geliştirici hesabı YOK (14 Ara haftası).

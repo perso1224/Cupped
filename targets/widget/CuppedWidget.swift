@@ -684,8 +684,9 @@ struct CuppedLogoWidget: Widget {
 
 @available(iOS 18.0, *)
 struct AddCupIntent: AppIntent {
-  static var title: LocalizedStringResource = LocalizedStringResource(String.LocalizationValue(L("Kahve ekle", "Add coffee")))
-  static var description = IntentDescription(LocalizedStringResource(String.LocalizationValue(L("Cupped'da yeni fincan ekranını açar.", "Opens the new cup screen in Cupped."))))
+  // AppIntents meta verisi derleme anında okunur: başlık/açıklama sabit yazı olmalı (L(...) derlemeyi durdurur).
+  static var title: LocalizedStringResource = "Kahve ekle"
+  static var description = IntentDescription("Cupped'da yeni fincan ekranını açar.")
 
   func perform() async throws -> some IntentResult & OpensIntent {
     .result(opensIntent: OpenURLIntent(newCupURL))
