@@ -8,7 +8,7 @@ const BUNDLE = 'com.perso1224.cupped';
 const APPLY = process.argv[2] === 'apply';
 const SKIP_TERRITORIES = new Set(['CHN']); // Çin: ICP kaydı yok
 const EN = {
-  name: 'Cupped',
+  name: 'Cupped: Coffee Journal', // "Cupped" İngilizce mağazada başka uygulamada (12 Ara)
   subtitle: 'Every cup, a palate profile',
   privacyPolicyUrl: 'https://perso1224.github.io/Cupped/en/privacy.html',
   description: readFileSync(new URL('../store/en-description.txt', import.meta.url), 'utf8').trim(),
