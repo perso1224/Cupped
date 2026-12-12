@@ -1,0 +1,491 @@
+diff --git a/app.json b/app.json
+index b5a674f..775c9f2 100644
+--- a/app.json
++++ b/app.json
+@@ -22,7 +22,8 @@
+         ],
+         "NSPhotoLibraryAddUsageDescription": "Paylaşım kartını fotoğraflarına kaydedebilmen için gerekiyor.",
+         "CFBundleLocalizations": [
+-          "tr"
++          "tr",
++          "en"
+         ]
+       },
+       "privacyManifests": {
+@@ -56,6 +57,10 @@
+       "favicon": "./assets/favicon.png"
+     },
+     "scheme": "cupped",
++    "locales": {
++      "tr": "./locales/tr.json",
++      "en": "./locales/en.json"
++    },
+     "owner": "perso1224",
+     "runtimeVersion": {
+       "policy": "fingerprint"
+diff --git a/locales/en.json b/locales/en.json
+new file mode 100644
+index 0000000..265fc32
+--- /dev/null
++++ b/locales/en.json
+@@ -0,0 +1,8 @@
++{
++  "ios": {
++    "NSCameraUsageDescription": "Camera access is needed to take a photo of your cup. Photos stay on your phone unless you share them.",
++    "NSPhotoLibraryUsageDescription": "Photo access is needed so you can pick a cup photo from your library.",
++    "NSPhotoLibraryAddUsageDescription": "Needed so you can save share cards to your photos.",
++    "CFBundleDisplayName": "Cupped"
++  }
++}
+diff --git a/locales/tr.json b/locales/tr.json
+new file mode 100644
+index 0000000..6521df9
+--- /dev/null
++++ b/locales/tr.json
+@@ -0,0 +1,8 @@
++{
++  "ios": {
++    "NSCameraUsageDescription": "Fincanının fotoğrafını çekmek için kameraya erişim gerekiyor. Fotoğraflar telefonunda kalır; sadece sen paylaşırsan çıkar.",
++    "NSPhotoLibraryUsageDescription": "Fincan fotoğrafını galeriden seçebilmen için fotoğraflarına erişim gerekiyor.",
++    "NSPhotoLibraryAddUsageDescription": "Paylaşım kartını fotoğraflarına kaydedebilmen için gerekiyor.",
++    "CFBundleDisplayName": "Cupped"
++  }
++}
+diff --git a/modules/cupped-widget/android/src/main/java/expo/modules/cuppedwidget/CuppedWidgets.kt b/modules/cupped-widget/android/src/main/java/expo/modules/cuppedwidget/CuppedWidgets.kt
+index 189ae30..9b49bde 100644
+--- a/modules/cupped-widget/android/src/main/java/expo/modules/cuppedwidget/CuppedWidgets.kt
++++ b/modules/cupped-widget/android/src/main/java/expo/modules/cuppedwidget/CuppedWidgets.kt
+@@ -22,8 +22,8 @@ import java.util.Locale
+ object CuppedWidgets {
+   const val PREFS = "cupped_widget"
+   const val KEY = "widget"
+-  private val DAY_LETTERS = arrayOf("Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz")
+-  private val DAY_NAMES = arrayOf("Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar")
++  private val DAY_LETTER_RES = intArrayOf(R.string.cupped_widget_d1s, R.string.cupped_widget_d2s, R.string.cupped_widget_d3s, R.string.cupped_widget_d4s, R.string.cupped_widget_d5s, R.string.cupped_widget_d6s, R.string.cupped_widget_d7s)
++  private val DAY_NAME_RES = intArrayOf(R.string.cupped_widget_d1, R.string.cupped_widget_d2, R.string.cupped_widget_d3, R.string.cupped_widget_d4, R.string.cupped_widget_d5, R.string.cupped_widget_d6, R.string.cupped_widget_d7)
+   private val DOT_IDS = intArrayOf(R.id.cw_dot0, R.id.cw_dot1, R.id.cw_dot2, R.id.cw_dot3, R.id.cw_dot4, R.id.cw_dot5, R.id.cw_dot6)
+   private val LABEL_IDS = intArrayOf(R.id.cw_lbl0, R.id.cw_lbl1, R.id.cw_lbl2, R.id.cw_lbl3, R.id.cw_lbl4, R.id.cw_lbl5, R.id.cw_lbl6)
+ 
+@@ -68,15 +68,19 @@ object CuppedWidgets {
+     val s = summary(context)
+     val v = RemoteViews(context.packageName, layout)
+     v.setTextViewText(R.id.cw_streak, s.streak.toString())
+-    v.setTextViewText(R.id.cw_streak_label, if (s.streak > 0) "günlük seri" else "seri başlat")
+-    v.setContentDescription(R.id.cw_streak, if (s.streak > 0) "${s.streak} günlük seri" else "Seri yok")
++    v.setTextViewText(R.id.cw_streak_label, context.getString(if (s.streak > 0) R.string.cupped_widget_streak_label else R.string.cupped_widget_streak_start))
++    v.setContentDescription(R.id.cw_streak, if (s.streak > 0) context.getString(R.string.cupped_widget_streak_cd, s.streak) else context.getString(R.string.cupped_widget_no_streak))
+     v.setTextViewText(
+       R.id.cw_today,
+-      if (s.today > 0) "Bugün ${s.today} fincan" else "Bugün henüz fincan yok",
++      if (s.today > 0) {
++        context.resources.getQuantityString(R.plurals.cupped_widget_today_cups, s.today, s.today)
++      } else {
++        context.getString(R.string.cupped_widget_today_none)
++      },
+     )
+     if (wide) {
+       for (i in 0 until 7) {
+-        v.setTextViewText(LABEL_IDS[i], DAY_LETTERS[i])
++        v.setTextViewText(LABEL_IDS[i], context.getString(DAY_LETTER_RES[i]))
+         val bg = when {
+           s.week[i] -> R.drawable.cupped_widget_dot_done
+           i == s.todayIndex -> R.drawable.cupped_widget_dot_today
+@@ -84,11 +88,15 @@ object CuppedWidgets {
+         }
+         v.setInt(DOT_IDS[i], "setBackgroundResource", bg)
+         v.setTextViewText(DOT_IDS[i], if (s.week[i]) "✓" else "")
+-        v.setContentDescription(DOT_IDS[i], DAY_NAMES[i] + if (s.week[i]) ": kahve var" else ": kahve yok")
++        v.setContentDescription(DOT_IDS[i], context.getString(if (s.week[i]) R.string.cupped_widget_day_yes else R.string.cupped_widget_day_no, context.getString(DAY_NAME_RES[i])))
+       }
+       v.setTextViewText(
+         R.id.cw_week,
+-        if (s.weekCups > 0) "Bu hafta ${s.weekCups} fincan · ort. ${s.weekAvg}" else "Bu hafta henüz fincan yok",
++        if (s.weekCups > 0) {
++          context.resources.getQuantityString(R.plurals.cupped_widget_week_cups, s.weekCups, s.weekCups, s.weekAvg)
++        } else {
++          context.getString(R.string.cupped_widget_week_none)
++        },
+       )
+     }
+     // Dokununca: widget → uygulama, "+" → yeni fincan
+@@ -142,6 +150,23 @@ abstract class CuppedWidgetBase(private val layout: Int, private val wide: Boole
+     CuppedWidgets.scheduleMidnight(context)
+   }
+ 
++  // Son widget kaldırılınca gece yarısı alarmını iptal et
++  override fun onDisabled(context: Context) {
++    try {
++      val manager = AppWidgetManager.getInstance(context)
++      val remaining = manager.getAppWidgetIds(ComponentName(context, CuppedStreakWidget::class.java)).size +
++        manager.getAppWidgetIds(ComponentName(context, CuppedWeekWidget::class.java)).size
++      if (remaining == 0) {
++        val intent = Intent(context, CuppedStreakWidget::class.java).setAction(CuppedWidgets.ACTION_MIDNIGHT)
++        val pi = PendingIntent.getBroadcast(context, 4201, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
++        (context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager)?.cancel(pi)
++      }
++    } catch (_: Exception) {
++      // iptal edilemezse alarm zaten zararsız (widget yoksa updateAll bir şey çizmez)
++    }
++    super.onDisabled(context)
++  }
++
+   // Gece yarısı, saat/saat dilimi değişince, yeniden başlatma ve güncellemeden sonra tüm widget'lar yeniden çizilir (alarm da yeniden kurulur)
+   override fun onReceive(context: Context, intent: Intent) {
+     when (intent.action) {
+diff --git a/modules/cupped-widget/android/src/main/res/values-en/cupped_widget.xml b/modules/cupped-widget/android/src/main/res/values-en/cupped_widget.xml
+new file mode 100644
+index 0000000..f241b6b
+--- /dev/null
++++ b/modules/cupped-widget/android/src/main/res/values-en/cupped_widget.xml
+@@ -0,0 +1,37 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="cupped_widget_streak">Cupped · Streak</string>
++  <string name="cupped_widget_week">Cupped · Week</string>
++  <string name="cupped_widget_streak_desc">Your streak and today\'s cups. Tap + to add quickly.</string>
++  <string name="cupped_widget_week_desc">Your week\'s stamps, streak and average tasting score.</string>
++  <string name="cupped_widget_streak_label">day streak</string>
++  <string name="cupped_widget_streak_start">start a streak</string>
++  <string name="cupped_widget_streak_cd">%1$d day streak</string>
++  <string name="cupped_widget_no_streak">No streak</string>
++  <string name="cupped_widget_today_none">No cups today</string>
++  <string name="cupped_widget_week_none">No cups this week</string>
++  <string name="cupped_widget_day_yes">%1$s: had coffee</string>
++  <string name="cupped_widget_day_no">%1$s: no coffee</string>
++  <string name="cupped_widget_d1s">Mo</string>
++  <string name="cupped_widget_d1">Monday</string>
++  <string name="cupped_widget_d2s">Tu</string>
++  <string name="cupped_widget_d2">Tuesday</string>
++  <string name="cupped_widget_d3s">We</string>
++  <string name="cupped_widget_d3">Wednesday</string>
++  <string name="cupped_widget_d4s">Th</string>
++  <string name="cupped_widget_d4">Thursday</string>
++  <string name="cupped_widget_d5s">Fr</string>
++  <string name="cupped_widget_d5">Friday</string>
++  <string name="cupped_widget_d6s">Sa</string>
++  <string name="cupped_widget_d6">Saturday</string>
++  <string name="cupped_widget_d7s">Su</string>
++  <string name="cupped_widget_d7">Sunday</string>
++  <plurals name="cupped_widget_today_cups">
++    <item quantity="one">%1$d cup today</item>
++    <item quantity="other">%1$d cups today</item>
++  </plurals>
++  <plurals name="cupped_widget_week_cups">
++    <item quantity="one">%1$d cup this week · avg. %2$d</item>
++    <item quantity="other">%1$d cups this week · avg. %2$d</item>
++  </plurals>
++</resources>
+diff --git a/modules/cupped-widget/android/src/main/res/values/cupped_widget.xml b/modules/cupped-widget/android/src/main/res/values/cupped_widget.xml
+index 2087d75..f3093de 100644
+--- a/modules/cupped-widget/android/src/main/res/values/cupped_widget.xml
++++ b/modules/cupped-widget/android/src/main/res/values/cupped_widget.xml
+@@ -10,4 +10,34 @@
+   <string name="cupped_widget_week">Cupped · Hafta</string>
+   <string name="cupped_widget_streak_desc">Serin ve bugünkü fincanların. + ile hızlı ekle.</string>
+   <string name="cupped_widget_week_desc">Haftanın damgaları, serin ve ortalama tadım puanın.</string>
++  <string name="cupped_widget_streak_label">günlük seri</string>
++  <string name="cupped_widget_streak_start">seri başlat</string>
++  <string name="cupped_widget_streak_cd">%1$d günlük seri</string>
++  <string name="cupped_widget_no_streak">Seri yok</string>
++  <string name="cupped_widget_today_none">Bugün henüz fincan yok</string>
++  <string name="cupped_widget_week_none">Bu hafta henüz fincan yok</string>
++  <string name="cupped_widget_day_yes">%1$s: kahve var</string>
++  <string name="cupped_widget_day_no">%1$s: kahve yok</string>
++  <string name="cupped_widget_d1s">Pt</string>
++  <string name="cupped_widget_d1">Pazartesi</string>
++  <string name="cupped_widget_d2s">Sa</string>
++  <string name="cupped_widget_d2">Salı</string>
++  <string name="cupped_widget_d3s">Ça</string>
++  <string name="cupped_widget_d3">Çarşamba</string>
++  <string name="cupped_widget_d4s">Pe</string>
++  <string name="cupped_widget_d4">Perşembe</string>
++  <string name="cupped_widget_d5s">Cu</string>
++  <string name="cupped_widget_d5">Cuma</string>
++  <string name="cupped_widget_d6s">Ct</string>
++  <string name="cupped_widget_d6">Cumartesi</string>
++  <string name="cupped_widget_d7s">Pz</string>
++  <string name="cupped_widget_d7">Pazar</string>
++  <plurals name="cupped_widget_today_cups">
++    <item quantity="one">Bugün %1$d fincan</item>
++    <item quantity="other">Bugün %1$d fincan</item>
++  </plurals>
++  <plurals name="cupped_widget_week_cups">
++    <item quantity="one">Bu hafta %1$d fincan · ort. %2$d</item>
++    <item quantity="other">Bu hafta %1$d fincan · ort. %2$d</item>
++  </plurals>
+ </resources>
+diff --git a/targets/widget/CuppedWidget.swift b/targets/widget/CuppedWidget.swift
+index 39d0a43..daedac9 100644
+--- a/targets/widget/CuppedWidget.swift
++++ b/targets/widget/CuppedWidget.swift
+@@ -3,6 +3,10 @@ import ImageIO
+ import SwiftUI
+ import WidgetKit
+ 
++/// Telefon dili Türkçe değilse widget İngilizce (uygulamayla aynı kural).
++private let widgetIsTurkish = (Locale.preferredLanguages.first ?? "tr").lowercased().hasPrefix("tr")
++private func L(_ tr: String, _ en: String) -> String { widgetIsTurkish ? tr : en }
++
+ // Cupped ana ekran, kilit ekranı ve Kontrol Merkezi widget'ları.
+ // Uygulama özeti (JSON) ortak alana (App Group "group.<uygulama kimliği>") yazar (modules/cupped-widget):
+ // { "days": { "2026-11-24": [fincan, skorToplamı, enİyi, kafeinMg] }, "streak": 12, "streakDay": "2026-11-24",
+@@ -211,7 +215,7 @@ extension Color {
+ private let newCupURL = URL(string: "cupped://new")!
+ private let homeURL = URL(string: "cupped:///")!
+ private let wallURL = URL(string: "cupped:///wall")!
+-private let dayLetters = ["Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz"]
++private let dayLetters = widgetIsTurkish ? ["Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz"] : ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
+ 
+ extension View {
+   /// iOS 17+: sistem arka planı (StandBy, iOS 26 cam/renkli görünümlerde sistem uyarlar). Öncesi: düz kart rengi.
+@@ -251,11 +255,11 @@ struct StreakBlock: View {
+           .minimumScaleFactor(0.6)
+           .lineLimit(1)
+       }
+-      Text(s.streak > 0 ? "günlük seri" : "seri başlat")
++      Text(s.streak > 0 ? L("günlük seri", "day streak") : L("seri başlat", "start a streak"))
+         .font(.footnote)
+         .foregroundColor(.secondary)
+       Spacer(minLength: 4)
+-      Text(s.today > 0 ? "Bugün \(s.today) fincan" : "Bugün henüz fincan yok")
++      Text(s.today > 0 ? L("Bugün \(s.today) fincan", "\(s.today) \(s.today == 1 ? "cup" : "cups") today") : L("Bugün henüz fincan yok", "No cups today"))
+         .font(.footnote.weight(.semibold))
+         .foregroundColor(.cuppedText)
+         .lineLimit(2)
+@@ -277,7 +281,7 @@ struct AddButton: View {
+     }
+     .frame(width: 32, height: 32)
+     .accessibilityElement(children: .ignore)
+-    .accessibilityLabel("Yeni fincan ekle")
++    .accessibilityLabel(L("Yeni fincan ekle", "Add a new cup"))
+   }
+ }
+ 
+@@ -311,7 +315,7 @@ struct WeekStamps: View {
+       }
+     }
+     .accessibilityElement(children: .ignore)
+-    .accessibilityLabel(days > 0 ? "Bu hafta \(days) gün kahve" : "Bu hafta henüz kahve yok")
++    .accessibilityLabel(days > 0 ? L("Bu hafta \(days) gün kahve", "Coffee on \(days) \(days == 1 ? "day" : "days") this week") : L("Bu hafta henüz kahve yok", "No coffee this week"))
+   }
+ }
+ 
+@@ -333,18 +337,18 @@ struct CuppedWidgetView: View {
+         }
+       }
+       .widgetURL(newCupURL)
+-      .accessibilityLabel(s.streak > 0 ? "\(s.streak) günlük seri" : "Seri yok, bugün başlat")
++      .accessibilityLabel(s.streak > 0 ? L("\(s.streak) günlük seri", "\(s.streak) day streak") : L("Seri yok, bugün başlat", "No streak, start one today"))
+       .cuppedBackground(accessory: true)
+     case .accessoryRectangular:
+       VStack(alignment: .leading, spacing: 1) {
+-        Label { Text(s.streak > 0 ? "\(s.streak) günlük seri" : "Seri başlat") } icon: { BeanIcon(size: 15) }.font(.headline)
+-        Text(s.today > 0 ? "Bugün \(s.today) fincan" : "Bugün henüz fincan yok").font(.caption)
+-        Text(s.weekCups > 0 ? "Bu hafta \(s.weekCups) fincan" : "Bu hafta henüz yok").font(.caption).foregroundColor(.secondary)
++        Label { Text(s.streak > 0 ? L("\(s.streak) günlük seri", "\(s.streak) day streak") : L("Seri başlat", "Start a streak")) } icon: { BeanIcon(size: 15) }.font(.headline)
++        Text(s.today > 0 ? L("Bugün \(s.today) fincan", "\(s.today) \(s.today == 1 ? "cup" : "cups") today") : L("Bugün henüz fincan yok", "No cups today")).font(.caption)
++        Text(s.weekCups > 0 ? L("Bu hafta \(s.weekCups) fincan", "\(s.weekCups) \(s.weekCups == 1 ? "cup" : "cups") this week") : L("Bu hafta henüz yok", "None this week")).font(.caption).foregroundColor(.secondary)
+       }
+       .widgetURL(newCupURL)
+       .cuppedBackground(accessory: true)
+     case .accessoryInline:
+-      Label(s.streak > 0 ? "\(s.streak) gün seri · bugün \(s.today) fincan" : "Bugün \(s.today) fincan", image: "CuppedBean")
++      Label(s.streak > 0 ? L("\(s.streak) gün seri · bugün \(s.today) fincan", "\(s.streak) day streak · \(s.today) \(s.today == 1 ? "cup" : "cups") today") : L("Bugün \(s.today) fincan", "\(s.today) \(s.today == 1 ? "cup" : "cups") today"), image: "CuppedBean")
+         .widgetURL(newCupURL)
+         .cuppedBackground(accessory: true)
+     case .systemMedium:
+@@ -355,7 +359,7 @@ struct CuppedWidgetView: View {
+             Spacer(minLength: 40)
+             WeekStamps(s: s)
+             Spacer(minLength: 6)
+-            Text(s.weekCups > 0 ? "Bu hafta \(s.weekCups) fincan · ort. \(s.weekAvg ?? 0)" : "Bu hafta henüz fincan yok")
++            Text(s.weekCups > 0 ? L("Bu hafta \(s.weekCups) fincan · ort. \(s.weekAvg ?? 0)", "\(s.weekCups) \(s.weekCups == 1 ? "cup" : "cups") this week · avg. \(s.weekAvg ?? 0)") : L("Bu hafta henüz fincan yok", "No cups this week"))
+               .font(.caption)
+               .foregroundColor(.secondary)
+               .lineLimit(1)
+@@ -383,8 +387,8 @@ struct CuppedWidget: Widget {
+     StaticConfiguration(kind: "CuppedWidget", provider: CuppedProvider()) { entry in
+       CuppedWidgetView(entry: entry)
+     }
+-    .configurationDisplayName("Seri ve hafta")
+-    .description("Serin, bugünkü fincanların ve haftan. + ile hızlı ekle.")
++    .configurationDisplayName(L("Seri ve hafta", "Streak & week"))
++    .description(L("Serin, bugünkü fincanların ve haftan. + ile hızlı ekle.", "Your streak, today's cups and your week. Tap + to add quickly."))
+     .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])
+   }
+ }
+@@ -440,7 +444,7 @@ struct WallGrid: View {
+         }
+         .frame(maxWidth: .infinity, alignment: .trailing)
+         .accessibilityElement(children: .ignore)
+-        .accessibilityLabel("Son \(weeks) haftada \(active) gün kahve")
++        .accessibilityLabel(L("Son \(weeks) haftada \(active) gün kahve", "Coffee on \(active) \(active == 1 ? "day" : "days") in the last \(weeks) \(weeks == 1 ? "week" : "weeks")"))
+         Text(caption(active, weeks))
+           .font(captionFont)
+           .foregroundColor(.secondary)
+@@ -460,7 +464,7 @@ struct CuppedWallView: View {
+     let s = entry.summary
+     VStack(alignment: .leading, spacing: family == .systemLarge ? 10 : 6) {
+       HStack(alignment: .firstTextBaseline) {
+-        Text("Fincan Duvarı")
++        Text(L("Fincan Duvarı", "Cup Wall"))
+           .font(.system(size: 15, weight: .bold, design: .serif))
+           .foregroundColor(.cuppedText)
+         Spacer()
+@@ -468,17 +472,17 @@ struct CuppedWallView: View {
+           .font(.footnote.weight(.semibold))
+           .foregroundColor(.cuppedAccent)
+           .widgetAccentable()
+-          .accessibilityLabel("\(s.streak) günlük seri")
++          .accessibilityLabel(L("\(s.streak) günlük seri", "\(s.streak) day streak"))
+       }
+       if family == .systemLarge {
+-        WallGrid(wall: s.wall, now: entry.date, caption: { d, w in "Son \(w) haftada \(d) gün kahve" }, captionFont: .caption)
++        WallGrid(wall: s.wall, now: entry.date, caption: { d, w in L("Son \(w) haftada \(d) gün kahve", "Coffee on \(d) \(d == 1 ? "day" : "days") in the last \(w) weeks") }, captionFont: .caption)
+           .frame(height: 112)
+         Divider()
+         HStack(alignment: .top, spacing: 16) {
+           StreakBlock(s: s)
+           VStack(alignment: .trailing, spacing: 6) {
+             WeekStamps(s: s)
+-            Text(s.weekCups > 0 ? "Bu hafta \(s.weekCups) fincan · ort. \(s.weekAvg ?? 0)" : "Bu hafta henüz fincan yok")
++            Text(s.weekCups > 0 ? L("Bu hafta \(s.weekCups) fincan · ort. \(s.weekAvg ?? 0)", "\(s.weekCups) \(s.weekCups == 1 ? "cup" : "cups") this week · avg. \(s.weekAvg ?? 0)") : L("Bu hafta henüz fincan yok", "No cups this week"))
+               .font(.caption)
+               .foregroundColor(.secondary)
+               .lineLimit(1)
+@@ -486,7 +490,7 @@ struct CuppedWallView: View {
+           }
+         }
+       } else {
+-        WallGrid(wall: s.wall, now: entry.date, caption: { d, w in "\(w) haftada \(d) gün kahve" })
++        WallGrid(wall: s.wall, now: entry.date, caption: { d, w in L("\(w) haftada \(d) gün kahve", "\(d) \(d == 1 ? "day" : "days") in \(w) weeks") })
+       }
+     }
+     .widgetURL(wallURL)
+@@ -499,8 +503,8 @@ struct CuppedWallWidget: Widget {
+     StaticConfiguration(kind: "CuppedWall", provider: CuppedProvider()) { entry in
+       CuppedWallView(entry: entry)
+     }
+-    .configurationDisplayName("Fincan Duvarı")
+-    .description("Kahve içtiğin günler, kare kare.")
++    .configurationDisplayName(L("Fincan Duvarı", "Cup Wall"))
++    .description(L("Kahve içtiğin günler, kare kare.", "The days you drank coffee, square by square."))
+     .supportedFamilies([.systemMedium, .systemLarge])
+   }
+ }
+@@ -524,7 +528,7 @@ struct LastCupView: View {
+         HStack(spacing: 4) {
+           if let r = l.rating, r > 0 { Text(String(repeating: "★", count: min(5, r))) }
+           Text(l.at, style: .relative)
+-          Text("önce")
++          Text(L("önce", "ago"))
+         }
+         .font(.caption2)
+         .lineLimit(1)
+@@ -534,7 +538,7 @@ struct LastCupView: View {
+         }
+       } else {
+         Image(systemName: "cup.and.saucer.fill").font(.title2)
+-        Text("İlk fincanını ekle").font(.footnote.weight(.semibold))
++        Text(L("İlk fincanını ekle", "Add your first cup")).font(.footnote.weight(.semibold))
+       }
+     }
+     // Renklendirilmiş/şeffaf görünümde sistem fotoğraflı arka planı kaldırır: yazı beyaz kalırsa kaybolur
+@@ -572,8 +576,8 @@ struct CuppedLastCupWidget: Widget {
+     StaticConfiguration(kind: "CuppedLastCup", provider: CuppedProvider(withPhoto: true)) { entry in
+       LastCupView(entry: entry)
+     }
+-    .configurationDisplayName("Son fincanım")
+-    .description("Son fincanının fotoğrafı ve tadım puanı.")
++    .configurationDisplayName(L("Son fincanım", "My last cup"))
++    .description(L("Son fincanının fotoğrafı ve tadım puanı.", "Photo and Tasting Score of your last cup."))
+     .supportedFamilies([.systemSmall, .systemMedium])
+   }
+ }
+@@ -599,11 +603,11 @@ struct CaffeineView: View {
+       }
+       .gaugeStyle(.accessoryCircular)
+       .widgetURL(homeURL)
+-      .accessibilityLabel("Bugün \(s.caffeineMg) miligram kafein")
++      .accessibilityLabel(L("Bugün \(s.caffeineMg) miligram kafein", "\(s.caffeineMg) milligrams of caffeine today"))
+       .cuppedBackground(accessory: true)
+     case .accessoryRectangular:
+       VStack(alignment: .leading, spacing: 2) {
+-        Label("Kafein", systemImage: "bolt.fill").font(.headline)
++        Label(L("Kafein", "Caffeine"), systemImage: "bolt.fill").font(.headline)
+         Text("\(s.caffeineMg) / \(ref) mg").font(.caption)
+         Gauge(value: Double(min(s.caffeineMg, ref)), in: 0...Double(ref)) { EmptyView() }
+           .gaugeStyle(.accessoryLinearCapacity)
+@@ -612,7 +616,7 @@ struct CaffeineView: View {
+       .cuppedBackground(accessory: true)
+     default:
+       VStack(alignment: .leading, spacing: 6) {
+-        Text("Bugün kafein").font(.footnote.weight(.semibold)).foregroundColor(.secondary)
++        Text(L("Bugün kafein", "Caffeine today")).font(.footnote.weight(.semibold)).foregroundColor(.secondary)
+         ZStack {
+           Circle().stroke(Color.cuppedEmpty(mode), lineWidth: 10)
+           Circle()
+@@ -626,7 +630,7 @@ struct CaffeineView: View {
+           }
+         }
+         .frame(maxWidth: .infinity, maxHeight: .infinity)
+-        Text("Günlük referans \(ref) mg").font(.caption2).foregroundColor(over ? .cuppedWarn : .secondary).lineLimit(1)
++        Text(L("Günlük referans \(ref) mg", "Daily reference \(ref) mg")).font(.caption2).foregroundColor(over ? .cuppedWarn : .secondary).lineLimit(1)
+       }
+       .widgetURL(homeURL)
+       .cuppedBackground()
+@@ -639,8 +643,8 @@ struct CuppedCaffeineWidget: Widget {
+     StaticConfiguration(kind: "CuppedCaffeine", provider: CuppedProvider()) { entry in
+       CaffeineView(entry: entry)
+     }
+-    .configurationDisplayName("Kafein")
+-    .description("Bugün aldığın kafein ve günlük sınırın.")
++    .configurationDisplayName(L("Kafein", "Caffeine"))
++    .description(L("Bugün aldığın kafein ve günlük sınırın.", "Caffeine you had today and your daily limit."))
+     .supportedFamilies([.systemSmall, .accessoryCircular, .accessoryRectangular])
+   }
+ }
+@@ -660,7 +664,7 @@ struct LogoView: View {
+         .widgetAccentable()
+     }
+     .widgetURL(homeURL)
+-    .accessibilityLabel("Cupped'ı aç")
++    .accessibilityLabel(L("Cupped'ı aç", "Open Cupped"))
+     .cuppedBackground(accessory: true)
+   }
+ }
+@@ -671,7 +675,7 @@ struct CuppedLogoWidget: Widget {
+       LogoView()
+     }
+     .configurationDisplayName("Cupped")
+-    .description("Dokununca Cupped açılır.")
++    .description(L("Dokununca Cupped açılır.", "Tap to open Cupped."))
+     .supportedFamilies([.accessoryCircular])
+   }
+ }
+@@ -680,8 +684,8 @@ struct CuppedLogoWidget: Widget {
+ 
+ @available(iOS 18.0, *)
+ struct AddCupIntent: AppIntent {
+-  static var title: LocalizedStringResource = "Kahve ekle"
+-  static var description = IntentDescription("Cupped'da yeni fincan ekranını açar.")
++  static var title: LocalizedStringResource = LocalizedStringResource(String.LocalizationValue(L("Kahve ekle", "Add coffee")))
++  static var description = IntentDescription(LocalizedStringResource(String.LocalizationValue(L("Cupped'da yeni fincan ekranını açar.", "Opens the new cup screen in Cupped."))))
+ 
+   func perform() async throws -> some IntentResult & OpensIntent {
+     .result(opensIntent: OpenURLIntent(newCupURL))
+@@ -693,11 +697,11 @@ struct CuppedAddControl: ControlWidget {
+   var body: some ControlWidgetConfiguration {
+     StaticControlConfiguration(kind: "CuppedAddControl") {
+       ControlWidgetButton(action: AddCupIntent()) {
+-        Label("Kahve ekle", systemImage: "cup.and.saucer.fill")
++        Label(L("Kahve ekle", "Add coffee"), systemImage: "cup.and.saucer.fill")
+       }
+     }
+-    .displayName("Kahve ekle")
+-    .description("Yeni fincan ekranını açar.")
++    .displayName(LocalizedStringResource(String.LocalizationValue(L("Kahve ekle", "Add coffee"))))
++    .description(L("Yeni fincan ekranını açar.", "Opens the new cup screen."))
+   }
+ }
+ 
