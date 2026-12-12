@@ -25,7 +25,7 @@ import { useMetrics } from '../lib/useMetrics';
 import { useProfile } from '../lib/useProfile';
 import { useSettings } from '../lib/useSettings';
 import { colors, setThemePref, tint, type, layout, themed, useThemePref } from '../theme';
-import { LOCALE } from '../i18n/lang';
+import { LANG, LOCALE } from '../i18n/lang';
 
 const GOALS: PalateGoal[] = ['explore', 'brew', 'taste', 'log'];
 
@@ -45,7 +45,7 @@ let betaUnlocked = false;
 
 /** E-posta ile geri bildirim; altına sürüm ve cihaz bilgisi eklenir (sorunu anlamak için). */
 function sendFeedback() {
-  const info = `Sürüm ${versionLabel()} · ${Platform.OS === 'ios' ? (Platform.isPad ? 'iPad' : 'iPhone') : 'Android'} ${Platform.Version}`;
+  const info = `${LANG === 'en' ? 'Version' : 'Sürüm'} ${versionLabel()} · ${Platform.OS === 'ios' ? (Platform.isPad ? 'iPad' : 'iPhone') : 'Android'} ${Platform.Version}`;
   const url = `mailto:${BRAND.supportEmail}?subject=${encodeURIComponent(tr.settings.feedbackSubject)}&body=${encodeURIComponent(tr.settings.feedbackBody(info))}`;
   Linking.openURL(url).catch(() => Alert.alert(tr.settings.feedback, tr.settings.feedbackNoMail(BRAND.supportEmail)));
 }

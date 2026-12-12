@@ -43,9 +43,9 @@ export function caffeineToday(entries: CupEntry[], now: Date = new Date()): Caff
 /** "2 sa", "35 dk", "3 gün" */
 export function agoLabel(minutes: number | null): string {
   if (minutes === null) return '—';
-  if (minutes < 60) return `${Math.max(1, minutes)} dk`;
-  if (minutes < 60 * 24) return `${Math.round(minutes / 60)} sa`;
-  return `${Math.round(minutes / 1440)} gün`;
+  if (minutes < 60) return tr.home.agoMin(Math.max(1, minutes));
+  if (minutes < 60 * 24) return tr.home.agoHour(Math.round(minutes / 60));
+  return tr.home.agoDay(Math.round(minutes / 1440));
 }
 
 export type LevelProgress = { xp: number; level: string; next: string | null; toNext: number; fraction: number };

@@ -1,6 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
+import { tr } from '../i18n/tr';
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { CuppedWidget } from '../../modules/cupped-widget';
@@ -29,7 +30,7 @@ const CHANNEL_ID = 'reminders';
 async function ensureAndroidChannel(): Promise<void> {
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-    name: 'Hatırlatmalar',
+    name: tr.notify.channelName,
     importance: AndroidImportance.DEFAULT,
   });
 }

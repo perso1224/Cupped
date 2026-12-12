@@ -180,6 +180,9 @@ const trTR = {
   },
   discoveryCapped: 'Yeni mekan! Ama bu haftaki 2 yeni mekanın keşif puanını zaten aldın. Pasaportuna yine eklendi; haftaya yeni mekanlar yeniden keşif puanı kazandırır.',
   notify: {
+    dailyStreakBody: (n: number) => `Serin ${n} gün. Bugünkü fincanını ekle, ${n + 1} olsun ☕`,
+    dailyBody: 'Bugün hangi kahveyi içtin? 5 saniyede ekle ☕',
+    channelName: 'Hatırlatmalar',
     streakTitle: 'Seri tehlikede 🔥',
     streakBody: (n: number) => `Serin ${n} gün. Bugün bir fincan ekle, bozulmasın.`,
     weeklyTitle: 'Haftanın özeti ☕',
@@ -258,6 +261,10 @@ const trTR = {
     cupsToday: 'Bugün içilen',
     lastCup: 'Son kahve',
     ago: (s: string) => `${s} önce`,
+    agoMin: (n: number) => `${n} dk`,
+    agoHour: (n: number) => `${n} sa`,
+    agoDay: (n: number) => `${n} gün`,
+    cupsCount: (n: number) => `${n} fincan`,
     cupsWeek: 'Bu hafta',
     // Seviye yalnız adıyla (sahip kararı 7 Ara): puan sayısı gösterilmez
     levelNext: (cur: string, next: string) => `${cur} · sıradaki: ${next}`,

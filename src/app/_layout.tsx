@@ -1,4 +1,5 @@
 // Yalnızca kullanılan 3 ağırlık pakete girsin (ana giriş 18 dosyanın hepsini ekliyor)
+import { LANG } from '../i18n/lang';
 import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
 import { Fraunces_700Bold } from '@expo-google-fonts/fraunces/700Bold';
 import { Fraunces_800ExtraBold } from '@expo-google-fonts/fraunces/800ExtraBold';
@@ -64,7 +65,7 @@ function RootLayout() {
 
   // Web (yalnızca test): sayfa dili Türkçe olsun (ekran okuyucu doğru sesle okusun)
   useEffect(() => {
-    if (Platform.OS === 'web' && typeof document !== 'undefined') document.documentElement.lang = 'tr';
+    if (Platform.OS === 'web' && typeof document !== 'undefined') document.documentElement.lang = LANG;
   }, []);
 
   // Abonelik durumunu oku (RevenueCat; satın alma olmayan derlemelerde hiçbir şey yapmaz)

@@ -1,3 +1,4 @@
+import { LANG } from '../i18n/lang';
 import { useLocalSearchParams } from 'expo-router';
 import { useContentSize } from '../lib/contentWidth';
 import { useMemo, useRef, useState } from 'react';
@@ -19,7 +20,10 @@ import { useDamakCode } from '../lib/useDamakCode';
 import { useEntries } from '../lib/useEntries';
 import { colors, fonts, type, themed } from '../theme';
 
-const MONTHS = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+const MONTHS =
+  LANG === 'en'
+    ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+    : ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
 
 /**
  * Fincan Duvarı: yılın her günü bir kare (12 ay × gün). Fincan fotoğrafı varsa fotoğraf, yoksa skora göre

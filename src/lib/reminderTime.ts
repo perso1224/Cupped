@@ -1,3 +1,4 @@
+import { tr } from '../i18n/tr';
 import { dayKey } from './progress';
 
 export const REMINDER_HOUR = 20;
@@ -21,8 +22,8 @@ export function nextReminder(
   const alive = today || cupToday;
   const body =
     streak > 0 && alive
-      ? `Serin ${streak} gün. Bugünkü fincanını ekle, ${streak + 1} olsun ☕`
-      : 'Bugün hangi kahveyi içtin? 5 saniyede ekle ☕';
+      ? tr.notify.dailyStreakBody(streak)
+      : tr.notify.dailyBody;
   return { at, title: 'Cupped', body };
 }
 

@@ -111,7 +111,7 @@ export function boardPages({ list, todays, todayScore, bestToday, parts, caffein
           </Text>
         ))}
       </View>
-      <MenuLine color={tint.amber} label={tr.home.cupsToday} value={`${caffeine.cups} fincan`} />
+      <MenuLine color={tint.amber} label={tr.home.cupsToday} value={tr.home.cupsCount(caffeine.cups)} />
       <MenuLine color={tint.cherry} label={tr.home.lastCup} value={minutesSinceLast === null ? '—' : tr.home.ago(agoLabel(minutesSinceLast))} />
     </View>
   );
