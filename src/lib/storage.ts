@@ -339,11 +339,12 @@ export function importBackup(json: string): Promise<number> {
 /** Tüm verileri siler (fincanlar, fotoğraflar, profil, ölçümler, ayarlar). Geri alınamaz. */
 export function deleteAllData(): Promise<void> {
   return enqueue(async () => {
+    // Önce fincan dosyaları: silinemezse hata fırlar ve hiçbir şey değişmez (yarım silme olmaz)
+    deleteAllRaw();
     carried = [];
     // Tüm Cupped anahtarları (yedek ve bozuk-kopya anahtarları dahil)
     const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith('cupped.'));
     await AsyncStorage.multiRemove(keys);
-    deleteAllRaw(); // telefondaki fincan dosyaları
     deleteAllPhotoFiles();
     clearThemePref(); // tema tercihi de ayardır
     setEntriesCache([]);

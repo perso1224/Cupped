@@ -116,10 +116,19 @@ export async function keepCorruptRaw(raw: string): Promise<void> {
 /** "Tüm verileri sil": fincan dosyalarının hepsi. */
 export function deleteAllRaw(): void {
   if (!useFiles) return; // web: AsyncStorage anahtarları ayrıca silinir
+  const d = new Directory(Paths.document, 'data');
   try {
-    const d = new Directory(Paths.document, 'data');
     if (d.exists) d.delete();
   } catch {
-    // silinemese de diğer veriler silinir
+    // Klasör silinemedi: dosyalar tek tek denenir. Fincan dosyası kalırsa HATA: "silindi" denip sonraki açılışta
+    // (ya da çıkıştan sonra giren başka kişide) fincanlar geri gelmesin.
+    for (const f of d.list()) {
+      try {
+        f.delete();
+      } catch {
+        // aşağıda kontrol edilir
+      }
+    }
+    if (d.exists && d.list().length) throw new Error('entry files not deleted');
   }
 }
