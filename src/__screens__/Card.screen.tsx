@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- jest.mock fabrikaları require ister */
 import { describe, expect, it, jest } from '@jest/globals';
 import { render, screen } from '@testing-library/react-native';
-import { tr } from '../i18n/tr';
 import type { CupEntry } from '../lib/types';
 
 // Damak Kartı: kayıtlar sahte; ekran parlaklığı ve uyanık tutma telefon modülleri sahte.
