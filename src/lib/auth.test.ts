@@ -152,11 +152,18 @@ describe('deleteAllDataEverywhere', () => {
     expect(deleteAllData).toHaveBeenCalledTimes(1);
   });
 
-  it('oturum yoksa uzak silme denenmez, yerel silinir', async () => {
+  it('oturum görünmese de uzak silme denenir (girişsizde true döner), yerel silinir', async () => {
     await load(null);
     expect(await A.deleteAllDataEverywhere()).toBe(true);
-    expect(sync.wipeRemoteData).not.toHaveBeenCalled();
+    expect(sync.wipeRemoteData).toHaveBeenCalled();
     expect(deleteAllData).toHaveBeenCalledTimes(1);
+  });
+
+  it('oturum görünmüyor ama aslında açık ve okunamıyorsa (internetsiz) yerel silinmez', async () => {
+    await load(null);
+    sync.wipeRemoteData.mockResolvedValue(false);
+    expect(await A.deleteAllDataEverywhere()).toBe(false);
+    expect(deleteAllData).not.toHaveBeenCalled();
   });
 });
 

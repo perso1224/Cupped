@@ -161,7 +161,9 @@ export async function deleteAllDataEverywhere(): Promise<boolean> {
   // Silme sürerken eşitleme durur (arada çalışan eşitleme silinenleri hesaba geri yazmasın)
   const resume = await pauseSync();
   try {
-    if (session && !(await wipeRemoteData())) return false;
+    // Oturum burada görünmese de (internetsiz açılışta 1,5 sn sonra "yok" sayılır) hesap gerçekten açık olabilir:
+    // uzak silme her zaman denenir; girişsiz kullanıcıda hemen true döner, oturum okunamazsa false (yerel silinmez).
+    if (!(await wipeRemoteData())) return false;
     await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
     await googleSignOut();
     await deleteAllData();
