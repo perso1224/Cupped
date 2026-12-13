@@ -32,8 +32,11 @@ export function CameraStep({
   const [capturing, setCapturing] = useState(false);
   const [flash] = useState(() => new Animated.Value(0));
 
+  // Aynı karede iki dokunuş iki fotoğraf çekmesin (durum güncellemesi çizimden sonra görünür)
+  const capturingRef = useRef(false);
   async function takePhoto() {
-    if (!cameraReady || capturing) return;
+    if (!cameraReady || capturing || capturingRef.current) return;
+    capturingRef.current = true;
     setCapturing(true);
     // Deklanşör flaşı (iOS kamerasındaki gibi kısa beyaz parlama)
     if (!reduceMotionNow()) {
@@ -42,6 +45,7 @@ export function CameraStep({
     }
     haptic.light();
     const r = await safely(async () => cameraRef.current?.takePictureAsync({ quality: 0.6 }));
+    capturingRef.current = false;
     setCapturing(false);
     if (!r.ok) {
       Alert.alert(tr.capture.cameraError);

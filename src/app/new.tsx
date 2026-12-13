@@ -27,7 +27,7 @@ import { FadeIn, Pop, PressScale, animateLayout, haptic } from '../components/mo
 import { Chip, PillButton } from '../components/ui';
 import { tr } from '../i18n/tr';
 import { placeNameKey } from '../lib/scoring';
-import { getEntry, knownPlaces, loadEntries, loadProfile, photoUrl, prepareShrink, updateMetrics } from '../lib/storage';
+import { getEntry, knownPlaces, loadEntries, loadProfile, photoUrl, prepareShrink, preparedPhoto, updateMetrics } from '../lib/storage';
 import { dayKey } from '../lib/progress';
 import { canAddCups } from '../lib/access';
 import { useAccess } from '../lib/useAccess';
@@ -120,7 +120,8 @@ export default function NewCup() {
   useEffect(() => {
     if (!photo || !photoChanged) return;
     let live = true;
-    checkCoffeePhoto(photo)
+    preparedPhoto(photo)
+      .then(checkCoffeePhoto)
       .then((result) => {
         if (live) setChecked({ uri: photo, result });
       })
