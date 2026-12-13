@@ -247,6 +247,8 @@ export default function NewCup() {
 
   /** Kapat: bir şey seçildiyse önce sor (tam ekran modalda kaydırarak kapatma yok, tek çıkış burası). */
   function closeNew() {
+    // Kayıt sürerken kapatılmasın: kayıt bitince sonuç ekranı yanlış ekranın yerine açılır / iki ekran geri gidilirdi
+    if (savingRef.current) return;
     // Düzenlemede fotoğraf adımına yanlışlıkla geçildiyse kapat = forma dön
     if (original && step === 'photo') return setStep('details');
     const dirty = original

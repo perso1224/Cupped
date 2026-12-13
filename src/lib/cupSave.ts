@@ -142,7 +142,10 @@ export async function createCup(f: CupForm): Promise<CreateResult> {
     const typeBefore = history.length >= EVOLUTION_RULES.minHistory ? computePalateTypeId(history) : null;
     const typeAfter = computePalateTypeId([...history, newEntry]);
     const lastEvo = metrics.lastEvolutionAt ? Date.parse(metrics.lastEvolutionAt) : 0;
-    const evolved = !!typeBefore && typeBefore !== typeAfter && Date.now() - lastEvo >= EVOLUTION_RULES.minDays * 86400000;
+    // Geçmiş tarihli (dün/önceki günler) eklenen fincan zaman çizelgesinin ortasına girer: tip değişse de "son
+    // fincanın seni evrimleştirdi" kutlaması yanıltıcı olur; yalnız "şimdi" kaydında kutlanır
+    const isLatest = !history.some((e) => e.createdAt > createdAt);
+    const evolved = isLatest && !!typeBefore && typeBefore !== typeAfter && Date.now() - lastEvo >= EVOLUTION_RULES.minDays * 86400000;
     updateMetrics((m) => {
       m.newSaved += 1;
       if (!m.trialStartedAt) m.trialStartedAt = new Date().toISOString();
