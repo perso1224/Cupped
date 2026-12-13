@@ -154,7 +154,7 @@ export default function SettingsScreen() {
 
   // Telefon hafızası hatası anahtarı sessizce yanlış konumda bırakmasın: guarded uyarı gösterir
   function toggleReminder(v: boolean) {
-    return guarded(async () => {
+    return saveGuarded(async () => {
       try {
         const ok = await setReminderEnabled(v);
         if (v && !ok) deniedAlert();
@@ -166,7 +166,7 @@ export default function SettingsScreen() {
   }
 
   function toggleNotify(key: 'notifyStreak' | 'notifyWeekly' | 'notifyMonthly' | 'notifyComeback', v: boolean) {
-    return guarded(async () => {
+    return saveGuarded(async () => {
       if (v && !(await ensureNotificationPermission())) {
         deniedAlert();
         return;
@@ -248,10 +248,12 @@ export default function SettingsScreen() {
   }
 
   // Beklenmeyen hata (telefon hafızası vb.) sessiz kalmasın: kullanıcıya söylenir, yeniden denenebilir
-  async function guarded(fn: () => Promise<void>) {
+  async function guarded(fn: () => Promise<void>, error: string = tr.settings.deleteAllError) {
     const r = await safely(fn);
-    if (!r.ok) Alert.alert(tr.settings.deleteAllError);
+    if (!r.ok) Alert.alert(error);
   }
+  // Ayar değişiklikleri için: hata olursa "veriler silinemedi" değil "kaydedilemedi" denir
+  const saveGuarded = (fn: () => Promise<void>) => guarded(fn, tr.onboarding.saveError);
 
   function doSignOut() {
     confirm(tr.account.signOutTitle, tr.account.signOutBody, tr.account.signOut, () =>
@@ -343,7 +345,11 @@ export default function SettingsScreen() {
               tr.settings.goal,
               GOALS.map((g) => ({ label: tr.onboarding.goal[g], value: g })),
               // Güncel profil üzerine (az önce kaydedilen takma ad eski profille ezilmesin)
-              (g) => saveNick().then(() => saveProfile({ ...(cachedProfile() ?? profile), goal: g })),
+              (g) =>
+                saveNick().then(() => {
+                  const cur = cachedProfile(); // bu arada silindiyse eski profil geri yazılmasın
+                  if (cur) return saveProfile({ ...cur, goal: g });
+                }),
               profile.goal,
             )
           }
@@ -368,7 +374,7 @@ export default function SettingsScreen() {
                 tr.settings.reminderTime,
                 opts,
                 ([h, m]) =>
-                  guarded(async () => {
+                  saveGuarded(async () => {
                     await updateSettings({ reminderHour: h, reminderMinute: m });
                     await refreshReminder();
                   }),
@@ -412,11 +418,11 @@ export default function SettingsScreen() {
       </ListSection>
 
       <ListSection title={tr.settings.experience} footer={tr.settings.motionFooter}>
-        <ListRow icon="sparkles" tint={tint.espresso} title={tr.settings.reduceMotion} toggle={settings.reduceMotion} onToggle={(v) => guarded(async () => void (await updateSettings({ reduceMotion: v })))} />
+        <ListRow icon="sparkles" tint={tint.espresso} title={tr.settings.reduceMotion} toggle={settings.reduceMotion} onToggle={(v) => saveGuarded(async () => void (await updateSettings({ reduceMotion: v })))} />
       </ListSection>
 
       <ListSection title={tr.settings.caffeine} footer={tr.settings.caffeineFooter}>
-        <ListRow icon="flash" tint={tint.amber} title={tr.settings.showCaffeine} toggle={settings.showCaffeine} onToggle={(v) => guarded(async () => void (await updateSettings({ showCaffeine: v })))} />
+        <ListRow icon="flash" tint={tint.amber} title={tr.settings.showCaffeine} toggle={settings.showCaffeine} onToggle={(v) => saveGuarded(async () => void (await updateSettings({ showCaffeine: v })))} />
         <ListRow
           icon="speedometer"
           tint={tint.cherry}
@@ -427,7 +433,7 @@ export default function SettingsScreen() {
             choose(
               tr.settings.caffeineRef,
               CAFFEINE_REFS.map((v) => ({ label: `${v} mg`, value: v })),
-              (v) => guarded(async () => void (await updateSettings({ caffeineRef: v }))),
+              (v) => saveGuarded(async () => void (await updateSettings({ caffeineRef: v }))),
               settings.caffeineRef,
             )
           }
