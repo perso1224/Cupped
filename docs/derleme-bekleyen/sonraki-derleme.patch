@@ -1,0 +1,46 @@
+diff --git a/modules/cupped-widget/android/src/main/java/expo/modules/cuppedwidget/CuppedWidgets.kt b/modules/cupped-widget/android/src/main/java/expo/modules/cuppedwidget/CuppedWidgets.kt
+index 9b49bde..5979fe4 100644
+--- a/modules/cupped-widget/android/src/main/java/expo/modules/cuppedwidget/CuppedWidgets.kt
++++ b/modules/cupped-widget/android/src/main/java/expo/modules/cuppedwidget/CuppedWidgets.kt
+@@ -125,7 +125,9 @@ object CuppedWidgets {
+     val intent = Intent(context, CuppedStreakWidget::class.java).setAction(ACTION_MIDNIGHT)
+     val pi = PendingIntent.getBroadcast(context, 4201, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+     try {
+-      (context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager)?.set(AlarmManager.RTC, next.timeInMillis, pi)
++      // Uyku (Doze) modunda da çalışsın: telefon uyurken gece yarısı geçse de widget yeni güne geçer.
++      // Kesin olmayan alarm: ek izin (SCHEDULE_EXACT_ALARM) gerekmez.
++      (context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager)?.setAndAllowWhileIdle(AlarmManager.RTC, next.timeInMillis, pi)
+     } catch (_: Exception) {
+       // alarm kurulamazsa widget sistemin düzenli yenilemesiyle güncellenir
+     }
+diff --git a/targets/widget/CuppedWidget.swift b/targets/widget/CuppedWidget.swift
+index d5b4a3c..97f2b3a 100644
+--- a/targets/widget/CuppedWidget.swift
++++ b/targets/widget/CuppedWidget.swift
+@@ -47,19 +47,22 @@ enum Shared {
+     return UIImage(cgImage: cg)
+   }
+ 
+-  static var calendar: Calendar = {
++  // Her seferinde güncel saat dilimiyle (widget süreci yolculukta saat dilimi değişince de yaşayabilir;
++  // sabit değer eski dilimde "bugün" sayardı). İkisi de ucuz.
++  static var calendar: Calendar {
+     var c = Calendar(identifier: .gregorian)
+     c.timeZone = .current
+     return c
+-  }()
++  }
+ 
+-  static let keyFormatter: DateFormatter = {
++  static var keyFormatter: DateFormatter {
+     let f = DateFormatter()
+     f.calendar = calendar
++    f.timeZone = .current
+     f.locale = Locale(identifier: "en_US_POSIX")
+     f.dateFormat = "yyyy-MM-dd"
+     return f
+-  }()
++  }
+ 
+   static func key(_ d: Date) -> String { keyFormatter.string(from: d) }
+ }
