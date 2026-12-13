@@ -119,6 +119,8 @@ describe('shareViewAsImage', () => {
     const ok = await shareViewAsImage({ current: null }, 'cup');
     expect(ok).toBe(true);
     expect(sharing.shareAsync).toHaveBeenCalledWith('file:///tmp/a.jpg', { mimeType: 'image/jpeg' });
+    // Android'de view-shot boyutu piksel okur: tam 1080x1920 istenir (ölçeğe bölünmez)
+    expect(shot.captureRef.mock.calls[0][1]).toMatchObject({ width: STORY_PX.width, height: STORY_PX.height });
     expect(rn.Share.share).not.toHaveBeenCalled();
     expect(store.recordShare).toHaveBeenCalledWith('cup', 'completed', null, undefined);
     expect(shot.releaseCapture).not.toHaveBeenCalled();

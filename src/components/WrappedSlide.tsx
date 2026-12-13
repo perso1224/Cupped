@@ -189,7 +189,7 @@ export function SlideView({
       body = (
         <View style={{ flex: 1 }}>
           {photoUrl(slide.entry.photoUri) ? (
-            <Image source={{ uri: photoUrl(slide.entry.photoUri)! }} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk" />
+            <Image source={{ uri: photoUrl(slide.entry.photoUri)! }} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk" transition={0} />
           ) : (
             <View style={[StyleSheet.absoluteFill, { alignItems: 'center', paddingTop: H * 0.14 }]}>
               <Icon name="cafe" size={u * 30} color={theme.accent} />

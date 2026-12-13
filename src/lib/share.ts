@@ -81,14 +81,18 @@ function asFileUrl(uri: string) {
  * @returns paylaşım tamamlandıysa true
  */
 export async function shareViewAsImage(ref: RefObject<unknown>, source: ShareSource, cupId?: string): Promise<boolean> {
-  const scale = PixelRatio.get();
+  // view-shot boyutu iOS'ta nokta (ekran ölçeğiyle çarpılır), Android'de doğrudan PİKSEL olarak okur
+  // (RNViewShotModule getInt → createScaledBitmap). Ölçeğe bölmek Android'de 1080 yerine ~410 piksellik bulanık görsel veriyordu.
+  const scale = Platform.OS === 'android' ? 1 : PixelRatio.get();
+  // Son durum değişikliği (paylaş düğmesi, animasyon sonu) ve görsellerin çizimi bitsin: iki kare bekle
+  if (typeof requestAnimationFrame === 'function') await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
   // Kart bileşenleri farklı ref türleri taşır (View ya da CardHandle); view-shot hepsini kabul eder
   const uri = await captureRef(ref as Parameters<typeof captureRef>[0], {
     format: 'jpg',
     quality: 0.92,
     result: 'tmpfile',
-    width: STORY_PX.width / scale,
-    height: STORY_PX.height / scale,
+    width: Math.round(STORY_PX.width / scale),
+    height: Math.round(STORY_PX.height / scale),
   });
   recordShare(source, 'tap').catch(() => {});
   // Android'de seçilen uygulama (Instagram, WhatsApp…) dosyayı paylaşım penceresi kapandıktan sonra okuyabilir:
