@@ -335,10 +335,11 @@ export default function SettingsScreen() {
               choose(
                 tr.settings.reminderTime,
                 opts,
-                async ([h, m]) => {
-                  await updateSettings({ reminderHour: h, reminderMinute: m });
-                  refreshReminder();
-                },
+                ([h, m]) =>
+                  guarded(async () => {
+                    await updateSettings({ reminderHour: h, reminderMinute: m });
+                    await refreshReminder();
+                  }),
                 opts.find((o) => o.value[0] === settings.reminderHour && o.value[1] === settings.reminderMinute)?.value,
               );
             }
@@ -378,11 +379,11 @@ export default function SettingsScreen() {
       </ListSection>
 
       <ListSection title={tr.settings.experience} footer={tr.settings.motionFooter}>
-        <ListRow icon="sparkles" tint={tint.espresso} title={tr.settings.reduceMotion} toggle={settings.reduceMotion} onToggle={(v) => updateSettings({ reduceMotion: v })} />
+        <ListRow icon="sparkles" tint={tint.espresso} title={tr.settings.reduceMotion} toggle={settings.reduceMotion} onToggle={(v) => guarded(async () => void (await updateSettings({ reduceMotion: v })))} />
       </ListSection>
 
       <ListSection title={tr.settings.caffeine} footer={tr.settings.caffeineFooter}>
-        <ListRow icon="flash" tint={tint.amber} title={tr.settings.showCaffeine} toggle={settings.showCaffeine} onToggle={(v) => updateSettings({ showCaffeine: v })} />
+        <ListRow icon="flash" tint={tint.amber} title={tr.settings.showCaffeine} toggle={settings.showCaffeine} onToggle={(v) => guarded(async () => void (await updateSettings({ showCaffeine: v })))} />
         <ListRow
           icon="speedometer"
           tint={tint.cherry}
@@ -393,7 +394,7 @@ export default function SettingsScreen() {
             choose(
               tr.settings.caffeineRef,
               CAFFEINE_REFS.map((v) => ({ label: `${v} mg`, value: v })),
-              (v) => updateSettings({ caffeineRef: v }),
+              (v) => guarded(async () => void (await updateSettings({ caffeineRef: v }))),
               settings.caffeineRef,
             )
           }

@@ -7,11 +7,12 @@ import type { CupEntry } from '../lib/types';
 
 // Damak Uyumu: kayıtlar sahte, kamera sahte; arkadaş kodu match.ts ile üretilir.
 let mockEntries: CupEntry[] | null = [];
+let mockParams: { code?: string } = {};
 let mockPermission: { granted: boolean; canAskAgain: boolean } | null = null;
 const mockRequest = jest.fn<() => Promise<{ granted: boolean }>>();
 jest.mock('expo-router', () => ({
   router: { push: () => {}, back: () => {}, replace: () => {} },
-  useLocalSearchParams: () => ({}),
+  useLocalSearchParams: () => mockParams,
 }));
 jest.mock('expo-camera', () => {
   const { View } = require('react-native');
@@ -49,6 +50,7 @@ const friend: TasteProfile = {
 describe('Damak Uyumu', () => {
   beforeEach(() => {
     mockEntries = [cup('a')];
+    mockParams = {};
     mockPermission = { granted: false, canAskAgain: true };
     mockRequest.mockReset();
   });
@@ -75,6 +77,16 @@ describe('Damak Uyumu', () => {
     await fireEvent.press(screen.getByText(tr.match.find));
     expect(await screen.findByText(tr.match.invalid)).toBeTruthy();
     expect(screen.queryByText(tr.match.shareResult)).toBeNull();
+  });
+
+  it('ekran açıkken yeni bağlantı gelirse yeni kod karşılaştırılır', async () => {
+    mockParams = { code: 'ABC-DEF' };
+    const r = await render(<Match />);
+    expect(await screen.findByText(tr.match.invalid)).toBeTruthy();
+    mockParams = { code: encodeProfile(friend) };
+    await r.rerender(<Match />);
+    expect(await screen.findByText(tr.match.shareResult)).toBeTruthy();
+    expect(screen.queryByText(tr.match.invalid)).toBeNull();
   });
 
   it('kamera izni reddedilirse tarayıcı açılmaz', async () => {

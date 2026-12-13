@@ -563,7 +563,6 @@ const trTR = {
     codeNote: 'Kodun zevkinle birlikte değişir; arkadaşına en güncel halini gönder.',
     find: 'Uyumu bul',
     invalid: 'Kod okunamadı. Harfleri kontrol eder misin?',
-    needCups: 'Arkadaşının kodu hazır. Karşılaştırmak için önce ilk fincanını ekle.',
     kicker: 'Damak uyumu',
     common: 'Ortak noktanız',
     clash: 'Kavga konusu',

@@ -178,8 +178,9 @@ function Home() {
   async function answerReminder(yes: boolean) {
     animateLayout();
     if (yes) {
-      const ok = await setReminderEnabled(true);
-      if (!ok) Alert.alert(tr.profile.reminderDenied);
+      const ok = await setReminderEnabled(true).catch(() => null); // depolama hatası: kart kapanır, Ayarlar'dan açılabilir
+      if (ok === false) Alert.alert(tr.profile.reminderDenied);
+      else if (ok === null) return reloadMetrics();
       else Alert.alert(tr.profile.reminderOn(timeLabel(settings.reminderHour, settings.reminderMinute)));
     } else {
       await updateMetrics((m) => {

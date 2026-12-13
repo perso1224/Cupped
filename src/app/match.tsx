@@ -79,8 +79,7 @@ export default function MatchScreen() {
     const friend = decodeCode(raw);
     if (!friend || !mine) {
       setResult(null); // eski sonuç ekranda kalıp yanıltmasın
-      // Kod geçerli ama henüz fincan yok: arkadaşın kodu bozuk sanılmasın
-      setErr(friend ? tr.match.needCups : tr.match.invalid);
+      setErr(tr.match.invalid);
       return;
     }
     if (myCode && canonicalCode(raw) === canonicalCode(myCode)) {
@@ -107,7 +106,8 @@ export default function MatchScreen() {
   useEffect(() => {
     if (autoRan.current || !linkCode || !mine) return;
     autoRan.current = true;
-    find(input);
+    // Bağlantıdaki kod kullanılır: yeni bağlantı geldiği çizimde `input` henüz eski metindir
+    find(extractCode(String(linkCode)) ?? String(linkCode));
   });
 
   async function shareResult() {
