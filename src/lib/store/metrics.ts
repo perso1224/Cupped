@@ -20,6 +20,11 @@ export async function loadMetrics(): Promise<Metrics> {
   }
 }
 
+/** Yazmadan önce okumak için: okunamazsa hata fırlatır (boş ölçümler kayıtlıların üzerine yazılmasın). */
+export async function loadMetricsStrict(): Promise<Metrics> {
+  return normalizeMetrics(await readJsonStrict(METRICS_KEY));
+}
+
 /** Kuyruğun İÇİNDEN çağrılır (yeniden kuyruğa girmez). */
 export async function writeMetrics(m: Metrics): Promise<void> {
   await AsyncStorage.setItem(METRICS_KEY, JSON.stringify(m));
@@ -36,7 +41,7 @@ export function replaceMetrics(m: unknown): Promise<Metrics> {
 
 export function updateMetrics(fn: (m: Metrics) => void): Promise<Metrics> {
   return enqueue(async () => {
-    const m = normalizeMetrics(await readJsonStrict(METRICS_KEY)); // okunamazsa yazılmaz (kayıt ezilmesin)
+    const m = await loadMetricsStrict(); // okunamazsa yazılmaz (kayıt ezilmesin)
     fn(m);
     await AsyncStorage.setItem(METRICS_KEY, JSON.stringify(m));
     return m;

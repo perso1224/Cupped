@@ -17,7 +17,7 @@ import { enqueue } from './store/queue';
 import { deleteAllPhotoFiles, discardPhoto } from './store/photos';
 import { loadProfile, setProfileCache } from './store/profile';
 import { loadSettings, publishSettings, settingsAreDefault, writeSettings } from './store/settingsStore';
-import { loadCounters, loadMetrics, writeMetrics } from './store/metrics';
+import { loadCounters, loadMetrics, loadMetricsStrict, writeMetrics } from './store/metrics';
 
 export * from './store/photos';
 export * from './store/profile';
@@ -292,7 +292,7 @@ export function importBackup(json: string): Promise<number> {
       throw new InvalidBackupError('json');
     }
     // Sadece Cupped yedekleri (başka uygulamanın JSON'u "0 eklendi" diye başarılı görünmesin)
-    if (!data || data.app !== 'Cupped' || !Array.isArray(data.entries) || (typeof data.format === 'number' && data.format > 1)) {
+    if (!data || data.app !== 'Cupped' || !Array.isArray(data.entries) || (data.format !== undefined && !(typeof data.format === 'number' && data.format <= 1))) {
       throw new InvalidBackupError('format');
     }
     if (data.entries.length > 20000) throw new InvalidBackupError('size');
@@ -306,9 +306,10 @@ export function importBackup(json: string): Promise<number> {
     const oldest = added.reduce<string | null>((m, e) => (m === null || e.createdAt < m ? e.createdAt : m), null);
     // rescoreAfter "fromIso"dan SONRAKİLERİ yeniler; en eski eklenen fincanın kendisi de dahil olsun diye 1 ms önce
     const from = oldest ? new Date(Date.parse(oldest) - 1).toISOString() : null;
-    await writeEntries(from ? rescoreAfter(merged, from) : merged);
     const backupMetrics = (data as { metrics?: { reminderEnabled?: unknown; trialStartedAt?: unknown } }).metrics;
-    const m = await loadMetrics();
+    // Ölçümler fincanlardan ÖNCE ve katı okunur: okunamazsa içe aktarma hiç başlamaz (kayıtlı ölçümler ezilmez,
+    // yarım kalıp yeniden denemede "0 eklendi" denmez). Deneme başlangıcı fincanlardan önce yazılmış olur.
+    const m = await loadMetricsStrict();
     let metricsChanged = false;
     // Hatırlatma açık/kapalı bilgisi ölçümlerde duruyor: bu telefonda henüz seçilmediyse yedektekini al
     if (typeof backupMetrics?.reminderEnabled === 'boolean' && m.reminderEnabled === null) {
@@ -323,8 +324,14 @@ export function importBackup(json: string): Promise<number> {
       metricsChanged = true;
     }
     if (metricsChanged) await writeMetrics(m);
-    // Ayarlar: bu telefonda hâlâ varsayılanlar kullanılıyorsa yedekteki ayarları al (hatırlatma saati, kafein…)
-    if (data.settings && (await settingsAreDefault())) await writeSettings(normalizeSettings(data.settings));
+    await writeEntries(from ? rescoreAfter(merged, from) : merged);
+    // Ayarlar: bu telefonda hâlâ varsayılanlar kullanılıyorsa yedekteki ayarları al (hatırlatma saati, kafein…).
+    // Fincanlar eklendi: ayar yazılamazsa içe aktarma başarısız sayılmaz.
+    try {
+      if (data.settings && (await settingsAreDefault())) await writeSettings(normalizeSettings(data.settings));
+    } catch {
+      // ayarlar bu telefondakiler olarak kalır
+    }
     return added.length;
   });
 }

@@ -171,6 +171,8 @@ export default function SettingsScreen() {
       // Yedek Drive vb. yerlerden farklı türle (text/plain, octet-stream) gelebilir: hepsi seçilebilsin, içerik zaten doğrulanıyor
       const picked = await File.pickFileAsync({ mimeTypes: ['application/json', 'text/plain', 'application/octet-stream', '*/*'] });
       if (picked.canceled || !picked.result) return null;
+      // 20.000 fincanlık yedek ~20 MB: çok daha büyük dosya (yanlış seçilmiş video vb.) belleğe okunmadan reddedilir
+      if ((picked.result.size ?? 0) > 40 * 1024 * 1024) throw new Error('too big');
       return importBackup(await picked.result.text());
     });
     if (!r.ok) {

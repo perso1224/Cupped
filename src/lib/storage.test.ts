@@ -2,10 +2,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Telefon modülleri yerine bellek içi sahteleri (web yolu: kayıtlar AsyncStorage'da)
 const mem = new Map<string, string>();
+let failKey: string | null = null;
 vi.mock('react-native', () => ({ Platform: { OS: 'web' }, Appearance: { setColorScheme: () => {}, getColorScheme: () => 'light' } }));
 vi.mock('@react-native-async-storage/async-storage', () => ({
   default: {
-    getItem: async (k: string) => mem.get(k) ?? null,
+    getItem: async (k: string) => {
+      if (k === failKey) throw new Error('busy');
+      return mem.get(k) ?? null;
+    },
     setItem: async (k: string, v: string) => void mem.set(k, v),
     removeItem: async (k: string) => void mem.delete(k),
     getAllKeys: async () => [...mem.keys()],
@@ -80,6 +84,27 @@ describe('veri katmanı', () => {
     const withStart = { ...backup, metrics: { trialStartedAt: '2026-11-01T00:00:00.000Z' } };
     await importBackup(JSON.stringify(withStart));
     expect((await loadMetrics()).trialStartedAt).toBe('2026-11-01T00:00:00.000Z');
+  });
+
+  it('ölçümler okunamazsa içe aktarma hiç başlamaz (fincan eklenmez, ölçümler ezilmez)', async () => {
+    mem.set('cupped.metrics.v1', JSON.stringify({ trialStartedAt: '2026-11-01T00:00:00.000Z' }));
+    const backup = { app: 'Cupped', format: 1, entries: [cup('old', '2026-11-10T09:00:00.000Z', null)] };
+    failKey = 'cupped.metrics.v1';
+    try {
+      await expect(importBackup(JSON.stringify(backup))).rejects.toThrow();
+    } finally {
+      failKey = null;
+    }
+    expect((await loadEntries()).find((e) => e.id === 'old')).toBeUndefined();
+    expect(JSON.parse(mem.get('cupped.metrics.v1')!).trialStartedAt).toBe('2026-11-01T00:00:00.000Z');
+    expect(await importBackup(JSON.stringify(backup))).toBe(1);
+  });
+
+  it('format metin ya da daha yeni sürümse yedek reddedilir', async () => {
+    const e = [cup('old', '2026-11-10T09:00:00.000Z', null)];
+    await expect(importBackup(JSON.stringify({ app: 'Cupped', format: '2', entries: e }))).rejects.toThrow();
+    await expect(importBackup(JSON.stringify({ app: 'Cupped', format: 2, entries: e }))).rejects.toThrow();
+    expect(await importBackup(JSON.stringify({ app: 'Cupped', entries: e }))).toBe(1);
   });
 
   it('bilinmeyen (daha yeni sürüm) alanlar kayıtta korunur', async () => {
