@@ -95,27 +95,15 @@ Ayrıca iPhone'da da: en büyük yazıyla ana sayfa/form/ayarlar; VoiceOver ile 
 - Testler: useAccess, reminders, share, photos, metrics, survey, settingsStore, Misc ekranlar.
 - Google Play kapak görseli: store/google-play-kapak.png.
 
-## 11. Gece incelemesi (13 Ara gecesi) — dalda, main'e GİTMEDİ (sahip "yayınla" deyince `git push origin HEAD:main`)
-Düzeltilen (hepsi testli, JS/OTA):
-- YÜKSEK: Oturum süresi dolmuş (1 sa) + internetsiz "Çıkış" hesaba gitmemiş fincanları siliyordu. Neden uzun süre kaldı: Supabase yenileme ağ hatasında `session: null` + error döner; kod null'u "çıkılmış" sayıyordu, testler getSession'ı hep error'sız taklit ediyordu. Artık hata = 'error' (sync, hasUnsyncedCups, wipeRemoteData, signOut).
-- "Verilerimi sil" aynı durumda hesaptakileri silmeden "tamam" diyordu → artık hata uyarısı.
-- Eşitleme gönderimden sonra yarıda kalırsa, sonra silinen fincan geri iniyordu → gönderilenler hemen kaydediliyor.
-- Kayıtsız eski kurulum ilk yeni fincanda kurucu üyeliğini kaybediyordu → en eski fincan tarihi yazılıyor.
-- Deneme kaydı (Anahtar Zinciri) güncellenince ekran hemen yenileniyor.
-- İngilizce telefonda menşe seçici tamamen Türkçeydi (Kolombiya, Güney Amerika…). Neden: liste İngilizceden önce yazıldı, i18n turu config/ verisini atladı.
-- Ayarlar hatırlatma/bildirim anahtarları hata olunca sessiz kalıyordu → uyarı. Düzenleme kaydı beklenmeyen hatada kilitlenmiyor. Abonelik sayfasında çift dokunuşla iki satın alma başlamıyor.
-- İngilizce telefonda Türkçe kalanlar düzeltildi: günlük hatırlatma bildirimi, "35 dk önce", "3 fincan", Duvar ay adları, Android bildirim kanalı adı, geri bildirim e-postasındaki "Sürüm".
-- 2. tur: yeniden puanlamada zincir cezası güncelleniyor (eski -5 kalıntısı temizlenir); geri yükleme ekranı bağlantı takılırsa 30 sn sonra "yeniden dene/çık" gösterir (önceden sonsuza dek dönebiliyordu); açılışta anlık okuma hatası profili "yok" saymıyor (kayıtlı kullanıcıya anket açılıp profili ezebiliyordu); ekran çizim hatasında kendi TR/EN "Tekrar dene" ekranı + Sentry raporu.
-- 3. tur: Damak Uyumu (fincansız kullanıcıya "kod bozuk" denmiyor; ekran açıkken gelen yeni QR işleniyor; yapıştırılan koddaki boşluk). Ayar/ölçüm/sayaç/profil okuması anlık hatada yeniden deniyor ve okunamazsa kayıtlının üzerine varsayılan YAZMIYOR (deneme başlangıcı, açılış günleri, hatırlatma saati sessizce silinebiliyordu; store/readKey.ts). Yedek içe aktarma yarım kalmıyor, >40 MB dosya ve geçersiz format reddediliyor. "Tüm verileri sil" fincan dosyası silinemezse başarı demiyor.
-- Web + iPhone + Android JS paketleri bu gecenin değişiklikleriyle sorunsuz oluşuyor (expo export).
-NEDEN TEKRARLIYOR (sahibe): ayrıca "okunamazsa boş say" kalıbı (profil, ayar, ölçüm) aynı kök nedenli hataları üretiyordu; artık tek yardımcı (readJsonStrict) var, yeni depolar onu kullanmalı.
-NEDEN TEKRARLIYOR (sahibe): deneme/abonelik hataları 3, 6, 11, 12 Ara'da ayrı ayrı düzeltildi, bu gece yine çıktı. Kök neden: deneme başlangıcı 4 yerde tutuluyor (metrics.trialStartedAt, Anahtar Zinciri, Supabase trial_started_at, en eski fincan yedeği) ve her biri ayrı kurallarla birbirini düzeltiyor. Kalıcı çözüm tek kaynak (ör. Anahtar Zinciri + sunucu, en erken olan) — büyük değişiklik, yayından sonra önerilir.
-Bırakılan (karar/test gerekir):
-- İkinci cihazda giriş: fincanlar birleşir ama profil/ayarlar için "son eşitleyen kazanır" (rozetler fincandan hesaplandığı için kaybolmaz). Birleştirme tasarımı ister.
-- Çıkış/hesap silme sırasında uygulama tam o anda kapanırsa telefonda veri kalabilir (çok küçük pencere); "silme bekliyor" işareti ile çözülebilir.
-- Yeni fincan formu açıkken bildirime dokunulursa o dokunuş kaybolur (form korunuyor, bilerek).
-- Küçük önbellek artıkları (vazgeçilen fotoğrafın küçültülmüş kopyası, yedek JSON'u paylaşımdan sonra önbellekte kalır): düşük öncelik.
-- Yolculukta saat dilimi değişirse bildirimler uygulama açılana kadar eski saate göre gelir (tarih tetikleyicisi; kabul).
-- RevenueCat: anonim satın alıp sonra başka cihazda kullanılmış hesaba girişte abonelik "yok" görünebilir (Geri yükle ile düzelir). Sandbox satın alma testinde denenmeli; çözüm syncPurchases (iOS'ta Apple hesabı sorabilir).
-- Aynı fincan iki cihazda aynı saniyelerde düzenlenirse biri kaybolabilir (çok nadir; büyük değişiklik ister).
-- AddCupIntent (Kısayollar) başlığı İngilizce telefonda da "Kahve ekle" (Apple sabit yazı istiyor; ileride Localizable.strings ile).
+## 11. Gece incelemesi (13 Ara gecesi) — 11 düzeltme commit'i DALDA, main'e GİTMEDİ
+Sahip "yayınla" derse: `git push origin HEAD:main` (yalnız JS; OTA ile yeni derlemeli telefonlara gider). Kontroller geçti: vitest 391, jest 95, tsc, lint, web/iOS/Android paketleri.
+Düzeltilenler (hepsi testli):
+- YÜKSEK: Oturum süresi dolmuş + internetsiz "Çıkış" hesaba gitmemiş fincanları siliyordu (Supabase ağ hatasında session:null döner, kod bunu "çıkılmış" sayıyordu). "Verilerimi sil" aynı durumda hesabı silmeden "tamam" diyordu.
+- Okunamayan kayıt = boş varsayımı (profil/ayar/ölçüm/sayaç): anlık depolama hatasında deneme başlangıcı, açılış günleri, hatırlatma saati sessizce sıfırlanabiliyordu, profil yoksa anket yeniden açılıp profili eziyordu → store/readKey.ts readJsonStrict (yeniden dener, okunamazsa yazmaz).
+- Eşitleme yarıda kalınca silinen fincan geri iniyordu; eski kurulum kurucu üyeliğini ilk yeni fincanda kaybediyordu; yeniden puanlamada zincir cezası güncellenmiyordu.
+- Geri yükleme ekranı bağlantı takılınca sonsuza dek dönebiliyordu → 30 sn sonra yeniden dene/çık. Ekran hatasında kendi TR/EN "Tekrar dene" ekranı (ErrorBoundary, Sentry'ye rapor).
+- Yedek içe aktarma yarım kalmıyor, >40 MB / geçersiz format reddi. "Tüm verileri sil" dosya silinemezse başarı demiyor.
+- İngilizce telefonda Türkçe kalanlar: günlük hatırlatma bildirimi, menşe seçici, "35 dk önce", "3 fincan", Duvar ayları, Android bildirim kanalı.
+- Küçükler: ayar anahtarlarında hata uyarısı, düzenleme kaydı kilitlenmez, abonelikte çift dokunuş, Damak Uyumu yeni QR/yapıştırma boşluğu.
+NEDEN TEKRARLIYOR: (1) deneme/abonelik 3-6-11-12 Ara'da ayrı ayrı düzeltildi: başlangıç 4 yerde tutuluyor (metrics, Anahtar Zinciri, sunucu, en eski fincan) → yayından sonra tek kaynağa indirilmeli. (2) "okunamazsa boş say" kalıbı aynı kök nedenli hataları üretiyordu → artık tek yardımcı.
+Bırakılan (karar/test): RevenueCat başka cihazda kullanılmış hesaba girişte abonelik "yok" görünebilir (sandbox testinde dene); ikinci cihazda giriş profil/ayarda "son eşitleyen kazanır"; aynı fincan iki cihazda aynı anda düzenlenirse biri kaybolabilir; çıkış sırasında dosya silinemezse oturum kapanmış ama veri kalmış olur (uyarı çıkar); vazgeçilen fotoğrafın küçük kopyası önbellekte kalır; yolculukta saat dilimi değişince bildirimler uygulama açılana kadar eski saatte; AddCupIntent başlığı EN'de de "Kahve ekle".
