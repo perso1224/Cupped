@@ -143,13 +143,6 @@ describe('persistPhoto', () => {
     expect(manip.resizes.filter((w) => w !== 240)).toEqual([]); // 800 <= 1080: yeniden boyutlandırma yok
   });
 
-  it('küçültme başarısızsa JPEG olmayan orijinal (.heic) .jpg diye saklanmaz: hata', async () => {
-    manip.fail = true;
-    fs.files.set('file:///tmp/pick.heic', 5000);
-    await expect(photos.persistPhoto('file:///tmp/pick.heic', 'h1')).rejects.toThrow();
-    expect(fs.files.has('file:///doc/cups/h1.jpg')).toBe(false);
-  });
-
   it('preparedPhoto küçültülmüş kopyayı verir (kahve kontrolü orijinali ikinci kez çözmesin)', async () => {
     fs.files.set('file:///tmp/cam2.jpg', 5000);
     photos.prepareShrink('file:///tmp/cam2.jpg');

@@ -76,9 +76,6 @@ export async function persistPhoto(tempUri: string, id: string, opts: { version?
   const ready = prepared.get(tempUri);
   prepared.delete(tempUri);
   const source = await (ready ?? shrinkPhoto(tempUri, opts.width));
-  // Küçültme başarısız olduysa kaynak orijinaldir: JPEG değilse (HEIC/PNG/WebP) ".jpg" diye saklanıp hesaba
-  // image/jpeg olarak gönderilmesin; hata → fincan fotoğrafsız kaydedilir ve kullanıcı uyarılır (photoLost).
-  if (source === tempUri && !/\.jpe?g$/i.test(tempUri.split('?')[0])) throw new Error('photo not jpeg');
   await new File(source).copy(dest);
   if (source !== tempUri) {
     try {
