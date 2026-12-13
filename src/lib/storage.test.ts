@@ -107,6 +107,17 @@ describe('veri katmanı', () => {
     expect(await importBackup(JSON.stringify({ app: 'Cupped', entries: e }))).toBe(1);
   });
 
+  it('her yazmada yedek, bir önceki ana kaydın aynısıdır (dosya ikinci kez okunmadan)', async () => {
+    await saveEntry(cup('a', '2026-11-01T09:00:00.000Z', null));
+    const afterA = mem.get('cupped.entries.v1');
+    await saveEntry(cup('b', '2026-11-02T09:00:00.000Z', null));
+    expect(mem.get('cupped.entries.v1.bak')).toBe(afterA);
+    const afterB = mem.get('cupped.entries.v1');
+    await deleteAllData();
+    await saveEntry(cup('c', '2026-11-03T09:00:00.000Z', null));
+    expect(mem.get('cupped.entries.v1.bak')).not.toBe(afterB);
+  });
+
   it('bilinmeyen (daha yeni sürüm) alanlar kayıtta korunur', async () => {
     mem.set('cupped.entries.v1', JSON.stringify([{ ...cup('x', '2026-11-01T09:00:00.000Z', null), futureField: 'kalsın' }]));
     await saveEntry(cup('y', '2026-11-02T09:00:00.000Z', null));

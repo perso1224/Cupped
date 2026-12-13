@@ -42,8 +42,16 @@ let carried: unknown[] = [];
  * Sadece yazma kuyruğunun (enqueue) içinden çağrılır; onarım da burada yapılır.
  * Okunamayan ham veri ayrı anahtarda saklanır (keepCorruptRaw, en yeni 3 kopya).
  */
+/**
+ * Ana dosyanın son okunan/yazılan metni (yalnız yazma kuyruğunun içinde kullanılır). writeEntries yedeği bundan
+ * alır: binlerce fincanda her kayıtta aynı dosyayı ikinci kez okumak gerekmez. Ana dosyaya her yazma
+ * writeEntries/readEntriesStrict/deleteAllData'dan geçtiği için güncel kalır; bilinmiyorsa undefined.
+ */
+let mainRaw: string | null | undefined;
+
 async function readEntriesStrict(): Promise<CupEntry[]> {
   const raw = await readRaw('main');
+  mainRaw = raw;
   try {
     const { entries, dropped, unreadable } = parseEntriesDetailed(raw);
     carried = unreadable;
@@ -64,7 +72,10 @@ async function readEntriesStrict(): Promise<CupEntry[]> {
       if (backupRaw) await keepCorruptRaw(backupRaw);
       await AsyncStorage.setItem(RECOVERED_KEY, String(Date.now()));
     }
-    await writeRaw('main', JSON.stringify(backup));
+    const text = JSON.stringify(backup);
+    mainRaw = undefined; // yazma yarıda kalırsa dosyanın ne olduğu bilinmez
+    await writeRaw('main', text);
+    mainRaw = text;
     return backup;
   }
 }
@@ -82,11 +93,14 @@ export async function consumeRecoveryNotice(): Promise<boolean> {
 }
 
 async function writeEntries(list: CupEntry[]): Promise<void> {
-  const current = await readRaw('main');
+  const current = mainRaw !== undefined ? mainRaw : await readRaw('main');
   if (current) await writeRaw('backup', current); // son sağlam hali yedekle
   const ids = new Set(list.map((e) => e.id));
   const keep = carried.filter((x) => !ids.has((x as { id: string }).id));
-  await writeRaw('main', JSON.stringify(keep.length ? [...list, ...keep] : list));
+  const text = JSON.stringify(keep.length ? [...list, ...keep] : list);
+  mainRaw = undefined;
+  await writeRaw('main', text);
+  mainRaw = text;
   // Bellekteki liste de güncellenir (en yeni önce), ekranlar haberdar edilir
   setEntriesCache([...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
 }
@@ -348,6 +362,7 @@ export function deleteAllData(): Promise<void> {
   return enqueue(async () => {
     // Önce fincan dosyaları: silinemezse hata fırlar ve hiçbir şey değişmez (yarım silme olmaz)
     deleteAllRaw();
+    mainRaw = undefined;
     carried = [];
     // Tüm Cupped anahtarları (yedek ve bozuk-kopya anahtarları dahil)
     const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith('cupped.'));
