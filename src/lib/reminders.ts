@@ -109,7 +109,10 @@ async function doRefresh(): Promise<void> {
 /** Bildirim izni telefon ayarlarından kapalı mı? (Soru sormaz; okunamazsa false.) */
 export async function notificationsBlocked(): Promise<boolean> {
   try {
-    return !(await Notifications.getPermissionsAsync()).granted;
+    // Yalnız gerçekten reddedildiyse "telefon ayarlarından aç" denir; hiç sorulmadıysa (undetermined) anahtara
+    // dokunmak izni zaten sorar — yeni kullanıcıya yanlış "kapalı" uyarısı gösterilmesin
+    const p = await Notifications.getPermissionsAsync();
+    return !p.granted && (p.status === 'denied' || p.canAskAgain === false);
   } catch {
     return false;
   }

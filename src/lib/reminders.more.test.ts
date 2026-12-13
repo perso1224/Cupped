@@ -67,9 +67,13 @@ describe('notificationsBlocked', () => {
   it('izin verilmişse false', async () => {
     expect(await R.notificationsBlocked()).toBe(false);
   });
-  it('izin verilmemişse true', async () => {
-    N.getPermissionsAsync.mockResolvedValue({ granted: false });
+  it('izin reddedildiyse true', async () => {
+    N.getPermissionsAsync.mockResolvedValue({ granted: false, status: 'denied', canAskAgain: false });
     expect(await R.notificationsBlocked()).toBe(true);
+  });
+  it('hiç sorulmadıysa (undetermined) false: yeni kullanıcıya yanlış "kapalı" uyarısı çıkmaz', async () => {
+    N.getPermissionsAsync.mockResolvedValue({ granted: false, status: 'undetermined', canAskAgain: true });
+    expect(await R.notificationsBlocked()).toBe(false);
   });
   it('okunamazsa false', async () => {
     N.getPermissionsAsync.mockRejectedValue(new Error('x'));
