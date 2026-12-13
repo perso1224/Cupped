@@ -82,11 +82,22 @@ describe('Ad Hoc yükleme sayfası', () => {
     expect(await res.text()).toContain('itms-services://?action=download-manifest');
   });
   it('manifest.plist, GitHub’daki bilgiden üretilir', async () => {
-    const info = { ipaUrl: 'https://raw.example/adhoc/cupped.ipa', bundleId: 'com.perso1224.cupped', version: '1.0.0' };
+    const info = { ipaUrl: `${RAW_BASE}/adhoc/cupped.ipa?v=1`, bundleId: 'com.perso1224.cupped', version: '1.0.0' };
     const res = await handle(new Request('https://u.example/install/manifest.plist'), async () => new Response(JSON.stringify(info)));
     const t = await res.text();
-    expect(t).toContain('<string>https://raw.example/adhoc/cupped.ipa</string>');
+    expect(t).toContain(`<string>${RAW_BASE}/adhoc/cupped.ipa?v=1</string>`);
     expect(t).toContain('com.perso1224.cupped');
+  });
+  it('başka adrese yönlendiren, yanlış kimlikli ya da bozuk kayıt reddedilir', async () => {
+    const bad = [
+      JSON.stringify({ ipaUrl: 'https://evil.example/adhoc/x.ipa', bundleId: 'com.perso1224.cupped', version: '1' }),
+      JSON.stringify({ ipaUrl: `${RAW_BASE}/adhoc/cupped.ipa`, bundleId: 'com.other', version: '1' }),
+      '{bozuk',
+    ];
+    for (const b of bad) {
+      const res = await handle(new Request('https://u.example/install/manifest.plist'), async () => new Response(b));
+      expect(res.status).toBe(502);
+    }
   });
   it('derleme yoksa 404', async () => {
     const res = await handle(new Request('https://u.example/install/manifest.plist'), async () => new Response('', { status: 404 }));

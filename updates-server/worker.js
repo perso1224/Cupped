@@ -36,7 +36,16 @@ p{color:#6B625B;line-height:1.5}@media(prefers-color-scheme:dark){body{backgroun
 async function installManifest(fetchFile) {
   const res = await fetchFile(ADHOC_INFO);
   if (!res.ok) return new Response('henüz Ad Hoc derleme yok', { status: 404 });
-  const info = JSON.parse(await res.text());
+  let info;
+  try {
+    info = JSON.parse(await res.text());
+  } catch {
+    return new Response('Ad Hoc kaydı okunamadı', { status: 502 });
+  }
+  // Yalnız bu deponun Ad Hoc dosyası ve Cupped kimliği kurulur (kayıt değiştirilse de başka IPA'ya yönlenmesin)
+  if (typeof info?.ipaUrl !== 'string' || !info.ipaUrl.startsWith(`${RAW_BASE}/adhoc/`) || info.bundleId !== 'com.perso1224.cupped') {
+    return new Response('Ad Hoc kaydı geçersiz', { status: 502 });
+  }
   const plist = `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict><key>items</key><array><dict>
