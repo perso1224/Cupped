@@ -9,11 +9,11 @@ import { Stack } from 'expo-router/stack';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Appearance, AppState, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Alert, Appearance, AppState, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { sidePad } from '../lib/contentWidth';
 import { refreshSubscription } from '../lib/purchases';
 import { loadTrialGuard } from '../lib/trialGuard';
-import { initCrashReport, reportError, withCrashReport } from '../lib/crashReport';
+import { initCrashReport, withCrashReport } from '../lib/crashReport';
 import { unlockTabletOrientation } from '../lib/tabletOrientation';
 import { syncNavigationBar } from '../lib/systemBars';
 import { BrandIntro } from '../components/BrandIntro';
@@ -25,6 +25,7 @@ import { useProfile } from '../lib/useProfile';
 import { leaveBeforeRestore, useSession } from '../lib/auth';
 import { startAutoSync, syncNow } from '../lib/sync';
 import { RestoreScreen } from '../components/RestoreScreen';
+import { CrashScreen } from '../components/CrashScreen';
 import { setSurvey, setTourPending, useSurvey } from '../lib/survey';
 import { ThemeScope } from '../components/ThemeScope';
 import { colors, isDark, syncSystemScheme, useThemeKey } from '../theme';
@@ -267,29 +268,7 @@ function RootLayout() {
 
 export default withCrashReport(RootLayout);
 
-/**
- * Bir ekran çizilirken hata olursa Expo Router'ın varsayılan (İngilizce, temasız) ekranı yerine bu gösterilir.
- * Bilerek sade: tema/yazı tipi yüklenemediyse de çizilebilsin.
- */
-export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
-  useEffect(() => reportError(error), [error]);
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, backgroundColor: colors.bg }}>
-      <Text accessibilityRole="header" maxFontSizeMultiplier={2} style={{ fontSize: 22, fontWeight: '700', color: colors.text, textAlign: 'center' }}>
-        {tr.settings.crashTitle}
-      </Text>
-      <Text maxFontSizeMultiplier={2} style={{ marginTop: 10, fontSize: 16, color: colors.muted, textAlign: 'center' }}>
-        {tr.settings.crashBody}
-      </Text>
-      <Pressable
-        onPress={() => void retry()}
-        accessibilityRole="button"
-        style={{ marginTop: 24, minHeight: 48, paddingHorizontal: 28, justifyContent: 'center', borderRadius: 24, backgroundColor: colors.text }}
-      >
-        <Text maxFontSizeMultiplier={2} style={{ fontSize: 16, fontWeight: '700', color: colors.bg }}>
-          {tr.settings.crashRetry}
-        </Text>
-      </Pressable>
-    </View>
-  );
+/** Ekran çizim hatası: kendi TR/EN "Yeniden dene" ekranı (components/CrashScreen). */
+export function ErrorBoundary(props: ErrorBoundaryProps) {
+  return <CrashScreen {...props} />;
 }
