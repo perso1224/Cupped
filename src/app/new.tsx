@@ -247,8 +247,13 @@ export default function NewCup() {
 
   /** Kapat: bir şey seçildiyse önce sor (tam ekran modalda kaydırarak kapatma yok, tek çıkış burası). */
   function closeNew() {
-    // Kayıt sürerken kapatılmasın: kayıt bitince sonuç ekranı yanlış ekranın yerine açılır / iki ekran geri gidilirdi
-    if (savingRef.current) return;
+    // Kayıt sürerken kapatılmasın: kayıt bitince sonuç ekranı yanlış ekranın yerine açılır / iki ekran geri gidilirdi.
+    // Kayıt takıldıysa (20 sn "yavaş" uyarısından sonra) çıkılabilir; kayıt arkada biterse gezinme yapılmaz.
+    if (savingRef.current) {
+      if (!slowRef.current) return;
+      abandonedRef.current = true;
+      return goBack();
+    }
     // Düzenlemede fotoğraf adımına yanlışlıkla geçildiyse kapat = forma dön
     if (original && step === 'photo') return setStep('details');
     const dirty = original
@@ -316,6 +321,17 @@ export default function NewCup() {
     };
   }
 
+  // Kayıt 20 sn'de bitmezse uyarı verilir ve kapatmaya izin verilir (takılan kayıtta ekranda hapsolunmasın)
+  const slowRef = useRef(false);
+  const abandonedRef = useRef(false);
+  function startSlowTimer() {
+    return setTimeout(() => {
+      console.warn('save slow at', saveStage.current);
+      slowRef.current = true;
+      Alert.alert(tr.capture.saveSlow);
+    }, 20000);
+  }
+
   async function save() {
     if (!method || !where || savingRef.current) return;
     // Ekran açıkken deneme bittiyse (ör. gece yarısını geçti) kayıt yerine abonelik sayfası
@@ -327,18 +343,17 @@ export default function NewCup() {
     setSaving(true);
     // Teşhis: kayıt 20 sn'de bitmezse hangi adımda takıldığı gösterilir (ilk gerçek cihaz denemesinde bir kez takıldı)
     // Yavaş kayıt uyarısı: iç adım adları kullanıcıya gösterilmez (hata ayıklamada konsola yazılır)
-    const slow = setTimeout(() => {
-      console.warn('save slow at', saveStage.current);
-      Alert.alert(tr.capture.saveSlow);
-    }, 20000);
+    const slow = startSlowTimer();
     let r: Awaited<ReturnType<typeof createCup>> = { ok: false };
     try {
       r = await createCup(form(method, where));
     } finally {
       clearTimeout(slow);
       savingRef.current = false;
+      slowRef.current = false;
       setSaving(false);
     }
+    if (abandonedRef.current) return; // kullanıcı takılan kayıttan çıktı: başka ekranın yerine gezinme olmasın
     if (!r.ok) {
       Alert.alert(tr.capture.saveError);
       return;
@@ -358,15 +373,19 @@ export default function NewCup() {
     if (!method || !where || savingRef.current) return;
     savingRef.current = true;
     setSaving(true);
+    const slow = startSlowTimer();
     let ok = false;
     try {
       ok = await editCup(orig, { ...form(method, where), photoChanged, dateChanged: when !== 'keep' });
     } catch {
       ok = false; // beklenmeyen hata form'u "kaydediliyor"da kilitlemesin
     } finally {
+      clearTimeout(slow);
       savingRef.current = false;
+      slowRef.current = false;
       setSaving(false);
     }
+    if (abandonedRef.current) return;
     if (!ok) {
       Alert.alert(tr.capture.saveError);
       return;

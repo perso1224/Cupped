@@ -242,7 +242,7 @@ export const en: Strings = {
     cameraError: "Couldn't take the photo. Mind trying again?",
     saveError: "The cup couldn't be saved. Please try again.",
     photoLost: "The cup was saved but the photo wasn't. You can open the cup and edit it to add a photo.",
-    saveSlow: 'Saving is taking a while. Wait a moment; if it still hangs, close the app and try again.',
+    saveSlow: 'Saving is taking a while. Wait a moment; if it still hangs, close this screen and check whether the cup was saved.',
     editTitle: 'Edit cup',
     shutter: 'Take photo',
     galleryError: "Couldn't open the gallery. Check photo access in Settings.",
