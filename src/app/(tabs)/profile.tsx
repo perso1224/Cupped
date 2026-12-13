@@ -2,7 +2,7 @@ import { FEATURES } from '../../config/brand';
 import { withThemeScope } from '../../components/ThemeScope';
 import { usePagePad } from '../../lib/contentWidth';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '../../components/Icon';
@@ -11,7 +11,7 @@ import { CountUp } from '../../components/motion';
 import { Card, PillButton } from '../../components/ui';
 import { tr } from '../../i18n/tr';
 import { getPalateType, palateReason } from '../../lib/palate';
-import { badgeProgress, profileSummary } from '../../lib/progress';
+import { badgeProgress, dayKey, profileSummary } from '../../lib/progress';
 import { levelProgress } from '../../lib/home';
 import { updateMetrics } from '../../lib/storage';
 import { useEntries } from '../../lib/useEntries';
@@ -29,9 +29,16 @@ function Profile() {
   const pagePad = usePagePad(); // tablette içerik ortada, kaydırma her yerden
   const tabSpace = useTabBarSpace();
   const scrollRef = useTabScrollRef();
-  const entries = useEntries() ?? [];
   // Damak tipinin tek satırlık gerekçesi ("Neden: en sık yöntemin Espresso.")
-  const reason = palateReason(entries);
+  const entriesList = useEntries();
+  // Tüm geçmişi dolaşan hesaplar yalnız fincanlar değişince (binlerce fincanda her çizimde yüzlerce ms tutardı)
+  const today = dayKey(new Date()); // seri bugüne göre: gün değişince yeniden hesaplansın
+  const computed = useMemo(() => {
+    const list = entriesList ?? [];
+    return { reason: palateReason(list), summary: profileSummary(list), level: levelProgress(list), badges: badgeProgress(list) };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- today yalnız gün değişince yenilemek için
+  }, [entriesList, today]);
+  const { reason } = computed;
   const reasonText = !reason
     ? null
     : reason.kind === 'notes'
@@ -54,11 +61,12 @@ function Profile() {
     }, []),
   );
 
-  const { avg, places, methods, palateTypeId, streak } = profileSummary(entries);
-  const level = levelProgress(entries);
+  const entries = entriesList ?? [];
+  const { avg, places, methods, palateTypeId, streak } = computed.summary;
+  const level = computed.level;
   const typeId = palateTypeId ?? profile?.starterTypeId ?? null;
   const type_ = typeId ? getPalateType(typeId) : null;
-  const badges = badgeProgress(entries);
+  const badges = computed.badges;
   const earned = badges.filter((b) => b.earned).length;
   const initial = (profile?.nickname?.trim()?.[0] ?? 'C').toLocaleUpperCase(LOCALE);
 

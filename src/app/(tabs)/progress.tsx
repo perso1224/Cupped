@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { withThemeScope } from '../../components/ThemeScope';
 import { usePagePad } from '../../lib/contentWidth';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CupRow } from '../../components/CupRow';
@@ -14,7 +14,7 @@ import { Card, PillButton, Segmented } from '../../components/ui';
 import { tr } from '../../i18n/tr';
 import { getPalateType } from '../../lib/palate';
 import { levelProgress } from '../../lib/home';
-import { addDays, currentStreak, inRange, periodRange, periodReport, scoreTrend, startOfMonth, startOfWeek, weekDots, yearWrappedFor, type TrendRange } from '../../lib/progress';
+import { addDays, currentStreak, dayKey, inRange, periodRange, periodReport, scoreTrend, startOfMonth, startOfWeek, weekDots, yearWrappedFor, type TrendRange } from '../../lib/progress';
 import { useEntries } from '../../lib/useEntries';
 import { colors, fonts, layout, tint, type, themed } from '../../theme';
 import { useTabBarSpace, useTabScrollRef } from '../../components/TabBar';
@@ -26,32 +26,41 @@ function Progress() {
   const pagePad = usePagePad(); // tablette içerik ortada, kaydırma her yerden
   const tabSpace = useTabBarSpace();
   const scrollRef = useTabScrollRef();
-  const entries = useEntries() ?? [];
+  const entriesList = useEntries();
+  const entries = entriesList ?? [];
   const [kind, setKind] = useState<'week' | 'month'>('week');
   // Yeni kullanıcıda (ilk fincan bir aydan yeniyse) grafik son 1 ayla açılır; 3 ayda boş görünmesin
   const [picked, setRange] = useState<TrendRange | null>(null);
 
-  const now = new Date();
-  const ws = startOfWeek(now);
-  const ms = startOfMonth(now);
-  const report =
-    kind === 'week'
-      ? periodReport(entries, ws, addDays(ws, 7))
-      : periodReport(entries, ms, new Date(now.getFullYear(), now.getMonth() + 1, 1));
-  const palate = report.palateTypeId ? getPalateType(report.palateTypeId) : null;
-  const prev = periodRange(kind, -1, now);
-  const hasPrev = entries.some((e) => inRange(e, prev.start, prev.end));
-  // Önceki döneme göre ortalama skor farkı (uygulamanın her yerinde aynı sayı: fincan skoru ortalaması)
-  const prevAvg = hasPrev ? periodReport(entries, prev.start, prev.end).avg : null;
-  const diff = prevAvg !== null && report.cups ? report.avg - prevAvg : null;
-  const level = levelProgress(entries);
-  const yearWrap = yearWrappedFor(entries, now);
-  const streak = currentStreak(entries, now);
-  const dots = weekDots(entries, now);
-  const firstAt = entries.length ? entries.reduce((m, e) => (e.createdAt < m ? e.createdAt : m), entries[0].createdAt) : null;
-  const isNew = !firstAt || now.getTime() - Date.parse(firstAt) < 31 * 86400000;
-  const range: TrendRange = picked ?? (isNew ? '1m' : '3m');
-  const trend = scoreTrend(entries, range, now);
+  // Tüm geçmişi dolaşan hesaplar yalnız fincanlar, dönem, aralık ya da gün değişince (binlerce fincanda her
+  // dokunuşta yüzlerce ms tutardı)
+  const today = dayKey(new Date());
+  const { report, palate, diff, level, yearWrap, streak, dots, range, trend, hasPrev } = useMemo(() => {
+    const entries = entriesList ?? [];
+    const now = new Date();
+    const ws = startOfWeek(now);
+    const ms = startOfMonth(now);
+    const report =
+      kind === 'week'
+        ? periodReport(entries, ws, addDays(ws, 7))
+        : periodReport(entries, ms, new Date(now.getFullYear(), now.getMonth() + 1, 1));
+    const palate = report.palateTypeId ? getPalateType(report.palateTypeId) : null;
+    const prev = periodRange(kind, -1, now);
+    const hasPrev = entries.some((e) => inRange(e, prev.start, prev.end));
+    // Önceki döneme göre ortalama skor farkı (uygulamanın her yerinde aynı sayı: fincan skoru ortalaması)
+    const prevAvg = hasPrev ? periodReport(entries, prev.start, prev.end).avg : null;
+    const diff = prevAvg !== null && report.cups ? report.avg - prevAvg : null;
+    const level = levelProgress(entries);
+    const yearWrap = yearWrappedFor(entries, now);
+    const streak = currentStreak(entries, now);
+    const dots = weekDots(entries, now);
+    const firstAt = entries.length ? entries.reduce((m, e) => (e.createdAt < m ? e.createdAt : m), entries[0].createdAt) : null;
+    const isNew = !firstAt || now.getTime() - Date.parse(firstAt) < 31 * 86400000;
+    const range: TrendRange = picked ?? (isNew ? '1m' : '3m');
+    const trend = scoreTrend(entries, range, now);
+    return { report, palate, diff, level, yearWrap, streak, dots, range, trend, hasPrev };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- today yalnız gün değişince yenilemek için
+  }, [entriesList, kind, picked, today]);
   const trendAvg = trend.avg ?? 0;
   const trendMsg =
     // Erken yargı olmasın: en az 4 günlük veri
