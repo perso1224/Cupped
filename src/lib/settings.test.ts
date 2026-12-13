@@ -14,3 +14,14 @@ describe('ayarlar', () => {
     expect(timeLabel(20, 30)).toBe('20:30');
   });
 });
+
+describe('timeLabel dil', () => {
+  it('Türkçe 24 saat, İngilizce 12 saat', async () => {
+    const { timeLabel } = await import('./settings');
+    expect(timeLabel(20, 30, 'tr')).toBe('20:30');
+    expect(timeLabel(9, 0, 'tr')).toBe('09:00');
+    expect(timeLabel(20, 30, 'en')).toBe('8:30 PM');
+    expect(timeLabel(0, 5, 'en')).toBe('12:05 AM');
+    expect(timeLabel(12, 0, 'en')).toBe('12:00 PM');
+  });
+});

@@ -1,4 +1,6 @@
 /** Kullanıcı ayarları (sadece bu telefonda). Saf model + doğrulama; kayıt storage.ts'te. */
+import { LANG } from '../i18n/lang';
+
 export type Settings = {
   haptics: boolean; // titreşimler
   reduceMotion: boolean; // uygulama içi animasyonları azalt (sistem ayarına ek)
@@ -56,6 +58,9 @@ export function normalizeSettings(raw: unknown): Settings {
   };
 }
 
-export function timeLabel(h: number, m: number): string {
-  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+/** Saat etiketi: Türkçede 24 saat ("20:30"), İngilizcede 12 saat ("8:30 PM"). */
+export function timeLabel(h: number, m: number, lang: 'tr' | 'en' = LANG): string {
+  const mm = String(m).padStart(2, '0');
+  if (lang === 'en') return `${((h + 11) % 12) + 1}:${mm} ${h < 12 ? 'AM' : 'PM'}`;
+  return `${String(h).padStart(2, '0')}:${mm}`;
 }

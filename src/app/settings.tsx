@@ -5,7 +5,7 @@ import { File } from 'expo-file-system';
 import { router, useFocusEffect } from 'expo-router';
 import * as Updates from 'expo-updates';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Linking, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, AppState, Linking, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useChoice } from '../components/ChoiceSheet';
 import { ListRow, ListSection } from '../components/List';
@@ -121,6 +121,15 @@ export default function SettingsScreen() {
     latest.current.saveNick = saveNick;
   });
   useEffect(() => () => void latest.current.saveNick(), []);
+  // Uygulama arka plana giderken de kaydet (alan odaktayken kapatılırsa yazılan takma ad kaybolmasın);
+  // öne gelince izin durumunu yeniden oku (telefon ayarlarından bildirim açılıp dönülmüş olabilir)
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'background' || st === 'inactive') void latest.current.saveNick();
+      else if (st === 'active') void notificationsBlocked().then(setBlocked);
+    });
+    return () => sub.remove();
+  }, []);
 
   // Bildirim izni sonradan telefon ayarlarından kapatıldıysa: açık görünen hatırlatmaların gelmeyeceği söylenir
   const [blocked, setBlocked] = useState(false);
@@ -226,7 +235,7 @@ export default function SettingsScreen() {
           if (!(await deleteAllDataEverywhere())) throw new Error('remote');
           await cancelReminders(); // gezinme kendiliğinden tanıtıma geçer
           // Tema tercihi de silindi: koyu/açık sabitlenmişse renkler telefona döner
-          if (themePref !== 'system') await setThemePref('system');
+          if (themePref !== 'system') await setThemePref('system').then(syncNavigationBar);
         });
         if (!r.ok) Alert.alert(tr.settings.deleteAllError);
       }),
@@ -235,7 +244,7 @@ export default function SettingsScreen() {
 
   async function afterAccountGone() {
     await cancelReminders();
-    if (themePref !== 'system') await setThemePref('system');
+    if (themePref !== 'system') await setThemePref('system').then(syncNavigationBar);
   }
 
   // Beklenmeyen hata (telefon hafızası vb.) sessiz kalmasın: kullanıcıya söylenir, yeniden denenebilir
@@ -333,7 +342,8 @@ export default function SettingsScreen() {
             choose(
               tr.settings.goal,
               GOALS.map((g) => ({ label: tr.onboarding.goal[g], value: g })),
-              (g) => saveProfile({ ...profile, goal: g }),
+              // Güncel profil üzerine (az önce kaydedilen takma ad eski profille ezilmesin)
+              (g) => saveNick().then(() => saveProfile({ ...(cachedProfile() ?? profile), goal: g })),
               profile.goal,
             )
           }
