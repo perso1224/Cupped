@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- jest.mock fabrikaları require ister */
 import { describe, expect, it, jest, beforeEach } from '@jest/globals';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 import { tr } from '../i18n/tr';
 
@@ -19,13 +19,16 @@ jest.mock('../lib/reminders', () => ({
   refreshReminder: async () => {},
   setReminderEnabled: async () => true,
 }));
+const mockSession: { value: unknown } = { value: null };
+const mockSignOut = jest.fn(async (): Promise<string> => 'ok');
+const mockForceSignOut = jest.fn(async () => {});
 jest.mock('../lib/auth', () => ({
-  useSession: () => null,
-  currentSession: () => null,
+  useSession: () => mockSession.value,
+  currentSession: () => mockSession.value,
   deleteAccount: async () => {},
   deleteAllDataEverywhere: async () => {},
-  forceSignOut: async () => {},
-  signOut: async () => {},
+  forceSignOut: () => mockForceSignOut(),
+  signOut: () => mockSignOut(),
 }));
 
 const Settings = require('../app/settings').default as () => React.JSX.Element;
@@ -34,6 +37,25 @@ describe('Ayarlar', () => {
   beforeEach(() => {
     mockPush.mockClear();
     jest.restoreAllMocks();
+    mockSession.value = null;
+  });
+
+  it('çıkışta eşitlenemezse "yine de çık" onayı açılır ve çalışır (iç içe onay)', async () => {
+    mockSession.value = { user: { id: 'u1', email: 'a@b.c', app_metadata: { provider: 'google' } } };
+    mockSignOut.mockResolvedValue('syncFailed');
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await render(<Settings />);
+    await fireEvent.press(screen.getByText(tr.account.signOut));
+    const first = alert.mock.calls.at(-1)![2] as { text: string; onPress?: () => void }[];
+    await act(async () => {
+      first.find((b) => b.text === tr.account.signOut)!.onPress!();
+    });
+    await waitFor(() => expect(alert.mock.calls.some((c) => c[1] === tr.account.signOutSyncFailed)).toBe(true));
+    const second = alert.mock.calls.find((c) => c[1] === tr.account.signOutSyncFailed)![2] as { text: string; onPress?: () => void }[];
+    await act(async () => {
+      second.find((b) => b.text === tr.account.signOutAnyway)!.onPress!();
+    });
+    await waitFor(() => expect(mockForceSignOut).toHaveBeenCalled());
   });
 
   it('hesapsızken "giriş yap" satırı görünür ve hesap ekranını açar', async () => {
