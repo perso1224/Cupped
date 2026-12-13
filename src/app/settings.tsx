@@ -24,6 +24,7 @@ import { cachedProfile, deleteExportFile, exportAllData, importBackup, saveProfi
 import { useMetrics } from '../lib/useMetrics';
 import { useProfile } from '../lib/useProfile';
 import { useSettings } from '../lib/useSettings';
+import { syncNavigationBar } from '../lib/systemBars';
 import { colors, setThemePref, tint, type, layout, themed, useThemePref } from '../theme';
 import { LANG, LOCALE } from '../i18n/lang';
 
@@ -379,6 +380,7 @@ export default function SettingsScreen() {
                 // Renkler anında değişir ve ekran yeniden çizilir: önce yazılan takma ad kaydedilsin
                 saveNick()
                   .then(() => setThemePref(t))
+                  .then(syncNavigationBar) // Android alt çubuk simgeleri de hemen (Ayarlar'dan çıkmayı beklemeden)
                   .catch(() => Alert.alert(tr.settings.themeRestart));
               },
               themePref,

@@ -27,7 +27,7 @@ import { startAutoSync, syncNow } from '../lib/sync';
 import { RestoreScreen } from '../components/RestoreScreen';
 import { setSurvey, setTourPending, useSurvey } from '../lib/survey';
 import { ThemeScope } from '../components/ThemeScope';
-import { colors, syncSystemScheme, useThemeKey } from '../theme';
+import { colors, isDark, syncSystemScheme, useThemeKey } from '../theme';
 
 // Android tablette yatay ekran açık (telefonlar dikey kalır)
 unlockTabletOrientation();
@@ -207,7 +207,8 @@ function RootLayout() {
 
   return (
     <>
-      <StatusBar style="auto" />
+      {/* Uygulamanın temasını izler (telefonunkini değil): form ekranında tema değişimi ertelenirken simgeler zeminle uyumlu kalsın */}
+      <StatusBar style={isDark ? 'light' : 'dark'} />
       {/* "Hareketi azalt" açıksa (telefon ya da uygulama ayarı) ekran geçişleri kayma yerine solma */}
       {/* iPad: sayfalar kaydırma alanında kendi yan boşluğunu verir (usePagePad); görsel ekranlar (kart, duvar, özet) aşağıda ortalanır */}
       <Stack
