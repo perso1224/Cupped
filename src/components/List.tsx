@@ -33,6 +33,7 @@ export function ListSection({ title, footer, children }: { title?: string; foote
 export function ListRow({
   icon,
   glyph,
+  iconNode,
   tint = colors.accent,
   title,
   subtitle,
@@ -47,6 +48,8 @@ export function ListRow({
   icon?: IconName;
   /** Cupped'ın kendi simgesi (icon yerine) */
   glyph?: GlyphName;
+  /** Özel çizim (ör. seri için kahve çekirdeği), renkli kutunun içinde */
+  iconNode?: ReactNode;
   tint?: ColorValue;
   title: string;
   subtitle?: string;
@@ -63,9 +66,9 @@ export function ListRow({
   const sub = subtitle ?? (valueBelow ? value : undefined);
   const content = (
     <View style={styles.row}>
-      {icon || glyph ? (
+      {icon || glyph || iconNode ? (
         <View style={[styles.iconBox, { backgroundColor: tint }]}>
-          {glyph ? <Glyph name={glyph} size={18} color="#fff" /> : icon ? <Icon name={icon} size={17} color="#fff" /> : null}
+          {iconNode ?? (glyph ? <Glyph name={glyph} size={18} color="#fff" /> : icon ? <Icon name={icon} size={17} color="#fff" /> : null)}
         </View>
       ) : null}
       {/* Kısa değerler (saat, sayı) hep tam görünür; uzun değer başlıktan önce kısalır. Dar ekranda başlık da kısalabilir. */}

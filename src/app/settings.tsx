@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, AppState, Linking, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useChoice } from '../components/ChoiceSheet';
+import { Bean } from '../components/coffee';
 import { ListRow, ListSection } from '../components/List';
 import { PAYWALL_PREVIEW, type Access } from '../lib/access';
 import { accessPreview, setAccessPreview, useAccess } from '../lib/useAccess';
@@ -386,7 +387,7 @@ export default function SettingsScreen() {
       </ListSection>
 
       <ListSection footer={tr.settings.notifyFooter}>
-        <ListRow icon="flame" tint={tint.cherry} title={tr.settings.notifyStreak} subtitle={tr.settings.notifyStreakSub} toggle={settings.notifyStreak} onToggle={(v) => toggleNotify('notifyStreak', v)} />
+        <ListRow iconNode={<Bean size={18} color="#fff" line={tint.cherry} />} tint={tint.cherry} title={tr.settings.notifyStreak} subtitle={tr.settings.notifyStreakSub} toggle={settings.notifyStreak} onToggle={(v) => toggleNotify('notifyStreak', v)} />
         <ListRow icon="calendar" tint={tint.amber} title={tr.settings.notifyWeekly} subtitle={tr.settings.notifyWeeklySub} toggle={settings.notifyWeekly} onToggle={(v) => toggleNotify('notifyWeekly', v)} />
         <ListRow icon="calendar-number" tint={tint.sage} title={tr.settings.notifyMonthly} subtitle={tr.settings.notifyMonthlySub} toggle={settings.notifyMonthly} onToggle={(v) => toggleNotify('notifyMonthly', v)} />
         <ListRow icon="cafe" tint={tint.slate} title={tr.settings.notifyComeback} subtitle={tr.settings.notifyComebackSub} toggle={settings.notifyComeback} onToggle={(v) => toggleNotify('notifyComeback', v)} />

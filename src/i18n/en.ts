@@ -83,7 +83,7 @@ export const en: Strings = {
     memberFallback: 'Coffee lover',
     features: [
       ['cafe', 'Unlimited cup logging', 'Add every coffee and see your Tasting Score.'],
-      ['flame', 'Your streak lives on', 'Your streak grows with a cup every day; rescue a missed day the next day.'],
+      ['bean', 'Your streak lives on', 'Your streak grows with a cup every day; rescue a missed day the next day.'],
       ['sparkles', 'Your palate type sharpens', 'Every new cup makes your palate profile more accurate.'],
       ['grid', 'Your wall and yearly recap fill up', 'Your Cup Wall, widgets and yearly recap update with every cup.'],
     ],

@@ -124,7 +124,7 @@ const trTR = {
     // getirdiklerini anlatır. Geçmiş fincanlar, duvar ve yedek abonelik olmadan da açık kalır (keepFree).
     features: [
       ['cafe', 'Sınırsız fincan kaydı', 'Her kahveni ekle, tadım puanını gör.'],
-      ['flame', 'Serin sürer', 'Her gün bir fincanla serin büyür; unuttuğun günü ertesi gün kurtarırsın.'],
+      ['bean', 'Serin sürer', 'Her gün bir fincanla serin büyür; unuttuğun günü ertesi gün kurtarırsın.'],
       ['sparkles', 'Damak tipin netleşir', 'Her yeni fincanla damak profilin daha doğru olur.'],
       ['grid', 'Duvarın ve yıl özetin dolar', "Fincan Duvarı, widget'lar ve yıl özeti her fincanla güncellenir."],
     ] as [string, string, string][],

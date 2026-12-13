@@ -2,6 +2,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Animated, Image, Linking, Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Bean } from '../components/coffee';
 import { Icon, type IconName } from '../components/Icon';
 import { CountUp, haptic, PressScale, reduceMotionNow } from '../components/motion';
 import { CloseButton, goBack } from '../components/NavButtons';
@@ -346,7 +347,8 @@ export default function Paywall() {
               {tr.premium.features.map(([icon, h, b], i) => (
                 <View key={h} style={[styles.feature, i > 0 && styles.featureLine]}>
                   <View style={styles.featureIcon}>
-                    <Icon name={icon as IconName} size={17} color={P.gold} />
+                    {/* Seri uygulamanın her yerinde kahve çekirdeğiyle gösterilir */}
+                    {icon === 'bean' ? <Bean size={18} color={P.gold} line={P.card} /> : <Icon name={icon as IconName} size={17} color={P.gold} />}
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.featureTitle}>{h}</Text>
