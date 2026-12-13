@@ -110,7 +110,13 @@ async function downloadMissingPhotos(uid: string, entries: CupEntry[], state: Sy
         changedLocally = true;
         if (!state.photos.includes(chunk[j])) state.photos.push(chunk[j]);
       } catch {
-        // sonraki eşitlemede yeniden denenir
+        // Yarım inen dosya "var" sanılıp bir daha indirilmesin: silinir, sonraki eşitlemede yeniden denenir
+        try {
+          const partial = new File(photoTarget(chunk[j]));
+          if (partial.exists) partial.delete();
+        } catch {
+          // önemli değil
+        }
       }
     }
   }
@@ -345,7 +351,12 @@ export async function wipeRemoteData(): Promise<boolean> {
   const { error } = await supabase.from('cups').update({ deleted: true, data: {}, updated_at: new Date().toISOString() }).eq('user_id', uid);
   if (error) return false;
   // Satır silinmez, içi boşaltılır: deneme başlangıcı kalsın ("Verilerimi sil" denemeyi sıfırlamasın)
-  await supabase.from('user_state').update({ profile: null, metrics: null, settings: null, counters: null }).eq('user_id', uid);
+  const { error: stateError } = await supabase
+    .from('user_state')
+    .update({ profile: null, metrics: null, settings: null, counters: null })
+    .eq('user_id', uid);
+  // Profil/ayarlar silinemediyse "silindi" denmesin (yeniden kurulumda geri gelirdi)
+  if (stateError) return false;
   if (!(await removeAllRemotePhotos(uid))) return false;
   await AsyncStorage.removeItem(STATE_KEY);
   return true;

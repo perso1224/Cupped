@@ -94,11 +94,12 @@ async function doRefresh(): Promise<void> {
     await ensureAndroidChannel();
     const plan = notificationPlan(entries, prefs, new Date(), s.reminderHour, s.reminderMinute);
     for (const [i, r] of plan.entries()) {
+      // Biri kurulamazsa (ör. iOS geçmiş zamanı reddeder) diğerleri yine kurulsun
       await Notifications.scheduleNotificationAsync({
         identifier: `${REMINDER_ID}-${r.kind}-${i}`,
         content: { title: r.title, body: r.body, data: { target: r.target satisfies NotifyTarget } },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: r.at, channelId: CHANNEL_ID },
-      });
+      }).catch(() => {});
     }
   } catch {
     // bildirim kurulamazsa uygulama yine çalışır

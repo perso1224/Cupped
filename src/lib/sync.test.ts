@@ -19,6 +19,7 @@ let session: { user: { id: string } } | null = { user: { id: 'u1' } };
 let authError: Error | null = null;
 let failCupsUpsert = false;
 let failApply = false;
+let failStateUpdate = false;
 
 /** Supabase sorgu zincirinin küçük bir taklidi (yalnız eşitlemenin kullandığı adımlar). */
 class Query {
@@ -89,6 +90,7 @@ class Query {
     }
     const hit = rows.filter((r) => this.filters.every((f) => f(r)));
     if (this.op === 'update') {
+      if (this.table === 'user_state' && failStateUpdate) return { data: null, error: { code: '42501', message: 'rls' } };
       for (const r of hit) Object.assign(r, this.payload);
       return { data: null, error: null };
     }
@@ -206,6 +208,7 @@ beforeEach(async () => {
   authError = null;
   failCupsUpsert = false;
   failApply = false;
+  failStateUpdate = false;
   vi.resetModules();
   sync = await import('./sync');
 });
@@ -303,6 +306,13 @@ describe('eşitleme', () => {
     await sync.syncNow();
     expect(phone.entries).toEqual([]);
     expect(liveCups()).toEqual([]);
+  });
+
+  it('Verilerimi sil: hesaptaki profil/ayarlar silinemezse başarı sayılmaz', async () => {
+    phone.entries = [cup('a')];
+    await sync.syncNow();
+    failStateUpdate = true;
+    expect(await sync.wipeRemoteData()).toBe(false);
   });
 
   it('başka cihazda silinen fincan bu telefondan da silinir', async () => {

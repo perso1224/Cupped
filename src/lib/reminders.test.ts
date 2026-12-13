@@ -87,6 +87,12 @@ describe('refreshReminder', () => {
     expect(N.requestPermissionsAsync).not.toHaveBeenCalled();
   });
 
+  it('bir bildirim kurulamazsa diğerleri yine kurulur', async () => {
+    N.scheduleNotificationAsync.mockRejectedValueOnce(new Error('past date'));
+    await R.refreshReminder();
+    expect(N.scheduleNotificationAsync).toHaveBeenCalledTimes(3);
+  });
+
   it('izin varsa plandaki her madde için bir bildirim kurar', async () => {
     await R.refreshReminder();
     expect(N.scheduleNotificationAsync).toHaveBeenCalledTimes(3);
