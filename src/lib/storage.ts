@@ -252,6 +252,18 @@ export function knownPlaces(entries: CupEntry[]): string[] {
 }
 
 /** Tüm verileri tek bir JSON dosyasına yazar (yedek / kurucuya göndermek için). Dosya adresini döner. */
+/**
+ * Dışa aktarma dosyalarını önbellekten siler (tüm geçmişin düz metin kopyası telefonda kalmasın).
+ * Paylaşımdan sonra ve açılışta çağrılır (uygulama paylaşım sırasında kapatılmış olabilir).
+ */
+export function clearExportFiles(): void {
+  try {
+    for (const item of Paths.cache.list()) if (item instanceof File && item.name.startsWith('cupped-yedek-')) item.delete();
+  } catch {
+    // önemli değil
+  }
+}
+
 export function exportAllData(): Promise<string> {
   return enqueue(async () => {
     // Okunamayan veri varsa boş "yedek" üretmek yerine hata ver (kullanıcı uyarılır)
@@ -260,12 +272,7 @@ export function exportAllData(): Promise<string> {
     const d = new Date();
     const p2 = (n: number) => String(n).padStart(2, '0');
     const stamp = `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}`;
-    // Eski dışa aktarma dosyaları önbellekte birikmesin (tüm geçmişin düz metin kopyaları)
-    try {
-      for (const item of Paths.cache.list()) if (item instanceof File && item.name.startsWith('cupped-yedek-')) item.delete();
-    } catch {
-      // önemli değil
-    }
+    clearExportFiles();
     const file = new File(Paths.cache, `cupped-yedek-${stamp}.json`);
     file.create({ overwrite: true });
     await file.write(

@@ -20,7 +20,7 @@ import { cancelReminders, ensureNotificationPermission, notificationsBlocked, re
 import { CAFFEINE_REFS, REMINDER_TIMES, timeLabel, type Settings } from '../lib/settings';
 import { shareFile } from '../lib/share';
 import { deleteAccount, deleteAllDataEverywhere, forceSignOut, signOut, useSession } from '../lib/auth';
-import { cachedProfile, exportAllData, importBackup, saveProfile, updateMetrics, updateSettings } from '../lib/storage';
+import { cachedProfile, clearExportFiles, exportAllData, importBackup, saveProfile, updateMetrics, updateSettings } from '../lib/storage';
 import { useMetrics } from '../lib/useMetrics';
 import { useProfile } from '../lib/useProfile';
 import { useSettings } from '../lib/useSettings';
@@ -157,7 +157,15 @@ export default function SettingsScreen() {
 
   async function doExport() {
     const r = await safely(async () => {
-      if (!(await shareFile(await exportAllData()))) return;
+      let shared: boolean;
+      try {
+        shared = await shareFile(await exportAllData());
+      } finally {
+        // iOS paylaşım sayfası kapanınca dosya alınmıştır; Android'de alan uygulama sonradan okuyabilir: 2 dk bekle
+        if (Platform.OS === 'android') setTimeout(clearExportFiles, 120000);
+        else clearExportFiles();
+      }
+      if (!shared) return;
       await updateMetrics((m) => {
         m.lastBackupAt = new Date().toISOString();
       });

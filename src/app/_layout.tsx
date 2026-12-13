@@ -19,7 +19,7 @@ import { syncNavigationBar } from '../lib/systemBars';
 import { BrandIntro } from '../components/BrandIntro';
 import { setIntroPlaying, useReducedMotion } from '../components/motion';
 import { refreshReminder, useNotificationNavigation } from '../lib/reminders';
-import { consumeRecoveryNotice, migratePalateTypes, recordActiveDay, saveProfile } from '../lib/storage';
+import { clearExportFiles, consumeRecoveryNotice, migratePalateTypes, recordActiveDay, saveProfile } from '../lib/storage';
 import { tr } from '../i18n/tr';
 import { useProfile } from '../lib/useProfile';
 import { leaveBeforeRestore, useSession } from '../lib/auth';
@@ -104,6 +104,7 @@ function RootLayout() {
   }, [uid, profile, restore, runRestore]);
   useEffect(() => {
     startAutoSync();
+    clearExportFiles(); // yalnız açılışta: önceki oturumda paylaşım sırasında kapatıldıysa yedek dosyası kalmasın
   }, []);
   const restored = !!uid && restore?.uid === uid && restore.state === 'done';
   // İlk açılış: anket → giriş → (hesaptan geri yükleme) → ipuçları. Anket cevapları girişe kadar bekler.
