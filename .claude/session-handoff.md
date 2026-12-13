@@ -99,7 +99,7 @@ Ayrıca iPhone'da da: en büyük yazıyla ana sayfa/form/ayarlar; VoiceOver ile 
 - Google Play kapak görseli: store/google-play-kapak.png.
 
 ## 11. Gece incelemesi (13 Ara 00:00-10:00) — ~40 düzeltme commit'i DALDA, main'e GİTMEDİ
-Sahip "yayınla" derse: `git push origin HEAD:main` (yalnız JS; OTA ile 12 Ara derlemeli telefonlara gider). Kontroller: vitest 402, jest 99, tsc, lint, web/iOS/Android paketleri. Her tur sonrası bağımsız gerileme gözden geçirmesi yapıldı (2 gerileme yakalandı, düzeltildi + test).
+Sahip "yayınla" derse: `git push origin HEAD:main` (yalnız JS; OTA ile 12 Ara derlemeli telefonlara gider). Kontroller: vitest 402, jest 99, tsc, lint, web/iOS/Android paketleri. Her tur sonrası bağımsız gerileme gözden geçirmesi yapıldı (2 gerileme yakalandı, düzeltildi + test); sabah tüm gecenin farkı iki ajanla baştan gözden geçirildi: engelleyici gerileme yok.
 Önemli düzeltmeler:
 - Veri kaybı: süresi dolmuş + internetsiz "Çıkış" fincanları siliyordu; anlık depolama hatasında ayar/ölçüm/profil (deneme başlangıcı dahil) sıfırlanabiliyordu (store/readKey.ts); yarım eşitleme sonrası silinen fincan geri geliyordu; "Verilerimi sil" hesabı silmeden "tamam" diyebiliyordu; yedek içe aktarma yarım kalabiliyordu.
 - Abonelik: açılış yarışında aboneye "değil" denebiliyordu; çıkışta Premium telefonda kalıyordu; eski kurulum kurucu üyeliği kaybediyordu.
