@@ -215,7 +215,7 @@ export async function linkPurchasesUser(uid: string | null): Promise<void> {
     if (uid) setSubscribed(isActive((await p.logIn(uid)).customerInfo));
     else {
       // Çıkış: önceki hesabın Premium'u bu telefonda kalmasın (sonraki kişi ücretsiz Premium almasın)
-      setSubscribed(false);
+      setSubscribed(false, false); // geçici: kesin değer aşağıda okunup saklanır
       if (!(await p.isAnonymous())) await p.logOut();
       setSubscribed(isActive(await p.getCustomerInfo()));
     }
