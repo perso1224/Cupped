@@ -30,14 +30,26 @@ import { LANG, LOCALE } from '../i18n/lang';
 
 const GOALS: PalateGoal[] = ['explore', 'brew', 'taste', 'log'];
 
-function confirm(title: string, body: string, ok: string, onOk: () => void) {
+// Çıkış / silme işlemleri sürerken (Face ID, fotoğraf silme, sunucu) ikinci bir silme ya da çıkış başlamasın
+let destructiveBusy = false;
+function confirm(title: string, body: string, ok: string, onOk: () => void | Promise<void>) {
+  // Pencere her zaman açılır (iç içe "yine de çık" onayı dıştaki işlem bitmeden açılır); kilit onaya basınca
+  const run = async () => {
+    if (destructiveBusy) return;
+    destructiveBusy = true;
+    try {
+      await onOk();
+    } finally {
+      destructiveBusy = false;
+    }
+  };
   if (Platform.OS === 'web') {
-    if (globalThis.confirm?.(`${title}\n${body}`)) onOk();
+    if (globalThis.confirm?.(`${title}\n${body}`)) void run();
     return;
   }
   Alert.alert(title, body, [
     { text: tr.settings.cancel, style: 'cancel' },
-    { text: ok, style: 'destructive', onPress: onOk },
+    { text: ok, style: 'destructive', onPress: () => void run() },
   ]);
 }
 
