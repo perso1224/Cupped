@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/tabs';
+import { nickInitial } from '../lib/onboarding';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -102,7 +103,7 @@ export function SideBar({ state, descriptors, emitter, navigateToTab }: BottomTa
 
 function Avatar({ focused }: { focused: boolean }) {
   const profile = useProfile();
-  const initial = (profile?.nickname?.trim()?.[0] ?? 'C').toLocaleUpperCase(LOCALE);
+  const initial = nickInitial(profile?.nickname, LOCALE);
   return (
     <View style={[styles.avatar, focused && styles.avatarOn]}>
       <Text style={[styles.avatarText, focused && { color: colors.onEspresso }]}>{initial}</Text>

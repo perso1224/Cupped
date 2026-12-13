@@ -139,6 +139,8 @@ export async function setReminderEnabled(enabled: boolean): Promise<boolean> {
         return false;
       }
     } catch {
+      // İzin sorulamadı: "kapalı" yazılır, yoksa ana sayfadaki hatırlatma kartı her açılışta yeniden çıkar
+      await updateMetrics((m) => (m.reminderEnabled = false)).catch(() => {});
       return false;
     }
   }

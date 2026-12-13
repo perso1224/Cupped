@@ -15,7 +15,7 @@ import { tr } from '../i18n/tr';
 import { BRAND } from '../config/brand';
 import { IS_STORE_BUILD } from '../lib/build';
 import { safely } from '../lib/safe';
-import type { PalateGoal } from '../lib/onboarding';
+import { clipChars, type PalateGoal } from '../lib/onboarding';
 import { cancelReminders, ensureNotificationPermission, notificationsBlocked, refreshReminder, setReminderEnabled } from '../lib/reminders';
 import { CAFFEINE_REFS, REMINDER_TIMES, timeLabel, type Settings } from '../lib/settings';
 import { shareFile } from '../lib/share';
@@ -96,7 +96,7 @@ export default function SettingsScreen() {
 
   async function saveNick() {
     if (!profile || nick === null) return;
-    const clean = nick.trim().replace(/^@+/, '').slice(0, 24);
+    const clean = clipChars(nick.trim().replace(/^@+/, ''), 24);
     setNick(null);
     // Profil bu arada silindiyse (veri silme / çıkış) eski profil geri yazılmasın
     if (clean !== profile.nickname && cachedProfile()) await saveProfile({ ...profile, nickname: clean });

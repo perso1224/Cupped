@@ -153,7 +153,8 @@ function Home() {
   // Yedek hatırlatması: 10+ fincan ve 30 gündür yedek yok (hatırlatma sorusuyla aynı anda çıkmaz)
   // Yedek hatırlatması artık gerekmiyor: fincanlar hesapta saklanıyor
   // Hesapsız kullanan: 10+ fincandan sonra ayda en fazla bir kez "hesabında sakla" önerisi
-  const askBackup = !session && !!metrics && !askReminder && needsBackupNudge(metrics, list.length, now);
+  // session undefined = oturum henüz okunmadı: girişli kullanıcıya bir an "yedekle" kartı çıkmasın
+  const askBackup = session === null && !!metrics && !askReminder && needsBackupNudge(metrics, list.length, now);
   // Widget tanıtımı: yalnızca widget'ı olan derlemelerde, 3. fincandan sonra, bir kez (diğer sorularla aynı anda çıkmaz)
   const showWidgetPromo = !!CuppedWidget && !!metrics && !askReminder && !askBackup && !metrics.widgetPromoDone && list.length >= 3;
   async function closeWidgetPromo() {

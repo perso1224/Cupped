@@ -1,5 +1,6 @@
 import { router, useScrollToTop } from 'expo-router';
 import { isWide, useContentSize } from '../lib/contentWidth';
+import { nickInitial } from '../lib/onboarding';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, StyleSheet, Text, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
@@ -162,7 +163,7 @@ function TabItem({ name, icon, label, focused, onPress }: { name: string; icon: 
 /** Profil sekmesi: simge yerine takma adın baş harfi. */
 function Avatar({ focused }: { focused: boolean }) {
   const profile = useProfile();
-  const initial = (profile?.nickname?.trim()?.[0] ?? 'C').toLocaleUpperCase(LOCALE);
+  const initial = nickInitial(profile?.nickname, LOCALE);
   return (
     <View style={[styles.avatar, focused ? styles.avatarOn : null]}>
       <Text style={[styles.avatarText, focused && { color: colors.onEspresso }]}>{initial}</Text>

@@ -26,3 +26,14 @@ describe('profil doğrulama', () => {
     expect(p.notes).toEqual(['bold']);
   });
 });
+
+describe('takma ad karakterleri', () => {
+  it('emoji ortadan bölünmez', async () => {
+    const { clipChars, nickInitial } = await import('./onboarding');
+    expect(clipChars('😀Ali', 1)).toBe('😀');
+    expect(nickInitial('😀Ali', 'tr-TR')).toBe('😀');
+    expect(nickInitial('  ışık', 'tr-TR')).toBe('I');
+    expect(nickInitial('', 'tr-TR')).toBe('C');
+    expect(nickInitial(undefined, 'tr-TR')).toBe('C');
+  });
+});

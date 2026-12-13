@@ -59,8 +59,22 @@ export function normalizeProfile(raw: unknown): Profile | null {
     favMethod: pick(r.favMethod, METHODS, 'filter'),
     notes,
     goal: pick(r.goal, GOALS, 'explore'),
-    nickname: typeof r.nickname === 'string' ? r.nickname.slice(0, 40) : '',
+    nickname: typeof r.nickname === 'string' ? clipChars(r.nickname, 40) : '',
     onboardedAt: typeof r.onboardedAt === 'string' && !Number.isNaN(Date.parse(r.onboardedAt)) ? r.onboardedAt : new Date(0).toISOString(),
     starterTypeId: typeof r.starterTypeId === 'string' && r.starterTypeId ? r.starterTypeId : 'third_wave_nomad',
   };
+}
+
+/**
+ * Metni karakter (kod noktası) olarak kırpar: emoji gibi iki birimlik karakterler ortadan bölünüp bozuk karakter
+ * kalmasın ("😀Ali" → slice ile yarım emoji).
+ */
+export function clipChars(s: string, n: number): string {
+  return Array.from(s).slice(0, n).join('');
+}
+
+/** Takma adın baş harfi (profil simgesi): emoji ile başlıyorsa emojinin tamamı. Ad yoksa "C". */
+export function nickInitial(nickname: string | null | undefined, locale: string): string {
+  const first = Array.from((nickname ?? '').trim())[0];
+  return (first ?? 'C').toLocaleUpperCase(locale);
 }

@@ -1,5 +1,6 @@
 import { FEATURES } from '../../config/brand';
 import { withThemeScope } from '../../components/ThemeScope';
+import { nickInitial } from '../../lib/onboarding';
 import { usePagePad } from '../../lib/contentWidth';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo } from 'react';
@@ -68,7 +69,7 @@ function Profile() {
   const type_ = typeId ? getPalateType(typeId) : null;
   const badges = computed.badges;
   const earned = badges.filter((b) => b.earned).length;
-  const initial = (profile?.nickname?.trim()?.[0] ?? 'C').toLocaleUpperCase(LOCALE);
+  const initial = nickInitial(profile?.nickname, LOCALE);
 
   async function joinClub() {
     await updateMetrics((m) => {

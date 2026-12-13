@@ -9,6 +9,7 @@ import { Chip, PillButton } from '../components/ui';
 import { BRAND } from '../config/brand';
 import { tr, upper } from '../i18n/tr';
 import {
+  clipChars,
   starterPalateTypeId,
   type CupsPerDay,
   type OnboardingAnswers,
@@ -214,7 +215,7 @@ export default function Onboarding() {
         <TextInput
             maxFontSizeMultiplier={2}
           value={a.nickname}
-          onChangeText={(t) => setA((p) => ({ ...p, nickname: t.slice(0, 24) }))}
+          onChangeText={(t) => setA((p) => ({ ...p, nickname: clipChars(t, 24) }))}
           accessibilityLabel={tr.onboarding.nickQ}
           placeholder={tr.onboarding.nickPlaceholder}
           placeholderTextColor={colors.muted}
