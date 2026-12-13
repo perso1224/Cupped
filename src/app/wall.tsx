@@ -13,7 +13,7 @@ import { BRAND } from '../config/brand';
 import { cardTheme } from '../config/palateThemes';
 import { tr, upper } from '../i18n/tr';
 import { computePalateTypeId, getPalateType } from '../lib/palate';
-import { longestStreak, yearWall } from '../lib/progress';
+import { dayKey, longestStreak, yearWall } from '../lib/progress';
 import { shareViewSafely } from '../lib/share';
 import { thumbUrl } from '../lib/storage';
 import { useDamakCode } from '../lib/useDamakCode';
@@ -51,13 +51,18 @@ export default function Wall() {
   const cardRef = useRef<CardHandle>(null);
   const [sharing, setSharing] = useState(false);
 
-  const list = entries.filter((e) => new Date(e.createdAt).getFullYear() === year);
-  const wall = yearWall(entries, year, now);
-  // Damak tipi her ekranda aynı: ana sayfa, profil ve Damak Kartı'ndaki güncel tip (yalnız bu yılın fincanlarına bakan
-  // ayrı bir hesap, kartla çelişen tip gösteriyordu)
-  const typeId = entries.length ? computePalateTypeId(entries) : null;
+  // Tüm yılı/geçmişi dolaşan hesaplar yalnız fincanlar, yıl ya da gün değişince (paylaş düğmesi vb. çizimlerde değil)
+  const today = dayKey(now);
+  const { list, wall, typeId, activeDays } = useMemo(() => {
+    const list = entries.filter((e) => new Date(e.createdAt).getFullYear() === year);
+    const wall = yearWall(entries, year, new Date());
+    // Damak tipi her ekranda aynı: ana sayfa, profil ve Damak Kartı'ndaki güncel tip (yalnız bu yılın fincanlarına bakan
+    // ayrı bir hesap, kartla çelişen tip gösteriyordu)
+    const typeId = entries.length ? computePalateTypeId(entries) : null;
+    return { list, wall, typeId, activeDays: wall.flat().filter((d) => d.best).length };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- today yalnız gün değişince yenilemek için
+  }, [entries, year, today]);
   const th = cardTheme(typeId);
-  const activeDays = wall.flat().filter((d) => d.best).length;
 
   const posterW = Math.min(width - 32, ((height - insets.top - insets.bottom - 150) * 9) / 16);
   const posterH = (posterW * 16) / 9;
