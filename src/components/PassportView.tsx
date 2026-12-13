@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { usePagePad } from '../lib/contentWidth';
 import Svg, { Circle, G, Rect } from 'react-native-svg';
 import { router } from 'expo-router';
@@ -26,9 +26,13 @@ export function PassportView({ header }: { header: ReactNode }) {
   const loadedEntries = useEntries();
   const loaded = loadedEntries !== null;
   const entries = loadedEntries ?? [];
-  const p = passport(entries);
-  const cupsBy: Partial<Record<Method, number>> = {};
-  for (const e of entries) cupsBy[e.method] = (cupsBy[e.method] ?? 0) + 1;
+  // Tüm geçmişi dolaşır: yalnız fincanlar değişince (sekme her çizildiğinde değil)
+  const { p, cupsBy } = useMemo(() => {
+    const list = loadedEntries ?? [];
+    const by: Partial<Record<Method, number>> = {};
+    for (const e of list) by[e.method] = (by[e.method] ?? 0) + 1;
+    return { p: passport(list), cupsBy: by };
+  }, [loadedEntries]);
   // En çok içilen yöntem kehribar mürekkeple öne çıkar; diğerleri tek renk
   const topMethod = ALL_METHODS.reduce<Method | null>((best, m) => ((cupsBy[m] ?? 0) > (best ? (cupsBy[best] ?? 0) : 0) ? m : best), null);
 
