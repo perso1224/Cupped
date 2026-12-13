@@ -124,6 +124,8 @@ export default function MatchScreen() {
     // Android'de klavye kod alanını ve Bul düğmesini örtmesin (iOS'ta ScrollView kendisi ayarlıyor)
     <KeyboardAvoidingView behavior={Platform.OS === 'android' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.bg }}>
     <ScrollView showsVerticalScrollIndicator={false}
+      importantForAccessibility={scanning ? 'no-hide-descendants' : 'auto'}
+      accessibilityElementsHidden={scanning}
       style={{ flex: 1, backgroundColor: colors.bg }}
       contentContainerStyle={{ paddingTop: insets.top + layout.topPad, paddingHorizontal: layout.screenPad + pagePad, paddingBottom: insets.bottom + 40 }}
       keyboardShouldPersistTaps="handled"
@@ -206,9 +208,17 @@ export default function MatchScreen() {
         </>
       ) : null}
     </ScrollView>
-    <FloatingBack label={tr.profile.title} />
+    <View
+      style={StyleSheet.absoluteFill}
+      pointerEvents="box-none"
+      importantForAccessibility={scanning ? 'no-hide-descendants' : 'auto'}
+      accessibilityElementsHidden={scanning}
+    >
+      <FloatingBack label={tr.profile.title} />
+    </View>
     {scanning ? (
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: '#000' }]}>
+      // Ekran okuyucu tarayıcı açıkken arkadaki forma geçmesin (iOS: modal görünüm; Android: arka plan gizli)
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: '#000' }]} accessibilityViewIsModal>
         <CameraView
           style={StyleSheet.absoluteFill}
           facing="back"

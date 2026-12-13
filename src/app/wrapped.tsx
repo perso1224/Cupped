@@ -174,7 +174,7 @@ export default function Wrapped() {
     return (
       <View style={[styles.screen, { justifyContent: 'center', padding: 32 }]}>
         <Text style={styles.empty}>{tr.wrapped.empty}</Text>
-        <Pressable onPress={close} style={styles.emptyBtn}>
+        <Pressable onPress={close} style={styles.emptyBtn} accessibilityRole="button">
           <Text style={styles.emptyBtnText}>{tr.result.done}</Text>
         </Pressable>
       </View>

@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useContentSize } from '../lib/contentWidth';
 import { Image } from 'expo-image';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Stars } from './Stars';
 import { MethodGlyph } from './Glyph';
 import { PressScale } from './motion';
@@ -30,6 +30,7 @@ export function CupRow({ entry, timeOnly, plain }: { entry: CupEntry; timeOnly?:
   const { width } = useContentSize();
   const narrow = width < 360; // küçük ekranda daha küçük görsel, satır uzamasın
   const size = narrow ? 48 : 64;
+  const bigText = useWindowDimensions().fontScale >= 1.3;
   return (
     <PressScale onPress={() => router.push(`/cup/${entry.id}`)} scaleTo={0.97}>
       <Wrap style={plain ? styles.plainRow : styles.row}>
@@ -45,7 +46,8 @@ export function CupRow({ entry, timeOnly, plain }: { entry: CupEntry; timeOnly?:
           <Text style={styles.rowTitle} numberOfLines={1}>
             {tr.methods[entry.method]}
           </Text>
-          <Text style={styles.rowSub} numberOfLines={1}>
+          {/* Büyük yazıda mekan adı (fincanın asıl ayırt edicisi) kesilmesin: iki satıra kadar */}
+          <Text style={styles.rowSub} numberOfLines={bigText ? 2 : 1}>
             {placeLabel(entry)}
           </Text>
           <View style={styles.timeRow}>
