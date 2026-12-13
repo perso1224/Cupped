@@ -105,7 +105,14 @@ export default function PalateCard() {
             {/* Üst: kimlik başlığı ve kart numarası */}
             <View>
               <View style={styles.rowBetween}>
-                <T style={[styles.kicker, { fontSize: u * 3.2, color: th.accent }]}>{upper(s.palateTypeId ? tr.palateCard.idTitle : tr.profile.starter)}</T>
+                <T style={[styles.kicker, { fontSize: u * 3.2, color: th.accent }]}>{upper(
+                  !s.palateTypeId
+                    ? tr.profile.starter
+                    : // 5 fincandan az: ana sayfa ve profildeki gibi "tahmin" (paylaşılan kart kesin kimlik gibi görünmesin)
+                      (entries?.length ?? 0) < 5
+                      ? tr.palateCard.guessTitle(entries?.length ?? 0)
+                      : tr.palateCard.idTitle,
+                )}</T>
                 <T style={[styles.kicker, { fontSize: u * 3.2, color: th.muted }]}>{tr.palateCard.no(memberNo(profile?.onboardedAt))}</T>
               </View>
               {profile?.nickname ? <T style={[styles.nick, { fontSize: u * 4.4, color: th.fg }]}>{profile.nickname}</T> : null}

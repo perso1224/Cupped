@@ -141,7 +141,9 @@ export async function createCup(f: CupForm): Promise<CreateResult> {
     // Damak Evrimi: tip değiştiyse, yeterli geçmiş varsa ve son kutlamadan bu yana bir hafta geçtiyse
     const typeBefore = history.length >= EVOLUTION_RULES.minHistory ? computePalateTypeId(history) : null;
     const typeAfter = computePalateTypeId([...history, newEntry]);
-    const lastEvo = metrics.lastEvolutionAt ? Date.parse(metrics.lastEvolutionAt) : 0;
+    // İlk evrim de ilk fincandan en az bir hafta sonra (yeni kullanıcıda 6. fincanda "evrildin" denmesin)
+    const firstCupAt = history.reduce((m, e) => Math.min(m, Date.parse(e.createdAt) || m), Date.now());
+    const lastEvo = Math.max(metrics.lastEvolutionAt ? Date.parse(metrics.lastEvolutionAt) : 0, firstCupAt);
     // Geçmiş tarihli (dün/önceki günler) eklenen fincan zaman çizelgesinin ortasına girer: tip değişse de "son
     // fincanın seni evrimleştirdi" kutlaması yanıltıcı olur; yalnız "şimdi" kaydında kutlanır
     const isLatest = !history.some((e) => e.createdAt > createdAt);

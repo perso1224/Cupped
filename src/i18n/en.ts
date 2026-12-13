@@ -405,6 +405,7 @@ export const en: Strings = {
     streakLine: (n: number) => `${pl(n, 'day')} streak`,
     starterNote: 'A guess · gets clearer after your first cup.',
     idTitle: 'Palate ID',
+    guessTitle: (n: number) => `Palate guess · ${n}/5`,
     no: (n: string) => `No. ${n}`,
     stamp: 'PALATE ID',
     since: (d: string) => `Member · ${d}`,

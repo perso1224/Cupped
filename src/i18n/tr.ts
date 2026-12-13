@@ -447,6 +447,7 @@ const trTR = {
     streakLine: (n: number) => `${n} günlük seri`,
     starterNote: 'Tahmin · ilk fincandan sonra netleşir.',
     idTitle: 'Damak kimliği',
+    guessTitle: (n: number) => `Damak tahmini · ${n}/5`,
     no: (n: string) => `No. ${n}`,
     stamp: 'DAMAK KİMLİĞİ',
     since: (d: string) => `Üyelik · ${d}`, // yıl ekinden kaçınmak için (2026'dan / 2027'den)

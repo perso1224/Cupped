@@ -2,6 +2,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { render, screen } from '@testing-library/react-native';
 import type { CupEntry } from '../lib/types';
+import { tr, upper } from '../i18n/tr';
 
 // Damak Kartı: kayıtlar sahte; ekran parlaklığı ve uyanık tutma telefon modülleri sahte.
 let mockEntries: CupEntry[] | null = [];
@@ -42,6 +43,8 @@ describe('Damak Kartı', () => {
     mockEntries = [cup('a'), cup('b')];
     await render(<Card />);
     expect(screen.toJSON()).toBeTruthy();
+    // 5 fincandan az: kart "kimlik" değil "tahmin" der (ana sayfa/profille aynı)
+    expect(screen.getByText(upper(tr.palateCard.guessTitle(2)))).toBeTruthy();
   });
   it('fincansız da çökmez', async () => {
     mockEntries = [];
