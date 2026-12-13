@@ -136,6 +136,7 @@ function RootLayout() {
   useEffect(() => {
     const onActive = () => {
       void loadTrialGuard();
+      void refreshSubscription(); // yenileme/iptal uygulama arkadayken olduysa
       recordActiveDay().catch(() => {});
       refreshReminder();
     };

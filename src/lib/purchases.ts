@@ -105,14 +105,20 @@ export async function refreshSubscription(): Promise<boolean | null> {
     const stored = await AsyncStorage.getItem(KEY).catch(() => null);
     if (stored !== null && subscribed === null) setSubscribed(stored === '1', false);
   }
+  const gen = identityGen;
   try {
-    setSubscribed(isActive(await p.getCustomerInfo()));
+    const info = await p.getCustomerInfo();
+    // Bu arada hesap değiştiyse (giriş/çıkış) eski kimliğin sonucu yeni kimliğinkini ezmesin
+    if (gen === identityGen) setSubscribed(isActive(info));
   } catch {
     // Ağ yoksa son bilinen durum kalır; hiç bilinmiyorsa abone değil sayılır (geri yükle ile düzelir)
     if (subscribed === null) setSubscribed(false, false);
   }
   return subscribed;
 }
+
+/** Hesap (RevenueCat kimliği) her değiştiğinde artar; eski sorguların sonuçları yok sayılır. */
+let identityGen = 0;
 
 let pkgCache: Partial<Record<PlanId, PurchasesPackage>> | null = null;
 
@@ -204,9 +210,15 @@ export async function restorePurchases(): Promise<RestoreResult> {
 export async function linkPurchasesUser(uid: string | null): Promise<void> {
   const p = sdk();
   if (!p) return;
+  identityGen++;
   try {
     if (uid) setSubscribed(isActive((await p.logIn(uid)).customerInfo));
-    else if (!(await p.isAnonymous())) await p.logOut();
+    else {
+      // Çıkış: önceki hesabın Premium'u bu telefonda kalmasın (sonraki kişi ücretsiz Premium almasın)
+      setSubscribed(false);
+      if (!(await p.isAnonymous())) await p.logOut();
+      setSubscribed(isActive(await p.getCustomerInfo()));
+    }
   } catch {
     // ağ yoksa sonraki açılışta yeniden denenir
   }

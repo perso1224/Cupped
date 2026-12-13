@@ -181,4 +181,25 @@ describe('geri yükleme ve hesap', () => {
     await P.linkPurchasesUser(null);
     expect(fake.logOut).toHaveBeenCalledTimes(1);
   });
+
+  it('açılıştaki anonim sorgu girişten sonra dönerse aboneyi "değil" yapmaz', async () => {
+    let finishAnon: (v: unknown) => void = () => {};
+    fake.getCustomerInfo.mockReturnValueOnce(new Promise((r) => (finishAnon = r)));
+    const refreshing = P.refreshSubscription();
+    await new Promise((r) => setTimeout(r, 0));
+    fake.logIn.mockResolvedValue({ customerInfo: info(true) });
+    await P.linkPurchasesUser('u1');
+    finishAnon(info(false));
+    await refreshing;
+    expect(P.cachedSubscribed()).toBe(true);
+  });
+
+  it("çıkışta önceki hesabın Premium'u kalmaz (çıkış ağ hatası verse de)", async () => {
+    fake.logIn.mockResolvedValue({ customerInfo: info(true) });
+    await P.linkPurchasesUser('u1');
+    fake.isAnonymous.mockResolvedValue(false);
+    fake.logOut.mockRejectedValue(err('10'));
+    await P.linkPurchasesUser(null);
+    expect(P.cachedSubscribed()).toBe(false);
+  });
 });
