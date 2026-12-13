@@ -278,6 +278,16 @@ export function clearExportFiles(): void {
   }
 }
 
+/** Tek bir dışa aktarma dosyasını siler (Android'de gecikmeli silmede sonraki yedeğe dokunulmasın). */
+export function deleteExportFile(uri: string): void {
+  try {
+    const f = new File(uri);
+    if (f.exists) f.delete();
+  } catch {
+    // önemli değil
+  }
+}
+
 export function exportAllData(): Promise<string> {
   return enqueue(async () => {
     // Okunamayan veri varsa boş "yedek" üretmek yerine hata ver (kullanıcı uyarılır)
