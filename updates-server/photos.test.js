@@ -20,7 +20,7 @@ const bucket = {
   delete: async (ks) => [].concat(ks).forEach((k) => store.delete(k)),
   list: async ({ prefix }) => ({ objects: [...store.keys()].filter((k) => k.startsWith(prefix)).map((key) => ({ key })), truncated: false }),
 };
-const env = () => ({ PHOTOS: bucket, SUPABASE_URL: 'https://sb.example', SUPABASE_ANON_KEY: 'anon', SUPABASE_BUCKET: 'photos' });
+const env = () => ({ PHOTOS: bucket, SUPABASE_URL: 'https://sb.example', SUPABASE_ANON_KEY: 'anon' });
 const fakeFetch = async (url, init) => {
   calls.push(url);
   const token = (init?.headers?.authorization ?? '').replace('Bearer ', '');
@@ -80,18 +80,7 @@ describe('fotoğraf deposu', () => {
     expect(store.size).toBe(0);
   });
 
-  it("R2'de olmayan eski fotoğraf Supabase'den okunur ve R2'ye taşınır", async () => {
-    supabaseFiles.set(`${UID_A}/old.jpg`, jpeg(20));
-    const res = await call(req('GET', '/photos/old.jpg'));
-    expect(res.status).toBe(200);
-    expect((await res.arrayBuffer()).byteLength).toBe(20);
-    expect(store.has(`${UID_A}/old.jpg`)).toBe(true);
-    calls = [];
-    await call(req('GET', '/photos/old.jpg'));
-    expect(calls.some((u) => u.includes('/storage/'))).toBe(false); // ikinci okuma yalnız R2'den
-  });
-
-  it('ne R2 ne Supabase: 404', async () => {
+  it('olmayan fotoğraf: 404', async () => {
     expect((await call(req('GET', '/photos/none.jpg'))).status).toBe(404);
   });
 

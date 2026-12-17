@@ -15,16 +15,6 @@ end $$;
 alter table public.cups drop constraint if exists cups_id_length;
 alter table public.cups add constraint cups_id_length check (length(id) <= 64) not valid;
 
--- 3) Fotoğraflar yalnız "kullanıcı-kimliği/dosya.jpg" biçiminde (alt klasör olursa hesap silme takılırdı:
---    uygulama yalnız üst düzeyi listeleyip siler).
-drop policy if exists "kendi fotograflarini yukler" on storage.objects;
-create policy "kendi fotograflarini yukler" on storage.objects for insert to authenticated
-  with check (
-    bucket_id = 'photos'
-    and (storage.foldername(name))[1] = (select auth.uid())::text
-    and array_length(storage.foldername(name), 1) = 1
-  );
-
--- 4) Supabase denetleyicisinin uyardığı sabit olmayan search_path.
+-- 3) Supabase denetleyicisinin uyardığı sabit olmayan search_path.
 alter function public.touch_updated_at() set search_path = '';
 alter function public.server_now() set search_path = '';

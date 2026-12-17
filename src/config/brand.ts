@@ -39,8 +39,6 @@ export const ACCOUNT = {
   supabaseKey: 'sb_publishable_P16lwaP1etRZwuKXXCS--A_FiFy-5GH',
   googleWebClientId: '250110347197-hgsm7n377b72kqk71t28t769tktr9lhv.apps.googleusercontent.com',
   googleIosClientId: '250110347197-12ke64693ms2qg5clk957knp0fmcg875.apps.googleusercontent.com',
-  /** Eski fotoğraf kovası (Supabase): yalnız silme ve kademeli taşıma için; yeni fotoğraflar R2'de. */
-  photoBucket: 'photos',
   /** Fotoğraf deposu (Cloudflare R2, updates-server/photos.js): yükleme/indirme/silme. */
   photosUrl: 'https://cupped-updates.beratyapar4.workers.dev/photos',
   /** Kovanın dosya sınırı (supabase/migrations/0001_hesap.sql file_size_limit). */

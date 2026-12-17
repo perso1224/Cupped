@@ -2,9 +2,6 @@
 // Her istek kullanıcının Supabase oturum anahtarıyla gelir; sunucu anahtarı Supabase'e doğrulatır ve yalnız
 // o kullanıcının klasörüne (`<kullanıcı-kimliği>/<dosya>.jpg`) erişim verir. Kova herkese kapalıdır.
 //
-// Taşıma: Supabase deposundaki eski fotoğraflar kademeli gelir — R2'de olmayan dosya istenirse Supabase'den
-// (kullanıcının kendi anahtarıyla) okunur, R2'ye kopyalanır ve döndürülür.
-//
 // Uçlar (hepsi `Authorization: Bearer <supabase access token>` ister):
 //   PUT    /photos/<dosya>.jpg   gövde: JPEG (en fazla 5 MB)
 //   GET    /photos/<dosya>.jpg
@@ -37,16 +34,6 @@ export async function userIdFor(request, env, fetchImpl = fetch) {
     authCache.set(token, { uid, until: Date.now() + 60_000 });
   }
   return uid;
-}
-
-/** Eski fotoğraf: Supabase deposundan kullanıcının kendi anahtarıyla oku (yoksa null). */
-async function fromSupabase(request, env, key, fetchImpl) {
-  const res = await fetchImpl(`${env.SUPABASE_URL}/storage/v1/object/authenticated/${env.SUPABASE_BUCKET}/${key}`, {
-    headers: { apikey: env.SUPABASE_ANON_KEY, authorization: request.headers.get('authorization') },
-  });
-  if (!res.ok) return null;
-  const bytes = await res.arrayBuffer();
-  return bytes.byteLength > 0 && bytes.byteLength <= MAX_PHOTO_BYTES ? bytes : null;
 }
 
 const isJpeg = (b) => b.byteLength > 3 && new Uint8Array(b, 0, 3).every((v, i) => v === [0xff, 0xd8, 0xff][i]);
@@ -98,14 +85,8 @@ export async function handlePhotos(request, env, fetchImpl = fetch) {
 
   if (request.method === 'GET') {
     const obj = await bucket.get(key);
-    if (obj) {
-      return new Response(obj.body, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'private, no-store' } });
-    }
-    // Kademeli taşıma: Supabase'deki eski fotoğraf R2'ye kopyalanır
-    const old = await fromSupabase(request, env, key, fetchImpl);
-    if (!old) return json(404, { error: 'not found' });
-    await bucket.put(key, old, { httpMetadata: { contentType: 'image/jpeg' } });
-    return new Response(old, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'private, no-store' } });
+    if (!obj) return json(404, { error: 'not found' });
+    return new Response(obj.body, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'private, no-store' } });
   }
 
   return json(405, { error: 'method' });

@@ -41,10 +41,8 @@ type SyncState = { uid: string; known: Record<string, string>; photos: string[];
 
 export type SyncResult = 'ok' | 'signedOut' | 'error';
 
-const bucket = () => supabase.storage.from(ACCOUNT.photoBucket);
 const isLocalPhoto = (p: string | null | undefined): p is string => !!p && !p.includes('://');
 const photoName = (p: string) => p.split('/').pop() ?? p;
-const remotePath = (uid: string, p: string) => `${uid}/${photoName(p)}`;
 
 async function loadState(uid: string): Promise<SyncState> {
   try {
@@ -145,10 +143,6 @@ async function syncCups(uid: string, state: SyncState) {
   }
   if (replaced.length) {
     await removeRemotePhotos(replaced.map(photoName));
-    // Eski kova (taşınmamış kopya kalmasın)
-    await bucket()
-      .remove(replaced.map((p) => remotePath(uid, p)))
-      .catch(() => {});
     state.photos = state.photos.filter((p) => !replaced.includes(p));
   }
   if (plan.deleteRemote.length) {
@@ -157,10 +151,7 @@ async function syncCups(uid: string, state: SyncState) {
     const old = (gone ?? []).map((r) => (r.data as { photoUri?: string | null })?.photoUri).filter(isLocalPhoto);
     const { error } = await supabase.from('cups').update({ deleted: true, data: {}, updated_at: now }).in('id', plan.deleteRemote);
     if (error) throw error;
-    if (old.length) {
-      await removeRemotePhotos(old.map(photoName));
-      await bucket().remove(old.map((p) => remotePath(uid, p)));
-    }
+    if (old.length) await removeRemotePhotos(old.map(photoName));
   }
   await applyRemoteEntries(plan.download, plan.deleteLocal);
   if (plan.download.length || plan.deleteLocal.length) changedLocally = true;
@@ -317,17 +308,8 @@ export function startAutoSync() {
 }
 
 /** Hesaptaki tüm fotoğrafları siler (hesap silme ve "Verilerimi sil" için). Silinemeyen kalırsa false. */
-export async function removeAllRemotePhotos(uid: string): Promise<boolean> {
-  // R2 (yeni) ve eski Supabase kovası: ikisi de boşalmadan "silindi" denmez
-  if (!(await removeAllRemotePhotosR2())) return false;
-  for (let round = 0; round < 50; round++) {
-    const { data, error } = await bucket().list(uid, { limit: 1000 });
-    if (error) return false;
-    if (!data?.length) return true;
-    const { error: e2 } = await bucket().remove(data.map((f) => `${uid}/${f.name}`));
-    if (e2) return false;
-  }
-  return false;
+export async function removeAllRemotePhotos(_uid: string): Promise<boolean> {
+  return removeAllRemotePhotosR2();
 }
 
 /** "Verilerimi sil": hesaptaki fincanlar ve fotoğraflar da silinir (hesap kalır). */
