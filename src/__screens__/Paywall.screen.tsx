@@ -17,12 +17,37 @@ jest.mock('../lib/purchases', () => ({
   restorePurchases: () => mockRestore(),
   purchasesAvailable: () => true,
 }));
-jest.mock('expo-router', () => ({ router: { back: () => {}, replace: () => {}, canGoBack: () => true, push: () => {} } }));
+const mockRedirect = jest.fn();
+jest.mock('expo-router', () => ({
+  router: { back: () => {}, replace: () => {}, canGoBack: () => true, push: () => {} },
+  Redirect: ({ href }: { href: string }) => {
+    mockRedirect(href);
+    return null;
+  },
+}));
+// Ücretsiz dönemde sayfa kapalı (PAYWALL_ENABLED false); bu testler sayfanın kendisini dener
+const mockEnabled = { value: true };
+jest.mock('../lib/access', () => {
+  // Nesne yayma getter'ı bir kez değerlendirip sabitler: değer her okunuşta mockEnabled'dan gelsin diye defineProperty
+  const m = { ...(jest.requireActual('../lib/access') as object), __esModule: true, PAYWALL_PREVIEW: true };
+  Object.defineProperty(m, 'PAYWALL_ENABLED', { get: () => mockEnabled.value, enumerable: true });
+  return m;
+});
 jest.mock('expo-status-bar', () => ({ StatusBar: () => null }));
 jest.mock('../lib/useEntries', () => ({ useEntries: () => [] }));
 jest.mock('../lib/useProfile', () => ({ useProfile: () => null }));
 
 const Paywall = require('../app/paywall').default as () => React.JSX.Element;
+
+describe('Abonelik sayfası kapalıyken', () => {
+  it('ücretsiz dönemde bağlantıyla açılsa da satın alma gösterilmez, ana sayfaya döner', async () => {
+    mockEnabled.value = false;
+    await render(<Paywall />);
+    expect(mockRedirect).toHaveBeenCalledWith('/');
+    expect(screen.queryByText(tr.premium.cta)).toBeNull();
+    mockEnabled.value = true;
+  });
+});
 
 describe('Abonelik sayfası', () => {
   let alert: ReturnType<typeof jest.spyOn>;

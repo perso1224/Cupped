@@ -11,8 +11,14 @@
 
 /** Abonelik yayına girince bu tarih yazılır (YYYY-MM-DD). null = kapalı. */
 export const SUBSCRIPTION_LAUNCH: string | null = null;
-/** Ayarlar'da abonelik sayfasının önizlemesi (yayından önce tasarımı görmek için). */
-export const PAYWALL_PREVIEW = true;
+/**
+ * Ayarlar'da abonelik sayfasının önizlemesi (yayından önce tasarımı görmek için). Kapalı (sahip kararı 17 Ara):
+ * uygulama ücretsiz yayınlanır; abonelik açılana kadar Premium satırı ve satın alma sayfası görünmez
+ * (açıkken iPhone'da her şey ücretsizken gerçekten satın alınabiliyordu).
+ */
+export const PAYWALL_PREVIEW = false;
+/** Abonelik sayfası açılabilir mi: abonelik açıkken ya da önizlemede. */
+export const PAYWALL_ENABLED = SUBSCRIPTION_LAUNCH !== null || PAYWALL_PREVIEW;
 export const TRIAL_DAYS = 14;
 export const FOUNDER_DAYS = 365;
 /** Kurucu üye olmak için yayından önce gereken en az fincan sayısı. */

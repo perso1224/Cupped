@@ -1,3 +1,4 @@
+import { Redirect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Animated, Image, Linking, Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -7,7 +8,7 @@ import { Icon, type IconName } from '../components/Icon';
 import { CountUp, haptic, PressScale, reduceMotionNow } from '../components/motion';
 import { CloseButton, goBack } from '../components/NavButtons';
 import { tr } from '../i18n/tr';
-import { PAYWALL_PREVIEW } from '../lib/access';
+import { PAYWALL_ENABLED, PAYWALL_PREVIEW } from '../lib/access';
 import { CONTENT_MAX } from '../lib/contentWidth';
 import { computePalateTypeId, getPalateType } from '../lib/palate';
 import { addDays, currentStreak, dayKey, startOfDay } from '../lib/progress';
@@ -193,7 +194,12 @@ function Welcome({ name, onDone }: { name: string; onDone: () => void }) {
 }
 
 /** Cupped Premium abonelik sayfası. Deneme bitince yeni fincan eklerken de buraya gelinir. */
-export default function Paywall() {
+/** Abonelik kapalıyken (ücretsiz dönem) sayfa bir bağlantıyla açılsa bile satın alma gösterilmez: ana sayfaya döner. */
+export default function PaywallRoute() {
+  return PAYWALL_ENABLED ? <Paywall /> : <Redirect href="/" />;
+}
+
+function Paywall() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const entries = useEntries();
