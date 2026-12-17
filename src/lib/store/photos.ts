@@ -7,21 +7,35 @@ export function photoFile(stored: string): File {
   return new File(Paths.document, stored);
 }
 
+/** Hesaba giden kopyanın genişliği: telefondaki 1080 piksellik fotoğraf (paylaşım kartları için) yerinde kalır. */
+const ACCOUNT_PHOTO_WIDTH = 720;
+
 /**
- * Hesaba yüklenecek fotoğrafın baytları. Sınırı (hesap kovası 5 MB) aşan fotoğraf (küçültülemeden kalmış
- * eski ya da çok uzun görüntü) yükleme için daha küçük bir kopyaya çevrilir; telefondaki dosyaya dokunulmaz.
- * Yine sığmıyorsa null: o fotoğraf hesaba gitmez ama eşitlemenin geri kalanı durmaz.
+ * Hesaba yüklenecek fotoğrafın baytları: 720 piksellik JPEG kopya (~yarı boyut; ücretsiz Supabase deposu 1 GB,
+ * fotoğraf sayısı kapasitenin ilk dolan sınırı). Telefondaki dosyaya dokunulmaz. Küçültülemezse sınır (5 MB) içindeki
+ * orijinal gider; o da sığmazsa null: o fotoğraf hesaba gitmez ama eşitlemenin geri kalanı durmaz.
  */
 export async function photoBytesForUpload(stored: string, limit: number): Promise<ArrayBuffer | null> {
   const f = photoFile(stored);
   if (!f.exists) return null;
-  if (f.size <= limit) return f.arrayBuffer();
-  for (const [width, compress] of [[1080, 0.7], [720, 0.6]] as const) {
+  let width = 0;
+  try {
+    const probe = await ImageManipulator.manipulate(f.uri).renderAsync();
+    width = probe.width;
+    probe.release?.();
+  } catch {
+    return f.size <= limit ? f.arrayBuffer() : null;
+  }
+  for (const compress of [0.75, 0.6]) {
     try {
-      const img = await ImageManipulator.manipulate(f.uri).resize({ width }).renderAsync();
+      const ctx = ImageManipulator.manipulate(f.uri);
+      if (width > ACCOUNT_PHOTO_WIDTH) ctx.resize({ width: ACCOUNT_PHOTO_WIDTH });
+      const img = await ctx.renderAsync();
       const saved = await img.saveAsync({ compress, format: SaveFormat.JPEG });
       const out = new File(saved.uri);
-      const bytes = out.size <= limit ? await out.arrayBuffer() : null;
+      // Küçük orijinal yeniden sıkıştırınca büyüyebilir: hangisi küçükse o
+      const useOriginal = f.size <= limit && f.size <= out.size;
+      const bytes = useOriginal ? await f.arrayBuffer() : out.size <= limit ? await out.arrayBuffer() : null;
       try {
         out.delete();
       } catch {
@@ -29,10 +43,10 @@ export async function photoBytesForUpload(stored: string, limit: number): Promis
       }
       if (bytes) return bytes;
     } catch {
-      // küçültülemedi: sonraki dene
+      break; // küçültülemedi: orijinale düş
     }
   }
-  return null;
+  return f.size <= limit ? f.arrayBuffer() : null;
 }
 
 /** İndirilen fotoğraf için klasörü hazırlar ve küçük kopyasını üretir. */

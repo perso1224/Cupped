@@ -204,35 +204,38 @@ describe('discardPhoto', () => {
 
 describe('photoBytesForUpload', () => {
   it('dosya yoksa null', async () => {
-    expect(await photos.photoBytesForUpload('cups/yok.jpg', 100)).toBeNull();
+    expect(await photos.photoBytesForUpload('cups/yok.jpg', 1000)).toBeNull();
   });
-  it('sınır içindeyse doğrudan okur', async () => {
-    fs.files.set('file:///doc/cups/a.jpg', 50);
-    const b = await photos.photoBytesForUpload('cups/a.jpg', 100);
-    expect(b?.byteLength).toBe(50);
-    expect(manip.n).toBe(0);
-  });
-  it('büyükse küçültülmüş kopyayı gönderir, geçici kopyayı siler, telefondaki dosyaya dokunmaz', async () => {
-    fs.files.set('file:///doc/cups/big.jpg', 900);
-    manip.sizes = [80];
-    const b = await photos.photoBytesForUpload('cups/big.jpg', 100);
-    expect(b?.byteLength).toBe(80);
-    expect(manip.resizes).toEqual([1080]);
-    expect(fs.files.get('file:///doc/cups/big.jpg')).toBe(900);
+  it('hesaba 720 piksellik kopya gider; geçici kopya silinir, telefondaki dosyaya dokunulmaz', async () => {
+    manip.width = 1080;
+    fs.files.set('file:///doc/cups/a.jpg', 500);
+    manip.sizes = [220];
+    const b = await photos.photoBytesForUpload('cups/a.jpg', 1000);
+    expect(b?.byteLength).toBe(220);
+    expect(manip.resizes).toEqual([720]);
+    expect(fs.files.get('file:///doc/cups/a.jpg')).toBe(500);
     expect(fs.files.has('file:///cache/out1.jpg')).toBe(false);
   });
-  it('ilk deneme sığmazsa 720 ile tekrar dener, hiçbiri sığmazsa null', async () => {
+  it('zaten küçük fotoğraf büyütülmez; yeniden sıkıştırma büyütürse orijinal gider', async () => {
+    manip.width = 600;
+    fs.files.set('file:///doc/cups/s.jpg', 90);
+    manip.sizes = [120];
+    expect((await photos.photoBytesForUpload('cups/s.jpg', 1000))?.byteLength).toBe(90);
+    expect(manip.resizes).toEqual([]);
+  });
+  it('ilk kopya sığmazsa daha sıkı dener, hiçbiri sığmazsa ve orijinal de büyükse null', async () => {
+    manip.width = 4000;
     fs.files.set('file:///doc/cups/big.jpg', 900);
     manip.sizes = [500, 90];
     expect((await photos.photoBytesForUpload('cups/big.jpg', 100))?.byteLength).toBe(90);
-    expect(manip.resizes).toEqual([1080, 720]);
-    manip.resizes = [];
     manip.sizes = [500, 400];
     expect(await photos.photoBytesForUpload('cups/big.jpg', 100)).toBeNull();
   });
-  it('küçültme hata verirse null (eşitleme durmaz)', async () => {
-    fs.files.set('file:///doc/cups/big.jpg', 900);
+  it('küçültme hata verirse sınır içindeki orijinal gider (eşitleme durmaz), büyükse null', async () => {
     manip.fail = true;
+    fs.files.set('file:///doc/cups/o.jpg', 50);
+    expect((await photos.photoBytesForUpload('cups/o.jpg', 100))?.byteLength).toBe(50);
+    fs.files.set('file:///doc/cups/big.jpg', 900);
     expect(await photos.photoBytesForUpload('cups/big.jpg', 100)).toBeNull();
   });
 });
