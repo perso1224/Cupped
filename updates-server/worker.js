@@ -2,6 +2,7 @@
 // Telefon "yeni güncelleme var mı?" diye sorar; bu sunucu GitHub'daki `updates` dalından ilgili manifesti okuyup
 // Expo Updates protokolünün istediği başlıklarla (expo-protocol-version: 1) cevaplar.
 // Güncelleme dosyaları (JS paketi, görseller) doğrudan GitHub'dan iner; bu sunucudan geçmez.
+import { handlePhotos } from './photos.js';
 
 export const RAW_BASE = 'https://raw.githubusercontent.com/perso1224/Cupped/updates';
 // Yalnız noktalardan oluşan değer ("..") yol segmenti olarak başka dala çıkamasın
@@ -106,7 +107,9 @@ export async function handle(request, fetchManifest) {
 }
 
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
+    // Fincan fotoğrafları (R2): ayrı modül, kimlik doğrulamalı
+    if (new URL(request.url).pathname.startsWith('/photos')) return handlePhotos(request, env);
     // GitHub'a 60 sn önbellekle sor: yeni güncelleme en geç ~1-5 dk içinde görünür
     return handle(request, (u) => fetch(u, { cf: { cacheTtl: 60, cacheEverything: true } }));
   },

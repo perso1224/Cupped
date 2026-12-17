@@ -6,7 +6,6 @@
  * - Profil, ölçümler, ayarlar, sayaçlar: public.user_state (telefonda profil yoksa hesaptan alınır, varsa gönderilir).
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { File } from 'expo-file-system';
 import { AppState, Platform } from 'react-native';
 import { ACCOUNT } from '../config/brand';
 import { normalizeProfile } from './onboarding';
@@ -33,6 +32,7 @@ import { refreshReminder } from './reminders';
 import { normalizeSettings } from './settings';
 import { supabase } from './supabase';
 import { entryHash, planMerge, type RemoteCup } from './syncMerge';
+import { downloadRemotePhoto, removeAllRemotePhotosR2, removeRemotePhotos, uploadRemotePhoto } from './remotePhotos';
 import type { CupEntry } from './types';
 
 const STATE_KEY = 'cupped.sync.v1';
@@ -85,40 +85,22 @@ async function uploadPhotos(uid: string, entries: CupEntry[], state: SyncState) 
     if (!photoFile(e.photoUri).exists) continue;
     // Kovanın 5 MB sınırını aşan fotoğraf küçültülerek gider; hiç sığmazsa atlanır (eşitleme durmasın)
     const bytes = await photoBytesForUpload(e.photoUri, ACCOUNT.photoMaxBytes);
-    if (bytes) {
-      const { error } = await bucket().upload(remotePath(uid, e.photoUri), bytes, { contentType: 'image/jpeg', upsert: true });
-      if (error) throw error;
-    }
+    if (bytes) await uploadRemotePhoto(photoName(e.photoUri), bytes); // R2 (kendi sunucumuz)
     done.add(e.photoUri);
     state.photos = [...done];
   }
 }
 
 /** Telefonda olmayan fotoğrafları indirir (yeni indirilen fincanlar ya da önceki denemede inemeyenler). */
-async function downloadMissingPhotos(uid: string, entries: CupEntry[], state: SyncState) {
+async function downloadMissingPhotos(entries: CupEntry[], state: SyncState) {
   const missing = entries.map((e) => e.photoUri).filter(isLocalPhoto).filter((p) => !photoFile(p).exists);
-  for (let i = 0; i < missing.length; i += 50) {
-    const chunk = missing.slice(i, i + 50);
-    const { data, error } = await bucket().createSignedUrls(chunk.map((p) => remotePath(uid, p)), 600);
-    if (error || !data) continue;
-    for (let j = 0; j < chunk.length; j++) {
-      const url = data[j]?.signedUrl;
-      if (!url) continue;
-      try {
-        await File.downloadFileAsync(url, photoTarget(chunk[j]), { idempotent: true });
-        await preparePhotoThumb(chunk[j]);
-        changedLocally = true;
-        if (!state.photos.includes(chunk[j])) state.photos.push(chunk[j]);
-      } catch {
-        // Yarım inen dosya "var" sanılıp bir daha indirilmesin: silinir, sonraki eşitlemede yeniden denenir
-        try {
-          const partial = new File(photoTarget(chunk[j]));
-          if (partial.exists) partial.delete();
-        } catch {
-          // önemli değil
-        }
-      }
-    }
+  for (const p of missing) {
+    // R2'den (yoksa sunucu Supabase'deki eski kopyayı getirip R2'ye taşır). İnemezse yarım dosya kalmaz,
+    // sonraki eşitlemede yeniden denenir.
+    if (!(await downloadRemotePhoto(photoName(p), photoTarget(p)))) continue;
+    await preparePhotoThumb(p);
+    changedLocally = true;
+    if (!state.photos.includes(p)) state.photos.push(p);
   }
 }
 
@@ -162,6 +144,8 @@ async function syncCups(uid: string, state: SyncState) {
     await saveState(state);
   }
   if (replaced.length) {
+    await removeRemotePhotos(replaced.map(photoName));
+    // Eski kova (taşınmamış kopya kalmasın)
     await bucket()
       .remove(replaced.map((p) => remotePath(uid, p)))
       .catch(() => {});
@@ -173,14 +157,17 @@ async function syncCups(uid: string, state: SyncState) {
     const old = (gone ?? []).map((r) => (r.data as { photoUri?: string | null })?.photoUri).filter(isLocalPhoto);
     const { error } = await supabase.from('cups').update({ deleted: true, data: {}, updated_at: now }).in('id', plan.deleteRemote);
     if (error) throw error;
-    if (old.length) await bucket().remove(old.map((p) => remotePath(uid, p)));
+    if (old.length) {
+      await removeRemotePhotos(old.map(photoName));
+      await bucket().remove(old.map((p) => remotePath(uid, p)));
+    }
   }
   await applyRemoteEntries(plan.download, plan.deleteLocal);
   if (plan.download.length || plan.deleteLocal.length) changedLocally = true;
   state.known = plan.known;
   if (pulledAt) state.lastPulled = pulledAt;
   await saveState(state);
-  await downloadMissingPhotos(uid, await loadEntries(), state);
+  await downloadMissingPhotos(await loadEntries(), state);
 }
 
 async function syncUserState(uid: string) {
@@ -331,6 +318,8 @@ export function startAutoSync() {
 
 /** Hesaptaki tüm fotoğrafları siler (hesap silme ve "Verilerimi sil" için). Silinemeyen kalırsa false. */
 export async function removeAllRemotePhotos(uid: string): Promise<boolean> {
+  // R2 (yeni) ve eski Supabase kovası: ikisi de boşalmadan "silindi" denmez
+  if (!(await removeAllRemotePhotosR2())) return false;
   for (let round = 0; round < 50; round++) {
     const { data, error } = await bucket().list(uid, { limit: 1000 });
     if (error) return false;

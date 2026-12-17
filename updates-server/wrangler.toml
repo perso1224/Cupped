@@ -3,3 +3,15 @@ name = "cupped-updates"
 main = "worker.js"
 compatibility_date = "2026-11-01"
 workers_dev = true
+
+# Fincan fotoğrafları (R2, AB yargı bölgesi; herkese kapalı). photos.js yalnız kullanıcının kendi klasörüne izin verir.
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "cupped-photos"
+jurisdiction = "eu"
+
+# Supabase'in herkese açık değerleri (uygulamada da var; gizli değil): oturum doğrulama ve eski fotoğrafların taşınması
+[vars]
+SUPABASE_URL = "https://nmncminwyykxtljeareb.supabase.co"
+SUPABASE_ANON_KEY = "sb_publishable_P16lwaP1etRZwuKXXCS--A_FiFy-5GH"
+SUPABASE_BUCKET = "photos"

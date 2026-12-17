@@ -20,6 +20,7 @@ let authError: Error | null = null;
 let failCupsUpsert = false;
 let failApply = false;
 let failStateUpdate = false;
+let failR2DeleteAll = false;
 
 /** Supabase sorgu zincirinin küçük bir taklidi (yalnız eşitlemenin kullandığı adımlar). */
 class Query {
@@ -115,6 +116,30 @@ vi.mock('expo-file-system', () => ({
   },
 }));
 vi.mock('./reminders', () => ({ refreshReminder: async () => void calls.reminder++ }));
+// Fotoğraf deposu (R2, kendi sunucumuz): aynı bellek içi kovayı kullanır (kullanıcı klasörü: <uid>/<dosya>)
+vi.mock('./remotePhotos', () => {
+  const key = (name: string) => `${session!.user.id}/${name}`;
+  return {
+    uploadRemotePhoto: async (name: string) => {
+      calls.uploads.push(key(name));
+      bucketFiles.add(key(name));
+    },
+    downloadRemotePhoto: async (name: string, target: string) => {
+      if (!bucketFiles.has(key(name))) return false;
+      phone.photos.add(target);
+      return true;
+    },
+    removeRemotePhotos: async (names: string[]) => {
+      for (const n of names) bucketFiles.delete(key(n));
+      return true;
+    },
+    removeAllRemotePhotosR2: async () => {
+      if (failR2DeleteAll) return false;
+      for (const p of [...bucketFiles]) if (p.startsWith(`${session!.user.id}/`)) bucketFiles.delete(p);
+      return true;
+    },
+  };
+});
 vi.mock('./supabase', () => ({
   supabase: {
     auth: { getSession: async () => ({ data: { session }, error: authError }), onAuthStateChange: () => {} },
@@ -209,6 +234,7 @@ beforeEach(async () => {
   failCupsUpsert = false;
   failApply = false;
   failStateUpdate = false;
+  failR2DeleteAll = false;
   vi.resetModules();
   sync = await import('./sync');
 });
@@ -306,6 +332,13 @@ describe('eşitleme', () => {
     await sync.syncNow();
     expect(phone.entries).toEqual([]);
     expect(liveCups()).toEqual([]);
+  });
+
+  it('Verilerimi sil: fotoğraf sunucusu (R2) silemezse başarı sayılmaz', async () => {
+    phone.entries = [cup('a')];
+    await sync.syncNow();
+    failR2DeleteAll = true;
+    expect(await sync.wipeRemoteData()).toBe(false);
   });
 
   it('Verilerimi sil: hesaptaki profil/ayarlar silinemezse başarı sayılmaz', async () => {
