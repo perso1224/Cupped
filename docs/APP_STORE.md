@@ -111,13 +111,10 @@ Günlük serini koru, haftalık ve aylık Damak Özeti'ni izle. Yıl sonunda tü
 PAYLAŞ
 Fincan kartını, Damak Kartı'nı ya da özetini paylaşım menüsünden Instagram, WhatsApp ve diğer uygulamalarda paylaş. Damak kodunla arkadaşlarınla Damak Uyumu'na bak.
 
-14 GÜN ÜCRETSİZ, SONRA CUPPED PREMIUM
-İlk fincanından itibaren 14 gün her şey ücretsiz, kart istenmez. Sonrasında yeni fincan eklemek için Cupped Premium (aylık ya da yıllık) gerekir. Abone olmasan da geçmiş fincanların, Fincan Duvarın ve yedeğin hep senin. Abonelik, dönem bitiminden en az 24 saat önce iptal edilmezse otomatik yenilenir; Apple Hesabı ayarlarından yönetip iptal edebilirsin.
-Kullanım Koşulları: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-Gizlilik Politikası: https://perso1224.github.io/Cupped/gizlilik.html
-
 GİZLİLİK ÖNCE
 Hesap açmak isteğe bağlı. Hesapsız kullanırsan her şey telefonunda kalır; giriş yaparsan fincanların ve fotoğrafların yalnız sana açık hesabında saklanır. Reklam yok, verin satılmaz. İstediğin zaman verilerini dışa aktarabilir, silebilir ya da hesabını kapatabilirsin.
+
+Gizlilik Politikası: https://perso1224.github.io/Cupped/gizlilik.html
 ```
 
 **Anahtar kelimeler (100)** (virgülle, boşluksuz; adda geçen kelimeler tekrar edilmez)
@@ -137,7 +134,7 @@ espresso,filtre,türk,kafe,barista,tadım,latte,v60,demleme,çekirdek,rozet,seri
 DİKKAT: "Sürüm satırına 5 kez dokun" gizli deneme bölümü MAĞAZA derlemesinde kapalıdır (IS_STORE_BUILD). Notta o yol yazılmamalı. Ödeme ekranı mağaza sürümünde Ayarlar > Cupped Premium satırından açılır.
 
 ```
-No account is required; the whole app works without signing in. Sign in with Apple/Google is optional and only used for backup and sync. To add a coffee, tap the "+" button (photo is optional). A 14-day free trial starts with the first saved cup (no payment details needed). After the trial, a Cupped Premium subscription is required only to add new cups; past cups stay available. The subscription screen can be opened any time from Settings > Cupped Premium. Account deletion: Settings > Account > Delete account.
+No account is required; the whole app works without signing in. Sign in with Apple/Google is optional and only used for backup and sync. To add a coffee, tap the "+" button (photo is optional). The app is completely free; there are no in-app purchases in this version. Account deletion: Settings > Account > Delete account.
 ```
 
 ### Kategori ve yaş
@@ -179,7 +176,7 @@ Güncel durum (5 Ara 2026): giriş isteğe bağlı (Apple/Google + Supabase), ha
 
 **Kısa açıklama (80):** `Fincanını kaydet, tadım puanını gör, damak tipini ve kahve pasaportunu keşfet.`
 
-**Tam açıklama (4000):** App Store açıklamasının aynısı; abonelik paragrafında "Apple Hesabı ayarlarından" yerine "Google Play > Ödemeler ve abonelikler bölümünden" ve Kullanım Koşulları adresi `https://perso1224.github.io/Cupped/kosullar.html`.
+**Tam açıklama (4000):** App Store açıklamasının aynısı (17 Ara: ücretsiz yayın, abonelik paragrafı çıkarıldı; abonelik açılınca geri eklenir: "Google Play > Ödemeler ve abonelikler bölümünden" ve Kullanım Koşulları `https://perso1224.github.io/Cupped/kosullar.html`).
 
 | Alan | Değer |
 |---|---|
@@ -269,13 +266,10 @@ Keep your daily streak and follow your weekly and monthly Palate Recap. At year'
 SHARE
 Share your cup card, Palate Card or recap to Instagram, WhatsApp and more. Compare palates with friends using your palate code.
 
-14 DAYS FREE, THEN CUPPED PREMIUM
-Everything is free for 14 days from your first cup, no payment details needed. After that, Cupped Premium (monthly or yearly) is required to add new cups. Even without a subscription your past cups, Cup Wall and backup stay yours. The subscription renews automatically unless cancelled at least 24 hours before the end of the period; manage or cancel it in your Apple Account settings.
-Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-Privacy Policy: https://perso1224.github.io/Cupped/en/privacy.html
-
 PRIVACY FIRST
 An account is optional. Without one, everything stays on your phone; if you sign in, your cups and photos are stored in an account only you can access. No ads, your data is never sold. Export or delete your data, or close your account, any time.
+
+Privacy Policy: https://perso1224.github.io/Cupped/en/privacy.html
 ```
 
 **Keywords (100):**

@@ -18,10 +18,7 @@ Keep your daily streak and follow your weekly and monthly Palate Recap. At year'
 SHARE
 Share your cup card, Palate Card or recap to Instagram, WhatsApp and more. Compare palates with friends using your palate code.
 
-14 DAYS FREE, THEN CUPPED PREMIUM
-Everything is free for 14 days from your first cup, no payment details needed. After that, Cupped Premium (monthly or yearly) is required to add new cups. Even without a subscription your past cups, Cup Wall and backup stay yours. The subscription renews automatically unless cancelled at least 24 hours before the end of the period; manage or cancel it in your Apple Account settings.
-Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-Privacy Policy: https://perso1224.github.io/Cupped/en/privacy.html
-
 PRIVACY FIRST
 An account is optional. Without one, everything stays on your phone; if you sign in, your cups and photos are stored in an account only you can access. No ads, your data is never sold. Export or delete your data, or close your account, any time.
+
+Privacy Policy: https://perso1224.github.io/Cupped/en/privacy.html
