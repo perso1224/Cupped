@@ -17,14 +17,14 @@ async function authHeader(): Promise<Record<string, string>> {
 
 const url = (name: string) => `${ACCOUNT.photosUrl}/${encodeURIComponent(name)}`;
 
-/** Fotoğrafı yükler (hata olursa fırlatır: eşitleme sonra yeniden dener). */
+/** Fotoğrafı yükler. Hata olursa fırlatır; sunucu yanıt verdiyse hatada `status` vardır (eşitleme kalıcı reddi ayırır). */
 export async function uploadRemotePhoto(name: string, bytes: ArrayBuffer): Promise<void> {
   const res = await fetch(url(name), {
     method: 'PUT',
     headers: { ...(await authHeader()), 'Content-Type': 'image/jpeg' },
     body: bytes,
   });
-  if (!res.ok) throw new Error(`photo upload ${res.status}`);
+  if (!res.ok) throw Object.assign(new Error(`photo upload ${res.status}`), { status: res.status });
 }
 
 /** Fotoğrafı hedef dosyaya indirir. Hesapta yoksa ya da inemezse false (yarım dosya bırakılmaz). */

@@ -21,6 +21,7 @@ let failCupsUpsert = false;
 let failApply = false;
 let failStateUpdate = false;
 let failR2DeleteAll = false;
+let uploadStatus = 0; // 0 = başarılı
 
 /** Supabase sorgu zincirinin küçük bir taklidi (yalnız eşitlemenin kullandığı adımlar). */
 class Query {
@@ -121,6 +122,7 @@ vi.mock('./remotePhotos', () => {
   const key = (name: string) => `${session!.user.id}/${name}`;
   return {
     uploadRemotePhoto: async (name: string) => {
+      if (uploadStatus) throw Object.assign(new Error('upload'), { status: uploadStatus });
       calls.uploads.push(key(name));
       bucketFiles.add(key(name));
     },
@@ -224,6 +226,7 @@ beforeEach(async () => {
   kv.clear();
   phone.entries = [];
   phone.photos = new Set();
+  uploadStatus = 0;
   phone.profile = { nickname: 'a' };
   phone.metrics = { trialStartedAt: null };
   phone.failRead = false;
@@ -285,6 +288,57 @@ describe('eşitleme', () => {
     phone.entries = [cup('a', { photoUri: 'photos/a.jpg', score: 70 })];
     await sync.syncNow();
     expect(calls.uploads).toEqual(['u1/a.jpg']);
+  });
+
+  it('fotoğraf sunucusu kapalıyken fincan yine gider; fotoğraf "gitmedi" sayılır ve sonra yüklenir', async () => {
+    phone.entries = [cup('a', { photoUri: 'photos/a.jpg' })];
+    phone.photos.add('photos/a.jpg');
+    uploadStatus = 503;
+    expect(await sync.syncNow()).toBe('ok');
+    expect(db.cups.map((r) => r.id)).toEqual(['a']);
+    expect(await sync.hasUnsyncedCups()).toBe(true);
+    uploadStatus = 0;
+    await sync.syncNow();
+    expect(bucketFiles.has('u1/a.jpg')).toBe(true);
+    expect(await sync.hasUnsyncedCups()).toBe(false);
+  });
+
+  it('sunucunun kabul etmediği fotoğraf eşitlemeyi ve çıkışı engellemez', async () => {
+    phone.entries = [cup('a', { photoUri: 'photos/a.jpg' }), cup('b')];
+    phone.photos.add('photos/a.jpg');
+    uploadStatus = 415;
+    expect(await sync.syncNow()).toBe('ok');
+    expect(db.cups).toHaveLength(2);
+    expect(await sync.hasUnsyncedCups()).toBe(false);
+  });
+
+  it('hesap silme yarıda kalınca (fotoğraflar silindi, kayıt sıfırlandı) fotoğraflar yeniden yüklenir', async () => {
+    phone.entries = [cup('a', { photoUri: 'photos/a.jpg' })];
+    phone.photos.add('photos/a.jpg');
+    await sync.syncNow();
+    bucketFiles.clear();
+    await sync.resetSyncState();
+    await sync.syncNow();
+    expect(bucketFiles.has('u1/a.jpg')).toBe(true);
+  });
+
+  it('başka cihazda silinip burada düzenlenen fincanın fotoğrafı da geri yüklenir', async () => {
+    phone.entries = [cup('a', { photoUri: 'photos/a.jpg' })];
+    phone.photos.add('photos/a.jpg');
+    await sync.syncNow();
+    Object.assign(db.cups[0], { deleted: true, data: {}, updated_at: new Date().toISOString() });
+    bucketFiles.clear();
+    phone.entries = [cup('a', { photoUri: 'photos/a.jpg', score: 70 })];
+    await sync.syncNow();
+    expect(bucketFiles.has('u1/a.jpg')).toBe(true);
+  });
+
+  it('inen fotoğraf geri yüklenmez', async () => {
+    db.cups = [{ id: 'a', data: cup('a', { photoUri: 'photos/a.jpg' }), deleted: false, updated_at: '2026-12-01T00:00:00Z' }];
+    bucketFiles.add('u1/a.jpg');
+    await sync.syncNow();
+    await sync.syncNow();
+    expect(calls.uploads).toEqual([]);
   });
 
   it('düzenlemede fotoğraf değişince hesaptaki eski fotoğraf silinir', async () => {

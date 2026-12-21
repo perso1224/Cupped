@@ -76,16 +76,35 @@ async function serverNow(): Promise<string | null> {
   return error || typeof data !== 'string' ? null : data;
 }
 
-async function uploadPhotos(uid: string, entries: CupEntry[], state: SyncState) {
+/** Telefonda duran ama hesaba henüz gitmemiş fotoğraflar. */
+function pendingPhotos(entries: CupEntry[], state: SyncState): string[] {
   const done = new Set(state.photos);
-  for (const e of entries) {
-    if (!isLocalPhoto(e.photoUri) || done.has(e.photoUri)) continue;
-    if (!photoFile(e.photoUri).exists) continue;
-    // Kovanın 5 MB sınırını aşan fotoğraf küçültülerek gider; hiç sığmazsa atlanır (eşitleme durmasın)
-    const bytes = await photoBytesForUpload(e.photoUri, ACCOUNT.photoMaxBytes);
-    if (bytes) await uploadRemotePhoto(photoName(e.photoUri), bytes); // R2 (kendi sunucumuz)
-    done.add(e.photoUri);
-    state.photos = [...done];
+  const all = new Set(entries.map((e) => e.photoUri).filter(isLocalPhoto));
+  return [...all].filter((p) => !done.has(p) && photoFile(p).exists);
+}
+
+/** Sunucunun hiçbir zaman kabul etmeyeceği fotoğraf (adı, boyutu ya da biçimi uygun değil): yeniden denenmez. */
+const PERMANENT_REJECT = [400, 413, 415];
+const MAX_PHOTO_FAILURES = 3;
+
+/**
+ * Gitmemiş fotoğrafları yükler. Fotoğraf hatası fincanların eşitlenmesini durdurmaz: yüklenemeyen sonraki
+ * eşitlemede yeniden denenir (fincanı değişmese de). Art arda hata olursa (sunucu kapalı) kalanlar beklemez.
+ */
+async function uploadPhotos(entries: CupEntry[], state: SyncState) {
+  let failures = 0;
+  for (const p of pendingPhotos(entries, state)) {
+    try {
+      // Kovanın 5 MB sınırını aşan fotoğraf küçültülerek gider; hiç sığmazsa atlanır
+      const bytes = await photoBytesForUpload(p, ACCOUNT.photoMaxBytes);
+      if (bytes) await uploadRemotePhoto(photoName(p), bytes); // R2 (kendi sunucumuz)
+    } catch (e) {
+      if (!PERMANENT_REJECT.includes((e as { status?: number })?.status ?? 0)) {
+        if (++failures >= MAX_PHOTO_FAILURES) return;
+        continue;
+      }
+    }
+    state.photos = [...state.photos, p];
   }
 }
 
@@ -116,7 +135,13 @@ async function syncCups(uid: string, state: SyncState) {
   const plan = planMerge(local, remote, state.known, partial);
 
   // Önce fotoğraflar (fincan satırı fotoğrafı olmayan bir dosyayı göstermesin)
-  await uploadPhotos(uid, plan.upload, state);
+  // Başka cihazda silinip burada düzenlendiği için geri yüklenen fincanın fotoğrafı hesaptan silinmişti: yeniden gider
+  const deletedIds = new Set(remote.filter((r) => r.deleted).map((r) => r.id));
+  const restored = new Set(plan.upload.filter((e) => deletedIds.has(e.id)).map((e) => e.photoUri));
+  if (restored.size) state.photos = state.photos.filter((p) => !restored.has(p));
+  const dropped = new Set(plan.deleteLocal);
+  const replacedHere = new Set(plan.download.map((e) => e.id));
+  await uploadPhotos(local.filter((e) => !dropped.has(e.id) && !replacedHere.has(e.id)), state);
   const now = new Date().toISOString();
   // Düzenlemede fotoğrafı değişen fincanların hesaptaki eski fotoğrafı (yeni satır yazıldıktan sonra silinir)
   const replaced: string[] = [];
@@ -152,13 +177,17 @@ async function syncCups(uid: string, state: SyncState) {
     const { error } = await supabase.from('cups').update({ deleted: true, data: {}, updated_at: now }).in('id', plan.deleteRemote);
     if (error) throw error;
     if (old.length) await removeRemotePhotos(old.map(photoName));
+    state.photos = state.photos.filter((p) => !old.includes(p));
   }
   await applyRemoteEntries(plan.download, plan.deleteLocal);
   if (plan.download.length || plan.deleteLocal.length) changedLocally = true;
   state.known = plan.known;
   if (pulledAt) state.lastPulled = pulledAt;
   await saveState(state);
+  const before = state.photos.length;
   await downloadMissingPhotos(await loadEntries(), state);
+  // İnen fotoğraf hesapta zaten var: kaydedilmezse sonraki eşitleme onu "gitmemiş" sanıp geri yükler
+  if (state.photos.length !== before) await saveState(state);
 }
 
 async function syncUserState(uid: string) {
@@ -267,7 +296,7 @@ export async function syncFresh(): Promise<SyncResult> {
   return syncNow();
 }
 
-/** Telefonda hesaba henüz gitmemiş fincan (eklenen, değişen ya da silinen) var mı? Okunamazsa "var" sayılır. */
+/** Telefonda hesaba henüz gitmemiş fincan (eklenen, değişen ya da silinen) ya da fotoğraf var mı? Okunamazsa "var" sayılır. */
 export async function hasUnsyncedCups(): Promise<boolean> {
   try {
     const { data, error } = await supabase.auth.getSession();
@@ -275,6 +304,7 @@ export async function hasUnsyncedCups(): Promise<boolean> {
     if (!uid) return !!error; // oturum yenilenemediyse (internet yok) "gitmemiş olabilir" say
     const [state, local] = await Promise.all([loadState(uid), loadEntriesForSync()]);
     const ids = new Set(local.map((e) => e.id));
+    if (pendingPhotos(local, state).length) return true; // çıkışta telefondaki tek kopya silinmesin
     return local.some((e) => state.known[e.id] !== entryHash(e)) || Object.keys(state.known).some((id) => !ids.has(id));
   } catch {
     return true;

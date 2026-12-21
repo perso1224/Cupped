@@ -14,7 +14,10 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnız grep ile). Yayın günü:
 - Fotoğraflar artık Cloudflare R2'de (bölüm 8). Supabase fotoğraf deposu tamamen bırakıldı (eski fotoğraflar taşınmadı; sahip "önemi yok" dedi; telefonlarda duruyorlar).
 - App Store: TR+EN sayfa hazır; EN açıklama + inceleme notu 17 Ara ASC'ye yazıldı (abonelik paragrafı çıkarıldı, "tamamen ücretsiz, uygulama içi satın alma yok"). 174 ülke, Küçük İşletme ve DSA onaylı.
 - Google Play: metin + kapak görseli hazır; geliştirici hesabı henüz yok.
-- Testler: vitest 412, jest 100 geçiyor. Kontroller: `npx tsc --noEmit`, `CI=1 npx expo lint`, `npx vitest run`, `npx jest` (commit'i bunlar geçerse yap: `... && git commit`).
+- Testler: vitest 417, jest 100 geçiyor. Kontroller: `npx tsc --noEmit`, `CI=1 npx expo lint`, `npx vitest run`, `npx jest` (commit'i bunlar geçerse yap: `... && git commit`).
+
+- 21 Ara (dalda, YAYINLANMADI; sahip "yayınla" derse OTA): eşitleme taraması. Fotoğraf hatası artık fincan eşitlemesini durdurmaz; gitmemiş fotoğraf her eşitlemede yeniden denenir (hesap silme yarıda kalınca da); çıkışta gitmemiş fotoğraf varsa uyarır. vitest 417.
+- Tanıtım filmi: yayın öncesi "Çok yakında." sürümü Video deposunda, aynı adlı dalda (cupped-tanitim-filmi-YAKINDA.mp4); yayın günü FINAL kullanılır.
 
 ## 2. Yayına kadar kalanlar
 Sahip:
