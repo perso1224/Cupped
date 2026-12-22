@@ -243,7 +243,7 @@ const styles = themed(() => StyleSheet.create({
   topRow: { flexDirection: 'row', gap: 12 },
   levelCard: { flex: 1, backgroundColor: colors.card, borderRadius: 22, overflow: 'hidden' },
   // Seviye adı dolu, yumuşak bir etikette (kesikli çerçeve yer tutucu gibi görünüyordu)
-  levelStamp: { alignSelf: 'flex-start', backgroundColor: colors.accentSoft, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2, marginTop: 6 },
+  levelStamp: { alignSelf: 'flex-start', maxWidth: '100%', backgroundColor: colors.accentSoft, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2, marginTop: 6 },
   levelBody: { padding: 14, flex: 1 },
   levelName: { ...type.title2, color: colors.accentText },
   barTrack: { height: 6, borderRadius: 3, backgroundColor: colors.line, overflow: 'hidden', marginTop: 10 },

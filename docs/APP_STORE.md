@@ -67,9 +67,9 @@ Hata ya da garip bir şey görürsen ekran görüntüsü alıp TestFlight'taki "
 | İnceleme notu | aşağıda |
 
 ```
-Cupped hesap gerektirmez; açılışta üç kısa soru sorulur, ardından "Şimdilik hesapsız devam et" ile uygulama tamamen kullanılabilir. İsteyen Apple ya da Google ile giriş yapar; fincanlar ve fotoğraflar hesapta (Supabase, AB) saklanır ve başka cihazda geri gelir. Hesap Ayarlar > Hesap > "Hesabı sil" ile uygulama içinden silinir. Kamera yalnızca fincan fotoğrafı için kullanılır; kamera izni verilmezse "Fotoğrafsız devam et" ile kayıt yapılabilir.
+Cupped hesap gerektirmez; açılışta üç kısa soru sorulur, ardından "Şimdilik hesapsız devam et" ile uygulama tamamen kullanılabilir. İsteyen Apple ya da Google ile giriş yapar; fincanlar ve fotoğraflar hesapta (Supabase ve Cloudflare, AB) saklanır ve başka cihazda geri gelir. Hesap Ayarlar > Hesap > "Hesabı sil" ile uygulama içinden silinir. Kamera yalnızca fincan fotoğrafı için kullanılır; kamera izni verilmezse "Fotoğrafsız devam et" ile kayıt yapılabilir.
 
-English: Login is optional. After three short onboarding questions, tap "Şimdilik hesapsız devam et" (continue without an account) to use the full app. Users can optionally sign in with Apple or Google to back up and sync their cups and photos (stored in Supabase, EU region). Account deletion is available in-app: Ayarlar (Settings) > Hesap (Account) > Hesabı sil (Delete account). The camera is used only to photograph your coffee; if camera access is denied, tap "Fotoğrafsız devam et" (continue without photo). The UI is in Turkish.
+English: Login is optional. After three short onboarding questions, tap "Şimdilik hesapsız devam et" (continue without an account) to use the full app. Users can optionally sign in with Apple or Google to back up and sync their cups and photos (stored in Supabase and Cloudflare, EU region). Account deletion is available in-app: Ayarlar (Settings) > Hesap (Account) > Hesabı sil (Delete account). The camera is used only to photograph your coffee; if camera access is denied, tap "Fotoğrafsız devam et" (continue without photo). The UI is in Turkish.
 ```
 
 ---

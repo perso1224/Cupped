@@ -20,6 +20,12 @@ const fake = {
 };
 
 vi.mock('react-native', () => ({ Platform: { OS: 'ios' } }));
+const paywall = { on: true };
+vi.mock('./access', () => ({
+  get PAYWALL_ENABLED() {
+    return paywall.on;
+  },
+}));
 vi.mock('@react-native-async-storage/async-storage', () => ({
   default: {
     getItem: async (k: string) => kv.get(k) ?? null,
@@ -39,6 +45,7 @@ let P: typeof import('./purchases');
 
 beforeEach(async () => {
   kv.clear();
+  paywall.on = true;
   for (const f of Object.values(fake)) f.mockReset();
   fake.getOfferings.mockResolvedValue({ current: { annual: product('₺999,99', '₺83,33'), monthly: product('₺129,99', null) } });
   fake.getCustomerInfo.mockResolvedValue(info(false));
@@ -51,6 +58,15 @@ describe('abonelik durumu', () => {
     expect(P.purchasesAvailable()).toBe(true);
     await P.refreshSubscription();
     expect(fake.configure).toHaveBeenCalledTimes(1);
+  });
+
+  it('abonelik kapalıyken (ücretsiz yayın) RevenueCat hiç başlamaz, hesap kimliği gitmez', async () => {
+    paywall.on = false;
+    expect(P.purchasesAvailable()).toBe(false);
+    await P.linkPurchasesUser('u1');
+    expect(await P.refreshSubscription()).toBe(false);
+    expect(fake.configure).not.toHaveBeenCalled();
+    expect(fake.logIn).not.toHaveBeenCalled();
   });
 
   it('etkin yetki varsa abone; durum telefonda saklanır', async () => {

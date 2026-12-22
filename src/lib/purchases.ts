@@ -9,6 +9,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import type { PurchasesPackage } from 'react-native-purchases';
+import { PAYWALL_ENABLED } from './access';
 
 export type PlanId = 'annual' | 'monthly';
 export type Plan = { id: PlanId; price: string; perMonth: string | null };
@@ -31,6 +32,8 @@ const IOS_API_KEY = 'appl_BrwEwDXydgmxELFsppAVaeNZIai';
 const ANDROID_API_KEY: string | null = null;
 
 function apiKey(): string | null {
+  // Abonelik kapalıyken (ücretsiz yayın) RevenueCat hiç başlamaz: kullanılmayan hizmete hesap kimliği gitmesin
+  if (!PAYWALL_ENABLED) return null;
   if (Platform.OS === 'ios') return IOS_API_KEY;
   if (Platform.OS === 'android') return ANDROID_API_KEY;
   return null;
