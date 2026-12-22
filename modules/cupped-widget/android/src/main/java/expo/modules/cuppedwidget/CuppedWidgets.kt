@@ -125,7 +125,9 @@ object CuppedWidgets {
     val intent = Intent(context, CuppedStreakWidget::class.java).setAction(ACTION_MIDNIGHT)
     val pi = PendingIntent.getBroadcast(context, 4201, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     try {
-      (context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager)?.set(AlarmManager.RTC, next.timeInMillis, pi)
+      // Uyku (Doze) modunda da çalışsın: telefon uyurken gece yarısı geçse de widget yeni güne geçer.
+      // Kesin olmayan alarm: ek izin (SCHEDULE_EXACT_ALARM) gerekmez.
+      (context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager)?.setAndAllowWhileIdle(AlarmManager.RTC, next.timeInMillis, pi)
     } catch (_: Exception) {
       // alarm kurulamazsa widget sistemin düzenli yenilemesiyle güncellenir
     }

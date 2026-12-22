@@ -8,15 +8,17 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnız grep ile). Yayın günü:
 - 14-20 Ara: Android deneme haftası (liste bölüm 5). Sahip sorun görürse ekran görüntüsü atar.
 
 ## 1. Genel durum (17 Ara)
-- Uygulama iPhone/iPad/Android'de çalışıyor; OTA çalışıyor. Kurulu derleme runtime: ios 81cca8b / android 2a07122 (12 Ara derlemesi). Kod hâlâ bu runtime'da → JS değişiklikleri OTA ile gider.
+- Uygulama iPhone/iPad/Android'de çalışıyor; OTA çalışıyor. Runtime için aşağıdaki 22 Ara maddelerine bak.
 - SON YAYINLAR (hepsi preview kanalı, telefonlarda): 13 Ara gece ~40 düzeltme; 13 Ara simge ortalama + seri simgesi kahve çekirdeği; 17 Ara Premium gizleme + fotoğraflar R2 + hesaba 720 px.
 - ÜCRETSİZ YAYIN KARARI (17 Ara): abonelik açılmayacak (bkz. bölüm 3). PAYWALL_PREVIEW=false, SUBSCRIPTION_LAUNCH=null → Premium satırı/ödeme sayfası gizli (bağlantıyla açılırsa ana sayfaya döner), deneme sayacı işlemez, herkes ücretsiz.
 - Fotoğraflar artık Cloudflare R2'de (bölüm 8). Supabase fotoğraf deposu tamamen bırakıldı (eski fotoğraflar taşınmadı; sahip "önemi yok" dedi; telefonlarda duruyorlar).
 - App Store: TR+EN sayfa hazır; EN açıklama + inceleme notu 17 Ara ASC'ye yazıldı (abonelik paragrafı çıkarıldı, "tamamen ücretsiz, uygulama içi satın alma yok"). 174 ülke, Küçük İşletme ve DSA onaylı.
 - Google Play: metin + kapak görseli hazır; geliştirici hesabı henüz yok.
-- Testler: vitest 417, jest 100 geçiyor. Kontroller: `npx tsc --noEmit`, `CI=1 npx expo lint`, `npx vitest run`, `npx jest` (commit'i bunlar geçerse yap: `... && git commit`).
+- Testler: vitest 418, jest 100 geçiyor. Kontroller: `npx tsc --noEmit`, `CI=1 npx expo lint`, `npx vitest run`, `npx jest` (commit'i bunlar geçerse yap: `... && git commit`).
 
-- 21 Ara (dalda, YAYINLANMADI; sahip "yayınla" derse OTA): eşitleme taraması. Fotoğraf hatası artık fincan eşitlemesini durdurmaz; gitmemiş fotoğraf her eşitlemede yeniden denenir (hesap silme yarıda kalınca da); çıkışta gitmemiş fotoğraf varsa uyarır. vitest 417.
+- 22 Ara: OTA b1675ab (eski runtime ios 81cca8b / android 2a07122): eşitleme fotoğraf düzeltmeleri + ajan denetiminden 12 düzeltme (gün değişimi `useNow`, bildirim izni `notificationPermission` ok/ask/blocked, EN biçimler, koyu tema, 320 px). Bugüne bağlı ekranlarda `new Date()` yerine `useNow()` kullan (React Compiler saklıyor; jest derleyicisiz çalıştığı için yakalamaz).
+- 22 Ara: bekleyen widget yaması uygulandı, deneme derlemeleri başlatıldı (Ad Hoc + Android APK). YENİ RUNTIME ios 5cb26a3 / android 403a247: bundan sonraki OTA'lar yalnız yeni derlemeyi kuran telefonlara gider.
+- Yayından sonraya: seri başka saat diliminde bozulabiliyor (gün, telefonun o anki dilimiyle hesaplanıyor; çözüm fincana yerel gün yazmak).
 - Tanıtım filmi: yayın öncesi "Çok yakında." sürümü Video deposunda, aynı adlı dalda (cupped-tanitim-filmi-YAKINDA.mp4); yayın günü FINAL kullanılır.
 
 ## 2. Yayına kadar kalanlar
@@ -25,7 +27,7 @@ Sahip:
 2. Android denemeleri (bölüm 5), Google Play geliştirici hesabı, iPhone + Android ekran görüntüleri. Play'de abonelik ürünü/RevenueCat goog_ anahtarı ŞİMDİLİK GEREKMEZ.
 3. Supabase panelinde: Authentication > Providers'ta Email girişini KAPAT (uygulama kullanmıyor; kötüye kullanım), Anonymous sign-ins kapalı olsun; Storage'da artık kullanılmayan `photos` kovasını silebilir; supabase/migrations/0005_temizlik.sql'i (hazır, çalıştırılmadı) SQL Editor'da çalıştırabilir.
 4. Sahip ileride mali müşavirle konuşacak (bölüm 3).
-Claude (yayından hemen önce): bekleyen yamayı uygula + mağaza derlemeleri (iOS expo-update.yml ios_build=true production; Android android.yml store=true .aab). docs/YAYIN_GUNU.md. ASC'de sürüm 1.0'a yeni derleme seç (eski build 18'i kaldır), "Manually release".
+Claude (yayından hemen önce): mağaza derlemeleri (iOS expo-update.yml ios_build=true production; Android android.yml store=true .aab). docs/YAYIN_GUNU.md. ASC'de sürüm 1.0'a yeni derleme seç (eski build 18'i kaldır), "Manually release".
 
 ## 3. Sahip kararları (değiştirme)
 - ÜCRETSİZ YAYIN (17 Ara): Para kazanmak = vergi mükellefiyeti + aylık Bağ-Kur (~9-10 bin TL). GVK 20/B istisnasında (özel banka hesabı, %15 stopaj, 2026 sınırı ~5,3 milyon TL) mükellefiyet yok ama Bağ-Kur belirsiz → mali müşavir. Küçük gelirde zarar. Plan: ücretsiz yayınla, kullanıcı sayısı Bağ-Kur'u rahat karşılayacak gibi olunca (kabaca aylık satış 25-30 bin TL üstü) aboneliği aç. Açma = SUBSCRIPTION_LAUNCH tarihi + PAYWALL (OTA, derleme gerekmez); kurucu kuralı o gün işler (o tarihe kadar ≥5 fincan → 1 yıl ücretsiz; kural istenirse değiştirilir). Mağaza metnine abonelik paragrafı geri eklenir (git geçmişinde). Uygulamada "şu an ücretsiz" notu İSTENMEDİ.
@@ -39,7 +41,7 @@ Claude (yayından hemen önce): bekleyen yamayı uygula + mağaza derlemeleri (i
 
 ## 4. Çalışma kuralları (teknik)
 - Dal `claude/expo-setup-guide-9xz45k` (PR açma). Yayın: `git push origin HEAD:main` → expo-update.yml (test+lint+OTA preview). Son commit `[skip ci]` ise iş akışları BAŞLAMAZ → elle: `gh api -X POST repos/perso1224/Cupped/actions/workflows/expo-update.yml/dispatches -f ref=main -f 'inputs[channel]=preview' -F 'inputs[ios_build]=false'`. updates-server/ değişince updates-server.yml sunucuyu yükler (elle de dispatch edilebilir).
-- PARMAK İZİ: targets/, modules/, app.json, package.json, scripts/patchDeps.mjs değişirse runtime değişir → kurulu telefonlara OTA gitmez. Bunlar docs/derleme-bekleyen/*.patch'te bekler. Kontrol: `npx expo-updates runtimeversion:resolve --platform ios` = 81cca8b…, android = 2a07122….
+- PARMAK İZİ: targets/, modules/, app.json, package.json, scripts/patchDeps.mjs değişirse runtime değişir → kurulu telefonlara OTA gitmez. Bunlar docs/derleme-bekleyen/*.patch'te bekler. Kontrol: `npx expo-updates runtimeversion:resolve --platform ios` = 5cb26a3…, android = 403a247….
 - Erişilemeyen hostlar: supabase.co, docs.expo.dev, api.expo.dev, ASC API, cupped-updates…workers.dev (sunucuyu doğrulamak için deploy günlüğüne bak: "env.PHOTOS (cupped-photos (eu))").
 - i18n: yeni metin tr.ts + en.ts ikisine. timeLabel TR 24 saat / EN 12 saat. Tema: themed(); modül düzeyinde renk okuma yok.
 - Depolama: okuyup-yazan yerlerde store/readKey.ts readJsonStrict (okunamazsa yazma). Testlerde gerçek hata şekillerini taklit et (getSession {session:null,error}, izin {status,canAskAgain}).
@@ -49,7 +51,7 @@ Claude (yayından hemen önce): bekleyen yamayı uygula + mağaza derlemeleri (i
 1. Kurulum/güncelleme geliyor mu (Ayarlar > Sürüm saati). 2. Google giriş/çıkış/yeniden giriş, iPhone↔Android eşitleme, internetsiz kayıt, hesap silme. 3. Klavye (takma ad, Damak Uyumu kodu, menşe arama). 4. Geri tuşu (pencereler kapanır, geri yükleme ekranında uygulama kapanmaz). 5. Canlı tema. 6. Ana sayfa (kartlar, hızlı kayıt, uçak modunda açılış, Serini kurtar). 7-11. WhatsApp'a paylaşılan görsel net ve dolu (fincan kartı, Duvar posteri, Özet). 8. Bildirim simgesi, widget gece yarısı/yeniden başlatma. 9. En büyük yazı + TalkBack ile fincan ekleme. 10. Tablet. 12. Telefon İngilizceyken bildirim/menşe/Duvar ayları. 13. Uçak modunda 1 saat+ bekleyip Çıkış: çıkmamalı. 14. Simgeler kutularında ortalı mı. 15. YENİ: girişli telefonda fotoğraflı fincan → diğer telefonda fotoğraf iniyor mu (R2).
 
 ## 6. Derleme bekleyen (sahip "şimdilik gerek yok" dedi → mağaza derlemesine eklenecek)
-- docs/derleme-bekleyen/sonraki-derleme.patch: iOS widget takvim/saat dilimi her seferinde güncel; Android gece yarısı alarmı setAndAllowWhileIdle (uyku modunda da). `git apply` sonra yama dosyasını sil.
+- Bekleyen yok (widget yaması 22 Ara'da uygulandı).
 - Ders (12 Ara derlemesi): AppIntent `static var title/description` SABİT yazı olmalı; ControlWidget .description LocalizedStringResource ister.
 - İsteğe bağlı: Android per-app dil menüsü için localeConfig (sahip istemedi).
 - Derleme yolları: iPhone Ad Hoc `adhoc.yml` (~50-70 dk; GitHub Mac bazen verilmez → yeniden çalıştır) → …workers.dev/install; Android `android.yml` (~15 dk) → …/android.

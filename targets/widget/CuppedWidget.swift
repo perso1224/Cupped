@@ -47,19 +47,22 @@ enum Shared {
     return UIImage(cgImage: cg)
   }
 
-  static var calendar: Calendar = {
+  // Her seferinde güncel saat dilimiyle (widget süreci yolculukta saat dilimi değişince de yaşayabilir;
+  // sabit değer eski dilimde "bugün" sayardı). İkisi de ucuz.
+  static var calendar: Calendar {
     var c = Calendar(identifier: .gregorian)
     c.timeZone = .current
     return c
-  }()
+  }
 
-  static let keyFormatter: DateFormatter = {
+  static var keyFormatter: DateFormatter {
     let f = DateFormatter()
     f.calendar = calendar
+    f.timeZone = .current
     f.locale = Locale(identifier: "en_US_POSIX")
     f.dateFormat = "yyyy-MM-dd"
     return f
-  }()
+  }
 
   static func key(_ d: Date) -> String { keyFormatter.string(from: d) }
 }
