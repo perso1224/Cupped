@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- jest.mock fabrikaları require ister */
 import { describe, expect, it, jest, beforeEach } from '@jest/globals';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { AppState, type AppStateStatus } from 'react-native';
 import { tr } from '../i18n/tr';
 import type { CupEntry } from '../lib/types';
 
@@ -75,5 +76,31 @@ describe('Ana sayfa', () => {
     await render(<Home />);
     expect(await screen.findByText(tr.home.thisWeek)).toBeTruthy();
     expect(screen.queryByText(tr.streakRescue.title)).toBeNull();
+  });
+
+  it('uygulama kapatılmadan ertesi gün açılınca yeni günü gösterir (React Compiler eski günü saklamaz)', async () => {
+    const handlers: ((s: AppStateStatus) => void)[] = [];
+    const spy = jest.spyOn(AppState, 'addEventListener').mockImplementation(((type: string, h: (s: AppStateStatus) => void) => {
+      if (type === 'change') handlers.push(h);
+      return { remove() {} };
+    }) as never);
+    jest.useFakeTimers({ now: new Date(2026, 11, 21, 22, 0) });
+    try {
+      mockEntries = [21, 20].map((d) => ({ ...cup(`d${d}`, 0), createdAt: new Date(2026, 11, d, 12).toISOString() }));
+      await render(<Home />);
+      await act(async () => void jest.advanceTimersByTime(3000));
+      expect(screen.getByText(tr.home.board.streakDone)).toBeTruthy();
+      // İki gün sonra ön plana gelir: bugünün fincanı yok, seri kurtarma kartı çıkar
+      jest.setSystemTime(new Date(2026, 11, 23, 9, 0));
+      await act(async () => {
+        handlers.slice().forEach((h) => h('active'));
+        jest.advanceTimersByTime(50);
+      });
+      expect(screen.queryByText(tr.home.board.streakDone)).toBeNull();
+      expect(screen.getByText(tr.streakRescue.title)).toBeTruthy();
+    } finally {
+      jest.useRealTimers();
+      spy.mockRestore();
+    }
   });
 });

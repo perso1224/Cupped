@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- jest.mock fabrikaları require ister */
 import { describe, expect, it, jest, beforeEach } from '@jest/globals';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { tr } from '../i18n/tr';
 import type { CupEntry } from '../lib/types';
 
@@ -54,7 +54,8 @@ describe('Profil', () => {
     ];
     await render(<Profile />);
     expect(await screen.findByText('2/5')).toBeTruthy(); // 2 farklı yöntem
-    expect(screen.getByText('2')).toBeTruthy(); // 2 farklı mekan
+    // 2 farklı mekan (sayarak artan sayılar da bir an "2" gösterebilir: bitmesi beklenir)
+    await waitFor(() => expect(screen.getAllByText('2')).toHaveLength(1));
   });
 
   it('satırlara dokununca ilgili sayfa açılır', async () => {
