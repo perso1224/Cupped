@@ -16,6 +16,7 @@ import { getPalateType } from '../../lib/palate';
 import { levelProgress } from '../../lib/home';
 import { addDays, currentStreak, dayKey, inRange, periodRange, periodReport, scoreTrend, startOfMonth, startOfWeek, weekDots, yearWrappedFor, type TrendRange } from '../../lib/progress';
 import { useEntries } from '../../lib/useEntries';
+import { useNow } from '../../lib/useNow';
 import { colors, fonts, layout, tint, type, themed } from '../../theme';
 import { useTabBarSpace, useTabScrollRef } from '../../components/TabBar';
 
@@ -34,7 +35,7 @@ function Progress() {
 
   // Tüm geçmişi dolaşan hesaplar yalnız fincanlar, dönem, aralık ya da gün değişince (binlerce fincanda her
   // dokunuşta yüzlerce ms tutardı)
-  const today = dayKey(new Date());
+  const today = dayKey(new Date(useNow()));
   const { report, palate, diff, level, yearWrap, streak, dots, range, trend, hasPrev } = useMemo(() => {
     const entries = entriesList ?? [];
     const now = new Date();

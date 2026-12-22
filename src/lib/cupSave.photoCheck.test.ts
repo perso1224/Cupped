@@ -89,6 +89,15 @@ describe('kayıtta fotoğraf kontrolü', () => {
     expect(db.list[0].photoUri).toBeNull();
     expect(db.list[0].photoCheck).toBe('skipped');
   });
+  it('düzenlemede yeni fotoğraf kopyalanamazsa değişiklikler kaydedilir ve photoLost bildirilir', async () => {
+    await createCup(form({ photo: 'file:///tmp/a.jpg', photoCheck: 'coffee' }));
+    const old = db.list[0].photoUri;
+    db.failPhoto = true;
+    const edit = { ...form({ photo: 'file:///tmp/b.jpg', rating: 5 }), photoChanged: true, dateChanged: false };
+    expect(await editCup(db.list[0], edit)).toBe('photoLost');
+    expect(db.list[0].photoUri).toBe(old);
+    expect(db.list[0].rating).toBe(5);
+  });
   it('düzenlemede fotoğraf değişmezse eski sonuç kalır, değişirse yenisi yazılır', async () => {
     await createCup(form({ photo: 'file:///tmp/a.jpg', photoCheck: 'unsure' }));
     const orig = db.list[0];

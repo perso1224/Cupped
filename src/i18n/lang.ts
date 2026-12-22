@@ -19,3 +19,5 @@ const IN_TESTS = typeof process !== 'undefined' && process.env?.NODE_ENV === 'te
 export const LANG: Lang = ENGLISH_ENABLED && !IN_TESTS && !deviceLanguage().startsWith('tr') ? 'en' : 'tr';
 /** Sayı/tarih biçimi için yerel ayar (toLocaleString vb.). */
 export const LOCALE = LANG === 'en' ? 'en-US' : 'tr-TR';
+/** Saat biçimi: Türkçe "08:30", İngilizce "8:30 AM" (başta sıfır yok). */
+export const HOUR: 'numeric' | '2-digit' = LANG === 'en' ? 'numeric' : '2-digit';

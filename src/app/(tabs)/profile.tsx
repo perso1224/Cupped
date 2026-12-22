@@ -16,6 +16,7 @@ import { badgeProgress, dayKey, profileSummary } from '../../lib/progress';
 import { levelProgress } from '../../lib/home';
 import { updateMetrics } from '../../lib/storage';
 import { useEntries } from '../../lib/useEntries';
+import { useNow } from '../../lib/useNow';
 import { useMetrics } from '../../lib/useMetrics';
 import { useProfile } from '../../lib/useProfile';
 import { colors, radius, tint, type, themed } from '../../theme';
@@ -33,7 +34,7 @@ function Profile() {
   // Damak tipinin tek satırlık gerekçesi ("Neden: en sık yöntemin Espresso.")
   const entriesList = useEntries();
   // Tüm geçmişi dolaşan hesaplar yalnız fincanlar değişince (binlerce fincanda her çizimde yüzlerce ms tutardı)
-  const today = dayKey(new Date()); // seri bugüne göre: gün değişince yeniden hesaplansın
+  const today = dayKey(new Date(useNow())); // seri bugüne göre: gün değişince yeniden hesaplansın
   const computed = useMemo(() => {
     const list = entriesList ?? [];
     return { reason: palateReason(list), summary: profileSummary(list), level: levelProgress(list), badges: badgeProgress(list) };

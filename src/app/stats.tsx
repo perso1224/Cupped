@@ -12,8 +12,9 @@ import { useEntries } from '../lib/useEntries';
 import { useMetrics } from '../lib/useMetrics';
 import { useProfile } from '../lib/useProfile';
 import { colors, layout, tint, type, themed } from '../theme';
+import { pctText } from '../lib/progress';
 
-const pct = (x: number | null) => (x === null ? tr.stats.none : `%${Math.round(x * 100)}`);
+const pct = (x: number | null) => (x === null ? tr.stats.none : pctText(Math.round(x * 100)));
 const yn = (b: boolean) => (b ? tr.stats.yes : tr.stats.no);
 
 /** Beta testi için hipotez sayıları (H2, H3, H4, H6). Kullanıcı ekran görüntüsü alıp kurucuya gönderir. */

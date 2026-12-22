@@ -3,8 +3,8 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { StatusBar } from 'expo-status-bar';
-import { useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Animated, Linking, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Animated, AppState, Linking, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from './Icon';
 import { CloseButton } from './NavButtons';
@@ -26,7 +26,14 @@ export function CameraStep({
 }) {
   const insets = useSafeAreaInsets();
   const pad = sidePad(useWindowDimensions().width);
-  const [permission, requestPermission] = useCameraPermissions();
+  const [permission, requestPermission, readPermission] = useCameraPermissions();
+  // Telefon ayarlarından izin verip dönünce ekran kendiliğinden kameraya geçsin (izin bilgisi kendisi yenilenmez)
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'active') void readPermission().catch(() => {});
+    });
+    return () => sub.remove();
+  }, [readPermission]);
   const cameraRef = useRef<CameraView>(null);
   const [cameraReady, setCameraReady] = useState(false);
   const [capturing, setCapturing] = useState(false);

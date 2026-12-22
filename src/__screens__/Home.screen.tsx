@@ -15,7 +15,7 @@ jest.mock('../lib/useEntries', () => ({ useEntries: () => mockEntries }));
 jest.mock('../lib/useMetrics', () => ({ useMetrics: () => [null, () => {}] }));
 jest.mock('../lib/useAccess', () => ({ useAccess: () => null }));
 jest.mock('../lib/auth', () => ({ useSession: () => null, currentSession: () => null }));
-jest.mock('../lib/reminders', () => ({ setReminderEnabled: async () => true }));
+jest.mock('../lib/reminders', () => ({ setReminderEnabled: async () => true, notificationPermission: async () => 'ok' }));
 jest.mock('../lib/survey', () => ({ isTourPending: async () => false, setTourPending: async () => {} }));
 jest.mock('../../modules/cupped-widget', () => ({ CuppedWidget: null }));
 

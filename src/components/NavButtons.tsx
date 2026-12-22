@@ -161,7 +161,8 @@ export function CloseButton({ onPress, dark, tint }: { onPress?: () => void; dar
       }}
       hitSlop={12}
       scaleTo={0.9}
-      style={[styles.close, { backgroundColor: dark ? 'rgba(0,0,0,0.45)' : colors.card }]}
+      style={[styles.close, { // tint: açık renkli özet sayfası; koyu temada kart rengi simgeyi yutuyordu
+        backgroundColor: dark ? 'rgba(0,0,0,0.45)' : tint ? 'rgba(0,0,0,0.08)' : colors.card }]}
       accessibilityRole="button"
       accessibilityLabel={tr.a11y.close}
     >

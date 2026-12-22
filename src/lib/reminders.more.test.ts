@@ -63,21 +63,23 @@ beforeEach(async () => {
   R = await import('./reminders');
 });
 
-describe('notificationsBlocked', () => {
-  it('izin verilmişse false', async () => {
-    expect(await R.notificationsBlocked()).toBe(false);
+describe('notificationPermission', () => {
+  it('izin verilmişse ok', async () => {
+    expect(await R.notificationPermission()).toBe('ok');
   });
-  it('izin reddedildiyse true', async () => {
+  it('kalıcı reddedildiyse blocked', async () => {
     N.getPermissionsAsync.mockResolvedValue({ granted: false, status: 'denied', canAskAgain: false });
-    expect(await R.notificationsBlocked()).toBe(true);
+    expect(await R.notificationPermission()).toBe('blocked');
   });
-  it('hiç sorulmadıysa (undetermined) false: yeni kullanıcıya yanlış "kapalı" uyarısı çıkmaz', async () => {
+  it('hiç sorulmadıysa ask (Android 13+ bunu "denied" bildirir)', async () => {
     N.getPermissionsAsync.mockResolvedValue({ granted: false, status: 'undetermined', canAskAgain: true });
-    expect(await R.notificationsBlocked()).toBe(false);
+    expect(await R.notificationPermission()).toBe('ask');
+    N.getPermissionsAsync.mockResolvedValue({ granted: false, status: 'denied', canAskAgain: true });
+    expect(await R.notificationPermission()).toBe('ask');
   });
-  it('okunamazsa false', async () => {
+  it('okunamazsa ok', async () => {
     N.getPermissionsAsync.mockRejectedValue(new Error('x'));
-    expect(await R.notificationsBlocked()).toBe(false);
+    expect(await R.notificationPermission()).toBe('ok');
   });
 });
 

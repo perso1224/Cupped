@@ -19,6 +19,7 @@ import { shareViewSafely } from '../lib/share';
 import { useEntries } from '../lib/useEntries';
 import { useProfile } from '../lib/useProfile';
 import { colors, fonts, layout, type, themed } from '../theme';
+import { pctText } from '../lib/progress';
 
 /** Damak Uyumu: kendi kodun + arkadaşının kodu → telefonda hesaplanan uyum kartı (sunucu yok). */
 export default function MatchScreen() {
@@ -275,7 +276,7 @@ function ResultCard({
     <View ref={ref} collapsable={false} style={{ width, height, backgroundColor: th.bg, padding: u * 8, justifyContent: 'space-between' }}>
       <View>
         <T style={{ color: th.accent, fontSize: u * 3.4, fontWeight: '800', letterSpacing: 1.6 }}>{upper(tr.match.kicker)}</T>
-        <T style={{ color: th.fg, fontSize: u * 26, fontFamily: fonts.heavy, marginTop: u * 4 }}>%{match.pct}</T>
+        <T style={{ color: th.fg, fontSize: u * 26, fontFamily: fonts.heavy, marginTop: u * 4 }}>{pctText(match.pct)}</T>
         <T style={{ color: th.fg, fontSize: u * 6, fontFamily: fonts.display }}>{tr.match.verdict(match.pct)}</T>
         <T style={{ color: th.muted, fontSize: u * 4, marginTop: u * 3 }}>
           {a.name} × {b.name}

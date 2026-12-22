@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   badgeProgress,
   brewRatio,
+  pctText,
+  trNum,
   currentStreak,
   rescuableStreak,
   discoveriesIn,
@@ -192,6 +194,9 @@ describe('detay modu', () => {
 
   it('kahve:su oranı', () => {
     expect(brewRatio(15, 250)).toBe('1:16,5');
+    expect(trNum(18.5, 'en')).toBe('18.5');
+    expect(pctText(43, 'tr')).toBe('%43');
+    expect(pctText(43, 'en')).toBe('43%');
     expect(brewRatio(16, 256)).toBe('1:16');
     expect(brewRatio(18, 36)).toBe('1:2');
     expect(brewRatio(null, 250)).toBeNull();

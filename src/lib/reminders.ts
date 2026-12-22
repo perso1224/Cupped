@@ -106,15 +106,18 @@ async function doRefresh(): Promise<void> {
   }
 }
 
-/** Bildirim izni telefon ayarlarından kapalı mı? (Soru sormaz; okunamazsa false.) */
-export async function notificationsBlocked(): Promise<boolean> {
+/**
+ * Bildirim izninin durumu (soru sormaz): 'ask' = henüz verilmedi ama sorulabilir, 'blocked' = yalnız telefon
+ * ayarlarından açılır. Android 13+ hiç sorulmamış izni de "denied" bildirir; ayıran canAskAgain'dir.
+ * Okunamazsa 'ok' (yanlış uyarı gösterilmesin).
+ */
+export async function notificationPermission(): Promise<'ok' | 'ask' | 'blocked'> {
   try {
-    // Yalnız gerçekten reddedildiyse "telefon ayarlarından aç" denir; hiç sorulmadıysa (undetermined) anahtara
-    // dokunmak izni zaten sorar — yeni kullanıcıya yanlış "kapalı" uyarısı gösterilmesin
     const p = await Notifications.getPermissionsAsync();
-    return !p.granted && (p.status === 'denied' || p.canAskAgain === false);
+    if (p.granted) return 'ok';
+    return p.canAskAgain === false ? 'blocked' : 'ask';
   } catch {
-    return false;
+    return 'ok';
   }
 }
 

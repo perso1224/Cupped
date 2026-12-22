@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Bean, CupGauge } from './coffee';
 import { tr, upper } from '../i18n/tr';
 import { agoLabel, caffeineToday, weekPartAverages } from '../lib/home';
-import { favorites, noteShares, weekDots } from '../lib/progress';
+import { favorites, noteShares, pctText, weekDots } from '../lib/progress';
 import type { CupEntry } from '../lib/types';
 import { colors, fonts, isDark, tint, themed } from '../theme';
 
@@ -124,7 +124,7 @@ export function boardPages({ list, todays, todayScore, bestToday, parts, caffein
           <Text style={boardStyles.boardKicker}>{upper(tr.home.board.streak)}</Text>
           <Text style={boardStyles.boardScore}>
             {streak}
-            <Text style={boardStyles.boardUnit}> {tr.home.board.days}</Text>
+            <Text style={boardStyles.boardUnit}> {tr.home.board.days(streak)}</Text>
           </Text>
           <Text style={boardStyles.boardSub}>{todays.length ? tr.home.board.streakDone : streak > 0 ? tr.home.board.streakKeep : tr.home.board.streakStart}</Text>
         </View>
@@ -138,7 +138,7 @@ export function boardPages({ list, todays, todayScore, bestToday, parts, caffein
           </View>
         ))}
       </View>
-      <MenuLine color={tint.amber} label={tr.home.board.longest} value={`${longest} ${tr.home.board.days}`} />
+      <MenuLine color={tint.amber} label={tr.home.board.longest} value={`${longest} ${tr.home.board.days(longest)}`} />
     </View>
   );
 
@@ -151,7 +151,7 @@ export function boardPages({ list, todays, todayScore, bestToday, parts, caffein
             <View key={n.note}>
               <View style={boardStyles.noteHead}>
                 <Text style={boardStyles.menuLabel}>{tr.notes[n.note]}</Text>
-                <Text style={boardStyles.menuValue}>%{n.pct}</Text>
+                <Text style={boardStyles.menuValue}>{pctText(n.pct)}</Text>
               </View>
               <View style={boardStyles.boardTrack}>
                 <View style={[boardStyles.boardFill, { width: `${n.pct}%`, backgroundColor: NOTE_COLORS[i] }]} />

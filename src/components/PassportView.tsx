@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { usePagePad } from '../lib/contentWidth';
 import Svg, { Circle, G, Rect } from 'react-native-svg';
 import { router } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ALL_METHODS, BadgeCard } from './collection';
 import { FadeIn, Pop, PressScale } from './motion';
@@ -105,7 +105,7 @@ export function PassportView({ header }: { header: ReactNode }) {
   );
 }
 
-const RING = 58;
+const RING_MAX = 58;
 /** Her damganın hafif farklı eğikliği (elle basılmış gibi; her açılışta aynı; en fazla ±3°). */
 const STAMP_TILT = [-3, 2, -2, 3, -1];
 // Vize mürekkebi yazıdır: koyu temada açık tonlar, turuncu için okunur metin rengi (≥4.5:1)
@@ -113,19 +113,25 @@ const VISA_INK = themed(() => [isDark ? '#E0604F' : tint.cherry, colors.text, is
 
 /** Yöntem damgası: yuvarlak çift çizgili damga; içinde simge ve fincan sayısı. Kazanılmadıysa ince çizgili boş yer. */
 function MethodStamp({ method, cups, index, top }: { method: Method; cups: number; index: number; top: boolean }) {
+  // Dar telefonda (320) beş damga yan yana sığsın: sayfa ve kart kenarları düşülüp beşe bölünür
+  const pad = usePagePad();
+  const cell = (useWindowDimensions().width - 60 - 2 * pad) / 5;
+  const RING = Math.min(RING_MAX, Math.floor(cell - 4));
+  const ring = [styles.methodRing, { width: RING, height: RING, borderRadius: RING / 2 }];
+  const narrow = RING < RING_MAX && { fontSize: 10, paddingHorizontal: 0 };
   const earned = cups > 0;
   const ink = top ? colors.accentText : colors.text;
   const label = tr.methods[method];
   if (!earned) {
     return (
       <View style={styles.methodCell} accessible accessibilityLabel={`${label}, ${tr.passport.locked}`}>
-        <View style={styles.methodRing}>
+        <View style={ring}>
           <Svg width={RING} height={RING} style={StyleSheet.absoluteFill}>
             <Circle cx={RING / 2} cy={RING / 2} r={RING / 2 - 1.5} stroke={colors.line} strokeWidth={1.5} fill="none" />
           </Svg>
           <MethodGlyph method={method} size={22} color={colors.tertiary} strokeWidth={1.75} />
         </View>
-        <Text style={[styles.methodLabel, { color: colors.muted, fontWeight: '500' }]} numberOfLines={2}>
+        <Text style={[styles.methodLabel, { color: colors.muted, fontWeight: '500' }, narrow]} numberOfLines={2}>
           {label}
         </Text>
       </View>
@@ -135,7 +141,7 @@ function MethodStamp({ method, cups, index, top }: { method: Method; cups: numbe
     <View style={styles.methodCell} accessible accessibilityLabel={`${label}, ${tr.passport.cups(cups)}`}>
       <Pop delay={120 + index * 70}>
         {/* Çerçeve SVG ile çizilir: iPhone'da eğik/kenarlı kutular tırtıklı görünür, SVG çizgisi pürüzsüz kalır */}
-        <View style={styles.methodRing}>
+        <View style={ring}>
           <Svg width={RING} height={RING} style={StyleSheet.absoluteFill}>
             <Circle cx={RING / 2} cy={RING / 2} r={RING / 2 - 1.5} stroke={ink} strokeWidth={1.75} fill="none" />
             <Circle cx={RING / 2} cy={RING / 2} r={RING / 2 - 5} stroke={ink} strokeWidth={0.75} fill="none" opacity={0.6} />
@@ -146,7 +152,7 @@ function MethodStamp({ method, cups, index, top }: { method: Method; cups: numbe
           </View>
         </View>
       </Pop>
-      <Text style={styles.methodLabel} numberOfLines={2}>
+      <Text style={[styles.methodLabel, narrow]} numberOfLines={2}>
         {label}
       </Text>
     </View>
@@ -206,7 +212,7 @@ const styles = themed(() => StyleSheet.create({
   page: { backgroundColor: colors.card, borderRadius: 20, paddingVertical: 18, paddingHorizontal: 10 },
   stampRow: { flexDirection: 'row', justifyContent: 'space-between' },
   methodCell: { width: '20%', alignItems: 'center' },
-  methodRing: { width: RING, height: RING, borderRadius: RING / 2, alignItems: 'center', justifyContent: 'center' },
+  methodRing: { alignItems: 'center', justifyContent: 'center' },
   methodCount: { fontFamily: fonts.heavy, fontSize: 13, marginTop: 0 },
   methodLabel: { ...type.caption, fontSize: 11, fontWeight: '700', color: colors.text, marginTop: 8, textAlign: 'center', paddingHorizontal: 2 },
   visaRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, paddingHorizontal: 4 },

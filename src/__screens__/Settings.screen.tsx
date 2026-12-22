@@ -15,7 +15,7 @@ const mockBlocked = { value: false };
 jest.mock('../lib/reminders', () => ({
   cancelReminders: async () => {},
   ensureNotificationPermission: async () => true,
-  notificationsBlocked: async () => mockBlocked.value,
+  notificationPermission: async () => (mockBlocked.value ? 'blocked' : 'ok'),
   refreshReminder: async () => {},
   setReminderEnabled: async () => true,
 }));

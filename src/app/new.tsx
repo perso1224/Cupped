@@ -374,7 +374,7 @@ export default function NewCup() {
     savingRef.current = true;
     setSaving(true);
     const slow = startSlowTimer();
-    let ok = false;
+    let ok: Awaited<ReturnType<typeof editCup>> = false;
     try {
       ok = await editCup(orig, { ...form(method, where), photoChanged, dateChanged: when !== 'keep' });
     } catch {
@@ -390,6 +390,7 @@ export default function NewCup() {
       Alert.alert(tr.capture.saveError);
       return;
     }
+    if (ok === 'photoLost') Alert.alert(tr.capture.photoLost);
     haptic.success();
     goBack();
   }

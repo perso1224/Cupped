@@ -126,7 +126,7 @@ export function SlideView({
         <View style={[pad, { flex: 1, justifyContent: 'center' }]}>
           <Animated.Text allowFontScaling={false} style={[styles.sub, t, { fontSize: u * 6 }, rise(0)]}>{tr.wrapped.cupsTitle(pw)}</Animated.Text>
           <Animated.Text allowFontScaling={false} style={[styles.mega, t, { fontSize: u * 48, lineHeight: u * 50 }, pop]}>{slide.cups}</Animated.Text>
-          <Animated.Text allowFontScaling={false} style={[styles.huge, t, { fontSize: u * 11 }, rise(0.2)]}>{tr.wrapped.cupsUnit}</Animated.Text>
+          <Animated.Text allowFontScaling={false} style={[styles.huge, t, { fontSize: u * 11 }, rise(0.2)]}>{tr.wrapped.cupsUnit(slide.cups)}</Animated.Text>
           <Animated.Text allowFontScaling={false} style={[styles.sub, a, { fontSize: u * 5.5, marginTop: u * 4 }, rise(0.45)]}>{tr.wrapped.cupsFact(slide.ml)}</Animated.Text>
         </View>
       );
@@ -171,13 +171,13 @@ export function SlideView({
               {slide.places > 0 ? (
               <Animated.View style={[styles.row, pop]}>
                 <Text allowFontScaling={false} style={[styles.mega, t, { fontSize: u * 30, lineHeight: u * 32 }]}>{slide.places}</Text>
-                <Text allowFontScaling={false} style={[styles.sub, t, { fontSize: u * 6.5, marginLeft: u * 3 }]}>{tr.wrapped.discoverPlaces}</Text>
+                <Text allowFontScaling={false} style={[styles.sub, t, { fontSize: u * 6.5, marginLeft: u * 3 }]}>{tr.wrapped.discoverPlaces(slide.places)}</Text>
               </Animated.View>
               ) : null}
               {slide.methods > 0 ? (
               <Animated.View style={[styles.row, rise(0.3)]}>
                 <Text allowFontScaling={false} style={[styles.mega, t, { fontSize: u * 30, lineHeight: u * 32 }]}>{slide.methods}</Text>
-                <Text allowFontScaling={false} style={[styles.sub, t, { fontSize: u * 6.5, marginLeft: u * 3 }]}>{tr.wrapped.discoverMethods}</Text>
+                <Text allowFontScaling={false} style={[styles.sub, t, { fontSize: u * 6.5, marginLeft: u * 3 }]}>{tr.wrapped.discoverMethods(slide.methods)}</Text>
               </Animated.View>
               ) : null}
             </>

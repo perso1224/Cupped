@@ -1,14 +1,14 @@
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import { withThemeScope } from '../../components/ThemeScope';
 import { useContentSize, usePagePad } from '../../lib/contentWidth';
 import { TRIAL_WARN_DAYS } from '../../lib/access';
 import { useAccess } from '../../lib/useAccess';
 import { needsBackupNudge } from '../../lib/metrics';
 import { useSession } from '../../lib/auth';
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Tour, type TourStep } from '../../components/Tour';
 import { isTourPending, setTourPending } from '../../lib/survey';
-import { Alert, AppState, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CupRow } from '../../components/CupRow';
 import { Icon } from '../../components/Icon';
@@ -25,15 +25,16 @@ import { caffeineToday, dailyNudge, levelProgress, weekPartAverages } from '../.
 import { insights } from '../../lib/insights';
 import { computePalateTypeId, getPalateType } from '../../lib/palate';
 import { addDays, currentStreak, dayKey, discoveriesIn, inRange, periodRange, startOfWeek, wallBanner, weekStrip, longestStreak, noteShares, favorites, rescuableStreak } from '../../lib/progress';
-import { setReminderEnabled } from '../../lib/reminders';
+import { notificationPermission, setReminderEnabled } from '../../lib/reminders';
 import { CuppedWidget } from '../../../modules/cupped-widget';
 import { timeLabel } from '../../lib/settings';
 import { updateMetrics } from '../../lib/storage';
 import { useEntries } from '../../lib/useEntries';
+import { useNow } from '../../lib/useNow';
 import { useMetrics } from '../../lib/useMetrics';
 import { useProfile } from '../../lib/useProfile';
 import { useSettings } from '../../lib/useSettings';
-import { colors, tint, type, themed } from '../../theme';
+import { colors, isDark, tint, type, themed } from '../../theme';
 import { useTabBarSpace, useTabScrollRef } from '../../components/TabBar';
 import { boardPages } from '../../components/HomeBoard';
 import { LOCALE } from '../../i18n/lang';
@@ -56,25 +57,9 @@ function Home() {
   const profile = useProfile();
   const settings = useSettings();
   const [metrics, reloadMetrics] = useMetrics();
-  // Sekmeye her dönüşte yeniden çizilsin: "son fincan … önce" ve gün değişimi güncel kalsın
-  // (fincan listesi bellekten aynı geldiği için başka türlü yeniden çizilmez)
-  const [nowMs, setNowMs] = useState(0);
-  useFocusEffect(useCallback(() => setNowMs(Date.now()), []));
-  // Ekran açık kalırken gece yarısı geçerse de yeni gün gösterilsin (şarjda açık bırakılan telefon)
-  useEffect(() => {
-    const now = new Date();
-    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 5).getTime();
-    const t = setTimeout(() => setNowMs(Date.now()), midnight - now.getTime());
-    return () => clearTimeout(t);
-  }, [nowMs]);
-  // Ana sayfa açıkken uygulama arka plandan dönerse (ör. ertesi gün) de yenilensin
-  useEffect(() => {
-    const sub = AppState.addEventListener('change', (s) => {
-      if (s === 'active') setNowMs(Date.now());
-    });
-    return () => sub.remove();
-  }, []);
-  const todayKey = dayKey(new Date());
+  // "Son fincan … önce" ve bugüne bağlı her şey bundan hesaplanır (doğrudan new Date() değil)
+  const nowMs = useNow();
+  const todayKey = dayKey(new Date(nowMs));
   const session = useSession();
   const access = useAccess();
 
@@ -147,9 +132,19 @@ function Home() {
   const { rescue, todays, bestToday, streak, weekEntries, discoveries, parts, caffeine, level, nudge, wall, longest, notesMap, fav } = model;
   const todayScore = bestToday?.score ?? 0;
   const highlights = model.insights.filter((h) => settings.showCaffeine || h.id !== 'caffeine').slice(0, 3);
-  const now = new Date();
+  const now = new Date(nowMs);
   const type_ = model.typeId ? getPalateType(model.typeId) : profile ? getPalateType(profile.starterTypeId) : null;
-  const askReminder = !!metrics && metrics.reminderEnabled === null && list.length >= 2;
+  // Yeni telefonda hesaptan/yedekten "açık" gelen hatırlatma: bu telefonda izin hiç sorulmadıysa bildirim gelmez, sorulur
+  const [canAskNotify, setCanAskNotify] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    void notificationPermission().then((p) => alive && setCanAskNotify(p === 'ask'));
+    return () => {
+      alive = false;
+    };
+  }, [nowMs, metrics?.reminderEnabled]);
+  const askReminder =
+    !!metrics && ((metrics.reminderEnabled === null && list.length >= 2) || (metrics.reminderEnabled === true && canAskNotify));
   // Yedek hatırlatması: 10+ fincan ve 30 gündür yedek yok (hatırlatma sorusuyla aynı anda çıkmaz)
   // Yedek hatırlatması artık gerekmiyor: fincanlar hesapta saklanıyor
   // Hesapsız kullanan: 10+ fincandan sonra ayda en fazla bir kez "hesabında sakla" önerisi
@@ -392,7 +387,7 @@ function Home() {
                 <Text style={styles.bannerSub}>{tr.wrapped.bannerSub}</Text>
               </View>
               <View style={styles.bannerPlay}>
-                <Icon name="play" size={20} color={colors.black} />
+                <Icon name="play" size={20} color={colors.onAccent} />
               </View>
             </PressScale>
             </FadeIn>
@@ -417,8 +412,9 @@ function Home() {
                     {wall.kind === 'building' ? tr.wall.bannerBuildingSub(wall.daysLeft) : tr.wall.bannerDoneSub}
                   </Text>
                 </View>
-                <View style={styles.bannerPlay}>
-                  <Icon name="grid" size={18} color={colors.black} />
+                {/* Koyu temada afişin kendisi kehribar: daire koyu, simge kehribar olur */}
+                <View style={[styles.bannerPlay, { paddingLeft: 0 }, isDark && { backgroundColor: colors.onAccent }]}>
+                  <Icon name="grid" size={18} color={isDark ? colors.accent : colors.onAccent} />
                 </View>
               </PressScale>
             </FadeIn>

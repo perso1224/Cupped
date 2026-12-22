@@ -159,7 +159,7 @@ export function TrendChart({ points, weekly = false }: { points: TrendPoint[]; w
           <Text style={[styles.axis, { position: 'absolute', right: 8, bottom: 0 }]}>{fmt(t1, withYear)}</Text>
           {sp ? (
             <View style={[styles.bubble, { left: bx, width: bubbleW }]} pointerEvents="none">
-              <Text style={styles.bubbleValue}>ort. {sp.avg}</Text>
+              <Text style={styles.bubbleValue}>{tr.progress.trendAvg(sp.avg)}</Text>
               <Text style={styles.bubbleDate}>{weekly ? weekLabel(sp.t) : fmt(sp.t, withYear)}</Text>
             </View>
           ) : null}

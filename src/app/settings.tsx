@@ -17,7 +17,7 @@ import { BRAND } from '../config/brand';
 import { IS_STORE_BUILD } from '../lib/build';
 import { safely } from '../lib/safe';
 import { clipChars, type PalateGoal } from '../lib/onboarding';
-import { cancelReminders, ensureNotificationPermission, notificationsBlocked, refreshReminder, setReminderEnabled } from '../lib/reminders';
+import { cancelReminders, ensureNotificationPermission, notificationPermission, refreshReminder, setReminderEnabled } from '../lib/reminders';
 import { CAFFEINE_REFS, REMINDER_TIMES, timeLabel, type Settings } from '../lib/settings';
 import { shareFile } from '../lib/share';
 import { deleteAccount, deleteAllDataEverywhere, forceSignOut, signOut, useSession } from '../lib/auth';
@@ -27,7 +27,7 @@ import { useProfile } from '../lib/useProfile';
 import { useSettings } from '../lib/useSettings';
 import { syncNavigationBar } from '../lib/systemBars';
 import { colors, setThemePref, tint, type, layout, themed, useThemePref } from '../theme';
-import { LANG, LOCALE } from '../i18n/lang';
+import { HOUR, LANG, LOCALE } from '../i18n/lang';
 
 const GOALS: PalateGoal[] = ['explore', 'brew', 'taste', 'log'];
 
@@ -69,7 +69,7 @@ function versionLabel(): string {
   const v = Constants.expoConfig?.version ?? '1.0.0';
   const at = Updates.isEmbeddedLaunch ? null : Updates.createdAt;
   if (!at) return `${v} · ${tr.settings.updateEmbedded}`;
-  return `${v} · ${at.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' })} ${at.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' })}`;
+  return `${v} · ${at.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' })} ${at.toLocaleTimeString(LOCALE, { hour: HOUR, minute: '2-digit' })}`;
 }
 
 function premiumStatus(a: Access): string {
@@ -127,25 +127,33 @@ export default function SettingsScreen() {
   useEffect(() => {
     const sub = AppState.addEventListener('change', (st) => {
       if (st === 'background' || st === 'inactive') void latest.current.saveNick();
-      else if (st === 'active') void notificationsBlocked().then(setBlocked);
+      else if (st === 'active') void notificationPermission().then(setPerm);
     });
     return () => sub.remove();
   }, []);
 
   // Bildirim izni sonradan telefon ayarlarından kapatıldıysa: açık görünen hatırlatmaların gelmeyeceği söylenir
-  const [blocked, setBlocked] = useState(false);
+  const [perm, setPerm] = useState<'ok' | 'ask' | 'blocked'>('ok');
   useFocusEffect(
     useCallback(() => {
       let alive = true;
-      notificationsBlocked().then((b) => alive && setBlocked(b));
+      notificationPermission().then((p) => alive && setPerm(p));
       return () => {
         alive = false;
       };
     }, []),
   );
   // Yalnız açık görünen bir bildirim varken uyar (hepsi kapalıysa izin kapalı olması sorun değil)
-  const notifyBlockedNow =
-    blocked && (!!metrics?.reminderEnabled || settings.notifyStreak || settings.notifyWeekly || settings.notifyMonthly || settings.notifyComeback);
+  const notifyOn =
+    (!!metrics?.reminderEnabled || settings.notifyStreak || settings.notifyWeekly || settings.notifyMonthly || settings.notifyComeback);
+  const notifyBlockedNow = perm === 'blocked' && notifyOn;
+  // İzin bu telefonda hiç sorulmadı (yeni telefon, yeni kullanıcı): açık görünenler gelmez, buradan izin istenir
+  const notifyAskNow = perm === 'ask' && notifyOn;
+  async function allowNotifications() {
+    if (await ensureNotificationPermission()) await refreshReminder();
+    else deniedAlert();
+    setPerm(await notificationPermission());
+  }
   function deniedAlert() {
     Alert.alert(tr.profile.reminderDenied, undefined, [
       { text: tr.settings.cancel, style: 'cancel' },
@@ -172,7 +180,7 @@ export default function SettingsScreen() {
         deniedAlert();
         return;
       }
-      setBlocked(false);
+      setPerm('ok');
       await updateSettings({ [key]: v } as Partial<Settings>);
       await refreshReminder();
     });
@@ -357,9 +365,12 @@ export default function SettingsScreen() {
         />
       </ListSection>
 
-      <ListSection title={tr.settings.notifications} footer={notifyBlockedNow ? tr.settings.notifyBlocked : tr.settings.reminderFooter}>
+      <ListSection title={tr.settings.notifications} footer={notifyBlockedNow ? tr.settings.notifyBlocked : notifyAskNow ? tr.settings.notifyAsk : tr.settings.reminderFooter}>
         {notifyBlockedNow ? (
           <ListRow icon="notifications-off" tint={tint.cherry} title={tr.settings.notifyBlockedButton} chevron onPress={() => void Linking.openSettings().catch(() => {})} />
+        ) : null}
+        {notifyAskNow ? (
+          <ListRow icon="notifications" tint={tint.amber} title={tr.settings.notifyAskButton} chevron onPress={() => void allowNotifications()} />
         ) : null}
         <ListRow icon="notifications" tint={tint.cherry} title={tr.profile.reminder} toggle={!!metrics?.reminderEnabled} onToggle={toggleReminder} />
         <ListRow

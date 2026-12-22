@@ -172,8 +172,9 @@ export async function createCup(f: CupForm): Promise<CreateResult> {
  * Düzenleme: skor, fincanın kendi tarihindeki geçmişe göre yeniden hesaplanır; kimlik korunur.
  * `when` verilirse fincanın günü de değişir (ör. yanlışlıkla "dün" eklenen fincan). Başarısızsa false.
  */
-export async function editCup(orig: CupEntry, f: CupForm & { photoChanged: boolean; dateChanged: boolean }): Promise<boolean> {
+export async function editCup(orig: CupEntry, f: CupForm & { photoChanged: boolean; dateChanged: boolean }): Promise<'ok' | 'photoLost' | false> {
   let newPhoto: string | null = null;
+  let photoLost = false;
   try {
     const all = await loadEntries();
     const createdAt = f.dateChanged ? movedToDay(orig.createdAt, f.when) : orig.createdAt;
@@ -197,12 +198,13 @@ export async function editCup(orig: CupEntry, f: CupForm & { photoChanged: boole
         photoUri = newPhoto;
         photoCheck = f.photoCheck;
       } catch {
+        photoLost = true; // diğer değişiklikler kaydedilir; eski fotoğrafın kaldığı kullanıcıya söylenir
         photoUri = orig.photoUri;
       }
     }
     await updateEntry({ ...orig, ...input, createdAt, photoUri, photoCheck, brew: brewOf(f), note: f.note.trim() || null, rating: f.rating, score: total, parts, palateTypeId });
     refreshReminder();
-    return true;
+    return photoLost ? 'photoLost' : 'ok';
   } catch {
     if (newPhoto && newPhoto !== orig.photoUri) discardPhoto(newPhoto); // yarım kalan yeni fotoğraf dosyası kalmasın
     return false;

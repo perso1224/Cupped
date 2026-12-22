@@ -190,7 +190,7 @@ function Stat({ u, th, value, label, divider }: { u: number; th: CardTheme; valu
 const styles = themed(() => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
-  hint: { ...type.footnote, fontWeight: '600' },
+  hint: { ...type.footnote, fontWeight: '600', flex: 1, textAlign: 'center', marginHorizontal: 12 },
   shareBtn: { height: 36, paddingHorizontal: 16 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   card: { justifyContent: 'space-between' },

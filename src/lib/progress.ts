@@ -1,6 +1,7 @@
 import { BADGE_RULES, BADGES, WEEKLY, type Badge } from '../config/scoring.config';
 import { computePalateTypeId, mostCommon, sortedByDate } from './palate';
 import { matchChain, normalizePlace, placeKey } from './scoring';
+import { LANG } from '../i18n/lang';
 import type { CupEntry, Method, TasteNote } from './types';
 
 // ---------- Tarih yardımcıları (telefonun yerel saatiyle) ----------
@@ -81,14 +82,19 @@ export function isDetailed(e: Pick<CupEntry, 'notes' | 'origin' | 'brew' | 'note
 /** Kahve:su oranı, ör. 15 g / 250 ml → "1:16.7" yerine yuvarlanmış "1:17". */
 export function brewRatio(doseG: number | null | undefined, waterMl: number | null | undefined): string | null {
   if (!doseG || !waterMl || doseG <= 0 || waterMl <= 0) return null;
-  // Yarımda yuvarlanır, Türkçe ondalık virgülüyle: 1:16 ya da 1:13,5
+  // Yarımda yuvarlanır, Türkçede ondalık virgülüyle: 1:16 ya da 1:13,5
   const r = Math.round((waterMl / doseG) * 2) / 2;
   return `1:${trNum(r)}`;
 }
 
-/** Sayıyı Türkçe yazar: 18.5 → "18,5", 250 → "250". */
-export function trNum(n: number): string {
-  return String(n).replace('.', ',');
+/** Sayıyı arayüz dilinde yazar: Türkçe 18.5 → "18,5", İngilizce "18.5". */
+export function trNum(n: number, lang: 'tr' | 'en' = LANG): string {
+  return lang === 'en' ? String(n) : String(n).replace('.', ',');
+}
+
+/** Yüzde: Türkçe "%43", İngilizce "43%". */
+export function pctText(n: number, lang: 'tr' | 'en' = LANG): string {
+  return lang === 'en' ? `${n}%` : `%${n}`;
 }
 
 // ---------- Seri ve haftalık şerit ----------
