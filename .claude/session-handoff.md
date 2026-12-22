@@ -14,20 +14,23 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnız grep ile). Yayın günü:
 - Fotoğraflar artık Cloudflare R2'de (bölüm 8). Supabase fotoğraf deposu tamamen bırakıldı (eski fotoğraflar taşınmadı; sahip "önemi yok" dedi; telefonlarda duruyorlar).
 - App Store: TR+EN sayfa hazır; EN açıklama + inceleme notu 17 Ara ASC'ye yazıldı (abonelik paragrafı çıkarıldı, "tamamen ücretsiz, uygulama içi satın alma yok"). 174 ülke, Küçük İşletme ve DSA onaylı.
 - Google Play: metin + kapak görseli hazır; geliştirici hesabı henüz yok.
-- Testler: vitest 418, jest 100 geçiyor. Kontroller: `npx tsc --noEmit`, `CI=1 npx expo lint`, `npx vitest run`, `npx jest` (commit'i bunlar geçerse yap: `... && git commit`).
+- Testler: vitest 419, jest 101 geçiyor. Kontroller: `npx tsc --noEmit`, `CI=1 npx expo lint`, `npx vitest run`, `npx jest` (commit'i bunlar geçerse yap: `... && git commit`).
 
-- 22 Ara: OTA b1675ab (eski runtime ios 81cca8b / android 2a07122): eşitleme fotoğraf düzeltmeleri + ajan denetiminden 12 düzeltme (gün değişimi `useNow`, bildirim izni `notificationPermission` ok/ask/blocked, EN biçimler, koyu tema, 320 px). Bugüne bağlı ekranlarda `new Date()` yerine `useNow()` kullan (React Compiler saklıyor; jest derleyicisiz çalıştığı için yakalamaz).
+- 22 Ara: OTA b1675ab (eski runtime ios 81cca8b / android 2a07122): eşitleme fotoğraf düzeltmeleri + ajan denetiminden 12 düzeltme (gün değişimi `useNow`, bildirim izni `notificationPermission` ok/ask/blocked, EN biçimler, koyu tema, 320 px). Bugüne bağlı ekranlarda `new Date()` yerine `useNow()` kullan (React Compiler saklıyor; 23 Ara'dan beri jest de derleyiciyle çalışıyor ve Home testi bunu yakalıyor).
 - 22 Ara: bekleyen widget yaması uygulandı, deneme derlemeleri başlatıldı (Ad Hoc + Android APK). YENİ RUNTIME ios 5cb26a3 / android 403a247: bundan sonraki OTA'lar yalnız yeni derlemeyi kuran telefonlara gider.
+- 23 Ara (gece, yalnız çalışma dalında; telefonlara GİTMEDİ, sahibin "gönder"i bekleniyor): RevenueCat abonelik kapalıyken başlamıyor; gizlilik metinleri fotoğraflar için Cloudflare (AB) diyor (sayfa main'e girince yayınlanır); İlerleme'de uzun seviye adı taşmıyor; YAYIN_GUNU.md ücretsiz yayına göre yeniden yazıldı. Mağaza görüntüleri `store/ekran-goruntuleri/` (iPhone 6,9", iPad 13", Android telefon/tablet; TR+EN; web çiziminden, örnek veriyle, fotoğraflar Mixkit). LinkedIn metinleri docs/LINKEDIN.md. Kurul raporu ve BiGG taslağı depo açık olduğu için depoya konmadı, sahibe dosya olarak gönderildi.
+- KURUL (23 Ara) önerileri, sahip kararı bekliyor: Play hesabı hemen (12 kişi × 14 gün kapalı test şart → Android ~şubat başı); iOS 4 Oca gönderim / 11 Oca yayın / 18 Oca tanıtım; önce yalnız TR; TR alt başlık `Kahve günlüğü ve damak tipin`; bildirim izni 1. fincandan sonra; abonelik eşiği 25-30 bin değil ~35 bin TL (2027 primiyle yeniden hesap). RevenueCat'li sürüm telefonlardan kalkınca gizlilik sayfasındaki Abonelik bölümü çıkarılabilir.
+- BiGG artık 1812: 1,35 milyon TL karşılığı %3 pay (hibe değil); kabulden önce şirket/şahıs işletmesi olmamalı. 2027 tarihleri doğrulanmadı.
 - Yayından sonraya: seri başka saat diliminde bozulabiliyor (gün, telefonun o anki dilimiyle hesaplanıyor; çözüm fincana yerel gün yazmak).
 - Tanıtım filmi: yayın öncesi "Çok yakında." sürümü Video deposunda, aynı adlı dalda (cupped-tanitim-filmi-YAKINDA.mp4); yayın günü FINAL kullanılır.
 
 ## 2. Yayına kadar kalanlar
 Sahip:
 1. ASC'de taslak gönderimden Cupped Premium abonelik grubunu çıkar; TR açıklamayı docs/APP_STORE.md'deki yeni hâliyle değiştir (abonelik paragrafsız).
-2. Android denemeleri (bölüm 5), Google Play geliştirici hesabı, iPhone + Android ekran görüntüleri. Play'de abonelik ürünü/RevenueCat goog_ anahtarı ŞİMDİLİK GEREKMEZ.
+2. Android denemeleri (bölüm 5), Google Play geliştirici hesabı, ekran görüntüleri hazır (onay + yükleme). Play'de abonelik ürünü/RevenueCat goog_ anahtarı ŞİMDİLİK GEREKMEZ.
 3. Supabase panelinde: Authentication > Providers'ta Email girişini KAPAT (uygulama kullanmıyor; kötüye kullanım), Anonymous sign-ins kapalı olsun; Storage'da artık kullanılmayan `photos` kovasını silebilir; supabase/migrations/0005_temizlik.sql'i (hazır, çalıştırılmadı) SQL Editor'da çalıştırabilir.
 4. Sahip ileride mali müşavirle konuşacak (bölüm 3).
-Claude (yayından hemen önce): mağaza derlemeleri (iOS expo-update.yml ios_build=true production; Android android.yml store=true .aab). docs/YAYIN_GUNU.md. ASC'de sürüm 1.0'a yeni derleme seç (eski build 18'i kaldır), "Manually release".
+Claude (yayından hemen önce): mağaza derlemeleri (iOS expo-update.yml ios_build=true production; Android android.yml store=true .aab). docs/YAYIN_GUNU.md (temel production güncellemesi + geri alma provası dahil). ASC'de sürüm 1.0'a yeni derleme seç (eski build 18'i kaldır), "Manually release".
 
 ## 3. Sahip kararları (değiştirme)
 - ÜCRETSİZ YAYIN (17 Ara): Para kazanmak = vergi mükellefiyeti + aylık Bağ-Kur (~9-10 bin TL). GVK 20/B istisnasında (özel banka hesabı, %15 stopaj, 2026 sınırı ~5,3 milyon TL) mükellefiyet yok ama Bağ-Kur belirsiz → mali müşavir. Küçük gelirde zarar. Plan: ücretsiz yayınla, kullanıcı sayısı Bağ-Kur'u rahat karşılayacak gibi olunca (kabaca aylık satış 25-30 bin TL üstü) aboneliği aç. Açma = SUBSCRIPTION_LAUNCH tarihi + PAYWALL (OTA, derleme gerekmez); kurucu kuralı o gün işler (o tarihe kadar ≥5 fincan → 1 yıl ücretsiz; kural istenirse değiştirilir). Mağaza metnine abonelik paragrafı geri eklenir (git geçmişinde). Uygulamada "şu an ücretsiz" notu İSTENMEDİ.
