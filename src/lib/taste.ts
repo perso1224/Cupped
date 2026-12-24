@@ -121,6 +121,7 @@ export function computeTaste(entries: readonly CupEntry[]): Taste {
   const byMethod = new Map<Method, { n: number; sum: number }>();
   const byNote = new Map<TasteNote, number>();
   const sumAt = new Map<number, number>(); // özellik sırası → yıldız toplamı
+  const cupsAt = new Map<number, number>(); // özellik sırası → fincan sayısı (toplamla aynı dönemden)
   let errSum = 0;
   let errN = 0;
   for (const [i, { method, notes, stars, on }] of seen.entries()) {
@@ -132,7 +133,10 @@ export function computeTaste(entries: readonly CupEntry[]): Taste {
     if (i < recentFrom) continue;
     const bm = byMethod.get(method) ?? { n: 0, sum: 0 };
     byMethod.set(method, { n: bm.n + 1, sum: bm.sum + stars });
-    for (const k of on) sumAt.set(k, (sumAt.get(k) ?? 0) + stars);
+    for (const k of on) {
+      sumAt.set(k, (sumAt.get(k) ?? 0) + stars);
+      cupsAt.set(k, (cupsAt.get(k) ?? 0) + 1);
+    }
     for (const n of notes) byNote.set(n, (byNote.get(n) ?? 0) + 1);
   }
 
@@ -158,7 +162,7 @@ export function computeTaste(entries: readonly CupEntry[]): Taste {
     rated: allRated.length,
     favorite,
     note: surest(NOTES.map((n) => ({ key: n, cups: byNote.get(n) ?? 0, at: nAt(n) }))),
-    origin: surest(origins.map(([k, o]) => ({ key: o.name, cups: o.n, at: oAt.get(k)! }))),
+    origin: surest(origins.map(([k, o]) => ({ key: o.name, cups: cupsAt.get(oAt.get(k)!) ?? 0, at: oAt.get(k)! }))),
     next: enough ? nextMethod() : null,
     accuracy: errN >= R.minForAccuracy ? { error: errSum / errN, cups: errN } : null,
   };

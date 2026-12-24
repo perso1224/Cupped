@@ -165,6 +165,13 @@ describe('tat motoru', () => {
     if (t.note) expect(t.note.cups).toBe(50);
   });
 
+  it('çekirdek de yalnız son 150 yıldızlı fincandan sayılır', () => {
+    const old = many(150, (i) => (i % 2 ? cup('milk', 5, [], 'Kenya') : cup('filter', 3)));
+    const now = many(150, (i) => (i % 2 ? cup('milk', 5, [], 'Etiyopya') : cup('filter', 3, [], i % 4 ? 'Brezilya' : null)));
+    expect(computeTaste([...old, ...many(150, (i) => cup(i % 2 ? 'milk' : 'filter', 3))]).origin).toBeNull(); // artık içilmiyor
+    expect(computeTaste([...now, ...now.map((e) => ({ ...e, id: `x${e.id}`, createdAt: new Date(Date.parse(e.createdAt) + 150 * 3_600_000).toISOString() }))]).origin).toEqual({ key: 'Etiyopya', cups: 75 });
+  });
+
   it('5.000 fincanda hızlı', () => {
     const list = many(5000, (i) => cup(METHODS[i % 5], 1 + (i % 5), [NOTES[i % 7]], `m${i % 12}`));
     const t0 = performance.now();

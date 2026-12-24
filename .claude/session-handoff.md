@@ -14,7 +14,7 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnız grep ile). Yayın günü:
 - Fotoğraflar artık Cloudflare R2'de (bölüm 8). Supabase fotoğraf deposu tamamen bırakıldı (eski fotoğraflar taşınmadı; sahip "önemi yok" dedi; telefonlarda duruyorlar).
 - App Store: TR+EN sayfa hazır; EN açıklama + inceleme notu 17 Ara ASC'ye yazıldı (abonelik paragrafı çıkarıldı, "tamamen ücretsiz, uygulama içi satın alma yok"). 174 ülke, Küçük İşletme ve DSA onaylı.
 - Google Play: metin + kapak görseli hazır; geliştirici hesabı henüz yok.
-- Testler: vitest 509, jest 115 geçiyor. Kontroller: `npx tsc --noEmit`, `CI=1 npx expo lint`, `npx vitest run`, `npx jest` (commit'i bunlar geçerse yap: `... && git commit`).
+- Testler: vitest 536, jest 116 geçiyor. Kontroller: `npx tsc --noEmit`, `CI=1 npx expo lint`, `npx vitest run`, `npx jest` (commit'i bunlar geçerse yap: `... && git commit`).
 
 - 22 Ara: OTA b1675ab (eski runtime ios 81cca8b / android 2a07122): eşitleme fotoğraf düzeltmeleri + ajan denetiminden 12 düzeltme (gün değişimi `useNow`, bildirim izni `notificationPermission` ok/ask/blocked, EN biçimler, koyu tema, 320 px). Bugüne bağlı ekranlarda `new Date()` yerine `useNow()` kullan (React Compiler saklıyor; 23 Ara'dan beri jest de derleyiciyle çalışıyor ve Home testi bunu yakalıyor).
 - 22 Ara: bekleyen widget yaması uygulandı, deneme derlemeleri başlatıldı (Ad Hoc + Android APK). YENİ RUNTIME ios 5cb26a3 / android 403a247: bundan sonraki OTA'lar yalnız yeni derlemeyi kuran telefonlara gider.
