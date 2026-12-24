@@ -317,6 +317,47 @@ describe('eşitleme: belirli kayıp senaryoları', () => {
     for (let k = 0; k < 3; k++) { later(); cur = a; stepNo = 0; killAt = 50; await go(a).catch(() => {}); await restart(a); }
     expect(st(a).photos.length).toBeGreaterThan(0);
   });
+  it('D16 A iki fincan düzenlerken B birini değiştirir: A düzenlemesi kaybolmaz', async () => {
+    reset(); const a = await newPhone(); const b = await newPhone();
+    await add(a, 'c0', false); await add(a, 'c1', false); await go(a); await go(b); await go(a); later();
+    await edit(a, { note: 'A0' }, 'c0'); await edit(a, { note: 'A1' }, 'c1');
+    afterFetch = async () => { await edit(b, { rating: 2 }, 'c0'); await go(b); cur = a; };
+    await go(a); for (let i = 0; i < 3; i++) { later(); await go(a); await go(b); }
+    expect([(await one(a, 'c0'))!.note, (await one(a, 'c1'))!.note]).toEqual(['A0', 'A1']);
+    expect([(await one(b, 'c0'))!.note, (await one(b, 'c1'))!.note]).toEqual(['A0', 'A1']);
+  });
+  it('D17 silip yedekten dönen fotoğrafsız fincan: fotoğraf hesaptan telefona geri iner', async () => {
+    reset(); const a = await newPhone(); await add(a, 'c0'); await go(a); later(); await go(a); later();
+    const bk = await list(a); await a.m.s.deleteEntry('c0');
+    await a.m.s.importBackup(JSON.stringify({ app: 'Cupped', format: 1, entries: bk }));
+    for (let i = 0; i < 3; i++) { await go(a); later(); }
+    expect((await one(a))!.photoUri).toBe('cups/c0.jpg'); expect(a.files.has('cups/c0.jpg')).toBe(true);
+    expect(await a.m.y.hasUnsyncedCups()).toBe(false);
+  });
+  it('D18 başka telefonda silinen fincanın fotoğraf dosyası bu telefonda da kalmaz', async () => {
+    reset(); const a = await newPhone(); const b = await newPhone(); await add(a, 'c0'); await go(a); await go(b);
+    expect(b.files.has('cups/c0.jpg')).toBe(true);
+    await list(a); await a.m.s.deleteEntry('c0'); await go(a); await go(b);
+    expect(await list(b)).toEqual([]); expect(b.files.size).toBe(0);
+  });
+  // Yeni sürüm yeni bir yöntem getirir; B güncel, A henüz eski
+  const upgrade = async (p: Phone) => { await restart(p); (((await import('./types')).METHODS as unknown) as string[]).push('gelecek'); };
+  it('D19 A eski sürümdeyken B yeni yöntemle fincan ekler: A güncellenince fincan gelir', async () => {
+    reset(); const a = await newPhone(); const b = await newPhone(); await add(a, 'c0', false); await go(a); await go(b);
+    await upgrade(b); cur = b; await b.m.s.saveEntry({ ...make('c1', 1, null), method: 'gelecek' as never }); await go(b);
+    later(); await go(a); later(); await go(a);
+    expect((await list(a)).map((e) => e.id)).toEqual(['c0']);
+    await upgrade(a); await go(a);
+    expect((await list(a)).map((e) => e.id).sort()).toEqual(['c0', 'c1']);
+  });
+  it('D20 A okuyamazken B fincanı düzenler: A güncellenince B düzenlemesi kalır', async () => {
+    reset(); const a = await newPhone(); const b = await newPhone(); await upgrade(a); cur = a; await a.m.s.saveEntry({ ...make('c0', 0, null), method: 'gelecek' as never }); await go(a);
+    await upgrade(b); await go(b);
+    await restart(a); await list(a); await go(a); // uygulama eski sürüme döndü
+    later(); await edit(b, { note: 'B' }); await go(b); later(); await list(a); await go(a);
+    await upgrade(a); await list(a); await go(a); await go(b);
+    expect((await one(a))!.note).toBe('B'); expect((await one(b))!.note).toBe('B');
+  });
   it('D15 okunamayan kayıt çıkışı engellemez', async () => {
     reset(); const a = await newPhone(); await add(a, 'c0', false); await add(a, 'c1', false); await go(a); await go(a); later();
     const key = [...a.mem.keys()].find((k) => a.mem.get(k)!.startsWith('[{') && !/backup|yedek/.test(k))!;

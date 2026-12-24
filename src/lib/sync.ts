@@ -35,7 +35,7 @@ import { normalizeSettings } from './settings';
 import { supabase } from './supabase';
 import { entryHash, planMerge, type RemoteCup } from './syncMerge';
 import { downloadRemotePhoto, removeAllRemotePhotosR2, removeRemotePhotos, uploadRemotePhoto } from './remotePhotos';
-import type { CupEntry } from './types';
+import { GRINDS, METHODS, NOTES, PHOTO_CHECKS, VENUES, type CupEntry } from './types';
 
 const STATE_KEY = 'cupped.sync.v1';
 /** lastPulled: hesaptan son çekilen an (sunucu saati); yoksa ilk eşitleme, hepsi çekilir. */
@@ -46,17 +46,23 @@ export type SyncResult = 'ok' | 'signedOut' | 'error';
 const isLocalPhoto = (p: string | null | undefined): p is string => !!p && !p.includes('://');
 const photoName = (p: string) => p.split('/').pop() ?? p;
 
+/**
+ * Bu sürümün okuyabildiği değerler. Eski sürüm, yeni sürümün yazdığı satırı okuyamayıp atlar ama çekim anı ilerler;
+ * uygulama güncellenince (değerler değişince) hepsi bir kez yeniden çekilir, yoksa o fincan bu telefona hiç gelmezdi.
+ */
+const readable = () => [METHODS, VENUES, NOTES, GRINDS, PHOTO_CHECKS].map((v) => v.join()).join('|');
+
 async function loadState(uid: string): Promise<SyncState> {
   try {
     const s = JSON.parse((await AsyncStorage.getItem(STATE_KEY)) ?? 'null');
     if (s && s.uid === uid)
-      return { uid, known: s.known ?? {}, photos: Array.isArray(s.photos) ? s.photos : [], rejected: Array.isArray(s.rejected) ? s.rejected : [], lastPulled: typeof s.lastPulled === 'string' ? s.lastPulled : undefined, lastAt: typeof s.lastAt === 'number' ? s.lastAt : undefined };
+      return { uid, known: s.known ?? {}, photos: Array.isArray(s.photos) ? s.photos : [], rejected: Array.isArray(s.rejected) ? s.rejected : [], lastPulled: typeof s.lastPulled === 'string' && s.readable === readable() ? s.lastPulled : undefined, lastAt: typeof s.lastAt === 'number' ? s.lastAt : undefined };
   } catch {
     // bozuksa baştan
   }
   return { uid, known: {}, photos: [] };
 }
-const saveState = (s: SyncState) => AsyncStorage.setItem(STATE_KEY, JSON.stringify(s));
+const saveState = (s: SyncState) => AsyncStorage.setItem(STATE_KEY, JSON.stringify({ ...s, readable: readable() }));
 
 /** Hesaptaki fincanlar; since verilirse yalnız o andan (5 dk payla) sonra değişenler. */
 async function fetchRemoteCups(since?: string): Promise<RemoteCup[]> {
@@ -203,7 +209,7 @@ async function syncCups(uid: string, state: SyncState) {
   // Bu sürümün okuyamadığı kayıtlar listede yok ama silinmiş de değil: hesaptan silinmezler
   const hidden = unreadableIds();
   if (hidden.size) {
-    for (const id of plan.deleteRemote) if (hidden.has(id)) plan.known[id] = state.known[id];
+    for (const id of hidden) if (state.known[id]) plan.known[id] = state.known[id];
     plan.deleteRemote = plan.deleteRemote.filter((id) => !hidden.has(id));
   }
 

@@ -19,7 +19,7 @@ vi.mock('@react-native-async-storage/async-storage', () => ({
 vi.mock('expo-file-system', () => ({ Directory: class {}, File: class {}, Paths: {} }));
 vi.mock('expo-image-manipulator', () => ({ ImageManipulator: {}, SaveFormat: {} }));
 
-const { applyRemoteEntries, deleteEntry, rateEntry, updateEntry, importBackup, loadEntries, saveEntry, consumeRecoveryNotice, deleteAllData, loadMetrics } = await import('./storage');
+const { applyRemoteEntries, deleteEntry, rateEntry, updateEntry, importBackup, loadEntries, saveEntry, consumeRecoveryNotice, deleteAllData, loadMetrics, loadSettings, updateSettings, knownPlaces, subscribeEntries } = await import('./storage');
 const { scoreCup } = await import('./scoring');
 type CupEntry = import('./types').CupEntry;
 
@@ -53,7 +53,8 @@ describe('veri katmanı', () => {
     expect(await consumeRecoveryNotice()).toBe(true);
     expect(await consumeRecoveryNotice()).toBe(false);
     // bozuk ham veri silinmedi, ayrıca saklandı
-    expect([...mem.keys()].some((k) => k.includes('corrupt'))).toBe(true);
+    const kept = [...mem].filter(([k]) => k.includes('corrupt')).map(([, v]) => v);
+    expect(kept).toEqual(expect.arrayContaining(['{bozuk', '[{bozuk']));
   });
 
   it('geçmişe ("dün") eklenen fincan sonrakinin ilk ziyaret puanını alır; toplam çift sayılmaz', async () => {
@@ -116,6 +117,45 @@ describe('veri katmanı', () => {
     await deleteAllData();
     await saveEntry(cup('c', '2026-11-03T09:00:00.000Z', null));
     expect(mem.get('cupped.entries.v1.bak')).not.toBe(afterB);
+  });
+
+  it('yedekteki ayarlar ve hatırlatma seçimi yalnız burada seçilmemişse alınır', async () => {
+    const def = await loadSettings();
+    const other = { ...def, reminderHour: def.reminderHour + 1 };
+    const backup = JSON.stringify({ app: 'Cupped', format: 1, entries: [], settings: other, metrics: { reminderEnabled: true } });
+    await importBackup(backup);
+    expect((await loadSettings()).reminderHour).toBe(other.reminderHour);
+    expect((await loadMetrics()).reminderEnabled).toBe(true);
+    await updateSettings({ reminderHour: def.reminderHour + 2 });
+    await importBackup(backup);
+    expect((await loadSettings()).reminderHour).toBe(def.reminderHour + 2);
+  });
+
+  it('aynı kimlikle yeniden kaydedilen fincan ikilenmez ve "silindi" listesinden çıkar', async () => {
+    const a = cup('a', '2026-11-01T09:00:00.000Z', null);
+    await saveEntry(a);
+    await deleteEntry('a');
+    expect(mem.get('cupped.deleted.v1')).toContain('"a"');
+    await saveEntry(a);
+    await saveEntry(a);
+    expect(mem.get('cupped.deleted.v1')).toBe('[]');
+    expect(JSON.parse(mem.get('cupped.entries.v1')!)).toHaveLength(1);
+  });
+
+  it('her yazmada ekranlara güncel liste (en yeni önce) bildirilir; ayrılan dinleyici çağrılmaz', async () => {
+    const got: string[][] = [];
+    const off = subscribeEntries((l) => got.push(l.map((e) => e.id)));
+    await saveEntry(cup('yeni', '2026-11-02T09:00:00.000Z', null));
+    await saveEntry(cup('eski', '2026-11-01T09:00:00.000Z', null));
+    off();
+    await deleteEntry('eski');
+    expect(got).toEqual([['yeni'], ['yeni', 'eski']]);
+  });
+
+  it('mekan önerileri: en sık gidilen önce, yazım farkları tek, son yazım gösterilir', () => {
+    const at = '2026-11-01T09:00:00.000Z';
+    const list = ['Az', 'Çok ', 'çok', 'ÇOK'].map((p, i) => cup(`p${i}`, at, p));
+    expect(knownPlaces([...list, cup('ev', at, null)])).toEqual(['Çok', 'Az']);
   });
 
   it('bilinmeyen (daha yeni sürüm) alanlar kayıtta korunur', async () => {

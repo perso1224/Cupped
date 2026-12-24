@@ -60,6 +60,15 @@ describe('tat motoru', () => {
     expect(t.origin).toEqual({ key: 'Etiyopya', cups: 8 });
   });
 
+  it('ikinci sıradaki menşei tat notuyla karışmaz', () => {
+    const t = computeTaste([...many(24, (i) => (i % 3 === 0 ? cup('filter', 5, [], 'Kenya') : cup('filter', 2, ['bold'], 'Brezilya')))]);
+    expect(t.origin).toEqual({ key: 'Kenya', cups: 8 });
+    expect(t.note).toBeNull();
+    // Yöntemle de karışmaz
+    const m = computeTaste(many(36, (i) => (i % 3 === 0 ? cup(i % 2 ? 'filter' : 'espresso', 5, [], 'Kenya') : cup(i % 2 ? 'milk' : 'coldbrew', 3, [], 'Brezilya'))));
+    expect(m.origin).toEqual({ key: 'Kenya', cups: 12 });
+  });
+
   it('zevk değişince eski yıldızlar ağır basmaz; eşitlikte her zamanki, en son içilendir', () => {
     const old = many(400, (i) => (i % 3 ? cup('milk', 5) : cup('filter', 2)));
     const now = many(150, (i) => (i % 3 ? cup('milk', 2) : cup('filter', 5)));

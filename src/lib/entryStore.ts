@@ -94,9 +94,13 @@ export async function writeRaw(slot: Slot, text: string): Promise<void> {
   }
 }
 
+let lastCorruptAt = 0;
+
 /** Okunamayan ham veriyi ayrıca saklar; en yeni 3 kopya tutulur. */
 export async function keepCorruptRaw(raw: string): Promise<void> {
-  const name = `${CORRUPT_PREFIX}${Date.now()}`;
+  // Ana dosya ve yedek art arda saklanabilir: aynı milisaniyede ikincisi birincinin üzerine yazmasın
+  lastCorruptAt = Math.max(Date.now(), lastCorruptAt + 1);
+  const name = `${CORRUPT_PREFIX}${lastCorruptAt}`;
   if (!useFiles) {
     await AsyncStorage.setItem(`cupped.${name}`, raw);
     const old = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith(`cupped.${CORRUPT_PREFIX}`)).sort();

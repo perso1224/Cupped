@@ -237,6 +237,60 @@ describe('deleteAccount', () => {
   });
 });
 
+describe('silme bitmeden eşitleme açılmaz', () => {
+  // Yoksa arada çalışan eşitleme yarı silinmiş telefonu "burada silindi" sanır ya da silinenleri geri yazar
+  it.each(['signOut', 'deleteAllDataEverywhere', 'deleteAccount'] as const)('%s', async (fn) => {
+    await load(session());
+    let finish = () => {};
+    deleteAllData.mockReturnValue(new Promise<void>((ok) => (finish = ok)));
+    const run = A[fn]();
+    await vi.waitFor(() => expect(deleteAllData).toHaveBeenCalled());
+    await new Promise((r) => setTimeout(r, 0));
+    expect(resume).not.toHaveBeenCalled();
+    finish();
+    await run;
+    expect(resume).toHaveBeenCalledTimes(1);
+    expect(gsi.signOut).toHaveBeenCalled(); // sonraki girişte Google hesabı yeniden sorulsun
+  });
+});
+
+describe('oturum okuma', () => {
+  it('internetsiz açılışta oturum 1,5 sn içinde okunamazsa "yok" sayılır, sonra gelince güncellenir', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.resetModules();
+      sb.auth.getSession.mockReturnValue(new Promise(() => {}));
+      A = await import('./auth');
+      expect(A.currentSession()).toBeUndefined();
+      await vi.advanceTimersByTimeAsync(1500);
+      expect(A.currentSession()).toBeNull();
+      sb.auth.onAuthStateChange.mock.calls[0][0]('SIGNED_IN', session());
+      expect(A.currentSession()?.user.id).toBe('u1');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe('signInWithApple', () => {
+  beforeEach(() => load(null));
+
+  it('Apple özetlenmiş, Supabase ham nonce alır', async () => {
+    apple.signInAsync.mockResolvedValue({ identityToken: 'tok' });
+    expect(await A.signInWithApple()).toBe('ok');
+    expect(apple.signInAsync).toHaveBeenCalledWith(expect.objectContaining({ nonce: 'hashed' }));
+    expect(sb.auth.signInWithIdToken).toHaveBeenCalledWith({ provider: 'apple', token: 'tok', nonce: 'nonce' });
+  });
+
+  it('vazgeçme cancelled, belgesiz yanıt error', async () => {
+    apple.signInAsync.mockRejectedValue(cancelErr());
+    expect(await A.signInWithApple()).toBe('cancelled');
+    apple.signInAsync.mockResolvedValue({ identityToken: null });
+    expect(await A.signInWithApple()).toBe('error');
+    expect(sb.auth.signInWithIdToken).not.toHaveBeenCalled();
+  });
+});
+
 describe('signInWithGoogle', () => {
   beforeEach(() => load(null));
 

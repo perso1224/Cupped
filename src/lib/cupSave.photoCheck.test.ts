@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { SCORING } from '../config/scoring.config';
 import type { CupEntry } from './types';
 
 const db = vi.hoisted(() => ({ list: [] as CupEntry[], failPhoto: false, metrics: { celebratedBadges: [] as string[], lastEvolutionAt: null as string | null, trialStartedAt: null as string | null } }));
@@ -105,5 +106,38 @@ describe('kayıtta fotoğraf kontrolü', () => {
     expect(db.list[0].photoCheck).toBe('unsure');
     await editCup(db.list[0], { ...form({ photo: 'file:///tmp/c.jpg', photoCheck: 'coffee' }), photoChanged: true, dateChanged: false });
     expect(db.list[0].photoCheck).toBe('coffee');
+  });
+});
+
+describe('düzenlemede skor', () => {
+  const editForm = (over = {}) => ({ ...form(over), photoChanged: false, dateChanged: false });
+  it('yalnız yıldız ya da not değişince kayıttaki skor olduğu gibi kalır', async () => {
+    await createCup(form({ notes: ['fruity'], origin: 'Kenya' }));
+    // Eski kurallarla puanlanmış fincan
+    const orig = { ...db.list[0], score: 33, parts: { base: 30, effort: 3, depth: 0, discovery: 0, selectivity: 0 }, palateTypeId: 'eski_tip' };
+    db.list = [orig];
+    expect(await editCup(orig, editForm({ notes: ['fruity'], origin: 'Kenya', rating: 5, note: 'x' }))).toBe('ok');
+    expect(db.list[0]).toEqual({ ...orig, rating: 5, note: 'x' });
+  });
+  it('yöntem, çekirdek ya da tat notu değişince, yalnız önceki fincanlara göre yeniden puanlanır', async () => {
+    await createCup(form({ origin: 'Kenya' }));
+    const orig = { ...db.list[0], createdAt: '2026-11-10T09:00:00.000Z', score: 1 };
+    const later = { ...orig, id: 'sonra', method: 'milk' as const, createdAt: '2026-11-11T09:00:00.000Z' };
+    for (const over of [{ method: 'milk' as const, origin: 'Kenya' }, { origin: '' }, { origin: 'Kenya', notes: ['bold' as const] }]) {
+      db.list = [later, orig];
+      await editCup(orig, editForm(over));
+      const e = db.list[1];
+      expect(e.score).toBeGreaterThan(1);
+      // İlk fincan: yeni yöntem puanı, ne kendisi ne sonraki fincan "daha önce denenmiş" sayar
+      expect(e.parts.discovery).toBe(SCORING.discovery.newMethod);
+    }
+  });
+  it('yıldız verirken fotoğraf başka fincanınkiyle karışmaz', async () => {
+    await createCup(form({ photo: 'file:///tmp/a.jpg' }));
+    await createCup(form({ photo: 'file:///tmp/b.jpg' }));
+    const [b, a] = db.list;
+    await editCup(a, editForm({ rating: 4 }));
+    await editCup(b, editForm({ rating: 5 }));
+    expect(db.list.map((e) => e.photoUri)).toEqual([b.photoUri, a.photoUri]);
   });
 });

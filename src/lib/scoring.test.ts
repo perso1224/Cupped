@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classifyPlace, matchChain, newPlaceCapped, scoreCup } from './scoring';
+import { classifyPlace, matchChain, newPlaceCapped, partsSummary, scoreCup } from './scoring';
 import type { CupEntry, CupInput } from './types';
 
 let n = 0;
@@ -158,4 +158,9 @@ describe('yeni mekan sınırı açıklaması', () => {
     const all = [c('2026-11-23T09:00:00.000Z', 'A'), c('2026-11-24T09:00:00.000Z', 'B'), c('2026-11-25T09:00:00.000Z', 'A')];
     expect(newPlaceCapped(all[2], all)).toBe(false);
   });
+});
+
+it('skor özeti: puan gelmeyen parça yazılmaz, işaret doğru', () => {
+  const labels = { effort: 'Emek', discovery: 'Keşif', depth: 'Derinlik', selectivity: 'Seçicilik' };
+  expect(partsSummary({ base: 40, effort: 25, depth: 0, discovery: 15, selectivity: -5 }, labels)).toBe('Emek +25 · Keşif +15 · Seçicilik -5');
 });

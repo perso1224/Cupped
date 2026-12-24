@@ -62,6 +62,10 @@ describe('seri tehlikede', () => {
     expect(plan([cup(at(2026, 10, 17))], { streak: true })).toHaveLength(0);
     expect(plan(streak3, { streak: true }, new Date(2026, 10, 18, 22, 30))).toHaveLength(0);
   });
+  it('günlük hatırlatma tam 21:00 ise de tekrar söylemez', () => {
+    expect(plan(streak3, { streak: true, daily: true }, WED, 21, 0).some((x) => x.kind === 'streak')).toBe(false);
+    expect(plan(streak3, { streak: true, daily: true }, WED, 20, 59).some((x) => x.kind === 'streak')).toBe(true);
+  });
   it('günlük hatırlatma 21:00 sonrasındaysa tekrar söylemez', () => {
     expect(plan(streak3, { streak: true, daily: true }, WED, 22, 0).filter((x) => x.kind === 'streak')).toHaveLength(0);
   });
@@ -168,4 +172,9 @@ describe('yıllık özet', () => {
     const r = plan([cup(at(2026, 5, 3))], { monthly: true }, new Date(2026, 5, 10, 9));
     expect(r.some((x) => x.title.includes('Damak Özetin'))).toBe(false);
   });
+});
+
+it('Aralık özetine ocakta dokunulunca geçen ayın özeti açılır (yıl değişimi)', () => {
+  expect(targetHref({ route: 'wrapped', period: 'month', start: '2026-12-01' }, new Date(2027, 0, 1, 11, 5))).toBe('/wrapped?period=month&offset=-1');
+  expect(targetHref({ route: 'wrapped', period: 'month', start: '2026-11-01' }, new Date(2027, 0, 1, 11, 5))).toBe('/progress');
 });

@@ -13,11 +13,17 @@ const phone = {
   profile: null as unknown,
   metrics: { trialStartedAt: null as string | null } as Record<string, unknown>,
   failRead: false,
+  settings: {} as unknown,
+  counters: {} as unknown,
 };
+let entriesChanged: (() => void)[] = [];
+let appState: ((s: string) => void)[] = [];
 const calls = { reminder: 0, uploads: [] as string[] };
 let session: { user: { id: string } } | null = { user: { id: 'u1' } };
 let authError: Error | null = null;
 let failCupsUpsert = false;
+let failCupsUpdate = false;
+let failRowCheck = false; // yazmadan hemen önceki "hesapta değişti mi" okuması
 let failApply = false;
 let failStateUpdate = false;
 let failR2DeleteAll = false;
@@ -31,6 +37,7 @@ class Query {
   private rangeFrom = 0;
   private rangeTo = Infinity;
   private one = false;
+  private byId = false;
   constructor(private table: 'cups' | 'user_state') {}
   select() {
     return this;
@@ -44,6 +51,7 @@ class Query {
     return this;
   }
   in(col: string, vs: unknown[]) {
+    this.byId = true;
     this.filters.push((r) => vs.includes(r[col]));
     return this;
   }
@@ -92,16 +100,18 @@ class Query {
     }
     const hit = rows.filter((r) => this.filters.every((f) => f(r)));
     if (this.op === 'update') {
+      if (this.table === 'cups' && failCupsUpdate) return { data: null, error: new Error('offline') };
       if (this.table === 'user_state' && failStateUpdate) return { data: null, error: { code: '42501', message: 'rls' } };
       for (const r of hit) Object.assign(r, this.payload);
       return { data: null, error: null };
     }
+    if (this.table === 'cups' && this.byId && failRowCheck) return { data: null, error: new Error('offline') };
     if (this.one) return { data: hit[0] ?? null, error: null };
     return { data: hit.slice(this.rangeFrom, this.rangeTo + 1), error: null };
   }
 }
 
-vi.mock('react-native', () => ({ Platform: { OS: 'ios' }, AppState: { addEventListener: () => {} } }));
+vi.mock('react-native', () => ({ Platform: { OS: 'ios' }, AppState: { addEventListener: (_e: string, fn: (s: string) => void) => void appState.push(fn) } }));
 vi.mock('@react-native-async-storage/async-storage', () => ({
   default: {
     getItem: async (k: string) => kv.get(k) ?? null,
@@ -193,11 +203,14 @@ vi.mock('./storage', () => ({
   loadMetrics: async () => phone.metrics,
   replaceMetrics: async (m: Record<string, unknown>) => void (phone.metrics = m),
   updateMetrics: async (fn: (m: Record<string, unknown>) => void) => fn(phone.metrics),
-  loadSettings: async () => ({}),
-  updateSettings: async () => {},
-  loadCounters: async () => ({}),
-  setCounters: async () => {},
-  subscribeEntries: () => () => {},
+  loadSettings: async () => phone.settings,
+  updateSettings: async (s: unknown) => void (phone.settings = s),
+  loadCounters: async () => phone.counters,
+  setCounters: async (c: unknown) => void (phone.counters = c),
+  subscribeEntries: (fn: () => void) => {
+    entriesChanged.push(fn);
+    return () => {};
+  },
 }));
 vi.mock('./onboarding', () => ({ normalizeProfile: (p: unknown) => p }));
 vi.mock('./settings', () => ({ normalizeSettings: (s: unknown) => s }));
@@ -232,6 +245,12 @@ beforeEach(async () => {
   phone.profile = { nickname: 'a' };
   phone.metrics = { trialStartedAt: null };
   phone.failRead = false;
+  phone.settings = {};
+  phone.counters = {};
+  entriesChanged = [];
+  appState = [];
+  failCupsUpdate = false;
+  failRowCheck = false;
   calls.reminder = 0;
   calls.uploads = [];
   session = { user: { id: 'u1' } };
@@ -491,5 +510,82 @@ describe('eşitleme', () => {
     expect(liveCups()).toEqual(['a']);
     vi.clearAllTimers();
     vi.useRealTimers();
+  });
+
+  it('yeni cihaz: ayarlar, sayaçlar ve deneme başlangıcı da hesaptan gelir', async () => {
+    db.user_state = [{ user_id: 'u1', profile: { nickname: 'eski' }, metrics: { trialStartedAt: '2026-11-01T00:00:00.000Z' }, settings: { hour: 7 }, counters: { a: 3 }, trial_started_at: null }];
+    phone.profile = null;
+    expect(await sync.syncNow()).toBe('ok');
+    expect(phone.settings).toEqual({ hour: 7 });
+    expect(phone.counters).toEqual({ a: 3 });
+    expect(phone.metrics.trialStartedAt).toBe('2026-11-01T00:00:00.000Z');
+  });
+
+  it('telefonda profil varsa hesaptaki eski profil ve ayarlar telefondakini ezmez, telefondaki gider', async () => {
+    db.user_state = [{ user_id: 'u1', profile: { nickname: 'eski' }, metrics: { trialStartedAt: null }, settings: { hour: 7 }, counters: { a: 3 } }];
+    phone.settings = { hour: 21 };
+    phone.counters = { a: 9 };
+    expect(await sync.syncNow()).toBe('ok');
+    expect(phone.profile).toEqual({ nickname: 'a' });
+    expect(phone.settings).toEqual({ hour: 21 });
+    expect(db.user_state[0]).toMatchObject({ profile: { nickname: 'a' }, settings: { hour: 21 }, counters: { a: 9 } });
+  });
+
+  it('"Verilerimi sil": fincanlar silinemezse başarı sayılmaz, fotoğraflara dokunulmaz', async () => {
+    phone.entries = [cup('a', { photoUri: 'photos/a.jpg' })];
+    phone.photos.add('photos/a.jpg');
+    await sync.syncNow();
+    failCupsUpdate = true;
+    expect(await sync.wipeRemoteData()).toBe(false);
+    expect(bucketFiles.size).toBe(1);
+  });
+
+  it('yazmadan önce hesaptaki satırlar okunamazsa üstüne yazılmaz', async () => {
+    phone.entries = [cup('a')];
+    await sync.syncNow();
+    phone.entries = [cup('a', { note: 'yeni' })];
+    failRowCheck = true;
+    expect(await sync.syncNow()).toBe('error');
+    expect((db.cups[0].data as CupEntry).note ?? null).toBeNull();
+    failRowCheck = false;
+    expect(await sync.syncNow()).toBe('ok');
+    expect((db.cups[0].data as CupEntry).note).toBe('yeni');
+  });
+
+  it('eşitleme sürerken eklenen fincan, bitince kendiliğinden gider', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      phone.entries = [cup('a')];
+      const first = sync.syncNow();
+      void sync.syncNow(); // sürerken gelen istek
+      await first;
+      phone.entries = [cup('a'), cup('b')];
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(liveCups()).toEqual(['a', 'b']);
+    } finally {
+      vi.clearAllTimers();
+      vi.useRealTimers();
+    }
+  });
+
+  it('otomatik eşitleme: fincan değişince ve uygulama arkaya geçince gider; dinleyiciler bir kez kurulur', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      sync.startAutoSync();
+      sync.startAutoSync();
+      expect([entriesChanged.length, appState.length]).toEqual([1, 1]);
+      await vi.advanceTimersByTimeAsync(0);
+      phone.entries = [cup('a')];
+      entriesChanged[0]();
+      await vi.advanceTimersByTimeAsync(3000);
+      expect(liveCups()).toEqual(['a']);
+      phone.entries = [cup('a'), cup('b')];
+      appState[0]('background'); // beklemeden: uygulama birazdan durdurulabilir
+      await vi.advanceTimersByTimeAsync(0);
+      expect(liveCups()).toEqual(['a', 'b']);
+    } finally {
+      vi.clearAllTimers();
+      vi.useRealTimers();
+    }
   });
 });
