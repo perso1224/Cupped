@@ -11,6 +11,11 @@ jest.mock('expo-router', () => {
   const { useEffect } = require('react');
   return { router: { push: (p: string) => mockPush(p) }, useScrollToTop: () => {}, useFocusEffect: (cb: () => void) => useEffect(cb, [cb]) };
 });
+const mockRate = jest.fn(async (id: string, rating: number | null) => {
+  mockEntries = mockEntries!.map((e) => (e.id === id ? { ...e, rating } : e));
+  return mockEntries.find((e) => e.id === id)!;
+});
+jest.mock('../lib/storage', () => ({ ...jest.requireActual<object>('../lib/storage'), rateEntry: (id: string, r: number | null) => mockRate(id, r) }));
 jest.mock('../lib/useEntries', () => ({ useEntries: () => mockEntries }));
 jest.mock('../lib/useMetrics', () => ({ useMetrics: () => [null, () => {}] }));
 
@@ -85,5 +90,19 @@ describe('Profil', () => {
     expect(screen.getByText(tr.methods.filter)).toBeTruthy();
     await fireEvent.press(screen.getByText(tr.taste.help));
     expect(await screen.findByText(tr.taste.helpBody)).toBeTruthy();
+  });
+
+  it('tat kartından yıldız: fincan yerinde kalır, istenirse sıradakine geçilir', async () => {
+    const ago = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
+    mockEntries = [cup('yeni', { method: 'milk', createdAt: ago(2) }), cup('eski', { method: 'filter', createdAt: ago(30) })];
+    const v = await render(<Profile />);
+    await fireEvent.press(await screen.findByLabelText(tr.rating.label(4)));
+    expect(mockRate).toHaveBeenCalledWith('yeni', 4);
+    await v.rerender(<Profile />);
+    expect(screen.getByLabelText(tr.rating.label(4)).props.accessibilityState.selected).toBe(true);
+    await fireEvent.press(await screen.findByText(tr.taste.nextCup));
+    expect(screen.getByLabelText(tr.rating.label(4)).props.accessibilityState.selected).toBe(false);
+    await fireEvent.press(screen.getByLabelText(tr.rating.label(2)));
+    expect(mockRate).toHaveBeenLastCalledWith('eski', 2);
   });
 });

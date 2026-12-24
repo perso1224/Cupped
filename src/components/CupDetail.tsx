@@ -227,7 +227,9 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
             {place ? <Text style={styles.place}>{place}</Text> : null}
             {/* Yıldızsız açılan fincan burada yıldızlanır; verilen yıldız sayfa kapanana kadar burada değiştirilebilir */}
             {ratable === entry.id ? (
-              <RateCup id={entry.id} entries={allEntries} onSaved={onRated} />
+              <View style={{ marginTop: 12, alignSelf: 'stretch' }}>
+                <RateCup id={entry.id} entries={allEntries} onSaved={onRated} />
+              </View>
             ) : entry.rating ? (
               <View style={{ marginTop: 8 }}>
                 <Stars value={entry.rating} size={20} />

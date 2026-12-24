@@ -172,4 +172,36 @@ export function computeTaste(entries: readonly CupEntry[]): Taste {
   }
 }
 
+export type TasteReply = { kind: 'favorite'; method: Method } | { kind: 'hit' } | { kind: 'miss' } | { kind: 'left'; left: number };
+
+/** Bir fincana yıldız verilince motorun tek satırlık cevabı; söyleyecek yeni bir şey yoksa null. */
+export function tasteReply(entries: readonly CupEntry[], id: string, stars: number): TasteReply | null {
+  const cup = entries.find((e) => e.id === id);
+  if (!cup) return null;
+  const fav = (t: Taste) => ('method' in t.favorite ? t.favorite.method : null);
+  const with_ = (rating: number | null) => computeTaste(entries.map((e) => (e.id === id ? { ...e, rating } : e)));
+  const after = with_(stars);
+  const now = fav(after);
+  if (now && now !== fav(with_(null))) return { kind: 'favorite', method: now };
+  // Fincan içilmeden önceki öneri bu, kişinin henüz tanınmadığı yöntem miydi?
+  const next = computeTaste(entries.filter((e) => e.createdAt < cup.createdAt)).next;
+  if (next?.method === cup.method && next.stars === null && stars !== 3) return { kind: stars > 3 ? 'hit' : 'miss' };
+  return after.rated < R.minRated ? { kind: 'left', left: R.minRated - after.rated } : null;
+}
+
+/** Karttan yıldızlanabilecek fincan: son 7 günün en yeni yıldızsızı; kıyas için ikinci yöntem gerekiyorsa önce ondan. */
+export function cupToRate(entries: readonly CupEntry[], favorite: Favorite, now: number): CupEntry | null {
+  if (favorite.kind !== 'learning' && favorite.kind !== 'oneMethod' && favorite.kind !== 'rateHabit') return null;
+  const rated = new Map<Method, number>();
+  for (const e of entries) if (e.rating) rated.set(e.method, (rated.get(e.method) ?? 0) + 1);
+  const useful = (e: CupEntry) => (favorite.kind === 'rateHabit' ? e.method === favorite.habit : favorite.kind === 'learning' || (rated.get(e.method) ?? 0) < R.minCupsPerMethod);
+  let best: CupEntry | null = null;
+  for (const e of entries) {
+    const at = Date.parse(e.createdAt);
+    if (e.rating || !useful(e) || at > now || now - at > 7 * 86_400_000) continue;
+    if (!best || e.createdAt > best.createdAt) best = e;
+  }
+  return best;
+}
+
 const clampStars = (x: number) => Math.max(1, Math.min(5, x));

@@ -364,7 +364,9 @@ const trTR = {
   /** Tat motoru kartı. Yöntem adları ek almadan yazılır ("Sütlü", "Filtre / V60"). */
   taste: {
     title: 'Gerçekten sevdiğin',
-    learning: (left: number) => `${left} fincana daha yıldız ver; en çok içtiğinle en sevdiğin aynı mı, söyleyeyim.`,
+    learning: (left: number) => `${left} fincana daha yıldız ver, sıradaki kahven için öneri yapayım.`,
+    nextCup: 'Sıradaki fincan',
+    cup: (method: string, day: string) => `${method} · ${day}`,
     oneMethod: 'Kıyaslayabilmem için iki ayrı yöntemde en az ikişer fincana yıldız ver.',
     rateHabit: (habit: string) => `En çok içtiğin: ${habit}. Ona da en az 2 fincanda yıldız ver ki kıyaslayabileyim.`,
     unsure: 'Yıldızların birbirine yakın; henüz net bir favorin yok.',
@@ -621,7 +623,9 @@ const trTR = {
     question: 'Nasıl buldun? (isteğe bağlı)',
     ask: 'Nasıl buldun?',
     thanks: 'Yıldızın kaydedildi',
-    left: (n: number) => `Gerçekten neyi sevdiğini söylemem için ${n} yıldızlı fincan kaldı.`,
+    favorite: (method: string) => `Yıldızlarına göre favorin artık: ${method}. Ayrıntısı Profil'de.`,
+    hit: 'Sıradaki önerim buydu. Tuttu!',
+    miss: 'Sıradaki önerim buydu. Tutmadı, not aldım.',
     label: (n: number) => `${n} yıldız`,
     none: 'Yıldız verilmedi',
     current: (n: number) => `Değerlendirmen: ${n} yıldız`,

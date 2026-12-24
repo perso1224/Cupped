@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeTaste, normalCdf } from './taste';
+import { computeTaste, cupToRate, normalCdf, tasteReply } from './taste';
 import { METHODS, NOTES, type CupEntry, type Method, type TasteNote } from './types';
 
 let at = 0;
@@ -66,6 +66,37 @@ describe('tat motoru', () => {
     expect(computeTaste(list).accuracy!.cups).toBe(15);
     expect(computeTaste(list).accuracy!.error).toBeLessThan(0.5);
     expect(computeTaste(list.slice(0, 14)).accuracy).toBeNull();
+  });
+
+  it('yıldıza cevap: kalan sayı, yeni favori, tutan/tutmayan öneri; yeni bir şey yoksa susar', () => {
+    const few = [cup('milk', 4), cup('milk', null)];
+    expect(tasteReply(few, few[1].id, 5)).toEqual({ kind: 'left', left: 3 });
+    expect(tasteReply(few, 'yok', 5)).toBeNull();
+
+    const base = many(8, (i) => cup('milk', i % 2 ? 4 : 3));
+    const first = cup(computeTaste(base).next!.method, null);
+    expect(tasteReply([...base, first], first.id, 5)).toEqual({ kind: 'hit' });
+    expect(tasteReply([...base, first], first.id, 1)).toEqual({ kind: 'miss' });
+    expect(tasteReply([...base, first], first.id, 3)).toBeNull();
+    const usual = cup('milk', null);
+    expect(tasteReply([...base, usual], usual.id, 4)).toBeNull();
+
+    const list = [...many(8, () => cup('milk', 2)), ...many(6, () => cup('filter', 5))];
+    const at = list.findIndex((_, i) => i > 8 && 'method' in computeTaste(list.slice(0, i + 1)).favorite);
+    expect(at).toBeGreaterThan(8);
+    const upto = list.slice(0, at + 1).map((e, i) => (i === at ? { ...e, rating: null } : e));
+    expect(tasteReply(upto, upto[at].id, 5)).toEqual({ kind: 'favorite', method: 'filter' });
+  });
+
+  it('karttan yıldızlanacak fincan: son 7 günün en yenisi; ikinci yöntem gerekiyorsa o yöntemden', () => {
+    const now = Date.UTC(2026, 5, 10, 12);
+    const on = (days: number, method: Method, rating: number | null = null) => ({ ...cup(method, rating), createdAt: new Date(now - days * 86_400_000).toISOString() });
+    const list = [on(8, 'milk'), on(3, 'filter'), on(1, 'milk'), on(-1, 'espresso')];
+    expect(cupToRate(list, { kind: 'learning', left: 5 }, now)).toBe(list[2]);
+    expect(cupToRate([...list, on(20, 'milk', 4), on(21, 'milk', 4)], { kind: 'oneMethod' }, now)).toBe(list[1]);
+    expect(cupToRate(list, { kind: 'rateHabit', habit: 'filter' }, now)).toBe(list[1]);
+    expect(cupToRate(list, { kind: 'unsure' }, now)).toBeNull();
+    expect(cupToRate([list[0]], { kind: 'learning', left: 5 }, now)).toBeNull();
   });
 
   // Zevki bilinen sanal kişiler: kurulan "bunu daha çok seviyorsun" cümlelerinin çoğu doğru olmalı

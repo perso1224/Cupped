@@ -407,7 +407,8 @@ export default function NewCup() {
           setPhoto(uri);
           setPhotoChanged(true);
           // Dünkü fotoğraf dünkü fincandır; fotoğraf değişirse kendiliğinden seçilen gün geri alınır
-          if (!original && (day || photoDay)) {
+          // Seri kurtarmada (?when=yesterday) gün zaten seçili: fotoğraf onu değiştirmez
+          if (!original && startWhen === 'now' && (day || photoDay)) {
             if (day || when === photoDay) setWhen(day ?? startWhen);
             setPhotoDay(day ?? null);
           }
@@ -419,6 +420,9 @@ export default function NewCup() {
           if (!original) {
             setPhoto(null);
             setPhotoChanged(false);
+            // Bırakılan fotoğrafın seçtiği gün de geri alınır
+            if (photoDay && when === photoDay) setWhen(startWhen);
+            setPhotoDay(null);
           }
           seenForm.current = true;
           setStep('details');

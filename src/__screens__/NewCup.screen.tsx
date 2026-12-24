@@ -148,4 +148,22 @@ describe('Yeni fincan', () => {
     await fireEvent.press(screen.getByText(tr.capture.save));
     await waitFor(() => expect(mockCreateCup).toHaveBeenCalledWith(expect.objectContaining({ when: 'yesterday' })));
   });
+
+  it('fotoğraf bırakılınca seçtiği gün de geri alınır; seri kurtarmada fotoğraf günü değiştirmez', async () => {
+    const v = await render(<NewCup />);
+    await fireEvent.press(await screen.findByText('DUNKU'));
+    await fireEvent.press(await screen.findByLabelText(tr.capture.retake));
+    await fireEvent.press(await screen.findByText('SKIP'));
+    expect(screen.queryByText(tr.capture.photoDayNow)).toBeNull();
+    await fireEvent.press(await screen.findByText(tr.methods.espresso));
+    await fireEvent.press(screen.getByText(tr.capture.home));
+    await fireEvent.press(screen.getByText(tr.capture.save));
+    await waitFor(() => expect(mockCreateCup).toHaveBeenCalledWith(expect.objectContaining({ when: 'now' })));
+    await v.unmount();
+    mockParams = { when: 'yesterday' };
+    await render(<NewCup />);
+    await fireEvent.press(await screen.findByText('DUNKU'));
+    expect(await screen.findByText(tr.capture.how)).toBeTruthy();
+    expect(screen.queryByText(tr.capture.photoDayNow)).toBeNull();
+  });
 });

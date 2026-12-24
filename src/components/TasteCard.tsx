@@ -2,12 +2,14 @@ import { useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { InfoSheet } from './ChoiceSheet';
 import { Icon } from './Icon';
+import { RateCup } from './RateCup';
 import { PressScale } from './motion';
 import { Card } from './ui';
 import { LOCALE } from '../i18n/lang';
 import { tr } from '../i18n/tr';
-import { computeTaste, type Favorite } from '../lib/taste';
+import { computeTaste, cupToRate, type Favorite } from '../lib/taste';
 import type { CupEntry } from '../lib/types';
+import { useNow } from '../lib/useNow';
 import { colors, type, themed } from '../theme';
 
 const one = (x: number) => x.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -29,12 +31,33 @@ function favoriteText(f: Favorite): string {
 export function TasteCard({ entries }: { entries: CupEntry[] }) {
   const t = useMemo(() => computeTaste(entries), [entries]);
   const [help, setHelp] = useState(false);
+  const now = useNow();
+  // Kart yıldız isterken verebileceği yeri de gösterir. Yıldız verilen fincan, cevabı okunabilsin diye yerinde kalır.
+  const [kept, setKept] = useState<string | null>(null);
+  const another = cupToRate(entries, t.favorite, now);
+  const ask = entries.find((e) => e.id === kept) ?? another;
   const f = t.favorite;
   return (
     <Card style={{ marginTop: 12 }}>
       <Text accessibilityRole="header" style={styles.title}>{tr.taste.title}</Text>
       {'method' in f ? <Text style={styles.name}>{tr.methods[f.method]}</Text> : null}
       <Text style={styles.text}>{favoriteText(f)}</Text>
+      {ask ? (
+        <View style={styles.row}>
+          <RateCup
+            key={ask.id}
+            id={ask.id}
+            entries={entries}
+            ask={tr.taste.cup(tr.methods[ask.method], new Date(ask.createdAt).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' }))}
+            onStart={() => setKept(ask.id)}
+          />
+          {ask.rating && another ? (
+            <PressScale onPress={() => setKept(null)} hitSlop={12} scaleTo={0.96} accessibilityRole="button" style={styles.help}>
+              <Text style={styles.helpText}>{tr.taste.nextCup}</Text>
+            </PressScale>
+          ) : null}
+        </View>
+      ) : null}
       {t.note ? <Row label={tr.taste.note} value={tr.notes[t.note.key]} /> : null}
       {t.origin ? <Row label={tr.taste.origin} value={t.origin.key} /> : null}
       {t.next ? <Row label={tr.taste.next} value={tr.methods[t.next.method]} hint={t.next.stars === null ? tr.taste.nextNew : tr.taste.nextStars(one(t.next.stars))} /> : null}

@@ -101,7 +101,7 @@ export default function History() {
           {(filtered || searching) && list.length ? <Text style={styles.summary}>{tr.history.filterSummary(list.length, avg)}</Text> : null}
           {searching && list.length === 0 ? <Text style={styles.empty}>{tr.history.noMatch}</Text> : null}
           {!searching && entries && list.length === 0 ? <EmptyState title={tr.history.empty} body={filtered ? undefined : tr.history.emptyBody} cta={!filtered} /> : null}
-          {calendar && list.length ? <CupCalendar list={list} /> : null}
+          {calendar && list.length ? <CupCalendar key={query.trim()} list={list} /> : null}
         </>
       }
       renderItem={({ item: g, index: gi }) => (

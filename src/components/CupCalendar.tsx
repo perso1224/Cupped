@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import { Fragment, useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Platform, StyleSheet, Text, View } from 'react-native';
 import { CupRow } from './CupRow';
 import { Icon } from './Icon';
 import { PressScale, haptic } from './motion';
@@ -40,6 +40,11 @@ export function CupCalendar({ list }: { list: CupEntry[] }) {
     haptic.select();
     setPicked(null);
     setMonth(month + by);
+    if (Platform.OS === 'ios') {
+      // iOS'ta accessibilityLiveRegion yok: yeni ay VoiceOver'a söylenir
+      const n = monthWeeks(month + by).flat().reduce((sum, k) => sum + ((k && days.get(k)?.length) || 0), 0);
+      AccessibilityInfo.announceForAccessibility(`${monthDate(month + by).toLocaleDateString(LOCALE, { month: 'long', year: 'numeric' })}, ${tr.history.cups(n)}`);
+    }
   }
   function open(key: string, cups: CupEntry[]) {
     if (cups.length === 1) router.push(`/cup/${cups[0].id}`);
