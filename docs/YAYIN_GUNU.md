@@ -30,6 +30,7 @@ Sıra önemli. Her adımda sahibe kısa bilgi ver; derleme/gönderim sahibin "g�
 
 ## 4. Onaydan sonra
 - Yayın: App Store Connect > Release this version.
+- `docs/index.html` ve `docs/en/index.html` içindeki "Yakında / Coming soon" yazısını mağaza bağlantılarıyla değiştir (Android henüz çıkmadıysa yalnız App Store).
 - Mağazaya güncelleme gerekirse: `channel` = production ile yayınla (preview'a giden her push mağazaya GİTMEZ).
 - Geri alma (hesaplama kısmı 23 Ara'da gerçek dosyaların kopyasında denendi; Actions akışı hiç çalıştırılmadı): Actions > "Güncellemeyi geri al" > `channel` seç.
 

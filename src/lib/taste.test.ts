@@ -49,6 +49,11 @@ describe('tat motoru', () => {
     expect(computeTaste([...many(6, () => cup('milk', 3)), cup('filter', 5)]).favorite).toEqual({ kind: 'oneMethod' });
   });
 
+  it('her zamankine yıldız vermeyene "yakın" demez, onu puanlamasını ister', () => {
+    const t = computeTaste([...many(6, () => cup('filter', null)), ...many(3, () => cup('espresso', 5)), ...many(3, () => cup('milk', 1))]);
+    expect(t.favorite).toEqual({ kind: 'rateHabit', habit: 'filter' });
+  });
+
   it('sevilen not ve menşei; yazım farkı aynı menşei sayılır, her fincanda olan not söylenmez', () => {
     const t = computeTaste(many(16, (i) => (i % 2 ? cup('filter', 5, ['fruity', 'bold'], i % 4 === 1 ? 'Etiyopya ' : 'etiyopya') : cup('filter', 2, ['bold'], 'Brezilya'))));
     expect(t.note).toEqual({ key: 'fruity', cups: 8 });

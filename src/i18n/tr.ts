@@ -365,7 +365,8 @@ const trTR = {
   taste: {
     title: 'Gerçekten sevdiğin',
     learning: (left: number) => `${left} fincana daha yıldız ver; en çok içtiğinle en sevdiğin aynı mı, söyleyeyim.`,
-    oneMethod: 'Kıyaslayabilmem için ikinci bir yöntemden de 2 fincana yıldız ver.',
+    oneMethod: 'Kıyaslayabilmem için iki ayrı yöntemde en az ikişer fincana yıldız ver.',
+    rateHabit: (habit: string) => `En çok içtiğin: ${habit}. Ona da en az 2 fincanda yıldız ver ki kıyaslayabileyim.`,
     unsure: 'Yıldızların birbirine yakın; henüz net bir favorin yok.',
     same: 'En çok içtiğin, en sevdiğin de.',
     other: (habit: string) => `En çok içtiğin: ${habit}. Ama yıldızların bunu gösteriyor.`,
@@ -374,7 +375,7 @@ const trTR = {
     next: 'Sıradaki için öneri',
     nextNew: 'Ne kadar seversin, henüz bilmiyorum',
     nextStars: (n: string) => `Tahminim ${n} yıldız`,
-    accuracy: (n: string, cups: number) => `Son ${cups} yıldızında tahminim ortalama ${n} yıldız şaştı.`,
+    accuracy: (n: string, cups: number) => `Son ${cups} puanlamanda tahminim ortalama ${n} yıldız şaştı.`,
     help: 'Nasıl hesaplanıyor?',
     helpBody:
       'Damak tipin en çok ne içtiğine bakar. Burası ise verdiğin yıldızlara bakar.\n\nHer yıldız; yöntemin, çekirdeğin ve tat notlarının sana ne kadar iyi geldiğini biraz daha netleştirir. Emin olmadığımda bunu söylerim.\n\nHesap yalnızca telefonunda yapılır.',
@@ -862,7 +863,7 @@ const trTR = {
     items: [
       ['Hesabın ve verilerin.', 'Hesap isteğe bağlı. Giriş yapmazsan her şey yalnızca bu telefonda kalır. Apple ya da Google hesabınla girersen şifre tutmayız; hesabından e-posta adresin ve hesap kimliğin (Google\'da adın ve profil resmin de) alınır. Giriş yaptığında fincanların, fotoğrafların, damak profilin ve ayarların telefonunda ve hesabında saklanır; böylece telefon değişse ya da uygulamayı silip yeniden kursan da kaybolmaz. Hesap verilerin Avrupa Birliği\'ndeki (Frankfurt) sunucularda, altyapı sağlayıcımız Supabase üzerinde; fotoğrafların ise yine Avrupa Birliği\'nde, Cloudflare üzerinde tutulur. Her kullanıcı yalnızca kendi verisine erişebilir.'],
       ['Toplu istatistik.', 'Uygulamayı geliştirmek için yalnızca toplu ve isimsiz sayılara bakarız (örneğin en çok hangi demleme yönteminin seçildiği). 10 kişiden küçük gruplar hiç gösterilmez; tek tek kişilerin fincanlarına, notlarına ya da fotoğraflarına bakılmaz. Reklam ya da reklam amaçlı izleme yok; verilerin satılmaz.'],
-      ['Kamera ve fotoğraflar.', 'Kamera, fincan fotoğrafı çekmek ve Damak Uyumu kodunu okutmak için; fotoğraf arşivi yalnızca fincan fotoğrafı seçmek için kullanılır. Fincan fotoğrafların yalnızca senin erişebildiğin özel bir alanda hesabına yedeklenir; başka kimse göremez. Sen paylaşırsan, senin seçtiğin uygulamaya gider. Paylaşım kartını kaydetmek istersen fotoğraflarına eklenir. Fotoğrafın kahveye benzeyip benzemediği telefonun içinde kontrol edilir; bunun için fotoğraf hiçbir yere gönderilmez.'],
+      ['Kamera ve fotoğraflar.', 'Kamera, fincan fotoğrafı çekmek ve Damak Uyumu kodunu okutmak için; fotoğraf arşivi yalnızca fincan fotoğrafı seçmek için kullanılır. Galeriden fotoğraf seçersen, fincanın gününü belirlemek için fotoğrafın yalnızca çekildiği tarih telefonunda okunur; konum bilgisi kullanılmaz. Giriş yaparsan fincan fotoğrafların yalnızca senin erişebildiğin özel bir alanda hesabına yedeklenir; başka kimse göremez. Sen paylaşırsan, senin seçtiğin uygulamaya gider. Paylaşım kartını kaydetmek istersen fotoğraflarına eklenir. Fotoğrafın kahveye benzeyip benzemediği telefonun içinde kontrol edilir; bunun için fotoğraf hiçbir yere gönderilmez.'],
       ['Bildirimler.', 'Hatırlatma, telefonun kendi bildirimidir; telefonda planlanır ve dışarıya veri gönderilmez.'],
       ['Kullanım istatistikleri.', 'Birkaç kullanım sayısı (paylaşım sayısı, kayıt süresi gibi) hesabında saklanır ve yalnızca toplu sayılara katılır. Reklam ya da analitik aracı yok.'],
       ['Uygulama güncellemeleri.', 'Uygulama, yeni sürümü indirmek için güncelleme sunucusuna bağlanır. Bu bağlantıda yalnızca sürüm bilgisi, rastgele bir kurulum kimliği ve her internet bağlantısında olduğu gibi IP adresin gider; fincanların ve fotoğrafların gönderilmez.'],

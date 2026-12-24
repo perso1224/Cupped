@@ -16,6 +16,8 @@ function favoriteText(f: Favorite): string {
   switch (f.kind) {
     case 'learning':
       return tr.taste.learning(f.left);
+    case 'rateHabit':
+      return tr.taste.rateHabit(tr.methods[f.habit]);
     case 'other':
       return tr.taste.other(tr.methods[f.habit]);
     default:

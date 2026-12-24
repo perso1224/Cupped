@@ -101,6 +101,7 @@ Her fincan bir tadım puanı alır: emek, keşif ve derinlik. Yeni bir kafe dene
 
 DAMAK TİPİN
 Meyve Kaşifi mi, Klasik Usta mı, Gece Vardiyası mı? İçtiklerine göre damak tipin ortaya çıkar ve zevkin değiştikçe o da değişir.
+Fincanlarına yıldız ver; yeterince puan birikince “Gerçekten sevdiğin” kartı, en çok içtiğin yöntemin en sevdiğin olup olmadığını telefonunda hesaplar.
 
 DAMAK PASAPORTU
 Denediğin her yöntem pasaportuna bir damga, keşfettiğin her damak tipi bir vize olarak işlenir. Gittiğin mekanlar ve kazandığın rozetler de burada.
@@ -127,7 +128,7 @@ kahve,espresso,filtre,türk,kafe,barista,tadım,latte,v60,demleme,çekirdek,finc
 
 **Pazarlama URL'si (isteğe bağlı):** `https://perso1224.github.io/Cupped/` (tanıtım sayfası, docs/index.html)
 
-**Abonelik (App Store Connect > Abonelikler)** (8 Ara): her iki plana görünen ad + açıklama (TR), inceleme ekran görüntüsü (ödeme ekranı). Uygulama içi ürünler ilk sürümle birlikte incelemeye gönderilir.
+**Abonelik (App Store Connect > Abonelikler)** (SONRA: ücretsiz ilk sürümde gönderilmez): her iki plana görünen ad + açıklama (TR), inceleme ekran görüntüsü (ödeme ekranı). Uygulama içi ürünler abonelik açılacağı sürümle birlikte incelemeye gönderilir.
 
 ### App Review notu (sürüm 1.0 sayfası > Notes; 11 Ara güncel)
 
@@ -186,7 +187,7 @@ Güncel durum (24 Ara 2026, ücretsiz sürüm; abonelik açılınca RevenueCat v
 | Reklam içeriyor mu | Hayır |
 | Uygulama erişimi (inceleme) | Tüm özellikler hesapsız açık; giriş isteğe bağlı |
 | Gizlilik politikası | `https://perso1224.github.io/Cupped/gizlilik.html` |
-| Hesap silme bağlantısı | Uygulama içi: Ayarlar > Hesap > Hesabı sil; web: `https://perso1224.github.io/Cupped/hesap-silme.html` (EN: `.../en/delete-account.html`) |
+| Hesap silme bağlantısı | Uygulama içi: Profil > Ayarlar > Hesabımı sil; web: `https://perso1224.github.io/Cupped/hesap-silme.html` (EN: `.../en/delete-account.html`) |
 | Grafik öğe (1024×500) | `store/google-play-kapak.png` (8 Ara) |
 | Paket | `android.yml` elle, `store` = açık → Artifacts > cupped-play-store (.aab). İlk yükleme "Dahili test" kanalına. |
 
@@ -255,6 +256,7 @@ Every cup gets a Tasting Score: effort, discovery and depth. Trying a new café,
 
 YOUR PALATE TYPE
 Fruit Explorer, Classic Master or Night Shift? Your palate type emerges from what you drink, and changes as your taste does.
+Rate your cups with stars: once there are enough ratings, the “What you really like” card works out on your phone whether your usual is also your favorite.
 
 PALATE PASSPORT
 Every method you try earns a stamp, every palate type you discover a visa. Your places and badges live here too.

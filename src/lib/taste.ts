@@ -15,6 +15,8 @@ export type Favorite =
   | { kind: 'learning'; left: number }
   /** Kıyas için ikinci bir yönteme de yıldız gerekiyor */
   | { kind: 'oneMethod' }
+  /** Her zamankinin yıldızı az: onunla kıyaslanamıyor */
+  | { kind: 'rateHabit'; habit: Method }
   | { kind: 'unsure' }
   | { kind: 'same'; method: Method }
   | { kind: 'other'; method: Method; habit: Method };
@@ -146,11 +148,12 @@ export function computeTaste(entries: readonly CupEntry[]): Taste {
     if (!enough) return { kind: 'learning', left: R.minRated - cups.length };
     const known = METHODS.filter((m) => (byMethod.get(m)?.n ?? 0) >= R.minCupsPerMethod);
     if (known.length < 2) return { kind: 'oneMethod' };
+    if (habit && !known.includes(habit)) return { kind: 'rateHabit', habit };
     const best = known.reduce((b, m) => (belief.m[mAt(m)] > belief.m[mAt(b)] ? m : b));
-    const rivals = best !== habit && habit && known.includes(habit) ? [habit] : best === habit ? known.filter((m) => m !== best) : [];
+    const rivals = best === habit ? known.filter((m) => m !== best) : [habit!];
     const mean = (m: Method) => byMethod.get(m)!.sum / byMethod.get(m)!.n;
     // Kişi kendi yıldızlarına bakınca da aynı şeyi görmeli: düz ortalama tersini söylüyorsa cümle kurulmaz
-    if (!rivals.length || rivals.some((r) => belief.above(mAt(best), mAt(r)) < R.sureMethod || mean(best) <= mean(r))) return { kind: 'unsure' };
+    if (rivals.some((r) => belief.above(mAt(best), mAt(r)) < R.sureMethod || mean(best) <= mean(r))) return { kind: 'unsure' };
     return best === habit ? { kind: 'same', method: best } : { kind: 'other', method: best, habit: habit! };
   }
 
