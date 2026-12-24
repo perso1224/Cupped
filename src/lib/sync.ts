@@ -163,7 +163,9 @@ async function syncCups(uid: string, state: SyncState) {
   // Gönderilenler hemen "bilinen" kaydedilir: eşitleme aşağıda yarıda kalırsa, sonra telefonda silinen fincan
   // "hesapta yeni" sanılıp geri inmesin
   if (plan.upload.length) {
-    for (const e of plan.upload) if (plan.known[e.id]) state.known[e.id] = plan.known[e.id];
+    // Hem gönderilip hem indirilecek olan (hesaptaki fotoğrafı alan fincan) telefona yazılana kadar "bilinen" sayılmaz:
+    // yoksa sonraki eşitleme telefondaki fotoğrafsız hali "yeni düzenleme" sanıp hesaptaki fotoğrafı silerdi
+    for (const e of plan.upload) if (plan.known[e.id] && !replacedHere.has(e.id)) state.known[e.id] = plan.known[e.id];
     await saveState(state);
   }
   if (replaced.length) {
