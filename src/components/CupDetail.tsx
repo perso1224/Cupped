@@ -249,6 +249,7 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
                 <PressScale
                   onPress={() => router.push({ pathname: '/evolution', params: { from: evolvedFrom, to: evolvedTo } })}
                   scaleTo={0.96}
+                  hitSlop={8}
                   style={styles.evoBtn}
                 >
                   <Text style={styles.evoBtnText}>{tr.evolution.open}</Text>
@@ -267,7 +268,7 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
                 <Text style={styles.newBadgeKicker}>{tr.result.typeReady}</Text>
                 <Text style={styles.newBadgeName}>{settledType.name}</Text>
                 <Text style={styles.newBadgeDesc}>{settledType.tagline}</Text>
-                <PressScale onPress={() => router.push('/card')} scaleTo={0.96} style={styles.evoBtn}>
+                <PressScale onPress={() => router.push('/card')} scaleTo={0.96} hitSlop={8} style={styles.evoBtn}>
                   <Text style={styles.evoBtnText}>{tr.result.typeReadyOpen}</Text>
                 </PressScale>
               </View>

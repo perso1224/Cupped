@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Platform, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LogoMark } from './LogoMark';
 import { PressScale } from './motion';
@@ -18,6 +18,7 @@ export function LoginView({ title, body, skipLabel, onSkip }: { title: string; b
   const insets = useSafeAreaInsets();
   // iPad'de Ayarlar'dan açılan giriş dar bir pencerede gelir: boşluk ekrana değil, kendi genişliğine göre
   const [boxW, setBoxW] = useState(0);
+  const short = useWindowDimensions().height < 700;
   const [apple, setApple] = useState(false);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -33,18 +34,19 @@ export function LoginView({ title, body, skipLabel, onSkip }: { title: string; b
   }
 
   return (
-    <View onLayout={(e) => setBoxW(e.nativeEvent.layout.width)} style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16, paddingHorizontal: 24 + sidePad(boxW) }}>
-      <View style={{ flex: 1, justifyContent: 'center' }}>
-        <View style={styles.hero}>
+    <View onLayout={(e) => setBoxW(e.nativeEvent.layout.width)} style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 4, paddingHorizontal: 24 + sidePad(boxW) }}>
+      {/* Küçük telefonda ya da büyük yazıda metin düğmelerin altına taşmasın: kayar */}
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingBottom: 12 }} showsVerticalScrollIndicator={false} alwaysBounceVertical={false}>
+        <View style={[styles.hero, short && { marginBottom: 8, marginTop: -8, transform: [{ scale: 0.75 }], transformOrigin: 'left center' }]}>
           <View style={styles.heroRings}>
             <LogoMark size={120} color="#D98B2B" dot={false} />
           </View>
           <View style={styles.heroDot} />
         </View>
         <Text style={styles.brand}>{BRAND.name}</Text>
-        <Text style={styles.title}>{title}</Text>
+        <Text accessibilityRole="header" style={styles.title}>{title}</Text>
         <Text style={styles.body}>{body}</Text>
-      </View>
+      </ScrollView>
 
       {busy ? <ActivityIndicator color={colors.text} style={{ marginBottom: 16 }} /> : null}
       {apple ? <AppleButton disabled={busy} onPress={() => run(signInWithApple)} /> : null}
@@ -89,5 +91,5 @@ const styles = themed(() => StyleSheet.create({
   body: { fontSize: 17, color: colors.muted, lineHeight: 25, marginTop: 16 },
   skip: { alignSelf: 'center', paddingVertical: 14, paddingHorizontal: 16, marginTop: 4 },
   skipText: { fontSize: 16, fontWeight: '600', color: colors.text, textDecorationLine: 'underline' },
-  legal: { fontSize: 13, color: colors.muted, textAlign: 'center', marginTop: 16, textDecorationLine: 'underline' },
+  legal: { fontSize: 13, color: colors.muted, textAlign: 'center', marginTop: 2, paddingVertical: 14, textDecorationLine: 'underline' },
 }));

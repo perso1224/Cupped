@@ -80,7 +80,7 @@ export function BackButton({ label, onPress }: { label: string; onPress?: () => 
       />
     );
   return (
-    <PressScale onPress={onPress ?? goBack} hitSlop={12} scaleTo={0.94} style={styles.back} accessibilityRole="button" accessibilityLabel={tr.a11y.back(label)}>
+    <PressScale onPress={onPress ?? goBack} hitSlop={12} scaleTo={0.94} style={styles.back} accessibilityRole="button" accessibilityLabel={label === tr.settings.back ? label : tr.a11y.back(label)}>
       <Icon name="chevron-back" size={24} color={colors.accentText} />
       <Text style={styles.backText}>{label}</Text>
     </PressScale>
@@ -118,7 +118,7 @@ export function FloatingBack({ label, onPress, left = layout.screenPad }: { labe
           scaleTo={0.94}
           style={styles.backPill}
           accessibilityRole="button"
-          accessibilityLabel={tr.a11y.back(label)}
+          accessibilityLabel={label === tr.settings.back ? label : tr.a11y.back(label)}
         >
           <Icon name="chevron-back" size={22} color={colors.accentText} />
           <Text style={styles.backText} numberOfLines={1}>{label}</Text>

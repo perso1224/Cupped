@@ -134,7 +134,7 @@ function MethodStamp({ method, cups, index, top }: { method: Method; cups: numbe
           </Svg>
           <MethodGlyph method={method} size={22} color={colors.tertiary} strokeWidth={1.75} />
         </View>
-        <Text style={[styles.methodLabel, { color: colors.muted, fontWeight: '500' }, narrow]} numberOfLines={2}>
+        <Text style={[styles.methodLabel, { color: colors.muted, fontWeight: '500' }, narrow]} numberOfLines={2} maxFontSizeMultiplier={1.2}>
           {label}
         </Text>
       </View>
@@ -155,7 +155,7 @@ function MethodStamp({ method, cups, index, top }: { method: Method; cups: numbe
           </View>
         </View>
       </Pop>
-      <Text style={[styles.methodLabel, narrow]} numberOfLines={2}>
+      <Text style={[styles.methodLabel, narrow]} numberOfLines={2} maxFontSizeMultiplier={1.2}>
         {label}
       </Text>
     </View>

@@ -59,7 +59,7 @@ export default function History() {
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
     <FlatList showsVerticalScrollIndicator={false}
       style={{ flex: 1, backgroundColor: colors.bg }}
-      contentContainerStyle={{ paddingTop: insets.top + layout.topPad, paddingHorizontal: layout.screenPad + pagePad, paddingBottom: 40 }}
+      contentContainerStyle={{ paddingTop: insets.top + layout.topPad, paddingHorizontal: layout.screenPad + pagePad, paddingBottom: insets.bottom + 40 }}
       data={calendar ? [] : groups}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"

@@ -4,7 +4,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Animated, AppState, Linking, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Alert, Animated, AppState, Linking, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from './Icon';
 import { CloseButton } from './NavButtons';
@@ -93,7 +93,7 @@ export function CameraStep({
         // Uygulama dikey kilitli: bu olmadan iPhone yan tutularak çekilen fotoğrafı yan kaydediyor
         <CameraView ref={cameraRef} style={StyleSheet.absoluteFill} facing="back" responsiveOrientationWhenOrientationLocked enableTorch={torch} onCameraReady={() => setCameraReady(true)} />
       ) : (
-        <View style={[styles.permission, { paddingTop: insets.top + 60, paddingHorizontal: 28 + pad }]}>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 60, paddingBottom: insets.bottom + 130, paddingHorizontal: 28 + pad }} alwaysBounceVertical={false}>
           <Text accessibilityRole="header" style={styles.permTitle}>{tr.capture.permissionTitle}</Text>
           <Text style={styles.permBody}>
             {permission.canAskAgain ? tr.capture.permissionBody : tr.capture.permissionDenied}
@@ -114,7 +114,7 @@ export function CameraStep({
           >
             <Text style={styles.permSkipText}>{tr.capture.skipPhoto}</Text>
           </PressScale>
-        </View>
+        </ScrollView>
       )}
       <Animated.View pointerEvents="none" style={[styles.flash, { opacity: flash }]} />
       {capturing ? (
@@ -177,7 +177,6 @@ const styles = themed(() => StyleSheet.create({
   cameraScreen: { flex: 1, backgroundColor: '#000' },
   flash: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#fff' },
   capturing: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.25)' },
-  permission: { flex: 1, paddingHorizontal: 28 },
   permTitle: { color: colors.onColor, fontSize: 26, fontWeight: '800' },
   permBody: { color: '#CFCAC3', fontSize: 16, marginTop: 10, lineHeight: 22 },
   close: { position: 'absolute', left: 20 },

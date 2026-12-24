@@ -56,7 +56,7 @@ export function CupRow({ entry, timeOnly, plain }: { entry: CupEntry; timeOnly?:
                 ? cupDate(entry).toLocaleTimeString(LOCALE, { hour: HOUR, minute: '2-digit' })
                 : timeLabel(cupDate(entry))}
             </Text>
-            {narrow ? null : <Stars value={entry.rating} size={11} />}
+            {narrow || bigText ? null : <Stars value={entry.rating} size={11} />}
           </View>
         </View>
         <Text style={styles.rowScore}>{entry.score}</Text>
@@ -73,6 +73,6 @@ const styles = themed(() => StyleSheet.create({
   rowTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
   rowSub: { fontSize: 14, color: colors.muted, marginTop: 2 },
   timeRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
-  rowTime: { fontSize: 12, color: colors.muted },
+  rowTime: { flexShrink: 1, fontSize: 12, color: colors.muted },
   rowScore: { ...type.stat, minWidth: 44, textAlign: 'right', marginLeft: 8 },
 }));

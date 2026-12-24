@@ -466,7 +466,7 @@ export default function NewCup() {
             ) : (
               <View style={[styles.preview, styles.previewEmpty]}>
                 <Icon name="camera" size={22} color={colors.accentText} />
-                <Text style={styles.previewText}>{tr.capture.addPhoto}</Text>
+                <Text style={styles.previewText} maxFontSizeMultiplier={1.2}>{tr.capture.addPhoto}</Text>
               </View>
             )}
           </PressScale>

@@ -146,7 +146,7 @@ export default function Onboarding() {
           <View style={styles.heroDot} />
         </View>
         <Text style={styles.brand}>{BRAND.name}</Text>
-        <Text style={styles.welcomeTitle}>{tr.onboarding.welcomeTitle}</Text>
+        <Text accessibilityRole="header" style={styles.welcomeTitle}>{tr.onboarding.welcomeTitle}</Text>
         <Text style={styles.body}>{tr.onboarding.welcomeBody}</Text>
       </View>
     );
@@ -321,7 +321,7 @@ const styles = themed(() => StyleSheet.create({
   back: { fontSize: 36, fontWeight: '300', color: colors.text, marginTop: -6, width: 28 },
   progress: { flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.line, overflow: 'hidden', marginHorizontal: 12 },
   progressFill: { height: 6, backgroundColor: colors.black },
-  stepText: { fontSize: 13, fontWeight: '700', color: colors.muted, width: 28, textAlign: 'right' },
+  stepText: { fontSize: 13, fontWeight: '700', color: colors.muted, minWidth: 28, textAlign: 'right' },
   q: { fontSize: 32, fontFamily: fonts.heavy, color: colors.text, lineHeight: 38 },
   hint: { fontSize: 15, color: colors.muted, marginTop: 8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap' },
