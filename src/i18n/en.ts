@@ -318,6 +318,8 @@ export const en: Strings = {
   },
   result: {
     photo: 'Cup photo',
+    typeReady: 'CUP 5 · YOUR PALATE TYPE IS IN',
+    typeReadyOpen: 'See your Palate Card',
     openPhoto: 'Open photo full screen',
     saved: 'Cup saved.',
     share: 'Share',

@@ -137,9 +137,10 @@ function RootLayout() {
   useEffect(() => {
     if (profile === null) hadNoProfile.current = true;
     if (!profile) return;
+    const first = hadNoProfile.current;
+    hadNoProfile.current = false; // yalnız profilin oluştuğu an; sonraki profil kayıtlarında uyum ekranı kendiliğinden açılmasın
     const code = takeMatchCode();
-    if (!code || !hadNoProfile.current) return;
-    hadNoProfile.current = false;
+    if (!code || !first) return;
     const t = setTimeout(() => router.push({ pathname: '/match', params: { code } }), 600);
     return () => clearTimeout(t);
   }, [profile]);

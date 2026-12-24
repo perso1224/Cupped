@@ -20,6 +20,7 @@ export function BackupRow() {
   const entries = useEntries(); // fincan eklenince/değişince yeniden okunur
   const [status, setStatus] = useState<BackupStatus | null>(null);
   const [phase, setPhase] = useState<'idle' | 'busy' | 'failed'>('idle');
+  const [failedAt, setFailedAt] = useState(0);
   const read = useCallback(() => {
     backupStatus().then((s) => s && setStatus(s), () => {});
   }, []);
@@ -34,6 +35,7 @@ export function BackupRow() {
     if (phase === 'busy') return;
     setPhase('busy');
     const r = await syncFresh();
+    setFailedAt(Date.now());
     setPhase(r === 'error' ? 'failed' : 'idle');
     read();
   }
@@ -42,7 +44,7 @@ export function BackupRow() {
   const text =
     phase === 'busy'
       ? tr.account.backupBusy
-      : phase === 'failed'
+      : phase === 'failed' && !((status?.lastAt ?? 0) > failedAt) // arka plandaki yedekleme sonra başardıysa uyarı kalkar
         ? tr.account.backupFailed
         : !status
           ? ' '

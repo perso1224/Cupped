@@ -70,7 +70,7 @@ export default function History() {
         <>
           <BackSpacer />
           <Text accessibilityRole="header" style={styles.title}>{heading}</Text>
-          {(scoped?.length ?? 0) >= SEARCH_FROM ? (
+          {searching || (scoped?.length ?? 0) >= SEARCH_FROM ? (
             <TextInput
               value={query}
               onChangeText={setQuery}

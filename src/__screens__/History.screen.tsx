@@ -92,4 +92,14 @@ describe('Geçmiş ekranı', () => {
     expect(await screen.findByText('Şubat 2025')).toBeTruthy();
     expect(screen.queryByText(tr.methods.espresso)).toBeNull();
   });
+
+  it('ararken fincan sayısı eşiğin altına inse de arama kutusu kaybolmaz', async () => {
+    const all = Array.from({ length: 8 }, (_, i) => cup(`h${i}`, new Date(2025, 2, 1 + i, 12), 'espresso', 60));
+    mockEntries = all;
+    const v = await render(<History />);
+    await fireEvent.changeText(await screen.findByLabelText(tr.history.search), 'zzz');
+    mockEntries = all.slice(1);
+    await v.rerender(<History />);
+    expect(screen.getByLabelText(tr.history.search)).toBeTruthy();
+  });
 });

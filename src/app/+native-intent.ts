@@ -1,4 +1,5 @@
 import { isDraftOpen } from '../lib/draftOpen';
+import { cachedProfile } from '../lib/store/profile';
 import { rememberMatchLink } from '../lib/pendingLink';
 
 /**
@@ -7,6 +8,6 @@ import { rememberMatchLink } from '../lib/pendingLink';
  */
 export function redirectSystemPath({ path, initial }: { path: string; initial: boolean }): string | null {
   if (!initial && isDraftOpen()) return null;
-  rememberMatchLink(path);
+  if (!cachedProfile()) rememberMatchLink(path);
   return path;
 }

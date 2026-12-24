@@ -209,6 +209,8 @@ const go = async (p: Phone) => { cur = p; clock += 1000; return p.m.y.syncNow();
 const list = async (p: Phone) => { cur = p; return p.m.s.loadEntries(); };
 const one = async (p: Phone, id = 'c0') => (await list(p)).find((e) => e.id === id);
 const add = async (p: Phone, id: string, photo = true) => { cur = p; const u = `cups/${id}.jpg`; if (photo) p.files.add(u); await p.m.s.saveEntry(make(id, Number(id.slice(1)), photo ? u : null)); };
+const st = (p: Phone) => JSON.parse(p.mem.get('cupped.sync.v1') ?? '{}');
+const edit = async (p: Phone, c: object, id = 'c0') => { await list(p); await p.m.s.updateEntry({ ...(await one(p, id))!, ...c }); };
 const later = () => { clock += 3600000; };
 
 describe('eşitleme: belirli kayıp senaryoları', () => {
@@ -281,5 +283,30 @@ describe('eşitleme: belirli kayıp senaryoları', () => {
     expect(await a.m.y.backupStatus()).toEqual({ lastAt: expect.any(Number), cups: 0, photos: 0 });
     await a.m.s.deleteEntry('c1');
     expect((await a.m.y.backupStatus())?.cups).toBe(1);
+  });
+  it('D13 A yeni fotoğraf eşitlerken B not düzenler: yeni fotoğraf kalmalı', async () => {
+    reset(); const a = await newPhone(); const b = await newPhone();
+    await add(a, 'c0'); await go(a); await go(b); await go(a); later();
+    await list(a); a.files.add('cups/new.jpg'); await edit(a, { photoUri: 'cups/new.jpg' });
+    afterFetch = async () => { await edit(b, { note: 'x' }); await go(b); cur = a; };
+    await go(a); for (let i = 0; i < 3; i++) { later(); await go(a); await go(b); }
+    expect((await one(a))!.photoUri).toBe('cups/new.jpg');
+  });
+  it('D14 fotoğraf sunucusu kapalıyken giden fincanların fotoğrafı: yarıda kesilen yükleme ilerler', async () => {
+    reset(); const a = await newPhone();
+    for (let i = 0; i < 60; i++) await add(a, `c${i}`);
+    during = async () => { throw new Error('503'); };
+    await go(a); during = null;
+    zero();
+    for (let k = 0; k < 3; k++) { later(); cur = a; stepNo = 0; killAt = 50; await go(a).catch(() => {}); await restart(a); }
+    expect(st(a).photos.length).toBeGreaterThan(0);
+  });
+  it('D15 okunamayan kayıt çıkışı engellemez', async () => {
+    reset(); const a = await newPhone(); await add(a, 'c0', false); await add(a, 'c1', false); await go(a); await go(a); later();
+    const key = [...a.mem.keys()].find((k) => a.mem.get(k)!.startsWith('[{') && !/backup|yedek/.test(k))!;
+    const l = JSON.parse(a.mem.get(key)!); l.find((x: CupEntry) => x.id === 'c0').method = 'future_method';
+    a.mem.set(key, JSON.stringify(l)); await restart(a); await list(a);
+    await go(a); later(); await go(a);
+    expect(await a.m.y.hasUnsyncedCups()).toBe(false);
   });
 });

@@ -19,7 +19,7 @@ import { Pager } from '../../components/dashboard';
 import { PromptCard } from '../../components/PromptCard';
 import { FadeIn, GrowBar, Pop, PressScale, animateLayout, haptic, useAnimatedRemovals, useIntroDone } from '../../components/motion';
 import { Card, PillButton } from '../../components/ui';
-import { WEEKLY, WRAPPED_RULES } from '../../config/scoring.config';
+import { PALATE_RULES, WEEKLY, WRAPPED_RULES } from '../../config/scoring.config';
 import { tr, upper } from '../../i18n/tr';
 import { caffeineToday, dailyNudge, levelProgress, weekPartAverages } from '../../lib/home';
 import { insights, onThisDay } from '../../lib/insights';
@@ -195,7 +195,8 @@ function Home() {
 
   // Yıl özeti (Aralık sonu – Ocak ortası): yılın en paylaşılan anı, ay özetinin önüne geçer
   const yearWrap = yearWrappedFor(list, now);
-  const showYear = yearWrap && (yearWrap.offset === -1 || now.getDate() >= 24) ? yearWrap : null;
+  const yearCups = yearWrap ? list.filter((e) => new Date(e.createdAt).getFullYear() === yearWrap.year).length : 0;
+  const showYear = yearWrap && yearCups >= WRAPPED_RULES.minCupsForBanner && (yearWrap.offset === -1 || now.getDate() >= 24) ? yearWrap : null;
   // Damak Özeti afişi: ayın ilk 7 gününde geçen ayın özeti (asıl "Wrapped anı"), sonra bu ayın özeti.
   const banner = ((): { period: 'month' | 'year'; offset: number; title: string } | null => {
     if (showYear) return { period: 'year', offset: showYear.offset, title: tr.wrapped.bannerYear(showYear.year) };
@@ -370,7 +371,7 @@ function Home() {
                     <Icon name="color-palette" size={20} color={colors.white} />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.cardTitle}>{list.length < 5 ? tr.home.palateGuess(list.length) : tr.home.palateType}</Text>
+                    <Text style={styles.cardTitle}>{list.length < PALATE_RULES.sureFrom ? tr.home.palateGuess(list.length) : tr.home.palateType}</Text>
                     <Text style={styles.typeName}>{type_.name}</Text>
                   </View>
                   <Icon name="chevron-forward" size={18} color={colors.tertiary} />

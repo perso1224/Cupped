@@ -11,6 +11,7 @@ import { ListRow, ListSection } from '../../components/List';
 import { CountUp } from '../../components/motion';
 import { Card, PillButton } from '../../components/ui';
 import { tr } from '../../i18n/tr';
+import { PALATE_RULES } from '../../config/scoring.config';
 import { getPalateType, palateReason } from '../../lib/palate';
 import { badgeProgress, dayKey, profileSummary } from '../../lib/progress';
 import { levelProgress } from '../../lib/home';
@@ -112,7 +113,7 @@ function Profile() {
 
       {type_ ? (
         <Card style={{ marginTop: 12 }}>
-          <Text style={styles.cardTitle}>{!palateTypeId ? tr.profile.starter : entries.length < 5 ? tr.home.palateGuess(entries.length) : tr.home.palateType}</Text>
+          <Text style={styles.cardTitle}>{!palateTypeId ? tr.profile.starter : entries.length < PALATE_RULES.sureFrom ? tr.home.palateGuess(entries.length) : tr.home.palateType}</Text>
           <Text style={styles.typeName}>{type_.name}</Text>
           <Text style={styles.tagline}>{type_.tagline}</Text>
           {reasonText ? <Text style={styles.reason}>{reasonText}</Text> : null}

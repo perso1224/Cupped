@@ -361,6 +361,8 @@ const trTR = {
   },
   result: {
     photo: 'Fincan fotoğrafı',
+    typeReady: '5. FİNCAN · DAMAK TİPİN NETLEŞTİ',
+    typeReadyOpen: 'Damak Kartını gör',
     openPhoto: 'Fotoğrafı tam ekran aç',
     saved: 'Fincan kaydedildi.',
     share: 'Paylaş',

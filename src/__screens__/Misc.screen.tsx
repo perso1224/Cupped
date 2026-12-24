@@ -10,6 +10,7 @@ let mockEntries: CupEntry[] | null = [];
 const mockPush = jest.fn();
 const mockShare = jest.fn(async () => 'shared' as const);
 jest.mock('expo-router', () => ({
+  useFocusEffect: () => {},
   router: { push: (p: unknown) => mockPush(p), back: () => {}, canGoBack: () => true },
   useScrollToTop: () => {},
   useLocalSearchParams: () => ({ from: 'classic_master', to: 'acid_romantic' }),

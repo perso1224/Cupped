@@ -103,8 +103,8 @@ export async function handlePhotos(request, env, fetchImpl = fetch) {
     if (!isJpeg(bytes)) return json(415, { error: 'jpeg only' });
     const used = await userBytes(bucket, uid);
     if (used.bytes + bytes.byteLength > MAX_USER_BYTES) return json(429, { error: 'storage full' });
-    used.bytes += bytes.byteLength;
     await bucket.put(key, bytes, { httpMetadata: { contentType: 'image/jpeg' } });
+    used.bytes += bytes.byteLength;
     return json(200, { ok: true });
   }
 

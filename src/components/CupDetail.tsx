@@ -16,12 +16,12 @@ import { ListRow, ListSection } from './List';
 import { GlassIconButton, goBack } from './NavButtons';
 import { Card, PillButton } from './ui';
 import { Confetti, CountUp, FadeIn, Pop, PressScale, haptic } from './motion';
-import { BADGES, PART_MAX } from '../config/scoring.config';
+import { BADGES, PALATE_RULES, PART_MAX } from '../config/scoring.config';
 import { tr } from '../i18n/tr';
 import { brewRatio, isDetailed, trNum } from '../lib/progress';
 import { refreshReminder } from '../lib/reminders';
 import { shareViewSafely } from '../lib/share';
-import { getPalateType } from '../lib/palate';
+import { computePalateTypeId, getPalateType } from '../lib/palate';
 import { newPlaceCapped, partsSummary } from '../lib/scoring';
 import { cupStory } from '../lib/cupStory';
 import { useEntries } from '../lib/useEntries';
@@ -174,6 +174,7 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
   // Puanın altında fincanın kendi cümlesi; söylenecek özel bir şey yoksa puan dökümü (döküm zaten alttaki kutularda)
   const story = allEntries ? cupStory(entry, allEntries) : null;
   const storyText = story ? tr.cupStory(story) : partsSummary(entry.parts, tr.result.breakdown);
+  const settledType = isFresh && allEntries?.length === PALATE_RULES.sureFrom ? getPalateType(computePalateTypeId(allEntries)) : null;
   const extras = [
     `${tr.result.breakdown.base} ${entry.parts.base}`,
     entry.parts.selectivity ? `${tr.result.breakdown.selectivity} ${entry.parts.selectivity > 0 ? '+' : ''}${entry.parts.selectivity}` : null,
@@ -238,6 +239,23 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
                   style={styles.evoBtn}
                 >
                   <Text style={styles.evoBtnText}>{tr.evolution.open}</Text>
+                </PressScale>
+              </View>
+            </Pop>
+          ) : null}
+
+          {/* 5. fincan: damak tipi artık "tahmin" değil (evrim kutlamasıyla aynı anda çıkmaz) */}
+          {settledType && !(evolvedFrom && evolvedTo) ? (
+            <Pop delay={1100} style={styles.newBadge}>
+              <View style={[styles.evoIcon]}>
+                <Icon name="color-palette" size={22} color={colors.onAccent} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.newBadgeKicker}>{tr.result.typeReady}</Text>
+                <Text style={styles.newBadgeName}>{settledType.name}</Text>
+                <Text style={styles.newBadgeDesc}>{settledType.tagline}</Text>
+                <PressScale onPress={() => router.push('/card')} scaleTo={0.96} style={styles.evoBtn}>
+                  <Text style={styles.evoBtnText}>{tr.result.typeReadyOpen}</Text>
                 </PressScale>
               </View>
             </Pop>

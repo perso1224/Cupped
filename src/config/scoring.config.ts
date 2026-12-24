@@ -140,6 +140,8 @@ export const PALATE_RULES = {
   notesShare: 0.4,
   /** İlk tip belirlendikten sonra, tip ancak en az bu kadar fincan varken değişebilir (2. fincanda zıplamasın). */
   minCupsToChange: 4,
+  /** Bu fincana kadar damak tipi "tahmin" diye gösterilir; bu fincanda sonuç ekranında kutlanır. */
+  sureFrom: 5,
 } as const;
 
 /** Haftalık Damak Skoru: çeşitliliğe dayalı kişisel skor (kendi rekorunla kıyaslanır). */

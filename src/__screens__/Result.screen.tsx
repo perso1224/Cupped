@@ -6,6 +6,7 @@ import type { CupEntry } from '../lib/types';
 
 // Sonuç ekranı: kayıt araması sahte; kart bileşenleri gerçek.
 let mockParams: Record<string, string> = { id: 'r1' };
+let mockAll: CupEntry[] = [];
 let mockEntry: CupEntry | null = null;
 jest.mock('expo-router', () => {
   const { useEffect } = require('react');
@@ -19,7 +20,7 @@ jest.mock('../lib/storage', () => ({
   ...jest.requireActual<object>('../lib/storage'),
   getEntry: async () => mockEntry,
 }));
-jest.mock('../lib/useEntries', () => ({ useEntries: () => [] }));
+jest.mock('../lib/useEntries', () => ({ useEntries: () => mockAll }));
 jest.mock('../lib/reminders', () => ({ refreshReminder: async () => {} }));
 
 const Result = require('../app/result/[id]').default as () => React.JSX.Element;
@@ -28,6 +29,7 @@ describe('Sonuç ekranı', () => {
   beforeEach(() => {
     mockParams = { id: 'r1' };
     mockEntry = null;
+    mockAll = [];
   });
 
   it('kayıt için skor ve yöntemi gösterir', async () => {
@@ -54,5 +56,18 @@ describe('Sonuç ekranı', () => {
     mockParams = { id: 'yok' };
     await render(<Result />);
     expect(await screen.findByText(tr.result.notFound)).toBeTruthy();
+  });
+
+  it('5. fincanda damak tipi kutlanır; 4. ve 6. fincanda ya da sonradan açınca çıkmaz', async () => {
+    const c = (i: number) => ({ id: `r${i}`, createdAt: new Date(2026, 10, i, 9).toISOString(), photoUri: null, method: 'espresso', placeName: null, venueKind: 'home', notes: [], origin: null, score: 60, parts: { base: 40, effort: 20, depth: 0, discovery: 0, selectivity: 0 }, palateTypeId: 'classic_master' }) as unknown as CupEntry;
+    mockEntry = c(1);
+    for (const [n, fresh, shown] of [[5, '1', 1], [4, '1', 0], [6, '1', 0], [5, '', 0]] as const) {
+      mockAll = Array.from({ length: n }, (_, i) => c(i + 1));
+      mockParams = { id: 'r1', fresh };
+      const v = await render(<Result />);
+      await screen.findByText(tr.result.done);
+      expect(screen.queryAllByText(tr.result.typeReady)).toHaveLength(shown);
+      await v.unmount();
+    }
   });
 });

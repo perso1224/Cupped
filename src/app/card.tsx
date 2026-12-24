@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { CardHandle } from '../components/ShareCard';
 import { BRAND } from '../config/brand';
 import { tr, upper } from '../i18n/tr';
+import { PALATE_RULES } from '../config/scoring.config';
 import { getPalateType } from '../lib/palate';
 import { memberNo } from '../lib/fingerprint';
 import { Emblem, monogram } from '../components/Emblem';
@@ -109,7 +110,7 @@ export default function PalateCard() {
                   !s.palateTypeId
                     ? tr.profile.starter
                     : // 5 fincandan az: ana sayfa ve profildeki gibi "tahmin" (paylaşılan kart kesin kimlik gibi görünmesin)
-                      (entries?.length ?? 0) < 5
+                      (entries?.length ?? 0) < PALATE_RULES.sureFrom
                       ? tr.palateCard.guessTitle(entries?.length ?? 0)
                       : tr.palateCard.idTitle,
                 )}</T>

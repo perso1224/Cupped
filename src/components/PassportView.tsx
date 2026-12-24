@@ -12,6 +12,7 @@ import { PALATE_TYPES } from '../config/scoring.config';
 import { tr } from '../i18n/tr';
 import { badgeProgress, passport } from '../lib/progress';
 import { useEntries } from '../lib/useEntries';
+import { useNow } from '../lib/useNow';
 import { colors, fonts, isDark, tint, type, themed } from '../theme';
 import type { Method } from '../lib/types';
 import { useTabBarSpace, useTabScrollRef } from './TabBar';
@@ -24,6 +25,7 @@ export function PassportView({ header }: { header: ReactNode }) {
   const tabSpace = useTabBarSpace();
   const scrollRef = useTabScrollRef();
   const loadedEntries = useEntries();
+  const nowMs = useNow(); // seri ve ay rozetleri güne bağlı: gün değişince yenilensin
   const loaded = loadedEntries !== null;
   const entries = loadedEntries ?? [];
   // Tüm geçmişi dolaşır: yalnız fincanlar değişince (sekme her çizildiğinde değil)
@@ -74,7 +76,7 @@ export function PassportView({ header }: { header: ReactNode }) {
 
       <Text accessibilityRole="header" style={styles.section}>{tr.passport.badges}</Text>
       {/* Kazanılan rozetler en üstte; kalanlar kendi sırasında */}
-      {[...badgeProgress(entries)].sort((a, b) => Number(b.earned) - Number(a.earned)).map((bp, i) => (
+      {[...badgeProgress(entries, new Date(nowMs))].sort((a, b) => Number(b.earned) - Number(a.earned)).map((bp, i) => (
         <FadeIn key={bp.badge.id} index={i}>
           <BadgeCard progress={bp} />
         </FadeIn>

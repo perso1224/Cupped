@@ -92,7 +92,8 @@ const MAX_PHOTO_FAILURES = 3;
  * Gitmemiş fotoğrafları yükler. Fotoğraf hatası fincanların eşitlenmesini durdurmaz: yüklenemeyen sonraki
  * eşitlemede yeniden denenir (fincanı değişmese de). Art arda hata olursa (sunucu kapalı) kalanlar beklemez.
  */
-async function uploadPhotos(entries: CupEntry[], state: SyncState, fail: { n: number }) {
+async function uploadPhotos(entries: CupEntry[], state: SyncState, fail: { n: number }, checkpoint = false) {
+  let ok = 0;
   if (fail.n >= MAX_PHOTO_FAILURES) return;
   for (const p of pendingPhotos(entries, state)) {
     try {
@@ -106,6 +107,9 @@ async function uploadPhotos(entries: CupEntry[], state: SyncState, fail: { n: nu
       }
     }
     state.photos = [...state.photos, p];
+    // Ara kayıt yalnız fincan satırı hesapta olan fotoğraflarda: satırı gitmemiş fotoğraf "gitti" sayılırsa
+    // başka telefonun düzenlemesi onu eski fotoğrafla ezebilir
+    if (checkpoint && ++ok % 10 === 0) await saveState(state);
   }
 }
 
@@ -214,6 +218,9 @@ async function syncCups(uid: string, state: SyncState) {
         if (noPhoto) state.lastPulled = undefined;
       } else if (isLocalPhoto(was) && was !== mine) replaced.push(was);
     }
+    // Satırı yazılmayan fincanın yeni yüklenen fotoğrafı "gitti" sayılmaz (sonraki eşitleme buradaki yeni fotoğrafı korusun)
+    const unsettled = new Set(chunk.filter((e) => conflict.has(e.id)).map((e) => e.photoUri));
+    if (unsettled.size) state.photos = state.photos.filter((p) => sent.has(p) || !unsettled.has(p));
     const rows = chunk.filter((e) => !conflict.has(e.id)).map((e) => ({ user_id: uid, id: e.id, data: e, cup_at: e.createdAt, deleted: false, updated_at: now }));
     if (!rows.length) continue;
     const { error } = await supabase.from('cups').upsert(rows);
@@ -226,7 +233,7 @@ async function syncCups(uid: string, state: SyncState) {
     await saveState(state);
   }
   // Fincanı değişmediği halde fotoğrafı daha önce gidememiş olanlar
-  await uploadPhotos(local.filter((e) => !dropped.has(e.id) && !replacedHere.has(e.id) && !conflict.has(e.id)), state, fail);
+  await uploadPhotos(local.filter((e) => !dropped.has(e.id) && !replacedHere.has(e.id) && !conflict.has(e.id)), state, fail, true);
   if (replaced.length) {
     await removeRemotePhotos(replaced.map(photoName));
     state.photos = state.photos.filter((p) => !replaced.includes(p));
@@ -387,8 +394,9 @@ export async function hasUnsyncedCups(): Promise<boolean> {
     if (!uid) return !!error; // oturum yenilenemediyse (internet yok) "gitmemiş olabilir" say
     const [state, local] = await Promise.all([loadState(uid), loadEntriesForSync()]);
     const ids = new Set(local.map((e) => e.id));
+    const hidden = unreadableIds(); // bu sürümün okuyamadığı kayıtlar hesapta duruyor, çıkışı engellemez
     if (pendingPhotos(local, state).length) return true; // çıkışta telefondaki tek kopya silinmesin
-    return local.some((e) => state.known[e.id] !== entryHash(e)) || Object.keys(state.known).some((id) => !ids.has(id));
+    return local.some((e) => state.known[e.id] !== entryHash(e)) || Object.keys(state.known).some((id) => !ids.has(id) && !hidden.has(id));
   } catch {
     return true;
   }
