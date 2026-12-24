@@ -248,6 +248,8 @@ export const en: Strings = {
     saveSlow: 'Saving is taking a while. Wait a moment; if it still hangs, close this screen and check whether the cup was saved.',
     editTitle: 'Edit cup',
     torch: 'Light',
+    photoDay: (day: string) => `Photo taken ${day}. The cup will be added to that day.`,
+    photoDayNow: 'I had it today',
     shutter: 'Take photo',
     galleryError: "Couldn't open the gallery. Check photo access in Settings.",
     saveChanges: 'Save changes',

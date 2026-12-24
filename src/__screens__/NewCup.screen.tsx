@@ -32,10 +32,11 @@ jest.mock('../lib/coffeeCheckRunner', () => ({ coffeeCheckAvailable: async () =>
 jest.mock('../components/CameraStep', () => {
   const { Pressable, Text } = require('react-native');
   return {
-    CameraStep: ({ onSkip, onPhoto }: { onSkip: () => void; onPhoto: (u: string, w: number) => void }) => (
+    CameraStep: ({ onSkip, onPhoto }: { onSkip: () => void; onPhoto: (u: string, w: number, d?: string | null) => void }) => (
       <>
         <Pressable onPress={onSkip}><Text>SKIP</Text></Pressable>
         <Pressable onPress={() => onPhoto('file:///p.jpg', 100)}><Text>PHOTO</Text></Pressable>
+        <Pressable onPress={() => onPhoto('file:///y.jpg', 100, 'yesterday')}><Text>DUNKU</Text></Pressable>
       </>
     ),
   };
@@ -127,5 +128,24 @@ describe('Yeni fincan', () => {
       expect.objectContaining({ method: 'espresso', where: { kind: 'home' }, dateChanged: false }),
     );
     expect(mockCreateCup).not.toHaveBeenCalled();
+  });
+
+  it('dünkü galeri fotoğrafı fincanı düne yazar; "Bugün içtim" ya da başka fotoğraf geri alır', async () => {
+    await render(<NewCup />);
+    await fireEvent.press(await screen.findByText('DUNKU'));
+    expect(await screen.findByText(tr.capture.photoDayNow)).toBeTruthy();
+    await fireEvent.press(screen.getByText(tr.capture.photoDayNow));
+    expect(screen.queryByText(tr.capture.photoDayNow)).toBeNull();
+    await fireEvent.press(screen.getByLabelText(tr.capture.retake));
+    await fireEvent.press(await screen.findByText('DUNKU'));
+    await fireEvent.press(await screen.findByLabelText(tr.capture.retake));
+    await fireEvent.press(await screen.findByText('PHOTO'));
+    expect(screen.queryByText(tr.capture.photoDayNow)).toBeNull();
+    await fireEvent.press(await screen.findByLabelText(tr.capture.retake));
+    await fireEvent.press(await screen.findByText('DUNKU'));
+    await fireEvent.press(await screen.findByText(tr.methods.espresso));
+    await fireEvent.press(screen.getByText(tr.capture.home));
+    await fireEvent.press(screen.getByText(tr.capture.save));
+    await waitFor(() => expect(mockCreateCup).toHaveBeenCalledWith(expect.objectContaining({ when: 'yesterday' })));
   });
 });

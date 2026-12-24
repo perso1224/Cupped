@@ -74,6 +74,7 @@ export default function NewCup() {
   const [method, setMethod] = useState<Method | null>(null);
   // Düzenlemede 'keep' = fincanın kendi tarihi (değiştirilmedi)
   const [when, setWhen] = useState<When | 'keep'>(editId ? 'keep' : startWhen);
+  const [photoDay, setPhotoDay] = useState<When | null>(null); // günü galeri fotoğrafının tarihi seçti
   const [where, setWhere] = useState<Where | null>(null);
   const [typed, setTyped] = useState('');
   const [history, setHistory] = useState<CupEntry[]>([]);
@@ -400,11 +401,16 @@ export default function NewCup() {
   if (step === 'photo') {
     return (
       <CameraStep
-        onPhoto={(uri, width) => {
+        onPhoto={(uri, width, day) => {
           prepareShrink(uri, width); // form doldurulurken küçültülür, kayıt beklemez
           photoWidth.current = width;
           setPhoto(uri);
           setPhotoChanged(true);
+          // Dünkü fotoğraf dünkü fincandır; fotoğraf değişirse kendiliğinden seçilen gün geri alınır
+          if (!original && (day || photoDay)) {
+            if (day || when === photoDay) setWhen(day ?? startWhen);
+            setPhotoDay(day ?? null);
+          }
           seenForm.current = true;
           setStep('details');
         }}
@@ -460,6 +466,17 @@ export default function NewCup() {
             )}
           </PressScale>
         </View>
+
+        {photoDay && when === photoDay ? (
+          <FadeIn style={styles.notCoffee}>
+            <Text accessibilityLiveRegion="polite" style={[styles.notCoffeeBody, { flex: 1, marginTop: 0 }]}>
+              {tr.capture.photoDay(whenToDate(photoDay).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' }))}
+            </Text>
+            <PressScale onPress={() => setWhen('now')} hitSlop={12} accessibilityRole="button">
+              <Text style={styles.notCoffeeAction}>{tr.capture.photoDayNow}</Text>
+            </PressScale>
+          </FadeIn>
+        ) : null}
 
         {photoCheck === 'unsure' ? (
           <FadeIn style={styles.notCoffee}>

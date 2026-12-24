@@ -12,6 +12,7 @@ import { PressScale, haptic, reduceMotionNow } from './motion';
 import { PillButton } from './ui';
 import { tr } from '../i18n/tr';
 import { sidePad } from '../lib/contentWidth';
+import { whenFromPhoto, type When } from '../lib/when';
 import { safely } from '../lib/safe';
 import { colors, themed } from '../theme';
 
@@ -20,7 +21,8 @@ export function CameraStep({
   onSkip,
   onClose,
 }: {
-  onPhoto: (uri: string, width: number | undefined) => void;
+  /** `day`: galeri fotoğrafı son günlerden birinde çekildiyse o gün */
+  onPhoto: (uri: string, width: number | undefined, day?: When | null) => void;
   onSkip: () => void;
   onClose: () => void;
 }) {
@@ -70,7 +72,7 @@ export function CameraStep({
     if (capturingRef.current) return;
     capturingRef.current = true;
     setCapturing(true);
-    const r = await safely(() => ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.6 }));
+    const r = await safely(() => ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.6, exif: true }));
     capturingRef.current = false;
     setCapturing(false);
     if (!r.ok) {
@@ -79,7 +81,8 @@ export function CameraStep({
     }
     const res = r.value;
     if (!res.canceled && res.assets[0]?.uri) {
-      onPhoto(res.assets[0].uri, res.assets[0].width);
+      // Fotoğraf bilgisinden yalnızca çekildiği gün okunur; konum gibi bilgiler kullanılmaz
+      onPhoto(res.assets[0].uri, res.assets[0].width, whenFromPhoto(res.assets[0].exif));
     }
   }
 

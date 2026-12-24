@@ -291,6 +291,8 @@ const trTR = {
     saveSlow: 'Kayıt uzun sürüyor. Biraz bekle; olmazsa ekranı kapatıp fincanın kaydedilip kaydedilmediğine bak.',
     editTitle: 'Fincanı düzenle',
     torch: 'Işık',
+    photoDay: (day: string) => `Fotoğrafın tarihi: ${day}. Fincan o güne eklenecek.`,
+    photoDayNow: 'Bugün içtim',
     shutter: 'Fotoğraf çek',
     galleryError: 'Galeri açılamadı. Ayarlar\'dan fotoğraf iznini kontrol et.',
     saveChanges: 'Değişiklikleri kaydet',

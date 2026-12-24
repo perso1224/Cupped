@@ -10,3 +10,17 @@ export function whenToDate(w: When, now: Date = new Date()): Date {
   d.setDate(d.getDate() - (w === 'yesterday' ? 1 : w));
   return d;
 }
+
+/**
+ * Galeri fotoğrafının çekildiği gün ("2026:12:23 14:05:00"): dün ya da son 6 günse o gün, yoksa null.
+ * Ekran görüntüsünde ve internetten inen resimde tarih olmaz; bugünkü, eski ve ileri tarihli fotoğraf günü değiştirmez.
+ */
+export function whenFromPhoto(exif: Record<string, unknown> | null | undefined, now: Date = new Date()): When | null {
+  const m = /^(\d{4}):(\d\d):(\d\d) /.exec(String(exif?.DateTimeOriginal ?? ''));
+  if (!m) return null;
+  const day = (w: When) => {
+    const d = whenToDate(w, now);
+    return d.getFullYear() === Number(m[1]) && d.getMonth() + 1 === Number(m[2]) && d.getDate() === Number(m[3]);
+  };
+  return (['yesterday', ...BACKFILL_DAYS] as const).find(day) ?? null;
+}

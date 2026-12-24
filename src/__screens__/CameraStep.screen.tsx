@@ -57,7 +57,7 @@ describe('Kamera adımı', () => {
     expect(p.onPhoto).not.toHaveBeenCalled();
     mockPick.mockResolvedValueOnce({ canceled: false, assets: [{ uri: 'file:///a.jpg', width: 3000 }] });
     await fireEvent.press(screen.getByText(tr.capture.fromGallery));
-    await waitFor(() => expect(p.onPhoto).toHaveBeenCalledWith('file:///a.jpg', 3000));
+    await waitFor(() => expect(p.onPhoto).toHaveBeenCalledWith('file:///a.jpg', 3000, null));
   });
 
   it('kamera hazır olmadan deklanşör pasif', async () => {
