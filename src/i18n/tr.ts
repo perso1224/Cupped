@@ -820,7 +820,7 @@ const trTR = {
     notifyWeekly: 'Haftalık özet',
     notifyWeeklySub: 'Pazar 19:00',
     notifyMonthly: 'Aylık özet',
-    notifyMonthlySub: 'Ayın 1\'i 11:00',
+    notifyMonthlySub: 'Ayın 1\'i 11:00, yıl özeti 31 Aralık',
     notifyComeback: 'Dönüş hatırlatması',
     notifyComebackSub: 'Uygulamayı 3, 7 ve 14 gün açmazsan birer kez',
     notifyFooter: 'Günde en fazla 2 bildirim. Fincan ekleyince o günün hatırlatmaları kendiliğinden iptal olur.',

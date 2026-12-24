@@ -776,7 +776,7 @@ export const en: Strings = {
     notifyWeekly: 'Weekly recap',
     notifyWeeklySub: 'Sunday 7 PM',
     notifyMonthly: 'Monthly recap',
-    notifyMonthlySub: '1st of the month, 11 AM',
+    notifyMonthlySub: '1st of the month, 11 AM; yearly recap on December 31',
     notifyComeback: 'Comeback reminder',
     notifyComebackSub: 'One reminder each after 3, 7 and 14 days without opening the app',
     notifyFooter: "At most 2 notifications a day. When you add a cup, that day's reminders cancel automatically.",
