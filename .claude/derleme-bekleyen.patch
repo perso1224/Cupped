@@ -1,0 +1,502 @@
+diff --git a/app.json b/app.json
+index 1b7eee5..2b3c3e4 100644
+--- a/app.json
++++ b/app.json
+@@ -13,7 +13,7 @@
+       "infoPlist": {
+         "RCTAsyncStorageExcludeFromBackup": false,
+         "ITSAppUsesNonExemptEncryption": false,
+-        "CFBundleDevelopmentRegion": "tr",
++        "CFBundleDevelopmentRegion": "en",
+         "UISupportedInterfaceOrientations~ipad": [
+           "UIInterfaceOrientationPortrait",
+           "UIInterfaceOrientationPortraitUpsideDown",
+@@ -50,7 +50,8 @@
+       "blockedPermissions": [
+         "android.permission.WRITE_SETTINGS",
+         "android.permission.SYSTEM_ALERT_WINDOW",
+-        "android.permission.RECORD_AUDIO"
++        "android.permission.RECORD_AUDIO",
++        "android.permission.READ_PHONE_STATE"
+       ]
+     },
+     "web": {
+@@ -110,7 +111,7 @@
+       [
+         "expo-camera",
+         {
+-          "cameraPermission": "Fincanının fotoğrafını çekmek için kameraya erişim gerekiyor. Giriş yaparsan fotoğrafların yalnızca senin erişebildiğin hesabına yedeklenir; başka kimse göremez.",
++          "cameraPermission": "Fincanının fotoğrafını çekmek ve arkadaşının Damak Uyumu QR kodunu okutmak için kameraya erişim gerekiyor. Giriş yaparsan fotoğrafların yalnızca senin erişebildiğin hesabına yedeklenir; başka kimse göremez.",
+           "recordAudioAndroid": false,
+           "microphonePermission": false
+         }
+@@ -120,7 +121,7 @@
+         {
+           "photosPermission": "Fincan fotoğrafını galeriden seçebilmen için fotoğraflarına erişim gerekiyor.",
+           "microphonePermission": false,
+-          "cameraPermission": "Fincanının fotoğrafını çekmek için kameraya erişim gerekiyor. Giriş yaparsan fotoğrafların yalnızca senin erişebildiğin hesabına yedeklenir; başka kimse göremez."
++          "cameraPermission": "Fincanının fotoğrafını çekmek ve arkadaşının Damak Uyumu QR kodunu okutmak için kameraya erişim gerekiyor. Giriş yaparsan fotoğrafların yalnızca senin erişebildiğin hesabına yedeklenir; başka kimse göremez."
+         }
+       ],
+       "expo-font",
+@@ -154,6 +155,7 @@
+         }
+       ],
+       "./plugins/withAndroidBackupRules",
++      "./plugins/withAndroidOptionalCamera",
+       "expo-apple-authentication",
+       [
+         "@react-native-google-signin/google-signin",
+diff --git a/locales/en.json b/locales/en.json
+index 8fbcabc..b17db81 100644
+--- a/locales/en.json
++++ b/locales/en.json
+@@ -1,6 +1,6 @@
+ {
+   "ios": {
+-    "NSCameraUsageDescription": "Camera access is needed to take a photo of your cup. If you sign in, your photos are backed up to your account, visible only to you.",
++    "NSCameraUsageDescription": "Camera access is needed to take a photo of your cup and to scan a friend's Palate Match QR code. If you sign in, your photos are backed up to your account, visible only to you.",
+     "NSPhotoLibraryUsageDescription": "Photo access is needed so you can pick a cup photo from your library.",
+     "NSPhotoLibraryAddUsageDescription": "Needed so you can save share cards to your photos.",
+     "CFBundleDisplayName": "Cupped"
+diff --git a/locales/tr.json b/locales/tr.json
+index 485a455..b545bd0 100644
+--- a/locales/tr.json
++++ b/locales/tr.json
+@@ -1,6 +1,6 @@
+ {
+   "ios": {
+-    "NSCameraUsageDescription": "Fincanının fotoğrafını çekmek için kameraya erişim gerekiyor. Giriş yaparsan fotoğrafların yalnızca senin erişebildiğin hesabına yedeklenir; başka kimse göremez.",
++    "NSCameraUsageDescription": "Fincanının fotoğrafını çekmek ve arkadaşının Damak Uyumu QR kodunu okutmak için kameraya erişim gerekiyor. Giriş yaparsan fotoğrafların yalnızca senin erişebildiğin hesabına yedeklenir; başka kimse göremez.",
+     "NSPhotoLibraryUsageDescription": "Fincan fotoğrafını galeriden seçebilmen için fotoğraflarına erişim gerekiyor.",
+     "NSPhotoLibraryAddUsageDescription": "Paylaşım kartını fotoğraflarına kaydedebilmen için gerekiyor.",
+     "CFBundleDisplayName": "Cupped"
+diff --git a/modules/cupped-widget/android/src/main/java/expo/modules/cuppedwidget/CuppedWidgets.kt b/modules/cupped-widget/android/src/main/java/expo/modules/cuppedwidget/CuppedWidgets.kt
+index 5979fe4..131ba61 100644
+--- a/modules/cupped-widget/android/src/main/java/expo/modules/cuppedwidget/CuppedWidgets.kt
++++ b/modules/cupped-widget/android/src/main/java/expo/modules/cuppedwidget/CuppedWidgets.kt
+@@ -8,6 +8,7 @@ import android.content.ComponentName
+ import android.content.Context
+ import android.content.Intent
+ import android.net.Uri
++import android.util.TypedValue
+ import android.widget.RemoteViews
+ import org.json.JSONObject
+ import java.text.SimpleDateFormat
+@@ -68,6 +69,8 @@ object CuppedWidgets {
+     val s = summary(context)
+     val v = RemoteViews(context.packageName, layout)
+     v.setTextViewText(R.id.cw_streak, s.streak.toString())
++    // 3-4 haneli seri küçük widget'a sığsın
++    v.setTextViewTextSize(R.id.cw_streak, TypedValue.COMPLEX_UNIT_SP, if (s.streak >= 1000) 20f else if (s.streak >= 100) 26f else 34f)
+     v.setTextViewText(R.id.cw_streak_label, context.getString(if (s.streak > 0) R.string.cupped_widget_streak_label else R.string.cupped_widget_streak_start))
+     v.setContentDescription(R.id.cw_streak, if (s.streak > 0) context.getString(R.string.cupped_widget_streak_cd, s.streak) else context.getString(R.string.cupped_widget_no_streak))
+     v.setTextViewText(
+diff --git a/modules/cupped-widget/android/src/main/res/layout/cupped_widget_streak.xml b/modules/cupped-widget/android/src/main/res/layout/cupped_widget_streak.xml
+index 7621e14..9ecac61 100644
+--- a/modules/cupped-widget/android/src/main/res/layout/cupped_widget_streak.xml
++++ b/modules/cupped-widget/android/src/main/res/layout/cupped_widget_streak.xml
+@@ -42,7 +42,7 @@
+         android:id="@+id/cw_streak_label"
+         android:layout_width="wrap_content"
+         android:layout_height="wrap_content"
+-        android:text="günlük seri"
++        android:text="@string/cupped_widget_streak_label"
+         android:textColor="@color/cupped_widget_muted"
+         android:textSize="13sp" />
+       <FrameLayout
+@@ -53,7 +53,7 @@
+         android:id="@+id/cw_today"
+         android:layout_width="wrap_content"
+         android:layout_height="wrap_content"
+-        android:text="Bugün henüz fincan yok"
++        android:text="@string/cupped_widget_today_none"
+         android:textColor="@color/cupped_widget_text"
+         android:textSize="13sp"
+         android:textStyle="bold"
+@@ -73,5 +73,5 @@
+     android:textSize="22sp"
+     android:textStyle="bold"
+     android:includeFontPadding="false"
+-    android:contentDescription="Yeni fincan ekle" />
++    android:contentDescription="@string/cupped_widget_add" />
+ </FrameLayout>
+diff --git a/modules/cupped-widget/android/src/main/res/layout/cupped_widget_week.xml b/modules/cupped-widget/android/src/main/res/layout/cupped_widget_week.xml
+index 0421e7b..2f9c291 100644
+--- a/modules/cupped-widget/android/src/main/res/layout/cupped_widget_week.xml
++++ b/modules/cupped-widget/android/src/main/res/layout/cupped_widget_week.xml
+@@ -41,7 +41,7 @@
+         android:id="@+id/cw_streak_label"
+         android:layout_width="wrap_content"
+         android:layout_height="wrap_content"
+-        android:text="günlük seri"
++        android:text="@string/cupped_widget_streak_label"
+         android:textColor="@color/cupped_widget_muted"
+         android:textSize="13sp" />
+       <FrameLayout
+@@ -52,7 +52,7 @@
+         android:id="@+id/cw_today"
+         android:layout_width="wrap_content"
+         android:layout_height="wrap_content"
+-        android:text="Bugün henüz fincan yok"
++        android:text="@string/cupped_widget_today_none"
+         android:textColor="@color/cupped_widget_text"
+         android:textSize="13sp"
+         android:textStyle="bold"
+@@ -240,7 +240,7 @@
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+         android:gravity="end"
+-        android:text="Bu hafta henüz fincan yok"
++        android:text="@string/cupped_widget_week_none"
+         android:textColor="@color/cupped_widget_muted"
+         android:textSize="12sp"
+         android:maxLines="1"
+@@ -260,5 +260,5 @@
+     android:textSize="22sp"
+     android:textStyle="bold"
+     android:includeFontPadding="false"
+-    android:contentDescription="Yeni fincan ekle" />
++    android:contentDescription="@string/cupped_widget_add" />
+ </FrameLayout>
+diff --git a/modules/cupped-widget/android/src/main/res/values-en/cupped_widget.xml b/modules/cupped-widget/android/src/main/res/values-en/cupped_widget.xml
+deleted file mode 100644
+index f241b6b..0000000
+--- a/modules/cupped-widget/android/src/main/res/values-en/cupped_widget.xml
++++ /dev/null
+@@ -1,37 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<resources>
+-  <string name="cupped_widget_streak">Cupped · Streak</string>
+-  <string name="cupped_widget_week">Cupped · Week</string>
+-  <string name="cupped_widget_streak_desc">Your streak and today\'s cups. Tap + to add quickly.</string>
+-  <string name="cupped_widget_week_desc">Your week\'s stamps, streak and average tasting score.</string>
+-  <string name="cupped_widget_streak_label">day streak</string>
+-  <string name="cupped_widget_streak_start">start a streak</string>
+-  <string name="cupped_widget_streak_cd">%1$d day streak</string>
+-  <string name="cupped_widget_no_streak">No streak</string>
+-  <string name="cupped_widget_today_none">No cups today</string>
+-  <string name="cupped_widget_week_none">No cups this week</string>
+-  <string name="cupped_widget_day_yes">%1$s: had coffee</string>
+-  <string name="cupped_widget_day_no">%1$s: no coffee</string>
+-  <string name="cupped_widget_d1s">Mo</string>
+-  <string name="cupped_widget_d1">Monday</string>
+-  <string name="cupped_widget_d2s">Tu</string>
+-  <string name="cupped_widget_d2">Tuesday</string>
+-  <string name="cupped_widget_d3s">We</string>
+-  <string name="cupped_widget_d3">Wednesday</string>
+-  <string name="cupped_widget_d4s">Th</string>
+-  <string name="cupped_widget_d4">Thursday</string>
+-  <string name="cupped_widget_d5s">Fr</string>
+-  <string name="cupped_widget_d5">Friday</string>
+-  <string name="cupped_widget_d6s">Sa</string>
+-  <string name="cupped_widget_d6">Saturday</string>
+-  <string name="cupped_widget_d7s">Su</string>
+-  <string name="cupped_widget_d7">Sunday</string>
+-  <plurals name="cupped_widget_today_cups">
+-    <item quantity="one">%1$d cup today</item>
+-    <item quantity="other">%1$d cups today</item>
+-  </plurals>
+-  <plurals name="cupped_widget_week_cups">
+-    <item quantity="one">%1$d cup this week · avg. %2$d</item>
+-    <item quantity="other">%1$d cups this week · avg. %2$d</item>
+-  </plurals>
+-</resources>
+diff --git a/modules/cupped-widget/android/src/main/res/values-tr/cupped_widget.xml b/modules/cupped-widget/android/src/main/res/values-tr/cupped_widget.xml
+new file mode 100644
+index 0000000..a1ebc27
+--- /dev/null
++++ b/modules/cupped-widget/android/src/main/res/values-tr/cupped_widget.xml
+@@ -0,0 +1,38 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="cupped_widget_streak">Cupped · Seri</string>
++  <string name="cupped_widget_week">Cupped · Hafta</string>
++  <string name="cupped_widget_streak_desc">Serin ve bugünkü fincanların. + ile hızlı ekle.</string>
++  <string name="cupped_widget_week_desc">Haftanın damgaları, serin ve ortalama tadım puanın.</string>
++  <string name="cupped_widget_streak_label">günlük seri</string>
++  <string name="cupped_widget_streak_start">seri başlat</string>
++  <string name="cupped_widget_streak_cd">%1$d günlük seri</string>
++  <string name="cupped_widget_no_streak">Seri yok</string>
++  <string name="cupped_widget_today_none">Bugün henüz fincan yok</string>
++  <string name="cupped_widget_week_none">Bu hafta henüz fincan yok</string>
++  <string name="cupped_widget_day_yes">%1$s: kahve var</string>
++  <string name="cupped_widget_day_no">%1$s: kahve yok</string>
++  <string name="cupped_widget_d1s">Pt</string>
++  <string name="cupped_widget_d1">Pazartesi</string>
++  <string name="cupped_widget_d2s">Sa</string>
++  <string name="cupped_widget_d2">Salı</string>
++  <string name="cupped_widget_d3s">Ça</string>
++  <string name="cupped_widget_d3">Çarşamba</string>
++  <string name="cupped_widget_d4s">Pe</string>
++  <string name="cupped_widget_d4">Perşembe</string>
++  <string name="cupped_widget_d5s">Cu</string>
++  <string name="cupped_widget_d5">Cuma</string>
++  <string name="cupped_widget_d6s">Ct</string>
++  <string name="cupped_widget_d6">Cumartesi</string>
++  <string name="cupped_widget_d7s">Pz</string>
++  <string name="cupped_widget_d7">Pazar</string>
++  <plurals name="cupped_widget_today_cups">
++    <item quantity="one">Bugün %1$d fincan</item>
++    <item quantity="other">Bugün %1$d fincan</item>
++  </plurals>
++  <plurals name="cupped_widget_week_cups">
++    <item quantity="one">Bu hafta %1$d fincan · ort. %2$d</item>
++    <item quantity="other">Bu hafta %1$d fincan · ort. %2$d</item>
++  </plurals>
++  <string name="cupped_widget_add">Yeni fincan ekle</string>
++</resources>
+diff --git a/modules/cupped-widget/android/src/main/res/values/cupped_widget.xml b/modules/cupped-widget/android/src/main/res/values/cupped_widget.xml
+index f3093de..644f4b5 100644
+--- a/modules/cupped-widget/android/src/main/res/values/cupped_widget.xml
++++ b/modules/cupped-widget/android/src/main/res/values/cupped_widget.xml
+@@ -6,38 +6,39 @@
+   <color name="cupped_widget_accent">#D98B2B</color>
+   <color name="cupped_widget_empty">#EFE8E1</color>
+   <color name="cupped_widget_on_accent">#1C1613</color>
+-  <string name="cupped_widget_streak">Cupped · Seri</string>
+-  <string name="cupped_widget_week">Cupped · Hafta</string>
+-  <string name="cupped_widget_streak_desc">Serin ve bugünkü fincanların. + ile hızlı ekle.</string>
+-  <string name="cupped_widget_week_desc">Haftanın damgaları, serin ve ortalama tadım puanın.</string>
+-  <string name="cupped_widget_streak_label">günlük seri</string>
+-  <string name="cupped_widget_streak_start">seri başlat</string>
+-  <string name="cupped_widget_streak_cd">%1$d günlük seri</string>
+-  <string name="cupped_widget_no_streak">Seri yok</string>
+-  <string name="cupped_widget_today_none">Bugün henüz fincan yok</string>
+-  <string name="cupped_widget_week_none">Bu hafta henüz fincan yok</string>
+-  <string name="cupped_widget_day_yes">%1$s: kahve var</string>
+-  <string name="cupped_widget_day_no">%1$s: kahve yok</string>
+-  <string name="cupped_widget_d1s">Pt</string>
+-  <string name="cupped_widget_d1">Pazartesi</string>
+-  <string name="cupped_widget_d2s">Sa</string>
+-  <string name="cupped_widget_d2">Salı</string>
+-  <string name="cupped_widget_d3s">Ça</string>
+-  <string name="cupped_widget_d3">Çarşamba</string>
+-  <string name="cupped_widget_d4s">Pe</string>
+-  <string name="cupped_widget_d4">Perşembe</string>
+-  <string name="cupped_widget_d5s">Cu</string>
+-  <string name="cupped_widget_d5">Cuma</string>
+-  <string name="cupped_widget_d6s">Ct</string>
+-  <string name="cupped_widget_d6">Cumartesi</string>
+-  <string name="cupped_widget_d7s">Pz</string>
+-  <string name="cupped_widget_d7">Pazar</string>
++  <string name="cupped_widget_streak">Cupped · Streak</string>
++  <string name="cupped_widget_week">Cupped · Week</string>
++  <string name="cupped_widget_streak_desc">Your streak and today\'s cups. Tap + to add quickly.</string>
++  <string name="cupped_widget_week_desc">Your week\'s stamps, streak and average tasting score.</string>
++  <string name="cupped_widget_streak_label">day streak</string>
++  <string name="cupped_widget_streak_start">start a streak</string>
++  <string name="cupped_widget_streak_cd">%1$d day streak</string>
++  <string name="cupped_widget_no_streak">No streak</string>
++  <string name="cupped_widget_today_none">No cups today</string>
++  <string name="cupped_widget_week_none">No cups this week</string>
++  <string name="cupped_widget_day_yes">%1$s: had coffee</string>
++  <string name="cupped_widget_day_no">%1$s: no coffee</string>
++  <string name="cupped_widget_d1s">Mo</string>
++  <string name="cupped_widget_d1">Monday</string>
++  <string name="cupped_widget_d2s">Tu</string>
++  <string name="cupped_widget_d2">Tuesday</string>
++  <string name="cupped_widget_d3s">We</string>
++  <string name="cupped_widget_d3">Wednesday</string>
++  <string name="cupped_widget_d4s">Th</string>
++  <string name="cupped_widget_d4">Thursday</string>
++  <string name="cupped_widget_d5s">Fr</string>
++  <string name="cupped_widget_d5">Friday</string>
++  <string name="cupped_widget_d6s">Sa</string>
++  <string name="cupped_widget_d6">Saturday</string>
++  <string name="cupped_widget_d7s">Su</string>
++  <string name="cupped_widget_d7">Sunday</string>
+   <plurals name="cupped_widget_today_cups">
+-    <item quantity="one">Bugün %1$d fincan</item>
+-    <item quantity="other">Bugün %1$d fincan</item>
++    <item quantity="one">%1$d cup today</item>
++    <item quantity="other">%1$d cups today</item>
+   </plurals>
+   <plurals name="cupped_widget_week_cups">
+-    <item quantity="one">Bu hafta %1$d fincan · ort. %2$d</item>
+-    <item quantity="other">Bu hafta %1$d fincan · ort. %2$d</item>
++    <item quantity="one">%1$d cup this week · avg. %2$d</item>
++    <item quantity="other">%1$d cups this week · avg. %2$d</item>
+   </plurals>
++  <string name="cupped_widget_add">Add a new cup</string>
+ </resources>
+diff --git a/plugins/withAndroidBackupRules.js b/plugins/withAndroidBackupRules.js
+index 1f7f2c1..4a19380 100644
+--- a/plugins/withAndroidBackupRules.js
++++ b/plugins/withAndroidBackupRules.js
+@@ -7,7 +7,13 @@ const { AndroidConfig, withAndroidManifest, withDangerousMod } = require('expo/c
+ 
+ // SecureStore (expo-secure-store) şifreli kayıtları da hariç: anahtarları cihaza bağlı, başka cihazda geri yüklenince okunamaz.
+ const SECURE = '<exclude domain="sharedpref" path="SecureStore.xml" />';
+-const EXCLUDE = `<exclude domain="file" path="cups/" />\n  ${SECURE}`;
++// Anlık güncelleme dosyaları ve kayıt veritabanı da hariç: 25 MB sınırını doldurur; başka telefona yalnız biri gelirse
++// kayıt, olmayan dosyayı gösterir. Yeni telefonda güncelleme kendiliğinden yeniden iner.
++const UPDATES = [
++  '<exclude domain="file" path=".expo-internal/" />',
++  ...['', '-wal', '-shm', '-journal'].map((s) => `<exclude domain="database" path="updates.db${s}" />`),
++].join('\n    ');
++const EXCLUDE = `<exclude domain="file" path="cups/" />\n    ${UPDATES}\n    ${SECURE}`;
+ 
+ const FULL_BACKUP = `<?xml version="1.0" encoding="utf-8"?>
+ <full-backup-content>
+@@ -24,6 +30,7 @@ const DATA_EXTRACTION = `<?xml version="1.0" encoding="utf-8"?>
+     <include domain="file" path="." />
+     <include domain="database" path="." />
+     <include domain="sharedpref" path="." />
++    ${UPDATES}
+     ${SECURE}
+   </device-transfer>
+ </data-extraction-rules>
+diff --git a/plugins/withAndroidOptionalCamera.js b/plugins/withAndroidOptionalCamera.js
+new file mode 100644
+index 0000000..4cfae47
+--- /dev/null
++++ b/plugins/withAndroidOptionalCamera.js
+@@ -0,0 +1,14 @@
++// CAMERA izni, Google Play'de arka kamera ve otomatik odaklamayı kendiliğinden "zorunlu" sayar; bu donanımı olmayan
++// tablet ve Chromebook'larda uygulama mağazada görünmez. Fotoğraf isteğe bağlı olduğu için ikisi de zorunlu değil denir.
++const { withAndroidManifest } = require('expo/config-plugins');
++
++const FEATURES = ['android.hardware.camera', 'android.hardware.camera.autofocus'];
++
++module.exports = function withAndroidOptionalCamera(config) {
++  return withAndroidManifest(config, (cfg) => {
++    const manifest = cfg.modResults.manifest;
++    const others = (manifest['uses-feature'] ?? []).filter((f) => !FEATURES.includes(f.$['android:name']));
++    manifest['uses-feature'] = [...others, ...FEATURES.map((name) => ({ $: { 'android:name': name, 'android:required': 'false' } }))];
++    return cfg;
++  });
++};
+diff --git a/plugins/withIosWidget.js b/plugins/withIosWidget.js
+index e115010..82c380a 100644
+--- a/plugins/withIosWidget.js
++++ b/plugins/withIosWidget.js
+@@ -9,6 +9,8 @@ const { withDangerousMod, withEntitlementsPlist, withXcodeProject } = require('e
+ const TARGET = 'CuppedWidget';
+ const SOURCE_DIR = path.join(__dirname, '..', 'targets', 'widget');
+ const FILES = ['CuppedWidget.swift', 'Info.plist', 'CuppedWidget.entitlements', 'Assets.xcassets', 'PrivacyInfo.xcprivacy'];
++// Çeviriler: Xcode yoldaki "xx.lproj" klasörünü koruyarak uzantının içine kopyalar (Expo'nun locales dosyaları gibi)
++const STRINGS = ['en.lproj/Localizable.strings', 'tr.lproj/Localizable.strings'];
+ const DEPLOYMENT_TARGET = '16.4';
+ 
+ const groupId = (config) => `group.${config.ios.bundleIdentifier}`;
+@@ -29,7 +31,7 @@ function withWidgetFiles(config) {
+     (c) => {
+       const dest = path.join(c.modRequest.platformProjectRoot, TARGET);
+       fs.mkdirSync(dest, { recursive: true });
+-      for (const f of FILES) {
++      for (const f of [...FILES, ...STRINGS]) {
+         if (f.endsWith('.xcassets')) {
+           // Görseller (logo): klasör olduğu gibi kopyalanır
+           fs.rmSync(path.join(dest, f), { recursive: true, force: true });
+@@ -38,6 +40,7 @@ function withWidgetFiles(config) {
+         }
+         let text = fs.readFileSync(path.join(SOURCE_DIR, f), 'utf8');
+         if (f.endsWith('.entitlements')) text = text.replace(/group\.[\w.-]+/, groupId(c));
++        fs.mkdirSync(path.dirname(path.join(dest, f)), { recursive: true });
+         fs.writeFileSync(path.join(dest, f), text);
+       }
+       return c;
+@@ -58,14 +61,14 @@ function withWidgetTarget(config) {
+     objects.PBXContainerItemProxy = objects.PBXContainerItemProxy ?? {};
+ 
+     // Dosyalar: Xcode'da ayrı bir grup
+-    const group = project.addPbxGroup(FILES, TARGET, TARGET);
++    const group = project.addPbxGroup([...FILES, ...STRINGS], TARGET, TARGET);
+     const mainGroup = project.getFirstProject().firstProject.mainGroup;
+     project.addToPbxGroup(group.uuid, mainGroup);
+ 
+     // Hedef (uygulama içine gömülür: "Copy Files" → PlugIns; uygulamaya bağımlılık da addTarget ile eklenir)
+     const target = project.addTarget(TARGET, 'app_extension', TARGET, bundleId);
+     project.addBuildPhase(['CuppedWidget.swift'], 'PBXSourcesBuildPhase', 'Sources', target.uuid);
+-    project.addBuildPhase(['Assets.xcassets', 'PrivacyInfo.xcprivacy'], 'PBXResourcesBuildPhase', 'Resources', target.uuid);
++    project.addBuildPhase(['Assets.xcassets', 'PrivacyInfo.xcprivacy', ...STRINGS], 'PBXResourcesBuildPhase', 'Resources', target.uuid);
+     project.addBuildPhase([], 'PBXFrameworksBuildPhase', 'Frameworks', target.uuid);
+     // Uzantının sürüm/derleme numarası uygulamanınkiyle aynı olmalı (App Store şartı):
+     // derlemenin sonunda uygulamanın Info.plist'inden kopyalanır.
+diff --git a/targets/widget/CuppedWidget.swift b/targets/widget/CuppedWidget.swift
+index 97f2b3a..d9fd71c 100644
+--- a/targets/widget/CuppedWidget.swift
++++ b/targets/widget/CuppedWidget.swift
+@@ -32,16 +32,23 @@ enum Shared {
+     return obj
+   }
+ 
+-  /// Son fincanın fotoğrafı, widget belleğine sığsın diye küçültülerek okunur.
+-  static func lastPhoto(maxPixel: Int = 500) -> UIImage? {
++  /// Son fincanın fotoğrafı, widget belleğine sığsın diye küçültülerek okunur (uzun kenar en çok 900 px).
++  /// iOS widget görsellerinde toplam piksel sınırı var (bildirilen en düşük: 718.080); aşılırsa widget hiç çizilmez.
++  static func lastPhoto(maxPixel: Double = 900, maxArea: Double = 700_000) -> UIImage? {
+     guard let g = groupId,
+           let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: g) else { return nil }
+     let url = dir.appendingPathComponent("widget-last.jpg")
+     guard let src = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
++    let props = CGImageSourceCopyPropertiesAtIndex(src, 0, nil) as? [CFString: Any]
++    let w = (props?[kCGImagePropertyPixelWidth] as? NSNumber)?.doubleValue ?? 1
++    let h = (props?[kCGImagePropertyPixelHeight] as? NSNumber)?.doubleValue ?? 1
++    // Kare fotoğraf 836 px, 3:4 fotoğraf 900 px olur
++    let ratio = max(1, max(w, h) / max(1, min(w, h)))
++    let side = Int(min(maxPixel, (maxArea * ratio).squareRoot()))
+     let opts: [CFString: Any] = [
+       kCGImageSourceCreateThumbnailFromImageAlways: true,
+       kCGImageSourceCreateThumbnailWithTransform: true,
+-      kCGImageSourceThumbnailMaxPixelSize: maxPixel,
++      kCGImageSourceThumbnailMaxPixelSize: side,
+     ]
+     guard let cg = CGImageSourceCreateThumbnailAtIndex(src, 0, opts as CFDictionary) else { return nil }
+     return UIImage(cgImage: cg)
+@@ -688,8 +695,9 @@ struct CuppedLogoWidget: Widget {
+ @available(iOS 18.0, *)
+ struct AddCupIntent: AppIntent {
+   // AppIntents meta verisi derleme anında okunur: başlık/açıklama sabit yazı olmalı (L(...) derlemeyi durdurur).
+-  static var title: LocalizedStringResource = "Kahve ekle"
+-  static var description = IntentDescription("Cupped'da yeni fincan ekranını açar.")
++  // Çevirisi en.lproj / tr.lproj içindeki Localizable.strings'te (anahtar = İngilizce yazı).
++  static var title: LocalizedStringResource = "Add coffee"
++  static var description = IntentDescription("Opens the new cup screen in Cupped.")
+ 
+   func perform() async throws -> some IntentResult & OpensIntent {
+     .result(opensIntent: OpenURLIntent(newCupURL))
+diff --git a/targets/widget/Info.plist b/targets/widget/Info.plist
+index 150ad4d..77679ac 100644
+--- a/targets/widget/Info.plist
++++ b/targets/widget/Info.plist
+@@ -3,7 +3,7 @@
+ <plist version="1.0">
+ <dict>
+   <key>CFBundleDevelopmentRegion</key>
+-  <string>tr</string>
++  <string>en</string>
+   <key>CFBundleDisplayName</key>
+   <string>Cupped</string>
+   <key>CFBundleExecutable</key>
+@@ -12,6 +12,11 @@
+   <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+   <key>CFBundleInfoDictionaryVersion</key>
+   <string>6.0</string>
++  <key>CFBundleLocalizations</key>
++  <array>
++    <string>en</string>
++    <string>tr</string>
++  </array>
+   <key>CFBundleName</key>
+   <string>$(PRODUCT_NAME)</string>
+   <key>CFBundlePackageType</key>
+diff --git a/targets/widget/en.lproj/Localizable.strings b/targets/widget/en.lproj/Localizable.strings
+new file mode 100644
+index 0000000..a874ded
+--- /dev/null
++++ b/targets/widget/en.lproj/Localizable.strings
+@@ -0,0 +1,3 @@
++/* Kestirmeler ve Kontrol Merkezi'nde görünen "Kahve ekle" eylemi (AddCupIntent) */
++"Add coffee" = "Add coffee";
++"Opens the new cup screen in Cupped." = "Opens the new cup screen in Cupped.";
+diff --git a/targets/widget/tr.lproj/Localizable.strings b/targets/widget/tr.lproj/Localizable.strings
+new file mode 100644
+index 0000000..c60a3d6
+--- /dev/null
++++ b/targets/widget/tr.lproj/Localizable.strings
+@@ -0,0 +1,3 @@
++/* Kestirmeler ve Kontrol Merkezi'nde görünen "Kahve ekle" eylemi (AddCupIntent) */
++"Add coffee" = "Kahve ekle";
++"Opens the new cup screen in Cupped." = "Cupped'da yeni fincan ekranını açar.";
