@@ -121,7 +121,7 @@ Gizlilik Politikası: https://perso1224.github.io/Cupped/gizlilik.html
 **Anahtar kelimeler (100)** (virgülle, boşluksuz; adda geçen kelimeler tekrar edilmez)
 
 ```
-kahve,espresso,filtre,türk,kafe,barista,tadım,latte,v60,demleme,çekirdek,fincan,kafein,günlük
+kahve,espresso,filtre,türk,kafe,barista,tadım,latte,demleme,çekirdek,fincan,kafein,günlük
 ```
 
 **Destek URL'si:** `https://perso1224.github.io/Cupped/#destek`
@@ -156,6 +156,7 @@ Güncel durum (24 Ara 2026, ücretsiz sürüm; abonelik açılınca RevenueCat v
 | Apple veri türü | Neden / nereye | Kimliğe bağlı mı | Amaç |
 |---|---|---|---|
 | İletişim Bilgileri → E-posta Adresi | Apple/Google girişi (Supabase hesabı; Apple'da gizli aktarma adresi olabilir) | Evet | Uygulama İşlevselliği |
+| İletişim Bilgileri → Ad | Google/Apple girişinin hesaba yazdığı ad (Supabase) | Evet | Uygulama İşlevselliği |
 | Kullanıcı İçeriği → Fotoğraflar veya Videolar | Fincan fotoğrafları (yalnız giriş yapanlarda hesaba yüklenir) | Evet | Uygulama İşlevselliği |
 | Kullanıcı İçeriği → Diğer Kullanıcı İçeriği | Fincan kayıtları: yöntem, mekan adı, tat notları, notlar | Evet | Uygulama İşlevselliği |
 | Tanımlayıcılar → Kullanıcı Kimliği | Hesap kimliği (Supabase) | Evet | Uygulama İşlevselliği |
@@ -164,11 +165,12 @@ Güncel durum (24 Ara 2026, ücretsiz sürüm; abonelik açılınca RevenueCat v
 | Tanılama → Çökme Verileri, Performans Verileri | Sentry (kişisel veri gönderimi kapalı, ekran görüntüsü yok) | Hayır | Uygulama İşlevselliği |
 
 **Google Play "Veri güvenliği" formu:**
-- Toplanan: Kişisel bilgiler (e-posta adresi, kullanıcı kimliği), Fotoğraflar, Uygulama etkinliği (uygulama içi işlemler, kullanıcı içeriği), Uygulama bilgileri ve performansı (kilitlenme günlükleri), Cihaz veya diğer kimlikler.
-- Amaç: Uygulama işlevselliği (+ analiz: kullanım sayıları). Reklam yok.
+- Toplanan: Kişisel bilgiler (ad, e-posta adresi, kullanıcı kimliği), Fotoğraflar, Uygulama etkinliği (uygulama içi işlemler, kullanıcı içeriği), Uygulama bilgileri ve performansı (kilitlenme günlükleri), Cihaz veya diğer kimlikler.
+- Amaç: Uygulama işlevselliği (+ ad, e-posta, kullanıcı kimliği için hesap yönetimi; kullanım sayıları ve kilitlenme günlükleri için analiz; performans verisi için "Tanılama"). Reklam yok.
 - Paylaşılıyor mu? Hayır (Supabase, Sentry ve Cloudflare hizmet sağlayıcısıdır; Google'ın tanımına göre "paylaşım" sayılmaz).
 - Aktarımda şifreli mi? Evet. Kullanıcı silme isteyebilir mi? Evet: uygulama içinde "Tüm verileri sil" ve "Hesabımı sil".
-- Hesapsız kullananlarda yalnız cihaz kimliği ve çökme verisi gider; formda "isteğe bağlı" işaretlenebilir.
+- Hesapsız kullananlarda yalnız cihaz kimliği ve çökme verisi gider; bunları kapatma seçeneği olmadığından formda **zorunlu** işaretlenir. Hesaba bağlı veriler (ad, e-posta, fotoğraf, fincan) isteğe bağlıdır.
+- Sağlık beyanı formu (Health apps declaration) sağlık özelliği olmasa da doldurulur: "yok"; kafein yalnız tahmindir.
 
 ### Google Play mağaza kaydı (Play Console hesabı 14 Ara haftası)
 
@@ -275,7 +277,7 @@ Privacy Policy: https://perso1224.github.io/Cupped/en/privacy.html
 
 **Keywords (100):**
 ```
-espresso,pour over,v60,barista,latte,cafe,tasting,brew,beans,streak,badges,palate,passport,diary
+espresso,pour over,barista,latte,cafe,tasting,brew,beans,streak,badges,palate,passport,diary
 ```
 
 **Google Play short description (80):** `Log your cup, see your Tasting Score, discover your palate type and passport.`

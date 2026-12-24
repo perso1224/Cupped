@@ -219,7 +219,7 @@ export const en: Strings = {
       hour: 'Your coffee hour',
     },
     caffeineRef: (n: number) => `Daily reference ~${n} mg · not medical advice`,
-    caffeineOver: "You're over your reference today; you might want the next one decaf.",
+    caffeineOver: "You're over your reference today.",
     cupsToday: 'Drunk today',
     lastCup: 'Last coffee',
     ago: (s: string) => `${s} ago`,

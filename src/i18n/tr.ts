@@ -261,7 +261,7 @@ const trTR = {
       hour: 'Kahve saatin',
     },
     caffeineRef: (n: number) => `Günlük referans ~${n} mg · sağlık tavsiyesi değildir`,
-    caffeineOver: 'Bugün referansın üstündesin; bir sonrakini kafeinsiz düşünebilirsin.',
+    caffeineOver: 'Bugün referansın üstündesin.',
     cupsToday: 'Bugün içilen',
     lastCup: 'Son kahve',
     ago: (s: string) => `${s} önce`,
