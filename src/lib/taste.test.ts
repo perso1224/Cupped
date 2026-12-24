@@ -60,6 +60,22 @@ describe('tat motoru', () => {
     expect(t.origin).toEqual({ key: 'Etiyopya', cups: 8 });
   });
 
+  it('zevk değişince eski yıldızlar ağır basmaz; eşitlikte her zamanki, en son içilendir', () => {
+    const old = many(400, (i) => (i % 3 ? cup('milk', 5) : cup('filter', 2)));
+    const now = many(150, (i) => (i % 3 ? cup('milk', 2) : cup('filter', 5)));
+    expect(computeTaste([...old, ...now]).favorite).toEqual({ kind: 'other', method: 'filter', habit: 'milk' });
+    const tie = [...many(6, () => cup('espresso', 1)), ...many(6, () => cup('filter', 5))];
+    expect(computeTaste(tie).favorite).toEqual({ kind: 'same', method: 'filter' });
+  });
+
+  it('ortalaması daha yüksek bir yöntem varken favori demez; bölge yazılan menşei ülkesiyle sayılır', () => {
+    const list = [...many(9, () => cup('milk', 2)), ...many(9, (i) => cup('filter', i % 4 ? 4 : 5)), cup('espresso', 5), cup('espresso', 5)];
+    const f = computeTaste(list).favorite;
+    if ('method' in f) expect(f.method).toBe('espresso');
+    const o = many(18, (i) => (i % 2 ? cup('filter', 5, [], ['Etiyopya', 'Etiyopya · Guji', 'Etiyopya · Yirgacheffe'][i % 3]) : cup('filter', 2, [], 'Brezilya')));
+    expect(computeTaste(o).origin).toEqual({ key: 'Etiyopya', cups: 9 });
+  });
+
   it('kayıt sırası sonucu değiştirmez; tahmin hatası ancak yeterli fincanla gösterilir', () => {
     const list = many(20, (i) => cup(METHODS[i % 2], i % 2 ? 4 : 3));
     expect(computeTaste([...list].reverse())).toEqual(computeTaste(list));

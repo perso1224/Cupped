@@ -31,7 +31,9 @@ export type Taste = {
   accuracy: { error: number; cups: number } | null;
 };
 
-const originKey = (s: string | null | undefined) => (s ?? '').trim().toLocaleLowerCase('tr');
+/** "Etiyopya · Guji" ile "Etiyopya" aynı menşei sayılır (Favoriler kartındaki gibi). */
+const originName = (s: string | null | undefined) => (s ?? '').split(' · ')[0].trim();
+const originKey = (s: string | null | undefined) => originName(s).toLocaleLowerCase('tr');
 
 /** Standart normal dağılımın birikimli olasılığı (Abramowitz-Stegun 26.2.17). */
 export function normalCdf(z: number): number {
@@ -75,9 +77,16 @@ class Belief {
 }
 
 export function computeTaste(entries: readonly CupEntry[]): Taste {
-  const cups = sortedByDate(entries).filter((e) => e.rating);
+  const sorted = sortedByDate(entries);
+  const allRated = sorted.filter((e) => e.rating);
+  const cups = allRated.slice(-R.window);
+  // "En çok içtiğin" de aynı dönemden sayılır; eşitlikte en son içilen kazanır
+  const since = cups.length < allRated.length ? cups[0].createdAt : '';
   const drunk = new Map<Method, number>();
-  for (const e of entries) drunk.set(e.method, (drunk.get(e.method) ?? 0) + 1);
+  let habit: Method | null = null;
+  for (const e of sorted) if (e.createdAt >= since) drunk.set(e.method, (drunk.get(e.method) ?? 0) + 1);
+  const most = Math.max(0, ...drunk.values());
+  for (const e of sorted) if (drunk.get(e.method) === most) habit = e.method;
 
   // En sık yazılan menşeiler; gerisi hesaba girmez (tek seferlik yazımlar modeli şişirmesin)
   const originCups = new Map<string, { name: string; n: number }>();
@@ -86,7 +95,7 @@ export function computeTaste(entries: readonly CupEntry[]): Taste {
     if (!k) continue;
     const o = originCups.get(k);
     if (o) o.n++;
-    else originCups.set(k, { name: e.origin!.trim(), n: 1 });
+    else originCups.set(k, { name: originName(e.origin), n: 1 });
   }
   const origins = [...originCups].filter(([, o]) => o.n >= 2).sort((a, b) => b[1].n - a[1].n).slice(0, R.maxOrigins);
   const oAt = new Map(origins.map(([k], i) => [k, 1 + METHODS.length + NOTES.length + i]));
@@ -106,6 +115,7 @@ export function computeTaste(entries: readonly CupEntry[]): Taste {
   const belief = new Belief(sds, R.noise ** 2 * swing);
   const byMethod = new Map<Method, { n: number; sum: number }>();
   const byNote = new Map<TasteNote, number>();
+  const sumAt = new Map<number, number>(); // özellik sırası → yıldız toplamı
   let errSum = 0;
   let errN = 0;
   for (const [i, { method, notes, stars, on }] of seen.entries()) {
@@ -116,11 +126,11 @@ export function computeTaste(entries: readonly CupEntry[]): Taste {
     belief.learn(on, stars);
     const bm = byMethod.get(method) ?? { n: 0, sum: 0 };
     byMethod.set(method, { n: bm.n + 1, sum: bm.sum + stars });
+    for (const k of on) sumAt.set(k, (sumAt.get(k) ?? 0) + stars);
     for (const n of notes) byNote.set(n, (byNote.get(n) ?? 0) + 1);
   }
 
   const enough = cups.length >= R.minRated;
-  const habit = METHODS.reduce<Method | null>((b, m) => ((drunk.get(m) ?? 0) > (b ? (drunk.get(b) ?? 0) : 0) ? m : b), null);
 
   /** Olumlu etkisi en kesin olan not/menşei */
   const surest = <K,>(xs: { key: K; cups: number; at: number }[]): Named<K> | null => {
@@ -128,6 +138,8 @@ export function computeTaste(entries: readonly CupEntry[]): Taste {
     let best: (Named<K> & { p: number }) | null = null;
     for (const x of xs) {
       if (x.cups < R.minCupsForNote || x.cups === cups.length) continue; // hepsinde varsa kıyas yok
+      // Kişi kendi yıldızlarına bakınca da görmeli: o fincanların ortalaması genel ortalamanın üstünde
+      if (sumAt.get(x.at)! / x.cups <= sumAt.get(0)! / cups.length) continue;
       const p = belief.above(x.at);
       if (p >= R.sureNote && (!best || p > best.p)) best = { key: x.key, cups: x.cups, p };
     }
@@ -136,7 +148,7 @@ export function computeTaste(entries: readonly CupEntry[]): Taste {
 
   const favorite = favoriteOf();
   return {
-    rated: cups.length,
+    rated: allRated.length,
     favorite,
     note: surest(NOTES.map((n) => ({ key: n, cups: byNote.get(n) ?? 0, at: nAt(n) }))),
     origin: surest(origins.map(([k, o]) => ({ key: o.name, cups: o.n, at: oAt.get(k)! }))),
@@ -153,7 +165,7 @@ export function computeTaste(entries: readonly CupEntry[]): Taste {
     const rivals = best === habit ? known.filter((m) => m !== best) : [habit!];
     const mean = (m: Method) => byMethod.get(m)!.sum / byMethod.get(m)!.n;
     // Kişi kendi yıldızlarına bakınca da aynı şeyi görmeli: düz ortalama tersini söylüyorsa cümle kurulmaz
-    if (rivals.some((r) => belief.above(mAt(best), mAt(r)) < R.sureMethod || mean(best) <= mean(r))) return { kind: 'unsure' };
+    if (rivals.some((r) => belief.above(mAt(best), mAt(r)) < R.sureMethod || mean(best) <= mean(r)) || known.some((m) => mean(m) > mean(best))) return { kind: 'unsure' };
     return best === habit ? { kind: 'same', method: best } : { kind: 'other', method: best, habit: habit! };
   }
 
