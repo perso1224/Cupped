@@ -182,7 +182,7 @@ const trTR = {
   /** Sonuç kartında puanın altındaki cümle (lib/cupStory). Mekan adı üstte yazdığı için eklenmez (ek uyumu derdi olmasın). */
   cupStory: (s: CupStory) =>
     s.kind === 'first' ? 'İlk fincanın.' : s.kind === 'firstPlace' ? 'Burada ilk fincanın.' : s.kind === 'firstMethod' ? 'Bu yöntemle ilk fincanın.' : s.kind === 'monthBest' ? 'Ayın en yüksek puanlı fincanı.' : `Burada ${s.n}. fincanın.`,
-  discoveryCapped: 'Yeni mekan! Ama bu haftaki 2 yeni mekanın keşif puanını zaten aldın. Pasaportuna yine eklendi; haftaya yeni mekanlar yeniden keşif puanı kazandırır.',
+  discoveryCapped: 'Yeni mekan! Ama bu haftaki 2 yeni mekanın keşif puanını zaten aldın. Pasaportuna yine de eklendi; haftaya yeni mekanlar yeniden keşif puanı kazandırır.',
   notify: {
     dailyStreakBody: (n: number) => `Serin ${n} gün. Bugünkü fincanını ekle, ${n + 1} olsun ☕`,
     dailyBody: 'Bugün hangi kahveyi içtin? 5 saniyede ekle ☕',
@@ -354,7 +354,7 @@ const trTR = {
     oneLineNoRating: 'Tadım puanı kahvenin tadını değil, kahve yolculuğunu ölçer: emek, keşif ve derinlik.',
     title: 'Tadım Puanı',
     body:
-      'Tadım puanı kahvenin tadını değil, kahve yolculuğunu ölçer. Kahveyi ne kadar beğendiğini yıldızlarla verirsin; yıldız tadım puanını etkilemez.\n\n' +
+      'Tadım puanı kahvenin tadını değil, kahve yolculuğunu ölçer. Kahveyi ne kadar beğendiğini yıldızlarla belirtirsin; yıldız tadım puanını etkilemez.\n\n' +
       '• Başlangıç: her fincan 40 puanla başlar.\n' +
       '• Emek: evde demleme +25, bağımsız kafe +15, zincir kafe ya da ofis +10.\n' +
       '• Keşif: ilk kez gittiğin mekan +15 (haftada en fazla 2 yeni mekan), ilk kez denediğin yöntem +10. Uzun aradan sonra dönülen mekan ya da bu ay ilk kez kullanılan yöntem +5.\n' +
@@ -368,19 +368,19 @@ const trTR = {
     nextCup: 'Sıradaki fincan',
     cup: (method: string, day: string) => `${method} · ${day}`,
     oneMethod: 'Kıyaslayabilmem için iki ayrı yöntemde en az ikişer fincana yıldız ver.',
-    rateHabit: (habit: string) => `Genelde en çok içtiğin: ${habit}. Ona da en az 2 fincanda yıldız ver ki kıyaslayabileyim.`,
+    rateHabit: (habit: string) => `Genelde en çok içtiğin: ${habit}. Kıyaslayabilmem için ondan da en az 2 fincana yıldız ver.`,
     unsure: 'Yıldızlarından henüz net bir favori çıkmıyor.',
     same: 'Genelde en çok içtiğin, en sevdiğin de.',
     other: (habit: string) => `Genelde en çok içtiğin: ${habit}. Ama yıldızların bunu gösteriyor.`,
     note: 'Sevdiğin tat',
     origin: 'Sevdiğin çekirdek',
     next: 'Sıradaki için öneri',
-    nextNew: 'Ne kadar seversin, henüz pek bilmiyorum',
+    nextNew: 'Ne kadar seveceğini henüz tam bilmiyorum',
     nextStars: (n: string) => `Tahminim ${n} yıldız`,
     accuracy: (n: string, cups: number) => `Son ${cups} puanlamanda tahminim ortalama ${n} yıldız şaştı.`,
     help: 'Nasıl hesaplanıyor?',
     helpBody:
-      'Damak tipin en çok ne içtiğine bakar. Burası ise verdiğin yıldızlara bakar.\n\nHer yıldız; yöntemin, çekirdeğin ve tat notlarının sana ne kadar iyi geldiğini biraz daha netleştirir. Emin olmadığımda bunu söylerim.\n\nHesap yalnızca telefonunda yapılır.',
+      'Damak tipin en çok ne içtiğine bakar. Burası ise verdiğin yıldızlara bakar.\n\nHer yıldız; yöntemin, çekirdeğin ve tat notlarının sana ne kadar uyduğunu biraz daha netleştirir. Emin olmadığımda bunu söylerim.\n\nHesaplama yalnızca telefonunda yapılır.',
   },
   result: {
     photo: 'Fincan fotoğrafı',
@@ -418,7 +418,7 @@ const trTR = {
     cancel: 'Vazgeç',
     details: 'Detaylar',
     notesLabel: 'Tat notları',
-    origin: 'Menşei',
+    origin: 'Menşe',
     recipe: 'Tarif',
     note: 'Not',
     shareCard: 'Paylaşım kartın',
@@ -565,7 +565,7 @@ const trTR = {
     sub: (cups: number, days: number) => `${cups} fincan · ${days} gün`,
     days: 'Gün',
     streak: 'En uzun seri',
-    empty: 'Bu yıl henüz fincan yok. Her fincan duvara bir kare ekler.',
+    empty: 'Bu yıl henüz fincan yok. Fincan eklediğin her gün duvarda bir kare dolar.',
     open: 'Yılın Fincan Duvarı',
     bannerBuilding: (y: number) => `${y} Fincan Duvarın hazırlanıyor`,
     bannerBuildingSub: (n: number) => `Yılın bitmesine ${n} gün kaldı. Boş kareleri doldur.`,
@@ -573,9 +573,9 @@ const trTR = {
     bannerDoneSub: 'Yılın tek posterde. Aç ve paylaş.',
   },
   palateReason: {
-    notes: (a: string, b?: string) => (b ? `Neden: en sık tat notların ${a} ve ${b}.` : `Neden: en sık tat notun ${a}.`),
+    notes: (a: string, b?: string) => (b ? `Neden: en çok seçtiğin tat notları ${a} ve ${b}.` : `Neden: en çok seçtiğin tat notu ${a}.`),
     nomad: (n: number, of: number) => `Neden: son ${of} fincanında ${n} farklı mekan.`,
-    method: (m: string, home: boolean | null) => `Neden: en sık yöntemin ${m}${home === true ? ', çoğu evde' : home === false ? ', çoğu ev dışında' : ''}.`,
+    method: (m: string, home: boolean | null) => `Neden: en çok kullandığın yöntem ${m}${home === true ? ', çoğu evde' : home === false ? ', çoğu ev dışında' : ''}.`,
     settling: 'Son fincanların yeni bir tipe işaret ediyor; bir fincan daha aynı yöndeyse tipin değişir.',
   },
   match: {

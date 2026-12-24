@@ -37,5 +37,5 @@ export const EN_BADGES: Record<string, { name: string; description: string; howT
   ten_places: { name: 'Place Hunter', description: 'You had coffee at 10 different places.', howTo: 'Have coffee at 10 different places' },
   streak30: { name: 'Thirty Days', description: 'You added a cup 30 days in a row. That’s a habit now.', howTo: 'Add a cup 30 days in a row' },
   hundred_cups: { name: 'Hundredth Cup', description: 'You’ve passed 100 cups.', howTo: 'Log 100 cups' },
-  depth: { name: 'Tasting Notebook', description: 'You logged 5 cups in detail: tasting notes, origin, recipe or a personal note.', howTo: 'Log 5 cups with details' },
+  depth: { name: 'Tasting Notebook', description: 'You logged 5 cups in detail: taste notes, origin, recipe or a personal note.', howTo: 'Log 5 cups with details' },
 };
