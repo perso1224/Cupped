@@ -1,5 +1,5 @@
 import { BADGE_RULES, BADGES, WEEKLY, type Badge } from '../config/scoring.config';
-import { computePalateTypeId, mostCommon, sortedByDate } from './palate';
+import { cmpCreated, computePalateTypeId, mostCommon, sortedByDate } from './palate';
 import { matchChain, normalizePlace, placeKey } from './scoring';
 import { LANG } from '../i18n/lang';
 import type { CupEntry, Method, TasteNote } from './types';
@@ -49,7 +49,7 @@ export function inRange(e: Pick<CupEntry, 'createdAt'>, start: Date, end: Date):
   return t >= start.getTime() && t < end.getTime();
 }
 
-const byDate = (a: CupEntry, b: CupEntry) => a.createdAt.localeCompare(b.createdAt);
+const byDate = (a: CupEntry, b: CupEntry) => cmpCreated(a.createdAt, b.createdAt);
 
 /** ISO tarihten yerel gün anahtarı; art arda aynı günde dayKey'i yeniden kurmaz (sonuç dayKey(new Date(iso)) ile aynı). */
 function dayKeyer(): (iso: string) => string {
@@ -239,7 +239,7 @@ export type Passport = {
 };
 
 export function passport(entries: CupEntry[]): Passport {
-  const sorted = [...entries].sort(byDate);
+  const sorted = sortedByDate(entries) as CupEntry[];
   const methods = [...new Set(sorted.map((e) => e.method))];
   const places = new Map<string, PassportPlace>();
   for (const e of sorted) {
@@ -284,6 +284,7 @@ export function badgeProgress(entries: CupEntry[], now: Date = new Date()): Badg
   let lastChain: string | null = null;
   let homeFilters = 0;
   let geisha = false;
+  const origins = new Set<string>(); // aynı çekirdek adı yüzlerce fincanda geçer: ad başına bir kez bakılır
   let detailed = 0;
   let turkish = false;
   let coldbrew = false;
@@ -322,7 +323,10 @@ export function badgeProgress(entries: CupEntry[], now: Date = new Date()): Badg
     }
 
     if (e.method === 'filter' && e.venueKind === 'home') homeFilters++;
-    if (!geisha && e.origin && /gei?sha/.test(normalizePlace(e.origin))) geisha = true;
+    if (!geisha && e.origin && !origins.has(e.origin)) {
+      origins.add(e.origin);
+      geisha = /gei?sha/.test(normalizePlace(e.origin));
+    }
     if (isDetailed(e)) detailed++;
     if (e.method === 'turkish') turkish = true;
     if (e.method === 'coldbrew') coldbrew = true;
@@ -523,7 +527,7 @@ export type Favorites = { place: string | null; method: Method | null; origin: s
 /** Favorilerin: en sık mekan, yöntem, çekirdek (menşei metninin ilk parçası) ve kahve saati. */
 export function favorites(entries: CupEntry[]): Favorites {
   if (!entries.length) return { place: null, method: null, origin: null, hour: null, part: null, loved: null };
-  const sorted = [...entries].sort(byDate);
+  const sorted = sortedByDate(entries) as CupEntry[];
   const p = passport(sorted).places[0];
   const origins = sorted.map((e) => e.origin?.split(' · ')[0]?.trim()).filter((o): o is string => !!o);
   const time = coffeeTime(sorted);

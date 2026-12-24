@@ -1,5 +1,5 @@
 import { CUP_VOLUME_ML, WRAPPED_RULES } from '../config/scoring.config';
-import { computePalateTypeId, mostCommon } from './palate';
+import { cmpCreated, computePalateTypeId, mostCommon } from './palate';
 import { discoveriesIn, inRange, longestStreak } from './progress';
 import { levelForXp } from './home';
 import { matchChain, placeKey } from './scoring';
@@ -71,7 +71,7 @@ export const MIN_PATTERN_CUPS = 3;
 export function buildWrapped(entries: CupEntry[], start: Date, end: Date): WrappedSlide[] {
   const list = entries
     .filter((e) => inRange(e, start, end))
-    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    .sort((a, b) => cmpCreated(a.createdAt, b.createdAt));
   if (list.length === 0) return [];
 
   const cups = list.length;

@@ -27,7 +27,7 @@ export function mostCommon<T extends string>(items: T[]): T[] {
  * createdAt karşılaştırması: localeCompare ile AYNI sonuç, ama ISO tarihlerde (aynı uzunluk, ilk farklı
  * karakter rakam) ICU'ya girmeden hızlı karar verir. Başka bir durumda localeCompare'a düşer.
  */
-function cmpCreated(a: string, b: string): number {
+export function cmpCreated(a: string, b: string): number {
   if (a.length === b.length) {
     for (let i = 0; i < a.length; i++) {
       const x = a.charCodeAt(i);
@@ -43,15 +43,27 @@ function cmpCreated(a: string, b: string): number {
 
 /**
  * Tarih sırasına dizilmiş görünüm. Girdi zaten kronolojikse (O(n) kontrol) kopyalamaz/sıralamaz, aynı diziyi döner;
- * değilse kararlı sıralanmış kopya döner. Dönen diziyi DEĞİŞTİRMEYİN.
+ * en yeni önceyse (bellekteki liste) yalnız ters çevrilir; değilse kararlı sıralanmış kopya döner. Dönen diziyi DEĞİŞTİRMEYİN.
  */
 export function sortedByDate<T extends { createdAt: string }>(entries: readonly T[]): readonly T[] {
-  for (let i = 1; i < entries.length; i++) {
-    if (cmpCreated(entries[i - 1].createdAt, entries[i].createdAt) > 0) {
-      return [...entries].sort((x, y) => cmpCreated(x.createdAt, y.createdAt));
-    }
+  let asc = true;
+  let desc = true; // kesin azalan: eşit tarih varsa ters çevirmek kararlı sıralamadan farklı olurdu
+  for (let i = 1; i < entries.length && (asc || desc); i++) {
+    const c = cmpCreated(entries[i - 1].createdAt, entries[i].createdAt);
+    if (c > 0) asc = false;
+    else desc = false;
   }
-  return entries;
+  if (asc) return entries;
+  return desc ? [...entries].reverse() : [...entries].sort((x, y) => cmpCreated(x.createdAt, y.createdAt));
+}
+
+/** En yeni önce dizilmiş kopya (kararlı; zaten sıralıysa yalnız kopyalar). */
+export function newestFirst<T extends { createdAt: string }>(entries: readonly T[]): T[] {
+  const out = [...entries];
+  for (let i = 1; i < out.length; i++) {
+    if (cmpCreated(out[i - 1].createdAt, out[i].createdAt) < 0) return out.sort((x, y) => cmpCreated(y.createdAt, x.createdAt));
+  }
+  return out;
 }
 
 /**

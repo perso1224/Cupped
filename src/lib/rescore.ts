@@ -1,5 +1,5 @@
 import { PALATE_RULES } from '../config/scoring.config';
-import { createPalateTracker, palateStep } from './palate';
+import { createPalateTracker, palateStep, sortedByDate } from './palate';
 import { addToIndex, createHistoryIndex, discoveryPoints, selectivityPoints } from './scoring';
 import type { CupEntry } from './types';
 
@@ -11,7 +11,7 @@ import type { CupEntry } from './types';
  * Saf fonksiyon: yeni liste döner (sıra korunur).
  */
 export function rescoreAfter(list: CupEntry[], fromIso: string): CupEntry[] {
-  const chrono = [...list].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const chrono = sortedByDate(list);
   const updated = new Map<string, CupEntry>();
   const ix = createHistoryIndex();
   const tracker = createPalateTracker(); // kararlı damak tipi baştan itibaren izlenir

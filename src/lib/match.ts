@@ -1,4 +1,5 @@
 import { PALATE_TYPES } from '../config/scoring.config';
+import { newestFirst } from './palate';
 import type { CupEntry, Method, TasteNote } from './types';
 
 /**
@@ -27,7 +28,7 @@ const q = (share: number) => (share <= 0 ? 0 : share < 0.25 ? 1 : share < 0.5 ? 
 
 /** Son 20 fincandan zevk özeti. */
 export function tasteProfile(entries: CupEntry[], typeId: string): TasteProfile | null {
-  const recent = [...entries].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 20);
+  const recent = newestFirst(entries).slice(0, 20);
   if (!recent.length) return null;
   const n = recent.length;
   const noteCounts = new Map<TasteNote, number>();

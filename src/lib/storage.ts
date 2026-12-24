@@ -6,7 +6,7 @@ import { File, Paths } from 'expo-file-system';
 import { CorruptDataError, parseEntries, parseEntriesDetailed } from './entries';
 import { deleteAllRaw, keepCorruptRaw, readRaw, writeRaw } from './entryStore';
 import { rescoreAfter } from './rescore';
-import { createPalateTracker, palateStep } from './palate';
+import { createPalateTracker, newestFirst, palateStep, sortedByDate } from './palate';
 import { PALATE_RULES } from '../config/scoring.config';
 import { normalizeSettings } from './settings';
 import { placeNameKey } from './scoring';
@@ -136,7 +136,7 @@ async function writeEntries(list: CupEntry[]): Promise<void> {
   await writeRaw('main', text);
   mainRaw = text;
   // Bellekteki liste de güncellenir (en yeni önce), ekranlar haberdar edilir
-  setEntriesCache([...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
+  setEntriesCache(newestFirst(list));
 }
 
 // Fincanlar bellekte de tutulur: her ekran açılışında tüm liste telefondan yeniden okunup çözülmesin.
@@ -301,7 +301,7 @@ export function migratePalateTypes(): Promise<void> {
   return enqueue(async () => {
     if (await AsyncStorage.getItem(PALATE_MIGRATION_KEY)) return;
     const list = await readEntriesStrict();
-    const chrono = [...list].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    const chrono = sortedByDate(list);
     const tracker = createPalateTracker();
     const changed = new Map<string, string>();
     chrono.forEach((e, i) => {

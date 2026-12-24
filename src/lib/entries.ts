@@ -1,3 +1,4 @@
+import { newestFirst } from './palate';
 import { GRINDS, METHODS, NOTES, PHOTO_CHECKS, VENUES, type CupEntry, type Grind, type ScoreParts, type TasteNote, type VenueKind } from './types';
 
 // Kayıtları okurken doğrulama/onarım. Saf fonksiyonlar (telefon hafızasına dokunmaz), testli.
@@ -116,5 +117,5 @@ export function parseEntriesDetailed(raw: string | null): { entries: CupEntry[];
       out.push(e);
     }
   }
-  return { entries: out.sort((a, b) => b.createdAt.localeCompare(a.createdAt)), dropped, unreadable };
+  return { entries: newestFirst(out), dropped, unreadable };
 }

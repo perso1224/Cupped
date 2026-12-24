@@ -1,4 +1,5 @@
 import { CHAINS, SCORING } from '../config/scoring.config';
+import { sortedByDate } from './palate';
 import type { CupEntry, CupInput, ScoreParts, ScoreResult, VenueKind } from './types';
 
 /** Karşılaştırma için mekan adını sadeleştirir: küçük harf, Türkçe karakterler, boşluk/noktalama yok. */
@@ -48,6 +49,18 @@ const CHAIN_KEYS = CHAINS.map((c) => ({ name: c.name, keys: [c.name, ...(c.alias
  * Tam kelime eşleşmesi: "Starbucks Kadıköy" ✓, "Armado Coffee" ✗ (Mado değil).
  */
 export function matchChain(placeName: string): string | null {
+  // Aynı ad yüzlerce fincanda geçer; her kayıtta geçmişin tamamı için yeniden taranmasın (toLocaleLowerCase/normalize telefonda pahalı)
+  let chain = chainCache.get(placeName);
+  if (chain === undefined) {
+    chain = findChain(placeName);
+    if (chainCache.size > 5000) chainCache.clear();
+    chainCache.set(placeName, chain);
+  }
+  return chain;
+}
+const chainCache = new Map<string, string | null>();
+
+function findChain(placeName: string): string | null {
   const w = words(placeName);
   if (!w) return null;
   const padded = ` ${w} `;
@@ -171,7 +184,7 @@ export function discoveryPoints(input: Pick<CupInput, 'placeName' | 'venueKind' 
 export function newPlaceCapped(entry: Pick<CupEntry, 'placeName' | 'venueKind' | 'createdAt'>, all: Pick<CupEntry, 'placeName' | 'venueKind' | 'createdAt'>[]): boolean {
   const key = placeKey(entry);
   if (!key) return false;
-  const earlier = all.filter((e) => e.createdAt < entry.createdAt).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const earlier = sortedByDate(all.filter((e) => e.createdAt < entry.createdAt));
   const seen = new Set<string>();
   let newThisWeek = 0;
   const wk = weekKey(entry.createdAt);
@@ -191,7 +204,7 @@ export function newPlaceCapped(entry: Pick<CupEntry, 'placeName' | 'venueKind' |
  * @param at  fincanın zamanı (haftalık keşif sınırı için)
  */
 export function scoreCup(input: CupInput, history: CupEntry[], at: string = new Date().toISOString()): ScoreResult {
-  const past = [...history].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const past = sortedByDate(history);
   const ix = createHistoryIndex();
   for (const e of past) addToIndex(ix, e, at);
 
