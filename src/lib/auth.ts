@@ -133,11 +133,19 @@ export async function signOut(): Promise<'ok' | 'syncFailed'> {
   // Sürmekte olan eşitleme yeni eklenen fincanı kapsamayabilir: baştan eşitle ve hepsinin gittiğini doğrula
   // Uygulama girişli görünürken eşitleme "çıkılmış" derse de (oturum okunamadı) fincanların gittiği doğrulanamaz
   const r = await syncFresh();
-  if (r === 'error' || (r === 'signedOut' && session) || (await hasUnsyncedCups())) return 'syncFailed';
-  await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
-  await googleSignOut();
-  await deleteAllData();
-  return 'ok';
+  if (r === 'error' || (r === 'signedOut' && session)) return 'syncFailed';
+  // Buradan sonra eşitleme çalışmaz: silme sürerken biten eşitleme kaydını geri yazarsa, yeniden girişte telefonda
+  // olmayan fincanlar "burada silindi" sanılıp hesaptan da silinirdi
+  const resume = await pauseSync();
+  try {
+    if (await hasUnsyncedCups()) return 'syncFailed';
+    await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+    await googleSignOut();
+    await deleteAllData();
+    return 'ok';
+  } finally {
+    resume();
+  }
 }
 
 /**
@@ -151,9 +159,17 @@ export async function leaveBeforeRestore(): Promise<void> {
 
 /** Çıkış (eşitleme olmadan): kullanıcı "yine de çık" derse. */
 export async function forceSignOut(): Promise<void> {
+  // Yeni eşitleme başlamaz; önce oturum kapanır ki sürmekte olan (kötü internette uzun) çabuk bitsin, sonra silinir
+  const paused = pauseSync();
   await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
   await googleSignOut();
-  await deleteAllData();
+  await Promise.race([paused, new Promise((ok) => setTimeout(ok, 10_000))]); // yanıt vermeyen istek çıkışı kilitlemesin
+  try {
+    await deleteAllData();
+  } finally {
+    // Geç biten eşitlemenin yazdığı kayıt da silinir, sonra eşitleme açılır
+    void paused.then((resume) => resetSyncState().finally(resume));
+  }
 }
 
 /** "Verilerimi sil" (hesap kalır): hesaptaki fincanlar ve fotoğraflar da silinir, sonra telefondakiler; oturum kapanır. */

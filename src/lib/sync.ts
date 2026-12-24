@@ -29,6 +29,7 @@ import {
   updateSettings,
   unreadableIds,
 } from './storage';
+import { deletedIds, pruneDeleted } from './store/deletedLog';
 import { refreshReminder } from './reminders';
 import { normalizeSettings } from './settings';
 import { supabase } from './supabase';
@@ -38,7 +39,7 @@ import type { CupEntry } from './types';
 
 const STATE_KEY = 'cupped.sync.v1';
 /** lastPulled: hesaptan son çekilen an (sunucu saati); yoksa ilk eşitleme, hepsi çekilir. */
-type SyncState = { uid: string; known: Record<string, string>; photos: string[]; lastPulled?: string; /** Son başarılı yedekleme (telefon saati, yalnız gösterim) */ lastAt?: number };
+type SyncState = { uid: string; known: Record<string, string>; photos: string[]; /** photos içinde olup sunucunun kabul etmediği */ rejected?: string[]; lastPulled?: string; /** Son başarılı yedekleme (telefon saati, yalnız gösterim) */ lastAt?: number };
 
 export type SyncResult = 'ok' | 'signedOut' | 'error';
 
@@ -49,7 +50,7 @@ async function loadState(uid: string): Promise<SyncState> {
   try {
     const s = JSON.parse((await AsyncStorage.getItem(STATE_KEY)) ?? 'null');
     if (s && s.uid === uid)
-      return { uid, known: s.known ?? {}, photos: Array.isArray(s.photos) ? s.photos : [], lastPulled: typeof s.lastPulled === 'string' ? s.lastPulled : undefined, lastAt: typeof s.lastAt === 'number' ? s.lastAt : undefined };
+      return { uid, known: s.known ?? {}, photos: Array.isArray(s.photos) ? s.photos : [], rejected: Array.isArray(s.rejected) ? s.rejected : [], lastPulled: typeof s.lastPulled === 'string' ? s.lastPulled : undefined, lastAt: typeof s.lastAt === 'number' ? s.lastAt : undefined };
   } catch {
     // bozuksa baştan
   }
@@ -84,8 +85,11 @@ function pendingPhotos(entries: CupEntry[], state: SyncState): string[] {
   return [...all].filter((p) => !done.has(p) && photoFile(p).exists);
 }
 
-/** Sunucunun hiçbir zaman kabul etmeyeceği fotoğraf (adı, boyutu ya da biçimi uygun değil): yeniden denenmez. */
-const PERMANENT_REJECT = [400, 413, 415];
+/** Sunucunun kabul etmediği fotoğraf (boyutu ya da biçimi uygun değil): her eşitlemede değil, açılışta bir kez yeniden denenir. */
+const PERMANENT_REJECT = [413, 415];
+/** updates-server/photos.js NAME: adı uyan fotoğrafa gelen 400 geçici bir sunucu hatasıdır. */
+const PHOTO_NAME = /^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,99}\.jpg$/;
+let retriedRejected = false;
 const MAX_PHOTO_FAILURES = 3;
 
 /**
@@ -96,16 +100,21 @@ async function uploadPhotos(entries: CupEntry[], state: SyncState, fail: { n: nu
   let ok = 0;
   if (fail.n >= MAX_PHOTO_FAILURES) return;
   for (const p of pendingPhotos(entries, state)) {
+    let refused = false;
     try {
       // Kovanın 5 MB sınırını aşan fotoğraf küçültülerek gider; hiç sığmazsa atlanır
       const bytes = await photoBytesForUpload(p, ACCOUNT.photoMaxBytes);
       if (bytes) await uploadRemotePhoto(photoName(p), bytes); // R2 (kendi sunucumuz)
+      else refused = true;
     } catch (e) {
-      if (!PERMANENT_REJECT.includes((e as { status?: number })?.status ?? 0)) {
+      const status = (e as { status?: number })?.status ?? 0;
+      if (!PERMANENT_REJECT.includes(status) && !(status === 400 && !PHOTO_NAME.test(photoName(p)))) {
         if (++fail.n >= MAX_PHOTO_FAILURES) return;
         continue;
       }
+      refused = true;
     }
+    if (refused) state.rejected = [...(state.rejected ?? []), p];
     state.photos = [...state.photos, p];
     // Ara kayıt yalnız fincan satırı hesapta olan fotoğraflarda: satırı gitmemiş fotoğraf "gitti" sayılırsa
     // başka telefonun düzenlemesi onu eski fotoğrafla ezebilir
@@ -158,9 +167,20 @@ async function syncCups(uid: string, state: SyncState) {
   const local = await loadEntriesForSync();
   // Güvenlik: telefonda hiç fincan yok ama hesapta çok var → büyük olasılıkla okuma sorunu ya da yeni kurulum;
   // hesaptakiler silinmez, yeniden indirilir ("Verilerimi sil" hesabı ayrıca temizler ve bu durumu sıfırlar).
+  // Kullanıcının burada gerçekten sildikleri (deletedLog) bunun dışında: onlar hesaptan da silinir.
   if (!local.length && Object.keys(state.known).length >= 3) {
-    state.known = {};
-    state.lastPulled = undefined;
+    const gone = await deletedIds();
+    const kept = Object.entries(state.known).filter(([id]) => gone.has(id));
+    if (kept.length < Object.keys(state.known).length) {
+      state.known = Object.fromEntries(kept);
+      state.lastPulled = undefined;
+    }
+  }
+  if (!retriedRejected) {
+    retriedRejected = true;
+    const again = new Set(state.rejected);
+    state.photos = state.photos.filter((p) => !again.has(p));
+    state.rejected = [];
   }
   const pulledAt = await serverNow();
   const partial = !!state.lastPulled && !!pulledAt;
@@ -181,7 +201,7 @@ async function syncCups(uid: string, state: SyncState) {
   const remotePhoto = new Map(remote.map((r) => [r.id, r.deleted ? null : ((r.data as { photoUri?: string | null })?.photoUri ?? null)]));
   // Satır bu çekimde gelmediyse: daha önce eşitlenmiş sayılmayan fincan (ör. silme inerken burada düzenlenen) için de aynı.
   const resend = new Set(
-    plan.upload.filter((e) => (remotePhoto.has(e.id) ? remotePhoto.get(e.id) !== e.photoUri : !state.known[e.id] || state.known[e.id] === '?')).map((e) => e.photoUri),
+    plan.upload.filter((e) => (remotePhoto.has(e.id) ? remotePhoto.get(e.id) !== e.photoUri : !state.known[e.id] || state.known[e.id].startsWith('?'))).map((e) => e.photoUri),
   );
   if (state.photos.some((p) => resend.has(p))) {
     state.photos = state.photos.filter((p) => !resend.has(p));
@@ -223,6 +243,14 @@ async function syncCups(uid: string, state: SyncState) {
     if (unsettled.size) state.photos = state.photos.filter((p) => sent.has(p) || !unsettled.has(p));
     const rows = chunk.filter((e) => !conflict.has(e.id)).map((e) => ({ user_id: uid, id: e.id, data: e, cup_at: e.createdAt, deleted: false, updated_at: now }));
     if (!rows.length) continue;
+    // Satırı henüz hesapta olmayan eklemeler gönderilen özetle işaretlenir: yanıt kaybolur da satır sonra hesapta
+    // silinmiş ya da değişmiş görünürse, bunu başka telefon bizim eklediğimizi görüp yapmıştır (planMerge)
+    const existing = new Set((prev ?? []).map((r) => r.id as string));
+    const added = rows.filter((r) => state.known[r.id]?.startsWith('?') && !existing.has(r.id));
+    if (added.length) {
+      for (const r of added) state.known[r.id] = `?${entryHash(r.data)}`;
+      await saveState(state);
+    }
     const { error } = await supabase.from('cups').upsert(rows);
     if (error) throw error;
     // Gönderilenler hemen "bilinen" kaydedilir: eşitleme aşağıda yarıda kalırsa, sonra telefonda silinen fincan
@@ -260,6 +288,7 @@ async function syncCups(uid: string, state: SyncState) {
   state.known = plan.known;
   if (pulledAt && !skipped.length && !conflict.size) state.lastPulled = pulledAt;
   await saveState(state);
+  await pruneDeleted((id) => id in state.known && !here.has(id));
 }
 
 async function syncUserState(uid: string) {
@@ -383,7 +412,10 @@ export async function backupStatus(): Promise<BackupStatus | null> {
   const hidden = unreadableIds();
   const changed = local.filter((e) => state.known[e.id] !== entryHash(e)).length;
   const removed = Object.keys(state.known).filter((id) => !ids.has(id) && !hidden.has(id)).length;
-  return { lastAt: state.lastAt ?? null, cups: changed + removed, photos: pendingPhotos(local, state).length };
+  // Sunucunun kabul etmediği fotoğraf yalnız bu telefonda: "yedekte" denmez
+  const uris = new Set(local.map((e) => e.photoUri));
+  const refused = (state.rejected ?? []).filter((p) => state.photos.includes(p) && uris.has(p) && photoFile(p).exists).length;
+  return { lastAt: state.lastAt ?? null, cups: changed + removed, photos: pendingPhotos(local, state).length + refused };
 }
 
 /** Telefonda hesaba henüz gitmemiş fincan (eklenen, değişen ya da silinen) ya da fotoğraf var mı? Okunamazsa "var" sayılır. */

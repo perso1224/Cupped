@@ -3,7 +3,7 @@
 // Fotoğraf, profil, ayar ve ölçüm kayıtları store/ altında; dışarıya hepsi bu dosyadan verilir.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { File, Paths } from 'expo-file-system';
-import { parseEntries, parseEntriesDetailed } from './entries';
+import { CorruptDataError, parseEntries, parseEntriesDetailed } from './entries';
 import { deleteAllRaw, keepCorruptRaw, readRaw, writeRaw } from './entryStore';
 import { rescoreAfter } from './rescore';
 import { createPalateTracker, palateStep } from './palate';
@@ -14,6 +14,7 @@ import { entryHash } from './syncMerge';
 import type { CupEntry } from './types';
 import { clearThemePref } from '../theme';
 import { resetSurveyCache } from './survey';
+import { noteDeleted } from './store/deletedLog';
 import { enqueue } from './store/queue';
 import { deleteAllPhotoFiles, discardPhoto } from './store/photos';
 import { loadProfile, setProfileCache } from './store/profile';
@@ -31,6 +32,14 @@ export {
 export * from './store/metrics';
 
 const RECOVERED_KEY = 'cupped.recovered';
+/** sync.ts STATE_KEY */
+const SYNC_STATE_KEY = 'cupped.sync.v1';
+
+/** Ana liste hiçbir zaman boş metin olarak yazılmaz ("[]" yazılır): yazarken telefon kapanmıştır, bozuk sayılır (yedekten dönülür). */
+function parseMain(raw: string | null) {
+  if (raw === '') throw new CorruptDataError('entries boş');
+  return parseEntriesDetailed(raw);
+}
 
 /**
  * Bu sürümün okuyamadığı kayıtlar (eski bir sürüm, yeni sürümün kaydını görürse): ekranda gösterilmez ama
@@ -58,7 +67,7 @@ async function readEntriesStrict(): Promise<CupEntry[]> {
   const raw = await readRaw('main');
   mainRaw = raw;
   try {
-    const { entries, dropped, unreadable } = parseEntriesDetailed(raw);
+    const { entries, dropped, unreadable } = parseMain(raw);
     carried = unreadable;
     // Bazı kayıtlar okunamadıysa (ör. gelecekteki bir sürümün yeni alanı), üzerine yazmadan önce ham hali sakla.
     if (dropped > 0 && raw) await keepCorruptRaw(raw);
@@ -77,6 +86,8 @@ async function readEntriesStrict(): Promise<CupEntry[]> {
       if (backupRaw) await keepCorruptRaw(backupRaw);
       await AsyncStorage.setItem(RECOVERED_KEY, String(Date.now()));
     }
+    // Yedek bir kayıt geridedir: eksik fincan "burada silindi" sanılıp hesaptan silinmesin, geri insin
+    await AsyncStorage.removeItem(SYNC_STATE_KEY);
     const text = JSON.stringify(backup);
     mainRaw = undefined; // yazma yarıda kalırsa dosyanın ne olduğu bilinmez
     await writeRaw('main', text);
@@ -133,7 +144,7 @@ export async function loadEntries(): Promise<CupEntry[]> {
   if (entriesCache) return entriesCache;
   // Salt okunur: onarım yazmaları yalnızca kuyruktaki yazmalarda yapılır (yarış durumunda yeni kayıt ezilmesin).
   try {
-    const { entries, unreadable } = parseEntriesDetailed(await readRaw('main'));
+    const { entries, unreadable } = parseMain(await readRaw('main'));
     if (!entriesCache) {
       entriesCache = entries;
       carried = unreadable;
@@ -155,7 +166,7 @@ export async function loadEntries(): Promise<CupEntry[]> {
  */
 export async function loadEntriesForSync(): Promise<CupEntry[]> {
   if (entriesCache) return entriesCache;
-  const { entries, dropped } = parseEntriesDetailed(await readRaw('main'));
+  const { entries, dropped } = parseMain(await readRaw('main'));
   if (dropped > 0) throw new Error('unreadable entries');
   return entries;
 }
@@ -215,6 +226,7 @@ export function deleteEntry(id: string): Promise<void> {
     const rest = list.filter((e) => e.id !== id);
     // Silinen fincan bir mekanın/yöntemin ilk kaydıysa, sonraki fincan o keşif puanını alır
     await writeEntries(target ? rescoreAfter(rest, target.createdAt) : rest);
+    if (target) await noteDeleted(id);
     if (target?.photoUri) discardPhoto(target.photoUri);
   });
 }
@@ -410,6 +422,8 @@ export function importBackup(json: string): Promise<number> {
 /** Tüm verileri siler (fincanlar, fotoğraflar, profil, ölçümler, ayarlar). Geri alınamaz. */
 export function deleteAllData(): Promise<void> {
   return enqueue(async () => {
+    // Eşitleme kaydı fincanlardan önce gider: arada kapanırsa eksik fincanlar hesaptan da silinmesin
+    await AsyncStorage.removeItem(SYNC_STATE_KEY);
     // Önce fincan dosyaları: silinemezse hata fırlar ve hiçbir şey değişmez (yarım silme olmaz)
     deleteAllRaw();
     mainRaw = undefined;

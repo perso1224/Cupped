@@ -124,6 +124,8 @@ export function planMerge(local: CupEntry[], remote: RemoteCup[], known: Record<
     const l = lm?.norm;
     const r = R.get(id);
     const k = known[id];
+    // '?özet': eklemenin yanıtı kayboldu ama satırı yazan bu telefon (sync.ts). Satır hesapta varsa o hali görülmüştür.
+    const seen = k?.replace(/^\?/, '');
     if (l && !r) {
       const hl = lm!.hash;
       if (!(partial && k === hl)) plan.upload.push(l);
@@ -131,7 +133,7 @@ export function planMerge(local: CupEntry[], remote: RemoteCup[], known: Record<
     } else if (l && r?.deleted) {
       const hl = lm!.hash;
       // Başka cihazda silindi; burada son eşitlemeden beri değişmediyse burada da silinir
-      if (k !== undefined && hl === k) plan.deleteLocal.push(id);
+      if (hl === seen) plan.deleteLocal.push(id);
       else {
         plan.upload.push(l);
         plan.known[id] = hl;
@@ -140,10 +142,10 @@ export function planMerge(local: CupEntry[], remote: RemoteCup[], known: Record<
       const hl = lm!.hash;
       const hr = hashNormalized(r.entry);
       if (hl === hr) plan.known[id] = hl;
-      else if (hl === k) {
+      else if (hl === seen) {
         plan.download.push(r.entry);
         plan.known[id] = hr;
-      } else if (r.entry.photoUri && r.entry.photoUri !== l.photoUri && (!l.photoUri || !hasPhoto(l.photoUri) || (hr !== k && sent(l.photoUri)))) {
+      } else if (r.entry.photoUri && r.entry.photoUri !== l.photoUri && (!l.photoUri || !hasPhoto(l.photoUri) || (hr !== seen && sent(l.photoUri)))) {
         // Fotoğraf uygulamada kaldırılamaz, yalnız değiştirilir: burada yoksa ya yedek dosyasından geri yüklenmiştir
         // (yedek fotoğraf taşımaz) ya da başka cihazda eklenmiştir.
         // Dosyası bu telefonda olmayan (inmemiş) eski fotoğraf da hesaptaki yenisini ezmez. Bilgiler telefondan, fotoğraf hesaptan alınır.

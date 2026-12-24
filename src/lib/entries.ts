@@ -24,7 +24,8 @@ export const ratingOrNull = (v: unknown): number | null => {
   const n = typeof v === 'number' ? Math.round(v) : NaN;
   return n >= 1 && n <= 5 ? n : null;
 };
-const text = (v: unknown, max: number): string | null => (typeof v === 'string' && v.trim() ? v.slice(0, max) : null);
+// Sınırda ikiye bölünen emojinin yarısı atılır: veritabanı onu reddeder ve eşitleme her seferinde dururdu
+const text = (v: unknown, max: number): string | null => (typeof v === 'string' && v.trim() ? v.slice(0, max).replace(/[\uD800-\uDBFF]$/, '') : null);
 
 /**
  * Fotoğraf yolunu "cups/<id>.jpg" gibi göreli hale getirir.
