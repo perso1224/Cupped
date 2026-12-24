@@ -3,7 +3,7 @@ import { cupDate } from '../lib/cupDay';
 import { useContentSize, sidePad } from '../lib/contentWidth';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image } from 'expo-image';
-import { AccessibilityInfo, Alert, Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Alert, Animated, Platform, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RateCup } from './RateCup';
 import { PhotoViewer } from './PhotoViewer';
@@ -35,9 +35,12 @@ import { HOUR, LOCALE } from '../i18n/lang';
 /**
  * Fincan ekranı. mode='result': yeni kayıttan sonra alttan sayfa (Tamam + Paylaş).
  * mode='detail': listeden açılan yığın ekranı (sağdan kayar, üstte Geri).
+ * pane: tablette fincan listesinin yanında (geri düğmesi yok; silince liste başka fincan seçer).
  */
-export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
-  const { id, fresh, badges, evolvedFrom, evolvedTo } = useLocalSearchParams<{ id: string; fresh?: string; badges?: string; evolvedFrom?: string; evolvedTo?: string }>();
+export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: { id: string; width: number; onDeleted: () => void } }) {
+  const params = useLocalSearchParams<{ id: string; fresh?: string; badges?: string; evolvedFrom?: string; evolvedTo?: string }>();
+  const { fresh, badges, evolvedFrom, evolvedTo } = params;
+  const id = pane ? pane.id : params.id;
   const newBadges = (badges ?? '')
     .split(',')
     .map((b) => BADGES.find((x) => x.id === b))
@@ -45,7 +48,8 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
   const insets = useSafeAreaInsets();
   // Tablette içerik ortada; kaydırma alanı tüm genişlikte (sayfanın kendi genişliğine göre: iPad'deki dar sayfada boşluk yok)
   const [boxW, setBoxW] = useState(0);
-  const { width } = useContentSize();
+  const content = useContentSize();
+  const width = pane ? Math.min(pane.width, content.width) : content.width;
   const cardRef = useRef<CardHandle>(null);
   const [entry, setEntry] = useState<CupEntry | null | undefined>(undefined);
   const [sharing, setSharing] = useState(false);
@@ -128,7 +132,8 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
     try {
       await deleteEntry(String(id));
       refreshReminder();
-      goBack();
+      if (pane) pane.onDeleted();
+      else goBack();
     } catch {
       Alert.alert(tr.result.deleteError);
     }
@@ -163,16 +168,20 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
     router.push({ pathname: '/new', params: { edit: String(id) } });
   }
 
-  if (entry === undefined) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
+  // Ölçü ilk (boş) çizimden itibaren alınır: sonradan eklenen onLayout, boyut değişmeyince hiç çağrılmayabiliyor
+  const measure = (e: LayoutChangeEvent) => setBoxW(e.nativeEvent.layout.width);
+  if (entry === undefined) return <View style={{ flex: 1, backgroundColor: colors.bg }} onLayout={measure} />;
   if (entry === null) {
     return (
       <View style={[styles.center, { paddingTop: insets.top }]}>
         <Text style={styles.muted}>{tr.result.notFound}</Text>
-        <PillButton label={tr.result.done} onPress={goBack} style={{ marginTop: 16 }} />
+        {pane ? null : <PillButton label={tr.result.done} onPress={goBack} style={{ marginTop: 16 }} />}
       </View>
     );
   }
 
+  // Listenin yanındaki bölme az genişse ince şeritler kalmasın: bölmeyi doldurur
+  const side = pane && boxW <= 800 ? 0 : sidePad(boxW);
   const cardWidth = Math.min(width - layout.screenPad * 2, 420);
   const photo = photoUrl(entry.photoUri);
   const heroH = photo ? Math.min(Math.round(width * 0.92), 440) : 190;
@@ -191,11 +200,11 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
     .join(' · ');
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg, overflow: 'hidden' }} onLayout={(e) => setBoxW(e.nativeEvent.layout.width)}>
+    <View style={{ flex: 1, backgroundColor: colors.bg, overflow: 'hidden' }} onLayout={measure}>
       {/* Düğmeler ağaçta önce: ekran okuyucu önce Geri/Paylaş'ı okusun (zIndex ile üstte çizilir). Arkalarında çubuk yok; sayfa kaysa da yalnızca düğmeler kalır */}
       {/* Fotoğrafın üstünde yüzen düğmeler: solda geri (detayda), sağda paylaş */}
-      <View style={[styles.topButtons, { top: (mode === 'detail' ? insets.top : 0) + 12, left: 16 + sidePad(boxW), right: 16 + sidePad(boxW) }]} pointerEvents="box-none">
-        {mode === 'detail' ? <RoundButton icon="chevron-back" label={tr.settings.back} onPress={goBack} /> : <View />}
+      <View style={[styles.topButtons, { top: (mode === 'detail' ? insets.top : 0) + 12, left: 16 + side, right: 16 + side }]} pointerEvents="box-none">
+        {mode === 'detail' && !pane ? <RoundButton icon="chevron-back" label={tr.settings.back} onPress={goBack} /> : <View />}
         <RoundButton icon="share-outline" label={tr.result.share} onPress={share} disabled={!shareReady} />
       </View>
 
@@ -203,7 +212,7 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
 
       <Animated.ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: mode === 'result' ? insets.bottom + 110 : insets.bottom + 40, paddingHorizontal: sidePad(boxW) }}
+        contentContainerStyle={{ paddingBottom: mode === 'result' ? insets.bottom + 110 : insets.bottom + 40, paddingHorizontal: side }}
       >
         {/* Fotoğraf ekranın yıldızı: üstte tam genişlik. Fotoğraf yoksa sıcak bir yer tutucu. */}
         <View style={[styles.hero, { height: heroH }]}>

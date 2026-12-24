@@ -1,5 +1,5 @@
-import { createContext, useContext } from 'react';
-import { Platform, useWindowDimensions } from 'react-native';
+import { createContext, useContext, useState } from 'react';
+import { Platform, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
 
 /**
  * iPad (ve geniş ekran) uyarlaması: uygulamanın içeriği en fazla bu genişlikte, ekranın ortasında durur.
@@ -43,4 +43,35 @@ export function usePagePad(): number {
   const inTabs = useContext(InTabsContext);
   const pad = sidePad(width);
   return inTabs && isWide(width) ? Math.max(pad, SIDE_BAR_SPACE) : pad;
+}
+
+/** Yan yana iki sütun, sayfanın KENDİ genişliği bundan genişse (bölünmüş ekranda ve telefonda tek sütun). */
+export const TWO_COLUMN_MIN = 700;
+/** İki sütunlu sayfada içerik en fazla bu genişlikte, ortada. */
+const TWO_COLUMN_MAX = 1040;
+
+/** Büyük yazıda sütunlar da daha geniş olmalı: eşik yazı boyuyla birlikte büyür. */
+export const fitsTwoColumns = (width: number, fontScale: number) => width >= TWO_COLUMN_MIN * Math.max(1, fontScale);
+
+/** Liste + fincan düzeninde listenin genişliği (en dar hâli küçük telefon kadar). */
+export const listPaneWidth = (width: number) => Math.max(320, Math.min(440, Math.round(width * 0.4)));
+
+/**
+ * İki sütun kararı. `onLayout` sayfanın en dıştaki kutusuna verilir; ilk ölçüye kadar pencere genişliği kullanılır.
+ * pad: sayfanın yan boşluğu (tek sütunda usePagePad ile aynı).
+ */
+export function useTwoColumns(): { two: boolean; width: number; pad: number; onLayout: (e: LayoutChangeEvent) => void } {
+  const { width: windowWidth, fontScale } = useWindowDimensions();
+  const [box, setBox] = useState(0);
+  const onePad = usePagePad();
+  const inTabs = useContext(InTabsContext);
+  const width = box || windowWidth;
+  const side = inTabs && isWide(windowWidth) ? SIDE_BAR_SPACE : 0; // Android tablette soldaki menü
+  const two = fitsTwoColumns(width - 2 * side, fontScale);
+  return {
+    two,
+    width,
+    pad: two ? Math.max(side, Math.round((width - TWO_COLUMN_MAX) / 2)) : onePad,
+    onLayout: (e) => setBox(e.nativeEvent.layout.width),
+  };
 }

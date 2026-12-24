@@ -18,7 +18,7 @@ import { colors, fonts, radius, type, themed } from '../theme';
 const longDay = (key: string) => new Date(`${key}T12:00:00`).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' });
 
 /** Geçmişin takvim görünümü: günün en yüksek puanlı fincanı. Tek fincanlı gün fincanı açar, çok fincanlı gün altta listelenir. */
-export function CupCalendar({ list }: { list: CupEntry[] }) {
+export function CupCalendar({ list, onOpen, selectedId }: { list: CupEntry[]; onOpen?: (id: string) => void; selectedId?: string }) {
   const today = new Date(useNow());
   const thisMonth = monthOf(today);
   const todayKey = dayKey(today);
@@ -48,8 +48,12 @@ export function CupCalendar({ list }: { list: CupEntry[] }) {
     }
   }
   function open(key: string, cups: CupEntry[]) {
-    if (cups.length === 1) router.push(`/cup/${cups[0].id}`);
-    else {
+    if (cups.length === 1) {
+      if (onOpen) {
+        setPicked(null);
+        onOpen(cups[0].id);
+      } else router.push(`/cup/${cups[0].id}`);
+    } else {
       haptic.select();
       setPicked(picked === key ? null : key);
     }
@@ -89,16 +93,17 @@ export function CupCalendar({ list }: { list: CupEntry[] }) {
                 </View>
               );
             const thumb = thumbUrl(cups[0].photoUri);
+            const beside = cups.length === 1 && cups[0].id === selectedId; // tablette yanda açık olan fincan
             return (
               <PressScale
                 key={key}
                 onPress={() => open(key, cups)}
                 scaleTo={0.92}
                 accessibilityLabel={`${longDay(key)}, ${tr.history.cups(cups.length)}, ${tr.card.cupScore} ${cups[0].score}`}
-                accessibilityState={{ expanded: cups.length > 1 ? picked === key : undefined }}
+                accessibilityState={{ expanded: cups.length > 1 ? picked === key : undefined, selected: onOpen && cups.length === 1 ? beside : undefined }}
                 style={styles.cell}
               >
-                <View style={[styles.box, styles.full, key === todayKey && styles.today, picked === key && styles.picked]}>
+                <View style={[styles.box, styles.full, key === todayKey && styles.today, (picked === key || beside) && styles.picked]}>
                   {thumb ? <Image source={{ uri: thumb }} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk" recyclingKey={thumb} /> : null}
                   {thumb ? <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(17,17,17,0.38)' }]} /> : null}
                   <Text maxFontSizeMultiplier={1.2} style={styles.num}>{num}</Text>
@@ -122,7 +127,7 @@ export function CupCalendar({ list }: { list: CupEntry[] }) {
             {shown.map((e, i) => (
               <Fragment key={e.id}>
                 {i > 0 ? <View style={styles.separator} /> : null}
-                <CupRow entry={e} timeOnly plain />
+                <CupRow entry={e} timeOnly plain onOpen={onOpen} selected={!!onOpen && e.id === selectedId} />
               </Fragment>
             ))}
           </View>

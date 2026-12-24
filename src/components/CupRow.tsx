@@ -24,7 +24,8 @@ export function timeLabel(d: Date) {
 
 /** timeOnly: gün başlığı altında listelenirken sadece saat (tarih tekrar etmesin). */
 /** plain: gruplu liste içinde (kartsız, gölgesiz) satır. */
-export function CupRow({ entry, timeOnly, plain }: { entry: CupEntry; timeOnly?: boolean; plain?: boolean }) {
+/** onOpen: fincanı sayfa açmak yerine yanda göster (tablet); selected: yanda açık olan satır. */
+export function CupRow({ entry, timeOnly, plain, onOpen, selected }: { entry: CupEntry; timeOnly?: boolean; plain?: boolean; onOpen?: (id: string) => void; selected?: boolean }) {
   const Wrap = plain ? View : Card;
   const thumb = thumbUrl(entry.photoUri);
   const { width } = useContentSize();
@@ -32,8 +33,13 @@ export function CupRow({ entry, timeOnly, plain }: { entry: CupEntry; timeOnly?:
   const size = narrow ? 48 : 64;
   const bigText = useWindowDimensions().fontScale >= 1.3;
   return (
-    <PressScale onPress={() => router.push(`/cup/${entry.id}`)} scaleTo={0.97}>
-      <Wrap style={plain ? styles.plainRow : styles.row}>
+    <PressScale
+      onPress={() => (onOpen ? onOpen(entry.id) : router.push(`/cup/${entry.id}`))}
+      scaleTo={0.97}
+      accessibilityState={onOpen ? { selected: !!selected } : undefined}
+    >
+      <Wrap style={plain ? (selected ? [styles.plainRow, styles.selected] : styles.plainRow) : styles.row}>
+        {selected ? <View style={styles.selectedBar} /> : null}
         {thumb ? (
           <Image source={{ uri: thumb }} style={[styles.thumb, { width: size, height: size }]} cachePolicy="memory-disk" recyclingKey={thumb} />
         ) : (
@@ -67,6 +73,8 @@ export function CupRow({ entry, timeOnly, plain }: { entry: CupEntry; timeOnly?:
 
 const styles = themed(() => StyleSheet.create({
   plainRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 14 },
+  selected: { backgroundColor: colors.surface },
+  selectedBar: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, backgroundColor: colors.accent },
   row: { flexDirection: 'row', alignItems: 'center', padding: 12, marginBottom: 12 },
   thumb: { width: 64, height: 64, borderRadius: 14 },
   thumbEmpty: { alignItems: 'center', justifyContent: 'center' },

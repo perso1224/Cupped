@@ -882,6 +882,7 @@ export const en: Strings = {
     title: 'All cups',
     search: 'Search spot, bean or note',
     listView: 'List',
+    openedBeside: 'Cup opened beside the list',
     calendarView: 'Calendar',
     prevMonth: 'Previous month',
     nextMonth: 'Next month',

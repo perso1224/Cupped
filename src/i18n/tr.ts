@@ -926,6 +926,7 @@ const trTR = {
     title: 'Tüm fincanlar',
     search: 'Mekan, çekirdek, not ara',
     listView: 'Liste',
+    openedBeside: 'Fincan yanda açıldı',
     calendarView: 'Takvim',
     prevMonth: 'Önceki ay',
     nextMonth: 'Sonraki ay',

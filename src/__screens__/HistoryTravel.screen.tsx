@@ -11,6 +11,7 @@ jest.mock('expo-router', () => ({
   useFocusEffect: () => {},
 }));
 jest.mock('../lib/useEntries', () => ({ useEntries: () => mockEntries }));
+jest.mock('../lib/reminders', () => ({ refreshReminder: async () => {} })); // yandaki fincan bölmesi (tablet) yükler
 const History = require('../app/history').default as () => React.JSX.Element;
 
 const cup = (id: string, createdAt: string, utcOffset: number, score: number) =>

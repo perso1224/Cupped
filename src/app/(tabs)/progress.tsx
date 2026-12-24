@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { withThemeScope } from '../../components/ThemeScope';
-import { usePagePad } from '../../lib/contentWidth';
+import { useTwoColumns } from '../../lib/contentWidth';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -24,7 +24,8 @@ export default withThemeScope(Progress);
 
 function Progress() {
   const insets = useSafeAreaInsets();
-  const pagePad = usePagePad(); // tablette içerik ortada, kaydırma her yerden
+  // Tablette iki sütun: solda seviye ve grafik, sağda dönem raporu; dar alanda tek sütun
+  const { two, pad: pagePad, onLayout } = useTwoColumns();
   const tabSpace = useTabBarSpace();
   const scrollRef = useTabScrollRef();
   const entriesList = useEntries();
@@ -71,11 +72,14 @@ function Progress() {
   return (
     <ScrollView showsVerticalScrollIndicator={false}
       ref={scrollRef}
+      onLayout={onLayout}
       style={{ flex: 1, backgroundColor: colors.bg }}
       contentContainerStyle={{ paddingTop: insets.top + layout.topPad, paddingHorizontal: layout.screenPad + pagePad, paddingBottom: tabSpace }}
     >
       <Text accessibilityRole="header" style={styles.title}>{tr.progress.title}</Text>
 
+      <View style={two ? styles.columns : undefined}>
+      <View style={two ? styles.column : undefined}>
       {/* Üstte yan yana: seviye kartı + seri kartı */}
       <View style={styles.topRow}>
         <View style={[styles.levelCard, styles.lift]}>
@@ -142,7 +146,10 @@ function Progress() {
         ) : null}
       </Card>
 
-      <Text accessibilityRole="header" style={styles.section}>{tr.progress.periodReport}</Text>
+      </View>
+
+      <View style={two ? styles.column : undefined}>
+      <Text accessibilityRole="header" style={[styles.section, two && { marginTop: 0 }]}>{tr.progress.periodReport}</Text>
       <Segmented
         value={kind}
         onChange={setKind}
@@ -225,6 +232,8 @@ function Progress() {
           </ListSection>
         ) : null}
       </FadeIn>
+      </View>
+      </View>
     </ScrollView>
   );
 }
@@ -241,6 +250,8 @@ function Stat({ value, label }: { value: number; label: string }) {
 const styles = themed(() => StyleSheet.create({
   title: { ...type.largeTitle, marginBottom: 14 },
   lift: { shadowColor: '#2B1A12', shadowOpacity: 0.08, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 4 },
+  columns: { flexDirection: 'row', alignItems: 'flex-start', gap: 24 },
+  column: { flex: 1, minWidth: 0 },
   topRow: { flexDirection: 'row', gap: 12 },
   levelCard: { flex: 1, backgroundColor: colors.card, borderRadius: 22, overflow: 'hidden' },
   // Seviye adı dolu, yumuşak bir etikette (kesikli çerçeve yer tutucu gibi görünüyordu)
