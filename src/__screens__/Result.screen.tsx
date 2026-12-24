@@ -2,6 +2,7 @@
 import { describe, expect, it, jest, beforeEach } from '@jest/globals';
 import { render, screen } from '@testing-library/react-native';
 import { tr } from '../i18n/tr';
+import { getPalateType } from '../lib/palate';
 import type { CupEntry } from '../lib/types';
 
 // Sonuç ekranı: kayıt araması sahte; kart bileşenleri gerçek.
@@ -67,6 +68,21 @@ describe('Sonuç ekranı', () => {
       const v = await render(<Result />);
       await screen.findByText(tr.result.done);
       expect(screen.queryAllByText(tr.result.typeReady)).toHaveLength(shown);
+      await v.unmount();
+    }
+  });
+
+  it('geçmiş güne eklenen yeni fincanda kart bugünkü tipi gösterir, "ilk fincanın" denmez', async () => {
+    const c = (i: number) => ({ id: `r${i}`, createdAt: new Date(2026, 10, i, 9).toISOString(), photoUri: null, method: 'espresso', placeName: null, venueKind: 'home', notes: [], origin: null, score: 60, parts: { base: 40, effort: 20, depth: 0, discovery: 0, selectivity: 0 }, palateTypeId: 'oat_milk_diplomat' }) as unknown as CupEntry;
+    mockEntry = c(1); // en eski güne eklendi
+    mockAll = [1, 2, 3, 4, 5].map(c);
+    const old = getPalateType('oat_milk_diplomat').name;
+    for (const [fresh, shown] of [['1', 0], ['', 1]] as const) {
+      mockParams = { id: 'r1', fresh };
+      const v = await render(<Result />);
+      await screen.findByText(tr.result.done);
+      expect(screen.queryAllByText(old)).toHaveLength(shown);
+      expect(screen.queryAllByText(tr.cupStory({ kind: 'first' }))).toHaveLength(shown);
       await v.unmount();
     }
   });

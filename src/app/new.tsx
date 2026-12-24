@@ -584,8 +584,8 @@ export default function NewCup() {
             animateLayout();
             const opening = !showDetail;
             setShowDetail(opening);
-            // Açılınca ayrıntılar görünsün: ekran "Detay ekle" satırına kayar (alanlar ekranın altında kalmasın)
-            if (opening) setTimeout(() => formScroll.current?.scrollTo({ y: Math.max(0, detailY.current - 12), animated: true }), 260);
+            // Açılınca ayrıntılar görünsün: ekran "Detay ekle" satırına, sabit Kapat düğmesinin altına kayar (alanlar ekranın altında kalmasın)
+            if (opening) setTimeout(() => formScroll.current?.scrollTo({ y: Math.max(0, detailY.current - insets.top - CLOSE_SIZE - 24), animated: true }), 260);
           }}
           onLayout={(e) => (detailY.current = e.nativeEvent.layout.y)}
           hitSlop={8}

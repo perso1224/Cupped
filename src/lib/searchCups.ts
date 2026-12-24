@@ -6,7 +6,9 @@ const norm = (s: string) =>
     .toLocaleLowerCase('tr-TR')
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
-    .replace(/ı/g, 'i');
+    .replace(/ı/g, 'i')
+    // iPhone ’ yazar, Android ': "Walter’s", "walter's" ve "walters" aynı
+    .replace(/['’‘ʼ`´]/g, '');
 
 // Fincanın aranabilir metni bir kez hazırlanır (binlerce fincanda her harfte yeniden hesaplanmasın); düzenlenen fincan yeni nesnedir
 const HAY = new WeakMap<CupEntry, string>();

@@ -19,6 +19,10 @@ describe('fincan araması', () => {
     expect(ids('meyvemsi').length + ids('meyve').length).toBeGreaterThan(0);
     expect(ids('espresso')).toEqual(['3']);
   });
+  it('kesme işareti önemsiz (iPhone ’, Android \')', () => {
+    const w = [c('w', { placeName: 'Walter’s Coffee' })];
+    for (const q of ["walter's", 'Walter’s', 'walters']) expect(searchCups(w, q)).toHaveLength(1);
+  });
   it('her kelime geçmeli', () => {
     expect(ids('kadikoy etiyopya')).toEqual(['1']);
     expect(ids('kadikoy espresso')).toEqual([]);

@@ -189,9 +189,13 @@ export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: { 
   const when = cupDate(entry).toLocaleString(LOCALE, { day: 'numeric', month: 'short', hour: HOUR, minute: '2-digit' });
   const place = placeLabel(entry);
   // Puanın altında fincanın kendi cümlesi; söylenecek özel bir şey yoksa puan dökümü (döküm zaten alttaki kutularda)
-  const story = allEntries ? cupStory(entry, allEntries) : null;
+  // Geçmiş güne eklenen yeni fincan sıralamada en başa düşebilir: 8. kayıtta "İlk fincanın" denmesin
+  const told = allEntries ? cupStory(entry, allEntries) : null;
+  const story = isFresh && told?.kind === 'first' && (allEntries?.length ?? 0) > 1 ? null : told;
   const storyText = story ? tr.cupStory(story) : partsSummary(entry.parts, tr.result.breakdown);
   const settledType = isFresh && allEntries?.length === PALATE_RULES.sureFrom && palateReason(allEntries)?.kind !== 'settling' ? getPalateType(computePalateTypeId(allEntries)) : null;
+  // Geçmiş güne eklenen fincan o günkü tipi taşır; yeni kayıtta kart bugünkü tipi (ve kodu) gösterir, kutlamayla çelişmez
+  const cardEntry = isFresh && allEntries?.length ? { ...entry, palateTypeId: computePalateTypeId(allEntries) } : entry;
   const extras = [
     `${tr.result.breakdown.base} ${entry.parts.base}`,
     entry.parts.selectivity ? `${tr.result.breakdown.selectivity} ${entry.parts.selectivity > 0 ? '+' : ''}${entry.parts.selectivity}` : null,
@@ -348,7 +352,7 @@ export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: { 
           <View style={{ alignItems: 'center' }}>
             <ShareCard
               ref={cardRef}
-              entry={entry}
+              entry={cardEntry}
               width={cardWidth}
               animate={isFresh}
               onAnimationEnd={() => setAnimDone(true)}

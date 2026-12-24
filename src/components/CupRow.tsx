@@ -80,7 +80,8 @@ const styles = themed(() => StyleSheet.create({
   thumbEmpty: { alignItems: 'center', justifyContent: 'center' },
   rowTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
   rowSub: { fontSize: 14, color: colors.muted, marginTop: 2 },
-  timeRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
+  // 360 px'te "Dec 30 · 10:00 AM" ve yıldızlar yan yana sığmaz: saat kesilmesin, yıldızlar alta iner
+  timeRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, rowGap: 3, marginTop: 4 },
   rowTime: { flexShrink: 1, fontSize: 12, color: colors.muted },
   rowScore: { ...type.stat, minWidth: 44, textAlign: 'right', marginLeft: 8 },
 }));
