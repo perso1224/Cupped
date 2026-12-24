@@ -132,13 +132,21 @@ async function syncCups(uid: string, state: SyncState) {
   const pulledAt = await serverNow();
   const partial = !!state.lastPulled && !!pulledAt;
   const remote = await fetchRemoteCups(partial ? state.lastPulled : undefined);
-  const plan = planMerge(local, remote, state.known, partial);
+  const plan = planMerge(local, remote, state.known, partial, (p) => !isLocalPhoto(p) || photoFile(p).exists);
 
   // Önce fotoğraflar (fincan satırı fotoğrafı olmayan bir dosyayı göstermesin)
-  // Başka cihazda silinip burada düzenlendiği için geri yüklenen fincanın fotoğrafı hesaptan silinmişti: yeniden gider
-  const deletedIds = new Set(remote.filter((r) => r.deleted).map((r) => r.id));
-  const restored = new Set(plan.upload.filter((e) => deletedIds.has(e.id)).map((e) => e.photoUri));
-  if (restored.size) state.photos = state.photos.filter((p) => !restored.has(p));
+  // Gönderilecek fincanın hesaptaki satırı başka bir fotoğraf gösteriyorsa (ya da silinmişse) bu fotoğraf hesaptan
+  // kaldırılmış olabilir (başka cihaz sildi/değiştirdi): "gitmiş" sayılmaz, yeniden yüklenir. Hemen kaydedilir ki
+  // eşitleme yarıda kalırsa da unutulmasın.
+  const remotePhoto = new Map(remote.map((r) => [r.id, r.deleted ? null : ((r.data as { photoUri?: string | null })?.photoUri ?? null)]));
+  // Satır bu çekimde gelmediyse: daha önce eşitlenmiş sayılmayan fincan (ör. silme inerken burada düzenlenen) için de aynı.
+  const resend = new Set(
+    plan.upload.filter((e) => (remotePhoto.has(e.id) ? remotePhoto.get(e.id) !== e.photoUri : !(e.id in state.known))).map((e) => e.photoUri),
+  );
+  if (state.photos.some((p) => resend.has(p))) {
+    state.photos = state.photos.filter((p) => !resend.has(p));
+    await saveState(state);
+  }
   const dropped = new Set(plan.deleteLocal);
   const replacedHere = new Set(plan.download.map((e) => e.id));
   await uploadPhotos(local.filter((e) => !dropped.has(e.id) && !replacedHere.has(e.id)), state);
@@ -181,10 +189,16 @@ async function syncCups(uid: string, state: SyncState) {
     if (old.length) await removeRemotePhotos(old.map(photoName));
     state.photos = state.photos.filter((p) => !old.includes(p));
   }
-  await applyRemoteEntries(plan.download, plan.deleteLocal, local);
+  const skipped = await applyRemoteEntries(plan.download, plan.deleteLocal, local);
   if (plan.download.length || plan.deleteLocal.length) changedLocally = true;
+  // Eşitleme sürerken burada değişen fincanlar uygulanmadı: "bilinen" hali eski kalır ve çekim anı ilerlemez ki
+  // sonraki eşitleme hesaptaki satırı yeniden görüp doğru karşılaştırsın
+  for (const id of skipped) {
+    if (state.known[id]) plan.known[id] = state.known[id];
+    else delete plan.known[id];
+  }
   state.known = plan.known;
-  if (pulledAt) state.lastPulled = pulledAt;
+  if (pulledAt && !skipped.length) state.lastPulled = pulledAt;
   await saveState(state);
   const before = state.photos.length;
   await downloadMissingPhotos(await loadEntries(), state);

@@ -71,9 +71,21 @@ describe('planMerge', () => {
     // Sonraki eşitlemede iki taraf aynı
     const again = planMerge(edited.download, [remote(edited.upload[0])], edited.known);
     expect([again.upload, again.download]).toEqual([[], []]);
-    // Daha önce eşitlenmiş fincanın fotoğrafı bilerek kaldırıldıysa bu geçerlidir
-    const removed = planMerge([cup('a')], [remote(inAccount)], { a: entryHash(inAccount) });
-    expect(removed.upload[0].photoUri).toBeNull();
+    // Uygulamada fotoğraf kaldırılamaz: başka cihazda eklenen fotoğraf, burada yapılan düzenlemeyle de silinmez
+    const both = planMerge([cup('a', { rating: 5 })], [remote(inAccount)], { a: entryHash(cup('a')) });
+    expect(both.upload[0]).toMatchObject({ rating: 5, photoUri: 'photos/a.jpg' });
+  });
+
+  it('dosyası bu telefonda olmayan eski fotoğraf hesaptaki yenisini ezmez; dosyası varsa telefon kazanır', () => {
+    const newer = cup('a', { photoUri: 'photos/a-2.jpg' });
+    const mine = cup('a', { photoUri: 'photos/a.jpg', rating: 5 });
+    const known = { a: entryHash(cup('a', { photoUri: 'photos/a.jpg' })) };
+    const missing = planMerge([mine], [remote(newer)], known, false, () => false);
+    expect(missing.upload[0]).toMatchObject({ rating: 5, photoUri: 'photos/a-2.jpg' });
+    expect(missing.download).toEqual(missing.upload);
+    const here = planMerge([mine], [remote(newer)], known, false, () => true);
+    expect(here.upload[0].photoUri).toBe('photos/a.jpg');
+    expect(here.download).toEqual([]);
   });
 
   it('aynıysa hiçbir şey yapılmaz', () => {

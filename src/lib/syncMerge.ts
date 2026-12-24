@@ -6,7 +6,7 @@
  * - Yalnız hesapta: daha önce görülmüşse burada silinmiştir → hesapta da silinir; görülmemişse indirilir
  *   (yeniden kurulum, başka cihaz).
  * - İkisinde de farklıysa: hangisi son eşitlemeden beri değiştiyse o kazanır; ikisi de değiştiyse telefon kazanır
- *   (hiç eşitlenmemiş, fotoğrafsız fincan hesaptaki fotoğrafı silmez).
+ *   (telefondaki fotoğrafsızsa hesaptaki fotoğraf kalır).
  */
 import { normalizeEntry } from './entries';
 import type { CupEntry } from './types';
@@ -103,8 +103,9 @@ function hashNormalized(e: CupEntry): string {
 /**
  * partial: hesaptan yalnız son eşitlemeden beri değişen satırlar geldi. Gelmeyen satır "son görüldüğü gibi"
  * (known) sayılır: telefonda değişmediyse dokunulmaz, değiştiyse yüklenir; telefonda yoksa silinmiştir.
+ * hasPhoto: fotoğrafın dosyası bu telefonda var mı.
  */
-export function planMerge(local: CupEntry[], remote: RemoteCup[], known: Record<string, string>, partial = false): MergePlan {
+export function planMerge(local: CupEntry[], remote: RemoteCup[], known: Record<string, string>, partial = false, hasPhoto: (photoUri: string) => boolean = () => true): MergePlan {
   const plan: MergePlan = { upload: [], deleteRemote: [], download: [], deleteLocal: [], known: {} };
   // İki taraf da aynı biçime getirilir (eksik alanlar null), yoksa aynı fincan "farklı" görünür
   const L = new Map(local.map((e) => [e.id, normHash(e)]));
@@ -142,9 +143,10 @@ export function planMerge(local: CupEntry[], remote: RemoteCup[], known: Record<
       else if (hl === k) {
         plan.download.push(r.entry);
         plan.known[id] = hr;
-      } else if (k === undefined && !l.photoUri && r.entry.photoUri) {
-        // Bu telefonda hiç eşitlenmemiş ve fotoğrafsız (yedek dosyası fotoğraf taşımaz): hesaptaki fotoğraf
-        // silinmesin. Bilgiler telefondan, fotoğraf hesaptan alınır.
+      } else if (r.entry.photoUri && r.entry.photoUri !== l.photoUri && (!l.photoUri || !hasPhoto(l.photoUri))) {
+        // Fotoğraf uygulamada kaldırılamaz, yalnız değiştirilir: burada yoksa ya yedek dosyasından geri yüklenmiştir
+        // (yedek fotoğraf taşımaz) ya da başka cihazda eklenmiştir.
+        // Dosyası bu telefonda olmayan (inmemiş) eski fotoğraf da hesaptaki yenisini ezmez. Bilgiler telefondan, fotoğraf hesaptan alınır.
         const both = { ...l, photoUri: r.entry.photoUri, photoCheck: l.photoCheck ?? r.entry.photoCheck };
         const hb = hashNormalized(normalizeEntry(both) ?? both);
         plan.download.push(both);

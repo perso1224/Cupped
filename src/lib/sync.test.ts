@@ -181,6 +181,7 @@ vi.mock('./storage', () => ({
   applyRemoteEntries: async (down: CupEntry[], del: string[]) => {
     if (failApply) throw new Error('disk');
     phone.entries = phone.entries.filter((e) => !del.includes(e.id) && !down.some((d) => d.id === e.id)).concat(down);
+    return [];
   },
   photoFile: (p: string) => ({ exists: phone.photos.has(p) }),
   photoBytesForUpload: async () => new Uint8Array([1]),
