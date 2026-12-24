@@ -9,6 +9,7 @@ import { Alert, AppState, Linking, Platform, ScrollView, StyleSheet, Text, TextI
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useChoice } from '../components/ChoiceSheet';
 import { Bean } from '../components/coffee';
+import { BackupRow } from '../components/BackupRow';
 import { ListRow, ListSection } from '../components/List';
 import { PAYWALL_PREVIEW, type Access } from '../lib/access';
 import { accessPreview, setAccessPreview, useAccess } from '../lib/useAccess';
@@ -180,7 +181,7 @@ export default function SettingsScreen() {
         deniedAlert();
         return;
       }
-      setPerm('ok');
+      setPerm(await notificationPermission());
       await updateSettings({ [key]: v } as Partial<Settings>);
       await refreshReminder();
     });
@@ -510,6 +511,7 @@ export default function SettingsScreen() {
           title={provider === 'apple' ? tr.account.apple : provider === 'google' ? tr.account.google_ : tr.account.signedIn}
           subtitle={accountEmail}
         />
+        <BackupRow />
         <ListRow icon="log-out-outline" tint={tint.slate} title={tr.account.signOut} chevron onPress={doSignOut} />
       </ListSection>
       ) : (

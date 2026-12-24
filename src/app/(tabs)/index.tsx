@@ -1,11 +1,11 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { withThemeScope } from '../../components/ThemeScope';
 import { useContentSize, usePagePad } from '../../lib/contentWidth';
 import { TRIAL_WARN_DAYS } from '../../lib/access';
 import { useAccess } from '../../lib/useAccess';
 import { needsBackupNudge } from '../../lib/metrics';
 import { useSession } from '../../lib/auth';
-import { Fragment, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Tour, type TourStep } from '../../components/Tour';
 import { isTourPending, setTourPending } from '../../lib/survey';
 import { Alert, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -71,7 +71,9 @@ function Home() {
   const [tour, setTour] = useState(false);
   // Kaçıncı ipucu turu (çift dokunuş korumasında her tur ayrı sayılır)
   const [tourRun, setTourRun] = useState(0);
-  useEffect(() => {
+  // Odaklanınca: ilk açılışta üstte başka ekran (arkadaş bağlantısı, widget) varsa ipuçları dönüşte başlar
+  useFocusEffect(
+    useCallback(() => {
     if (!introDone) return;
     let alive = true;
     // Kartlar yerleşsin (giriş animasyonu) sonra başlasın
@@ -87,7 +89,8 @@ function Home() {
       alive = false;
       clearTimeout(t);
     };
-  }, [introDone]);
+    }, [introDone]),
+  );
   const tourSteps: TourStep[] = [
     { target: streakRef, title: tr.tour.streakTitle, body: tr.tour.streakBody },
     { target: weekRef, title: tr.tour.weekTitle, body: tr.tour.weekBody },

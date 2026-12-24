@@ -274,4 +274,12 @@ describe('eşitleme: belirli kayıp senaryoları', () => {
     reset(); const a = await newPhone(); for (let i = 0; i < 20; i++) await add(a, `c${i}`); await go(a);
     const b = await newPhone(); stepNo = 0; killAt = 14; await go(b); await restart(b); zero(); await go(b);
   });
+  it('yedekleme durumu: önce bekleyenler, eşitlenince sıfır ve saat', async () => {
+    reset(); const a = await newPhone(); await add(a, 'c0'); await add(a, 'c1', false);
+    expect(await a.m.y.backupStatus()).toEqual({ lastAt: null, cups: 2, photos: 1 });
+    await go(a);
+    expect(await a.m.y.backupStatus()).toEqual({ lastAt: expect.any(Number), cups: 0, photos: 0 });
+    await a.m.s.deleteEntry('c1');
+    expect((await a.m.y.backupStatus())?.cups).toBe(1);
+  });
 });

@@ -1,8 +1,8 @@
 import { useLocalSearchParams } from 'expo-router';
 import { usePagePad } from '../lib/contentWidth';
-import { Fragment, useMemo } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { BackSpacer, FloatingBack } from '../components/NavButtons';
-import { FlatList, Platform, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CupRow } from '../components/CupRow';
 import { FadeIn, useAnimatedRemovals } from '../components/motion';
@@ -10,6 +10,7 @@ import { EmptyState } from '../components/EmptyState';
 import { tr, upper } from '../i18n/tr';
 import { useEntries } from '../lib/useEntries';
 import { dayKey, filterEntries } from '../lib/progress';
+import { searchCups } from '../lib/searchCups';
 import type { CupEntry, Method } from '../lib/types';
 import { colors, layout, radius, type, themed } from '../theme';
 import { LOCALE } from '../i18n/lang';
@@ -25,6 +26,9 @@ function groupByDay(list: CupEntry[]) {
   return groups;
 }
 
+/** Arama kutusu bu kadar fincandan sonra çıkar (azken liste zaten göz önünde). */
+const SEARCH_FROM = 8;
+
 export default function History() {
   const insets = useSafeAreaInsets();
   const pagePad = usePagePad(); // tablette içerik ortada, kaydırma her yerden
@@ -33,7 +37,10 @@ export default function History() {
   // Silinen fincan geri dönünce listeden kayarak çıkar
   const all = useAnimatedRemovals(useEntries());
   const filtered = !!(place || method);
-  const entries = useMemo(() => (all && filtered ? filterEntries(all, { place, method }) : all), [all, filtered, place, method]);
+  const [query, setQuery] = useState('');
+  const scoped = useMemo(() => (all && filtered ? filterEntries(all, { place, method }) : all), [all, filtered, place, method]);
+  const entries = useMemo(() => (scoped ? searchCups(scoped, query) : scoped), [scoped, query]);
+  const searching = !!query.trim();
   const list = entries ?? [];
   const groups = useMemo(() => groupByDay(entries ?? []), [entries]);
   const heading = place ? (title ?? tr.history.title) : method ? (tr.methods[method] ?? tr.history.title) : tr.history.title;
@@ -46,6 +53,8 @@ export default function History() {
       style={{ flex: 1, backgroundColor: colors.bg }}
       contentContainerStyle={{ paddingTop: insets.top + layout.topPad, paddingHorizontal: layout.screenPad + pagePad, paddingBottom: 40 }}
       data={groups}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
       keyExtractor={(g) => g.key}
       initialNumToRender={6}
       maxToRenderPerBatch={6}
@@ -55,8 +64,25 @@ export default function History() {
         <>
           <BackSpacer />
           <Text accessibilityRole="header" style={styles.title}>{heading}</Text>
-          {filtered && list.length ? <Text style={styles.summary}>{tr.history.filterSummary(list.length, avg)}</Text> : null}
-          {entries && list.length === 0 ? <EmptyState title={tr.history.empty} body={filtered ? undefined : tr.history.emptyBody} cta={!filtered} /> : null}
+          {(scoped?.length ?? 0) >= SEARCH_FROM ? (
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder={tr.history.search}
+              placeholderTextColor={colors.muted}
+              accessibilityLabel={tr.history.search}
+              autoCorrect={false}
+              autoCapitalize="none"
+              returnKeyType="search"
+              clearButtonMode="while-editing"
+              maxLength={60}
+              maxFontSizeMultiplier={1.5}
+              style={styles.search}
+            />
+          ) : null}
+          {(filtered || searching) && list.length ? <Text style={styles.summary}>{tr.history.filterSummary(list.length, avg)}</Text> : null}
+          {searching && list.length === 0 ? <Text style={styles.empty}>{tr.history.noMatch}</Text> : null}
+          {!searching && entries && list.length === 0 ? <EmptyState title={tr.history.empty} body={filtered ? undefined : tr.history.emptyBody} cta={!filtered} /> : null}
         </>
       }
       renderItem={({ item: g, index: gi }) => (
@@ -80,6 +106,7 @@ export default function History() {
 
 const styles = themed(() => StyleSheet.create({
   title: { ...type.largeTitle },
+  search: { ...type.body, backgroundColor: colors.card, borderRadius: radius.group, paddingHorizontal: 14, minHeight: 46, marginTop: 14 },
   day: { ...type.sectionHeader, marginTop: 22, marginBottom: 6, marginLeft: 4 },
   group: { backgroundColor: colors.card, borderRadius: radius.group, overflow: 'hidden' },
   separator: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line, marginLeft: 92 },

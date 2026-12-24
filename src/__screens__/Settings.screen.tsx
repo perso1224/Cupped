@@ -31,6 +31,14 @@ jest.mock('../lib/auth', () => ({
   signOut: () => mockSignOut(),
 }));
 
+let mockBackup = { lastAt: null as number | null, cups: 0, photos: 0 };
+const mockSync = jest.fn(async () => 'ok');
+jest.mock('../lib/sync', () => ({
+  ...(jest.requireActual('../lib/sync') as object),
+  backupStatus: async () => mockBackup,
+  syncFresh: () => mockSync(),
+}));
+
 const Settings = require('../app/settings').default as () => React.JSX.Element;
 
 describe('Ayarlar', () => {
@@ -38,6 +46,19 @@ describe('Ayarlar', () => {
     mockPush.mockClear();
     jest.restoreAllMocks();
     mockSession.value = null;
+  });
+
+  it('yedekleme satırı bekleyeni söyler; dokununca yedekler, olmazsa haber verir', async () => {
+    mockSession.value = { user: { id: 'u1', email: 'a@b.c', app_metadata: { provider: 'google' } } };
+    mockBackup = { lastAt: null, cups: 2, photos: 1 };
+    await render(<Settings />);
+    const row = await screen.findByText(tr.account.backupWaiting(2, 1));
+    mockBackup = { lastAt: new Date().setHours(9, 5), cups: 0, photos: 0 };
+    await fireEvent.press(row);
+    const done = await screen.findByText(tr.account.backupDone(tr.account.today('09:05')));
+    mockSync.mockImplementation(async () => 'error');
+    await fireEvent.press(done);
+    expect(await screen.findByText(tr.account.backupFailed)).toBeTruthy();
   });
 
   it('çıkışta eşitlenemezse "yine de çık" onayı açılır ve çalışır (iç içe onay)', async () => {

@@ -1,6 +1,6 @@
 import { CUP_VOLUME_ML, WRAPPED_RULES } from '../config/scoring.config';
 import { computePalateTypeId, mostCommon } from './palate';
-import { discoveriesIn, inRange } from './progress';
+import { discoveriesIn, inRange, longestStreak } from './progress';
 import { levelForXp } from './home';
 import { matchChain, placeKey } from './scoring';
 import type { CupEntry, Method } from './types';
@@ -13,6 +13,10 @@ export type WrappedSlide =
   | { kind: 'place'; name: string; visits: number }
   | { kind: 'home'; count: number; pct: number }
   | { kind: 'discover'; places: number; methods: number }
+  /** Yalnız yıl özetinde: en çok içilen ay (o ayın ilk günü) ve yılın en uzun serisi */
+  | { kind: 'busyMonth'; monthStart: string; cups: number; streak: number }
+  /** Yalnız yıl özetinde: yılın fotoğrafları (4, 6 ya da 9 kare) */
+  | { kind: 'photos'; photos: string[] }
   | { kind: 'best'; entry: CupEntry }
   | { kind: 'score'; avg: number; level: string }
   | { kind: 'type'; typeId: string }
@@ -37,6 +41,28 @@ function topBy<T>(items: T[], key: (t: T) => string): { item: T; count: number }
   let best: { item: T; count: number } | null = null;
   for (const v of counts.values()) if (!best || v.count > best.count) best = v;
   return best;
+}
+
+/** Yıl özetine özel slaytlar. `list`: yılın fincanları, eskiden yeniye. */
+function yearSlides(list: CupEntry[]): WrappedSlide[] {
+  const out: WrappedSlide[] = [];
+  const monthOf = (e: CupEntry) => new Date(e.createdAt).getMonth();
+  const counts = Array.from({ length: 12 }, () => 0);
+  for (const e of list) counts[monthOf(e)]++;
+  const top = Math.max(...counts);
+  // En az iki ay içilmişse ve tek bir ay öndeyse (eşitlikte rastgele ay seçilmesin)
+  if (top >= 3 && counts.filter((c) => c > 0).length >= 2 && counts.filter((c) => c === top).length === 1) {
+    const first = new Date(list[0].createdAt);
+    out.push({ kind: 'busyMonth', monthStart: new Date(first.getFullYear(), counts.indexOf(top), 1).toISOString(), cups: top, streak: longestStreak(list) });
+  }
+  // En yüksek puanlı fotoğraflar, tarih sırasıyla
+  const withPhoto = list.filter((e) => e.photoUri);
+  const n = withPhoto.length >= 9 ? 9 : withPhoto.length >= 6 ? 6 : withPhoto.length >= 4 ? 4 : 0;
+  if (n) {
+    const pick = new Set([...withPhoto].sort((a, b) => b.score - a.score).slice(0, n));
+    out.push({ kind: 'photos', photos: withPhoto.filter((e) => pick.has(e)).map((e) => e.photoUri!) });
+  }
+  return out;
 }
 
 /** Alışkanlık slaytları (yöntem, mekan, keşif) için haftada en az bu kadar fincan. */
@@ -81,6 +107,7 @@ export function buildWrapped(entries: CupEntry[], start: Date, end: Date): Wrapp
   if (enough && disc.places.length + disc.methods.length > 0) {
     slides.push({ kind: 'discover', places: disc.places.length, methods: disc.methods.length });
   }
+  if (end.getTime() - start.getTime() > 100 * 86400000) slides.push(...yearSlides(list));
   slides.push(
     { kind: 'best', entry: best },
     // Seviye: dönem sonuna kadar biriken kahve puanı (asla düşmez)

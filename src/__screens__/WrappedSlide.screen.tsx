@@ -30,7 +30,12 @@ describe('Özet slaytları', () => {
     cup('c', 5, { placeName: 'Karaköy Kahve' }),
     cup('d', 6),
   ];
-  const slides = buildWrapped(entries, new Date(2026, 10, 1), new Date(2026, 11, 1));
+  const slides = [
+    ...buildWrapped(entries, new Date(2026, 10, 1), new Date(2026, 11, 1)),
+    // Yıl özetine özel slaytlar
+    { kind: 'busyMonth' as const, monthStart: new Date(2026, 4, 1).toISOString(), cups: 12, streak: 5 },
+    { kind: 'photos' as const, photos: ['cups/a.jpg', 'cups/b.jpg', 'cups/c.jpg', 'cups/d.jpg'] },
+  ];
 
   it('birden çok slayt türü üretilir', () => {
     expect(new Set(slides.map((s) => s.kind)).size).toBeGreaterThan(5);

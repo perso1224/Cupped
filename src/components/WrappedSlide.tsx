@@ -6,6 +6,7 @@ import { Icon } from './Icon';
 import { placeLabel } from './ShareCard';
 import { BRAND } from '../config/brand';
 import { descPad } from '../lib/descPad';
+import { LOCALE } from '../i18n/lang';
 import { tr, upper, type PeriodWord } from '../i18n/tr';
 import { getPalateType } from '../lib/palate';
 import { photoUrl } from '../lib/storage';
@@ -26,6 +27,8 @@ export const THEME_BY_KIND: Record<WrappedSlide['kind'], Theme> = {
   place: ESPRESSO,
   home: ESPRESSO,
   discover: CHERRY,
+  busyMonth: ESPRESSO,
+  photos: BLACK,
   best: BLACK,
   score: LATTE,
   type: AMBER,
@@ -191,6 +194,41 @@ export function SlideView({
         </View>
       );
       break;
+    case 'busyMonth': {
+      const month = new Date(slide.monthStart).toLocaleDateString(LOCALE, { month: 'long' });
+      const size = u * fitWord(month, 20);
+      body = (
+        <View style={[pad, { flex: 1, justifyContent: 'center' }]}>
+          <Kicker style={[styles.kicker, a, { fontSize: u * 4 }, rise(0)]}>{tr.wrapped.busyMonthTitle}</Kicker>
+          <Animated.Text allowFontScaling={false} style={[styles.huge, t, { fontSize: size, lineHeight: size * 1.1, ...descPad(size) }, pop]} numberOfLines={1}>
+            {month.charAt(0).toLocaleUpperCase(LOCALE) + month.slice(1)}
+          </Animated.Text>
+          <Animated.Text allowFontScaling={false} style={[styles.sub, t, { fontSize: u * 5.5, marginTop: u * 4 }, rise(0.35)]}>{tr.wrapped.monthFact(slide.cups)}</Animated.Text>
+          {slide.streak >= 3 ? (
+            <Animated.Text allowFontScaling={false} style={[styles.sub, a, { fontSize: u * 5.5, marginTop: u * 2 }, rise(0.5)]}>{tr.wrapped.streakFact(slide.streak)}</Animated.Text>
+          ) : null}
+        </View>
+      );
+      break;
+    }
+    case 'photos': {
+      const cols = slide.photos.length === 9 ? 3 : 2;
+      const gap = u * 2;
+      const size = (u * 86 - gap * (cols - 1)) / cols;
+      body = (
+        <View style={[pad, { flex: 1, justifyContent: 'center', paddingBottom: H * 0.1 }]}>
+          <Kicker style={[styles.kicker, a, { fontSize: u * 4, marginBottom: u * 5 }, rise(0)]}>{tr.wrapped.photosTitle(periodLabel)}</Kicker>
+          <Animated.View style={[{ flexDirection: 'row', flexWrap: 'wrap', gap }, pop]}>
+            {slide.photos.map((p) => (
+              <View key={p} style={{ width: size - 0.5, height: size - 0.5, borderRadius: u * 3, overflow: 'hidden', backgroundColor: hexA(theme.fg, 0.1) }}>
+                <Image source={{ uri: photoUrl(p)! }} style={StyleSheet.absoluteFill} resizeMode="cover" resizeMethod="resize" fadeDuration={0} />
+              </View>
+            ))}
+          </Animated.View>
+        </View>
+      );
+      break;
+    }
     case 'best':
       body = (
         <View style={{ flex: 1 }}>

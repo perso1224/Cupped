@@ -4,11 +4,12 @@ import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
 import { Fraunces_700Bold } from '@expo-google-fonts/fraunces/700Bold';
 import { Fraunces_800ExtraBold } from '@expo-google-fonts/fraunces/800ExtraBold';
 import { useFonts } from '@expo-google-fonts/fraunces/useFonts';
-import { usePathname, type ErrorBoundaryProps } from 'expo-router';
+import { router, usePathname, type ErrorBoundaryProps } from 'expo-router';
 import { Stack } from 'expo-router/stack';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { takeMatchCode } from '../lib/pendingLink';
 import { Alert, Appearance, AppState, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { sidePad } from '../lib/contentWidth';
 import { refreshSubscription } from '../lib/purchases';
@@ -131,6 +132,17 @@ function RootLayout() {
       })();
     }
   }, [restored, profile, survey, pendingProfile, uid]);
+  // Anket bitmeden açılan arkadaş bağlantısı: profil oluşunca uyum ekranı açılır. Profil zaten varsa bağlantı kendisi açılmıştır.
+  const hadNoProfile = useRef(false);
+  useEffect(() => {
+    if (profile === null) hadNoProfile.current = true;
+    if (!profile) return;
+    const code = takeMatchCode();
+    if (!code || !hadNoProfile.current) return;
+    hadNoProfile.current = false;
+    const t = setTimeout(() => router.push({ pathname: '/match', params: { code } }), 600);
+    return () => clearTimeout(t);
+  }, [profile]);
   const restoring = !!uid && profile === null && !(restored && !pendingProfile);
 
   // H4: uygulamanın açıldığı günleri kaydet; hatırlatmayı güncel tut.

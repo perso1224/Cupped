@@ -38,7 +38,7 @@ import type { CupEntry } from './types';
 
 const STATE_KEY = 'cupped.sync.v1';
 /** lastPulled: hesaptan son çekilen an (sunucu saati); yoksa ilk eşitleme, hepsi çekilir. */
-type SyncState = { uid: string; known: Record<string, string>; photos: string[]; lastPulled?: string };
+type SyncState = { uid: string; known: Record<string, string>; photos: string[]; lastPulled?: string; /** Son başarılı yedekleme (telefon saati, yalnız gösterim) */ lastAt?: number };
 
 export type SyncResult = 'ok' | 'signedOut' | 'error';
 
@@ -49,7 +49,7 @@ async function loadState(uid: string): Promise<SyncState> {
   try {
     const s = JSON.parse((await AsyncStorage.getItem(STATE_KEY)) ?? 'null');
     if (s && s.uid === uid)
-      return { uid, known: s.known ?? {}, photos: Array.isArray(s.photos) ? s.photos : [], lastPulled: typeof s.lastPulled === 'string' ? s.lastPulled : undefined };
+      return { uid, known: s.known ?? {}, photos: Array.isArray(s.photos) ? s.photos : [], lastPulled: typeof s.lastPulled === 'string' ? s.lastPulled : undefined, lastAt: typeof s.lastAt === 'number' ? s.lastAt : undefined };
   } catch {
     // bozuksa baştan
   }
@@ -335,6 +335,8 @@ export function syncNow(): Promise<SyncResult> {
         await syncUserState(uid);
         // En son: yeni telefonda profil ve fincanlar, uzun süren fotoğraf indirmeyi beklemeden görünsün
         await downloadMissingPhotos(await loadEntries(), state);
+        state.lastAt = Date.now();
+        await saveState(state);
       } finally {
         if (changedLocally) void refreshReminder();
       }
@@ -361,6 +363,20 @@ export async function syncFresh(): Promise<SyncResult> {
   clearTimeout(timer);
   while (running) await running.catch(() => {});
   return syncNow();
+}
+
+export type BackupStatus = { lastAt: number | null; cups: number; photos: number };
+/** Ayarlar'daki yedekleme satırı: hesaba gitmeyi bekleyen fincan ve fotoğraf sayısı. Giriş yoksa ya da okunamazsa null. */
+export async function backupStatus(): Promise<BackupStatus | null> {
+  const { data } = await supabase.auth.getSession();
+  const uid = data.session?.user.id;
+  if (!uid) return null;
+  const [state, local] = await Promise.all([loadState(uid), loadEntriesForSync()]);
+  const ids = new Set(local.map((e) => e.id));
+  const hidden = unreadableIds();
+  const changed = local.filter((e) => state.known[e.id] !== entryHash(e)).length;
+  const removed = Object.keys(state.known).filter((id) => !ids.has(id) && !hidden.has(id)).length;
+  return { lastAt: state.lastAt ?? null, cups: changed + removed, photos: pendingPhotos(local, state).length };
 }
 
 /** Telefonda hesaba henüz gitmemiş fincan (eklenen, değişen ya da silinen) ya da fotoğraf var mı? Okunamazsa "var" sayılır. */

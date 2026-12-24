@@ -59,4 +59,16 @@ describe('Geçmiş ekranı', () => {
     await fireEvent.press(await screen.findByText(tr.methods.espresso));
     expect(mockPush).toHaveBeenCalledWith('/cup/abc');
   });
+
+  it('arama kutusu çok fincanda çıkar; mekana göre süzer, bulunamazsa söyler', async () => {
+    mockEntries = Array.from({ length: 8 }, (_, i) => cup(`h${i}`, new Date(2025, 2, 1 + i, 12), 'espresso', 60));
+    mockEntries[3] = { ...mockEntries[3], method: 'filter', venueKind: 'independent', placeName: 'Kadıköy Kahvecisi' };
+    await render(<History />);
+    const box = await screen.findByLabelText(tr.history.search);
+    await fireEvent.changeText(box, 'kadikoy');
+    expect(await screen.findByText(tr.history.filterSummary(1, 60))).toBeTruthy();
+    expect(screen.queryByText(tr.methods.espresso)).toBeNull();
+    await fireEvent.changeText(box, 'zzz');
+    expect(await screen.findByText(tr.history.noMatch)).toBeTruthy();
+  });
 });

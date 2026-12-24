@@ -69,3 +69,28 @@ describe('Damak Özeti', () => {
     expect(s.find((x) => x.kind === 'discover')).toBeUndefined();
   });
 });
+
+describe('yıl özetine özel slaytlar', () => {
+  const Y = [new Date(2026, 0, 1), new Date(2027, 0, 1)] as const;
+  const d = (m: number, day: number) => new Date(2026, m, day, 9).toISOString();
+  const kinds = (l: CupEntry[], r: readonly [Date, Date] = Y) => buildWrapped(l, ...r).map((x) => x.kind);
+
+  it('en kahveli ay ve o yılın en uzun serisi', () => {
+    const l = [cup(d(1, 5)), cup(d(4, 1)), cup(d(4, 2)), cup(d(4, 3))];
+    const s = buildWrapped(l, ...Y).find((x) => x.kind === 'busyMonth');
+    expect(s).toMatchObject({ cups: 3, streak: 3 });
+    expect(new Date((s as { monthStart: string }).monthStart).getMonth()).toBe(4);
+  });
+  it('aylar eşitse ya da tek ay varsa ay slaytı yok', () => {
+    expect(kinds([1, 2, 3].flatMap((x) => [cup(d(2, x)), cup(d(5, x))]))).not.toContain('busyMonth');
+    expect(kinds([1, 2, 3].map((x) => cup(d(2, x))))).not.toContain('busyMonth');
+  });
+  it('fotoğraf slaytı 4, 6 ya da 9 kare; aylık özette yok', () => {
+    const ph = (n: number) => Array.from({ length: n }, (_, i) => cup(d(10, i + 1), { photoUri: `cups/${i}.jpg`, score: i }));
+    const of = (n: number) => (buildWrapped(ph(n), ...Y).find((x) => x.kind === 'photos') as { photos: string[] } | undefined)?.photos;
+    expect(of(3)).toBeUndefined();
+    expect(of(5)).toEqual([1, 2, 3, 4].map((i) => `cups/${i}.jpg`));
+    expect(of(20)).toHaveLength(9);
+    expect(kinds(ph(9), NOV)).not.toContain('photos');
+  });
+});
