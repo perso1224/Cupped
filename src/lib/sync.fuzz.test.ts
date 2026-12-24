@@ -251,9 +251,16 @@ async function scenario(seed: number) {
       failPct = 0;
     } else {
       // Yeniden kurulum: her şey hesaptayken uygulama silinip kurulur, bazen önce eski yedek yüklenir
-      await sync(pi);
+      // (çıkış yapmak da aynı koşula bağlı: auth.signOut önce syncFresh + hasUnsyncedCups der, sonra telefondakiler silinir)
       cur = phones[pi];
-      if (await cur.m.y.hasUnsyncedCups()) continue;
+      failPct = r(2) ? 0 : 30;
+      during = r(3) ? null : async () => { during = null; log.push('['); await act(pi); log.push(']'); };
+      const res = await cur.m.y.syncFresh();
+      during = null;
+      const waiting = res !== 'ok' || (await cur.m.y.hasUnsyncedCups());
+      failPct = 0;
+      log.push(`${pi}Ç${waiting ? '!' : ''}`);
+      if (waiting) continue;
       phones[pi] = await newPhone();
       log.push(`${pi}KUR`);
       if (r(2)) {
