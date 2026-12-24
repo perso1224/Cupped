@@ -36,6 +36,7 @@ export function CameraStep({
   }, [readPermission]);
   const cameraRef = useRef<CameraView>(null);
   const [cameraReady, setCameraReady] = useState(false);
+  const [torch, setTorch] = useState(false); // loş kafede fener
   const [capturing, setCapturing] = useState(false);
   const [flash] = useState(() => new Animated.Value(0));
 
@@ -87,7 +88,7 @@ export function CameraStep({
       <StatusBar style="light" />
       {permission == null ? null : permission.granted ? (
         // Uygulama dikey kilitli: bu olmadan iPhone yan tutularak çekilen fotoğrafı yan kaydediyor
-        <CameraView ref={cameraRef} style={StyleSheet.absoluteFill} facing="back" responsiveOrientationWhenOrientationLocked onCameraReady={() => setCameraReady(true)} />
+        <CameraView ref={cameraRef} style={StyleSheet.absoluteFill} facing="back" responsiveOrientationWhenOrientationLocked enableTorch={torch} onCameraReady={() => setCameraReady(true)} />
       ) : (
         <View style={[styles.permission, { paddingTop: insets.top + 60, paddingHorizontal: 28 + pad }]}>
           <Text accessibilityRole="header" style={styles.permTitle}>{tr.capture.permissionTitle}</Text>
@@ -122,6 +123,22 @@ export function CameraStep({
       <View style={[styles.close, { top: insets.top + 8, left: 20 + pad }]}>
         <CloseButton dark onPress={onClose} />
       </View>
+
+      {permission?.granted ? (
+        <PressScale
+          onPress={() => {
+            haptic.select();
+            setTorch(!torch);
+          }}
+          hitSlop={6}
+          accessibilityRole="switch"
+          accessibilityLabel={tr.capture.torch}
+          accessibilityState={{ checked: torch }}
+          style={[styles.torch, { top: insets.top + 8, right: 20 + pad }, torch && { backgroundColor: '#FAF8F5' }]}
+        >
+          <Icon name={torch ? 'flash' : 'flash-off'} size={20} color={torch ? '#111111' : colors.onColor} />
+        </PressScale>
+      ) : null}
 
       <View style={[styles.cameraBar, { paddingBottom: insets.bottom + 20, paddingHorizontal: 20 + pad }]}>
         <PressScale onPress={pickFromGallery} scaleTo={0.93} style={styles.sideBtn}>
@@ -161,6 +178,7 @@ const styles = themed(() => StyleSheet.create({
   permTitle: { color: colors.onColor, fontSize: 26, fontWeight: '800' },
   permBody: { color: '#CFCAC3', fontSize: 16, marginTop: 10, lineHeight: 22 },
   close: { position: 'absolute', left: 20 },
+  torch: { position: 'absolute', width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.35)' },
   cameraBar: {
     position: 'absolute',
     left: 0,

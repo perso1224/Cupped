@@ -67,9 +67,9 @@ Hata ya da garip bir şey görürsen ekran görüntüsü alıp TestFlight'taki "
 | İnceleme notu | aşağıda |
 
 ```
-Cupped hesap gerektirmez; açılışta üç kısa soru sorulur, ardından "Şimdilik hesapsız devam et" ile uygulama tamamen kullanılabilir. İsteyen Apple ya da Google ile giriş yapar; fincanlar ve fotoğraflar hesapta (Supabase ve Cloudflare, AB) saklanır ve başka cihazda geri gelir. Hesap Ayarlar > Hesap > "Hesabı sil" ile uygulama içinden silinir. Kamera yalnızca fincan fotoğrafı için kullanılır; kamera izni verilmezse "Fotoğrafsız devam et" ile kayıt yapılabilir.
+Cupped hesap gerektirmez; açılışta üç kısa soru sorulur, ardından "Şimdilik hesapsız devam et" ile uygulama tamamen kullanılabilir. İsteyen Apple ya da Google ile giriş yapar; fincanlar ve fotoğraflar hesapta (Supabase ve Cloudflare, AB) saklanır ve başka cihazda geri gelir. Hesap Profil > Ayarlar > "Hesabımı sil" ile uygulama içinden silinir. Kamera fincan fotoğrafı çekmek ve arkadaşının QR kodunu okutmak için kullanılır; kamera izni verilmezse "Fotoğrafsız devam et" ile kayıt yapılabilir.
 
-English: Login is optional. After three short onboarding questions, tap "Şimdilik hesapsız devam et" (continue without an account) to use the full app. Users can optionally sign in with Apple or Google to back up and sync their cups and photos (stored in Supabase and Cloudflare, EU region). Account deletion is available in-app: Ayarlar (Settings) > Hesap (Account) > Hesabı sil (Delete account). The camera is used only to photograph your coffee; if camera access is denied, tap "Fotoğrafsız devam et" (continue without photo). The UI is in Turkish.
+English: Login is optional. After three short onboarding questions, tap "Şimdilik hesapsız devam et" (continue without an account) to use the full app. Users can optionally sign in with Apple or Google to back up and sync their cups and photos (stored in Supabase and Cloudflare, EU region). Account deletion is available in-app: Profil > Ayarlar (Profile > Settings) > Hesabımı sil (Delete my account). The camera is used to photograph your coffee and to scan a friend's QR code; if camera access is denied, tap "Fotoğrafsız devam et" (continue without photo). The UI is Turkish on Turkish-language devices and English otherwise ("Continue without an account for now", "Continue without a photo").
 ```
 
 ---
@@ -134,7 +134,7 @@ kahve,espresso,filtre,türk,kafe,barista,tadım,latte,v60,demleme,çekirdek,finc
 DİKKAT: "Sürüm satırına 5 kez dokun" gizli deneme bölümü MAĞAZA derlemesinde kapalıdır (IS_STORE_BUILD). Notta o yol yazılmamalı. Ödeme ekranı ücretsiz sürümde kapalıdır.
 
 ```
-No account is required; the whole app works without signing in. Sign in with Apple/Google is optional and only used for backup and sync. To add a coffee, tap the "+" button (photo is optional). The app is completely free; there are no in-app purchases in this version. Account deletion (visible after sign-in): Profile > Settings > Account > Delete account.
+No account is required; the whole app works without signing in. Sign in with Apple/Google is optional and only used for backup and sync. To add a coffee, tap the "+" button (photo is optional). The app is completely free; there are no in-app purchases in this version. Account deletion (visible after sign-in): Profile > Settings > Delete my account (bottom).
 ```
 
 ### Kategori ve yaş
@@ -148,7 +148,7 @@ No account is required; the whole app works without signing in. Sign in with App
 
 ### Uygulama gizliliği (App Privacy anketi)
 
-Güncel durum (5 Ara 2026): giriş isteğe bağlı (Apple/Google + Supabase), hata raporu (Sentry), abonelik (RevenueCat), kendi güncelleme sunucumuz (Cloudflare). Reklam ve izleme yok. Kod değişirse bu tablo da güncellenmeli.
+Güncel durum (24 Ara 2026, ücretsiz sürüm; abonelik açılınca RevenueCat ve satın alma geçmişi geri eklenir): giriş isteğe bağlı (Apple/Google + Supabase), hata raporu (Sentry), kendi güncelleme sunucumuz (Cloudflare). Reklam ve izleme yok. Kod değişirse bu tablo da güncellenmeli.
 
 - **"Bu uygulamadan veri topluyor musunuz?" → Evet.** İzleme (tracking) için kullanılan veri: **yok**.
 
@@ -157,17 +157,16 @@ Güncel durum (5 Ara 2026): giriş isteğe bağlı (Apple/Google + Supabase), ha
 | İletişim Bilgileri → E-posta Adresi | Apple/Google girişi (Supabase hesabı; Apple'da gizli aktarma adresi olabilir) | Evet | Uygulama İşlevselliği |
 | Kullanıcı İçeriği → Fotoğraflar veya Videolar | Fincan fotoğrafları (yalnız giriş yapanlarda hesaba yüklenir) | Evet | Uygulama İşlevselliği |
 | Kullanıcı İçeriği → Diğer Kullanıcı İçeriği | Fincan kayıtları: yöntem, mekan adı, tat notları, notlar | Evet | Uygulama İşlevselliği |
-| Tanımlayıcılar → Kullanıcı Kimliği | Hesap kimliği (Supabase), abonelik eşleşmesi (RevenueCat) | Evet | Uygulama İşlevselliği |
-| Tanımlayıcılar → Cihaz Kimliği | Güncelleme sunucusuna giden rastgele kurulum kimliği; RevenueCat'in anonim kimliği | Hayır | Uygulama İşlevselliği |
-| Satın Alımlar → Satın Alma Geçmişi | Abonelik durumu (RevenueCat) | Evet | Uygulama İşlevselliği |
+| Tanımlayıcılar → Kullanıcı Kimliği | Hesap kimliği (Supabase) | Evet | Uygulama İşlevselliği |
+| Tanımlayıcılar → Cihaz Kimliği | Güncelleme sunucusuna giden rastgele kurulum kimliği | Hayır | Uygulama İşlevselliği |
 | Kullanım Verileri → Ürün Etkileşimi | Kullanım sayıları (eşitlenen ölçümler; yalnız toplu istatistik) | Evet | Analiz, Uygulama İşlevselliği |
 | Tanılama → Çökme Verileri, Performans Verileri | Sentry (kişisel veri gönderimi kapalı, ekran görüntüsü yok) | Hayır | Uygulama İşlevselliği |
 
 **Google Play "Veri güvenliği" formu:**
-- Toplanan: Kişisel bilgiler (e-posta adresi, kullanıcı kimliği), Fotoğraflar, Uygulama etkinliği (uygulama içi işlemler, kullanıcı içeriği), Uygulama bilgileri ve performansı (kilitlenme günlükleri), Cihaz veya diğer kimlikler, Finansal bilgiler (satın alma geçmişi; Android'de abonelik açılınca).
+- Toplanan: Kişisel bilgiler (e-posta adresi, kullanıcı kimliği), Fotoğraflar, Uygulama etkinliği (uygulama içi işlemler, kullanıcı içeriği), Uygulama bilgileri ve performansı (kilitlenme günlükleri), Cihaz veya diğer kimlikler.
 - Amaç: Uygulama işlevselliği (+ analiz: kullanım sayıları). Reklam yok.
-- Paylaşılıyor mu? Hayır (Supabase, Sentry, RevenueCat ve Cloudflare hizmet sağlayıcısıdır; Google'ın tanımına göre "paylaşım" sayılmaz).
-- Aktarımda şifreli mi? Evet. Kullanıcı silme isteyebilir mi? Evet: uygulama içinde "Verilerimi sil" ve "Hesabı sil".
+- Paylaşılıyor mu? Hayır (Supabase, Sentry ve Cloudflare hizmet sağlayıcısıdır; Google'ın tanımına göre "paylaşım" sayılmaz).
+- Aktarımda şifreli mi? Evet. Kullanıcı silme isteyebilir mi? Evet: uygulama içinde "Tüm verileri sil" ve "Hesabımı sil".
 - Hesapsız kullananlarda yalnız cihaz kimliği ve çökme verisi gider; formda "isteğe bağlı" işaretlenebilir.
 
 ### Google Play mağaza kaydı (Play Console hesabı 14 Ara haftası)
@@ -261,7 +260,7 @@ PALATE PASSPORT
 Every method you try earns a stamp, every palate type you discover a visa. Your places and badges live here too.
 
 STREAKS AND RECAPS
-Keep your daily streak and follow your weekly and monthly Palate Recap. At year's end, all your cups come together on your Cup Wall.
+Keep your daily streak and follow your weekly and monthly Palate Recap. On your Cup Wall, every day of the year is a square: that day's highest-scoring cup.
 
 SHARE
 Share your cup card, Palate Card or recap to Instagram, WhatsApp and more. Compare palates with friends using your palate code.

@@ -290,6 +290,7 @@ const trTR = {
     photoLost: 'Fincan kaydedildi ama fotoğraf kaydedilemedi. Fincanı açıp düzenleyerek fotoğraf ekleyebilirsin.',
     saveSlow: 'Kayıt uzun sürüyor. Biraz bekle; olmazsa ekranı kapatıp fincanın kaydedilip kaydedilmediğine bak.',
     editTitle: 'Fincanı düzenle',
+    torch: 'Işık',
     shutter: 'Fotoğraf çek',
     galleryError: 'Galeri açılamadı. Ayarlar\'dan fotoğraf iznini kontrol et.',
     saveChanges: 'Değişiklikleri kaydet',
@@ -359,6 +360,8 @@ const trTR = {
       'Sevdiğin kafeye tekrar gitmek seni cezalandırmaz; sadece keşif puanı gelmez. Seviyen her fincanla büyür.',
   },
   result: {
+    photo: 'Fincan fotoğrafı',
+    openPhoto: 'Fotoğrafı tam ekran aç',
     saved: 'Fincan kaydedildi.',
     share: 'Paylaş',
     done: 'Tamam',
@@ -541,7 +544,7 @@ const trTR = {
     bannerBuilding: (y: number) => `${y} Fincan Duvarın hazırlanıyor`,
     bannerBuildingSub: (n: number) => `Yılın bitmesine ${n} gün kaldı. Boş kareleri doldur.`,
     bannerDone: (y: number) => `${y} Fincan Duvarın tamamlandı`,
-    bannerDoneSub: 'Yılın tüm fincanları tek posterde. Aç ve paylaş.',
+    bannerDoneSub: 'Yılın tek posterde. Aç ve paylaş.',
   },
   palateReason: {
     notes: (a: string, b?: string) => (b ? `Neden: en sık tat notların ${a} ve ${b}.` : `Neden: en sık tat notun ${a}.`),
@@ -891,6 +894,11 @@ const trTR = {
   history: {
     title: 'Tüm fincanlar',
     search: 'Mekan, çekirdek, not ara',
+    listView: 'Liste',
+    calendarView: 'Takvim',
+    prevMonth: 'Önceki ay',
+    nextMonth: 'Sonraki ay',
+    cups: (n: number) => (n ? `${n} fincan` : 'Fincan yok'),
     noMatch: 'Bu aramaya uyan fincan yok',
     empty: 'Henüz fincan yok',
     emptyBody: 'İlk fincanını ekle; geçmişin gün gün burada birikir.',

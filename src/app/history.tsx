@@ -4,8 +4,10 @@ import { Fragment, useMemo, useState } from 'react';
 import { BackSpacer, FloatingBack } from '../components/NavButtons';
 import { FlatList, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CupCalendar } from '../components/CupCalendar';
 import { CupRow } from '../components/CupRow';
 import { FadeIn, useAnimatedRemovals } from '../components/motion';
+import { Segmented } from '../components/ui';
 import { EmptyState } from '../components/EmptyState';
 import { tr, upper } from '../i18n/tr';
 import { useEntries } from '../lib/useEntries';
@@ -28,6 +30,8 @@ function groupByDay(list: CupEntry[]) {
 
 /** Arama kutusu bu kadar fincandan sonra çıkar (azken liste zaten göz önünde). */
 const SEARCH_FROM = 8;
+/** Takvim görünümü bu kadar fincandan sonra */
+const CALENDAR_FROM = 3;
 
 export default function History() {
   const insets = useSafeAreaInsets();
@@ -38,7 +42,9 @@ export default function History() {
   const all = useAnimatedRemovals(useEntries());
   const filtered = !!(place || method);
   const [query, setQuery] = useState('');
+  const [wantCalendar, setCalendar] = useState(false);
   const scoped = useMemo(() => (all && filtered ? filterEntries(all, { place, method }) : all), [all, filtered, place, method]);
+  const calendar = wantCalendar && (scoped?.length ?? 0) >= CALENDAR_FROM;
   const entries = useMemo(() => (scoped ? searchCups(scoped, query) : scoped), [scoped, query]);
   const searching = !!query.trim();
   const list = entries ?? [];
@@ -52,7 +58,7 @@ export default function History() {
     <FlatList showsVerticalScrollIndicator={false}
       style={{ flex: 1, backgroundColor: colors.bg }}
       contentContainerStyle={{ paddingTop: insets.top + layout.topPad, paddingHorizontal: layout.screenPad + pagePad, paddingBottom: 40 }}
-      data={groups}
+      data={calendar ? [] : groups}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       keyExtractor={(g) => g.key}
@@ -80,9 +86,22 @@ export default function History() {
               style={styles.search}
             />
           ) : null}
+          {(scoped?.length ?? 0) >= CALENDAR_FROM ? (
+            <View style={{ marginTop: 12 }}>
+              <Segmented
+                value={calendar ? 'cal' : 'list'}
+                onChange={(v) => setCalendar(v === 'cal')}
+                options={[
+                  { value: 'list', label: tr.history.listView },
+                  { value: 'cal', label: tr.history.calendarView },
+                ]}
+              />
+            </View>
+          ) : null}
           {(filtered || searching) && list.length ? <Text style={styles.summary}>{tr.history.filterSummary(list.length, avg)}</Text> : null}
           {searching && list.length === 0 ? <Text style={styles.empty}>{tr.history.noMatch}</Text> : null}
           {!searching && entries && list.length === 0 ? <EmptyState title={tr.history.empty} body={filtered ? undefined : tr.history.emptyBody} cta={!filtered} /> : null}
+          {calendar && list.length ? <CupCalendar list={list} /> : null}
         </>
       }
       renderItem={({ item: g, index: gi }) => (
@@ -111,5 +130,5 @@ const styles = themed(() => StyleSheet.create({
   group: { backgroundColor: colors.card, borderRadius: radius.group, overflow: 'hidden' },
   separator: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line, marginLeft: 92 },
   empty: { ...type.subhead, marginTop: 24, textAlign: 'center' },
-  summary: { ...type.headline, color: colors.accentText, marginTop: 4 },
+  summary: { ...type.headline, color: colors.accentText, marginTop: 10 },
 }));

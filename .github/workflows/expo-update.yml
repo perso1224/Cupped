@@ -183,7 +183,7 @@ jobs:
           # Tek commit: eski güncellemeler depoda birikmesin
           git add -A
           git commit -qm "Güncelleme: $RV / ${GITHUB_SHA::7}"
-          git push -q --force-with-lease="updates:$BASE" "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:updates
+          git push -q --force-with-lease="updates:$BASE" "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:updates || { echo "::error::Arada başka bir yayın oldu. Tüm işleri yeniden çalıştırın (Re-run all jobs); yalnız bu işi değil."; exit 1; }
           echo "::notice::Kendi sunucumuza yayınlandı ($RV)."
 
   # Yeni iOS derlemesi: varsayılan Expo bulutu; IOS_BUILDER=github-mac ise GitHub Mac sunucusu.

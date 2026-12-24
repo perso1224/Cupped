@@ -76,8 +76,10 @@ describe('geri alma', () => {
     writeFileSync(join(dir, 'manifest.json'), JSON.stringify(bad));
     // Önceki sürümü olmayan platform (ilk yayın) dokunulmadan kalır
     writeFileSync(join(d, 'preview/abc/ios/manifest.json'), JSON.stringify(bad));
-    const done = rollback(d, { id: () => 'yeni', now: () => '2026-12-03T00:00:00.000Z' });
+    const skipped = [];
+    const done = rollback(d, { skipped, id: () => 'yeni', now: () => '2026-12-03T00:00:00.000Z' });
     expect(done).toEqual([join(dir, 'manifest.json')]);
+    expect(skipped).toEqual([join(d, 'preview/abc/ios/manifest.json')]);
     const cur = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8'));
     expect(cur).toEqual({ ...good, id: 'yeni', createdAt: '2026-12-03T00:00:00.000Z' });
     expect(JSON.parse(readFileSync(join(dir, 'manifest.prev.json'), 'utf8')).id).toBe('bozuk');

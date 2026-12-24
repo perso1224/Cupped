@@ -88,7 +88,7 @@ export function pruneAssets(dir) {
  * daha yeni güncellemeyi kurduğu için yeni kimlik ve tarih alır; bozuk olan "önceki" olur (tekrar çalıştırmak ileri alır).
  * Dosyalar zaten duruyor (prune her iki manifestin dosyalarını korur). Dönen: geri alınan manifest yolları.
  */
-export function rollback(dir, { id = randomUUID, now = () => new Date().toISOString(), channel } = {}) {
+export function rollback(dir, { id = randomUUID, now = () => new Date().toISOString(), channel, skipped = [] } = {}) {
   const done = [];
   // Kanal verilirse yalnız o kanal geri alınır (ör. preview); mağaza kanalı (production) etkilenmez
   if (channel !== undefined && !safeName(channel)) throw new Error('kanal geçersiz');
@@ -98,9 +98,13 @@ export function rollback(dir, { id = randomUUID, now = () => new Date().toISOStr
   const at = (p) => Date.parse(JSON.parse(readFileSync(p, 'utf8')).createdAt) || 0;
   const newest = Math.max(0, ...all.map(at));
   for (const cur of all) {
-    if (newest - at(cur) > 10 * 60_000) continue;
+    if (newest - at(cur) > 2 * 60_000) continue;
     const prevPath = cur.replace(/manifest\.json$/, 'manifest.prev.json');
-    if (!existsSync(prevPath)) continue;
+    if (!existsSync(prevPath)) {
+      // Yeni uygulama sürümünün ilk yayını: dönecek önceki hali yok. Sessiz geçilmez, yoksa "geri alındı" sanılır.
+      skipped.push(cur);
+      continue;
+    }
     const bad = readFileSync(cur, 'utf8');
     const prev = JSON.parse(readFileSync(prevPath, 'utf8'));
     writeFileSync(cur, JSON.stringify({ ...prev, id: id(), createdAt: now() }));
@@ -112,7 +116,9 @@ export function rollback(dir, { id = randomUUID, now = () => new Date().toISOStr
 
 function main() {
   if (process.argv[2] === 'rollback') {
-    const r = rollback(process.argv[3], { channel: process.argv[4] || undefined });
+    const skipped = [];
+    const r = rollback(process.argv[3], { channel: process.argv[4] || undefined, skipped });
+    for (const m of skipped) console.log(`::warning::GERİ ALINAMADI (önceki güncellemesi yok, son yayın hâlâ yayında): ${m}`);
     for (const m of r) console.log(`geri alındı: ${m}`);
     if (!r.length) {
       console.error('Geri alınacak önceki güncelleme yok.');

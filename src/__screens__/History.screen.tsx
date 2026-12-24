@@ -9,6 +9,7 @@ const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
   router: { push: (p: string) => mockPush(p), back: jest.fn(), canGoBack: () => true, replace: jest.fn() },
   useLocalSearchParams: () => ({}),
+  useFocusEffect: () => {},
 }));
 jest.mock('../lib/useEntries', () => ({ useEntries: () => mockEntries }));
 
@@ -70,5 +71,25 @@ describe('Geçmiş ekranı', () => {
     expect(screen.queryByText(tr.methods.espresso)).toBeNull();
     await fireEvent.changeText(box, 'zzz');
     expect(await screen.findByText(tr.history.noMatch)).toBeTruthy();
+  });
+
+  it('takvim: tek fincanlı gün fincanı açar, çok fincanlı gün altta listelenir, ay değişir', async () => {
+    mockEntries = [
+      cup('m1', new Date(2025, 2, 12, 12), 'espresso', 71),
+      cup('m2', new Date(2025, 2, 12, 9), 'filter', 66),
+      cup('m3', new Date(2025, 2, 10, 12), 'turkish', 80),
+      cup('f1', new Date(2025, 1, 5, 12), 'milk', 50),
+    ];
+    await render(<History />);
+    await fireEvent.press(await screen.findByText(tr.history.calendarView));
+    expect(await screen.findByText('Mart 2025')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText(/^10 Mart Pazartesi/));
+    expect(mockPush).toHaveBeenCalledWith('/cup/m3');
+    expect(screen.queryByText(tr.methods.espresso)).toBeNull();
+    await fireEvent.press(screen.getByLabelText(/^12 Mart Çarşamba, 2 fincan/));
+    expect(await screen.findByText(tr.methods.espresso)).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText(tr.history.prevMonth));
+    expect(await screen.findByText('Şubat 2025')).toBeTruthy();
+    expect(screen.queryByText(tr.methods.espresso)).toBeNull();
   });
 });

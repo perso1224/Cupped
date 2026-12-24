@@ -2,8 +2,9 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useContentSize, sidePad } from '../lib/contentWidth';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image } from 'expo-image';
-import { AccessibilityInfo, Alert, Animated, Platform, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Alert, Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { PhotoViewer } from './PhotoViewer';
 import { placeLabel, ShareCard, type CardHandle } from './ShareCard';
 import { CupGauge } from './coffee';
 import { MetricTile } from './dashboard';
@@ -51,6 +52,7 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
   const allEntries = useEntries();
   // Paylaşım, skor animasyonu bitmeden ve fotoğraf yüklenmeden yapılmasın (yoksa kartta yarım skor çıkar).
   const [animDone, setAnimDone] = useState(!isFresh);
+  const [zoom, setZoom] = useState(false); // fotoğraf tam ekran
   const [imageDone, setImageDone] = useState(false);
   // Puan sayımı bitince (~1,1 sn) kutlama: konfeti + hafif titreşim
   const [celebrate, setCelebrate] = useState(false);
@@ -188,6 +190,8 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
         <RoundButton icon="share-outline" label={tr.result.share} onPress={share} disabled={!shareReady} />
       </View>
 
+      {photo ? <PhotoViewer uri={photo} visible={zoom} onClose={() => setZoom(false)} /> : null}
+
       <Animated.ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: mode === 'result' ? insets.bottom + 110 : insets.bottom + 40, paddingHorizontal: sidePad(boxW) }}
@@ -195,7 +199,9 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
         {/* Fotoğraf ekranın yıldızı: üstte tam genişlik. Fotoğraf yoksa sıcak bir yer tutucu. */}
         <View style={[styles.hero, { height: heroH }]}>
           {photo ? (
-            <Image source={{ uri: photo }} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk" accessibilityIgnoresInvertColors />
+            <Pressable onPress={() => setZoom(true)} accessibilityRole="imagebutton" accessibilityLabel={tr.result.openPhoto} style={StyleSheet.absoluteFill}>
+              <Image source={{ uri: photo }} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk" accessibilityIgnoresInvertColors />
+            </Pressable>
           ) : (
             <Icon name="cafe" size={64} color={colors.accent} />
           )}
