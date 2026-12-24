@@ -27,6 +27,7 @@ import {
   subscribeEntries,
   updateMetrics,
   updateSettings,
+  unreadableIds,
 } from './storage';
 import { refreshReminder } from './reminders';
 import { normalizeSettings } from './settings';
@@ -91,8 +92,8 @@ const MAX_PHOTO_FAILURES = 3;
  * Gitmemiş fotoğrafları yükler. Fotoğraf hatası fincanların eşitlenmesini durdurmaz: yüklenemeyen sonraki
  * eşitlemede yeniden denenir (fincanı değişmese de). Art arda hata olursa (sunucu kapalı) kalanlar beklemez.
  */
-async function uploadPhotos(entries: CupEntry[], state: SyncState) {
-  let failures = 0;
+async function uploadPhotos(entries: CupEntry[], state: SyncState, fail: { n: number }) {
+  if (fail.n >= MAX_PHOTO_FAILURES) return;
   for (const p of pendingPhotos(entries, state)) {
     try {
       // Kovanın 5 MB sınırını aşan fotoğraf küçültülerek gider; hiç sığmazsa atlanır
@@ -100,7 +101,7 @@ async function uploadPhotos(entries: CupEntry[], state: SyncState) {
       if (bytes) await uploadRemotePhoto(photoName(p), bytes); // R2 (kendi sunucumuz)
     } catch (e) {
       if (!PERMANENT_REJECT.includes((e as { status?: number })?.status ?? 0)) {
-        if (++failures >= MAX_PHOTO_FAILURES) return;
+        if (++fail.n >= MAX_PHOTO_FAILURES) return;
         continue;
       }
     }
@@ -113,17 +114,40 @@ async function downloadMissingPhotos(entries: CupEntry[], state: SyncState) {
   const missing = entries.map((e) => e.photoUri).filter(isLocalPhoto).filter((p) => !photoFile(p).exists);
   // Altışar altışar: çok fotoğraflı günlükte tek tek inmek yeni telefonda "hesabına ulaşılamadı" uyarısına takılıyordu
   const next = missing.values();
+  let got = 0;
   const worker = async () => {
     for (const p of next) {
-    // R2'den (yoksa sunucu Supabase'deki eski kopyayı getirip R2'ye taşır). İnemezse yarım dosya kalmaz,
-    // sonraki eşitlemede yeniden denenir.
-    if (!(await downloadRemotePhoto(photoName(p), photoTarget(p)))) continue;
-    await preparePhotoThumb(p);
-    changedLocally = true;
-    if (!state.photos.includes(p)) state.photos.push(p);
+      // R2'den (yoksa sunucu Supabase'deki eski kopyayı getirip R2'ye taşır). İnemezse yarım dosya kalmaz,
+      // sonraki eşitlemede yeniden denenir.
+      if (!(await downloadRemotePhoto(photoName(p), photoTarget(p)))) continue;
+      await preparePhotoThumb(p);
+      changedLocally = true;
+      if (!state.photos.includes(p)) state.photos.push(p);
+      // Hesapta zaten var: arada kaydedilir ki uygulama kapanırsa sonraki eşitleme inenleri "gitmemiş" sanıp geri yüklemesin
+      if (++got % 10 === 0) await saveState(state);
     }
   };
   await Promise.all(Array.from({ length: 6 }, worker));
+  if (got % 10) await saveState(state);
+}
+
+/** En çok 200 fincan ya da 20 bekleyen fotoğraf içeren parçalar. */
+function uploadChunks(list: CupEntry[], state: SyncState): CupEntry[][] {
+  const pending = new Set(pendingPhotos(list, state));
+  const out: CupEntry[][] = [];
+  let photos = 0;
+  for (const e of list) {
+    const last = out[out.length - 1];
+    const has = !!e.photoUri && pending.has(e.photoUri);
+    if (!last || last.length >= 200 || (has && photos >= 20)) {
+      out.push([e]);
+      photos = has ? 1 : 0;
+    } else {
+      last.push(e);
+      if (has) photos++;
+    }
+  }
+  return out;
 }
 
 async function syncCups(uid: string, state: SyncState) {
@@ -137,7 +161,14 @@ async function syncCups(uid: string, state: SyncState) {
   const pulledAt = await serverNow();
   const partial = !!state.lastPulled && !!pulledAt;
   const remote = await fetchRemoteCups(partial ? state.lastPulled : undefined);
-  const plan = planMerge(local, remote, state.known, partial, (p) => !isLocalPhoto(p) || photoFile(p).exists);
+  const sent = new Set(state.photos);
+  const plan = planMerge(local, remote, state.known, partial, (p) => !isLocalPhoto(p) || photoFile(p).exists, (p) => sent.has(p));
+  // Bu sürümün okuyamadığı kayıtlar listede yok ama silinmiş de değil: hesaptan silinmezler
+  const hidden = unreadableIds();
+  if (hidden.size) {
+    for (const id of plan.deleteRemote) if (hidden.has(id)) plan.known[id] = state.known[id];
+    plan.deleteRemote = plan.deleteRemote.filter((id) => !hidden.has(id));
+  }
 
   // Önce fotoğraflar (fincan satırı fotoğrafı olmayan bir dosyayı göstermesin)
   // Gönderilecek fincanın hesaptaki satırı başka bir fotoğraf gösteriyorsa (ya da silinmişse) bu fotoğraf hesaptan
@@ -146,7 +177,7 @@ async function syncCups(uid: string, state: SyncState) {
   const remotePhoto = new Map(remote.map((r) => [r.id, r.deleted ? null : ((r.data as { photoUri?: string | null })?.photoUri ?? null)]));
   // Satır bu çekimde gelmediyse: daha önce eşitlenmiş sayılmayan fincan (ör. silme inerken burada düzenlenen) için de aynı.
   const resend = new Set(
-    plan.upload.filter((e) => (remotePhoto.has(e.id) ? remotePhoto.get(e.id) !== e.photoUri : !(e.id in state.known))).map((e) => e.photoUri),
+    plan.upload.filter((e) => (remotePhoto.has(e.id) ? remotePhoto.get(e.id) !== e.photoUri : !state.known[e.id] || state.known[e.id] === '?')).map((e) => e.photoUri),
   );
   if (state.photos.some((p) => resend.has(p))) {
     state.photos = state.photos.filter((p) => !resend.has(p));
@@ -154,33 +185,48 @@ async function syncCups(uid: string, state: SyncState) {
   }
   const dropped = new Set(plan.deleteLocal);
   const replacedHere = new Set(plan.download.map((e) => e.id));
-  await uploadPhotos(local.filter((e) => !dropped.has(e.id) && !replacedHere.has(e.id)), state);
+  const fail = { n: 0 };
   const now = new Date().toISOString();
   // Düzenlemede fotoğrafı değişen fincanların hesaptaki eski fotoğrafı (yeni satır yazıldıktan sonra silinir)
   const replaced: string[] = [];
-  for (let i = 0; i < plan.upload.length; i += 200) {
-    const chunk = plan.upload.slice(i, i + 200);
-    const known = chunk.filter((e) => e.id in state.known).map((e) => e.id);
-    if (known.length) {
-      const { data: prev } = await supabase.from('cups').select('id,data').in('id', known);
-      const next = new Map(chunk.map((e) => [e.id, e.photoUri]));
-      for (const r of prev ?? []) {
-        const was = (r.data as { photoUri?: string | null })?.photoUri;
-        if (isLocalPhoto(was) && was !== next.get(r.id as string)) replaced.push(was);
-      }
-    }
-    const rows = chunk.map((e) => ({ user_id: uid, id: e.id, data: e, cup_at: e.createdAt, deleted: false, updated_at: now }));
-    const { error } = await supabase.from('cups').upsert(rows);
-    if (error) throw error;
-  }
-  // Gönderilenler hemen "bilinen" kaydedilir: eşitleme aşağıda yarıda kalırsa, sonra telefonda silinen fincan
-  // "hesapta yeni" sanılıp geri inmesin
-  if (plan.upload.length) {
-    // Hem gönderilip hem indirilecek olan (hesaptaki fotoğrafı alan fincan) telefona yazılana kadar "bilinen" sayılmaz:
-    // yoksa sonraki eşitleme telefondaki fotoğrafsız hali "yeni düzenleme" sanıp hesaptaki fotoğrafı silerdi
-    for (const e of plan.upload) if (plan.known[e.id] && !replacedHere.has(e.id)) state.known[e.id] = plan.known[e.id];
+  // Biz çekerken/yüklerken başka telefonun değiştirdiği satırlar: üstüne yazılmaz, sonraki eşitlemede yeniden karşılaştırılır
+  const conflict = new Set<string>();
+  // Yanıtı kaybolan ekleme: satır hesaba yazılmış olabilir. '?' ile işaretlenir ki burada silinirse hesaptan da silinsin.
+  const fresh = plan.upload.filter((e) => !(e.id in state.known) && !replacedHere.has(e.id));
+  if (fresh.length) {
+    for (const e of fresh) state.known[e.id] = '?';
     await saveState(state);
   }
+  // Parça parça: önce fotoğraflar, sonra o fincanların satırları, sonra kayıt. Uygulama yarıda kapanırsa kaldığı yerden sürer.
+  for (const chunk of uploadChunks(plan.upload, state)) {
+    await uploadPhotos(chunk.filter((e) => !replacedHere.has(e.id)), state, fail);
+    const { data: prev, error: prevError } = await supabase.from('cups').select('id,data,deleted,updated_at').in('id', chunk.map((e) => e.id));
+    if (prevError) throw prevError;
+    const next = new Map(chunk.map((e) => [e.id, e.photoUri]));
+    for (const r of prev ?? []) {
+      const id = r.id as string;
+      const was = (r.data as { photoUri?: string | null })?.photoUri;
+      const mine = next.get(id);
+      const changed = !!pulledAt && Date.parse(r.updated_at as string) > Date.parse(pulledAt);
+      const noPhoto = isLocalPhoto(was) && was !== mine && !remotePhoto.has(id) && (!mine || (isLocalPhoto(mine) && !photoFile(mine).exists));
+      if (changed || noPhoto) {
+        conflict.add(id);
+        if (noPhoto) state.lastPulled = undefined;
+      } else if (isLocalPhoto(was) && was !== mine) replaced.push(was);
+    }
+    const rows = chunk.filter((e) => !conflict.has(e.id)).map((e) => ({ user_id: uid, id: e.id, data: e, cup_at: e.createdAt, deleted: false, updated_at: now }));
+    if (!rows.length) continue;
+    const { error } = await supabase.from('cups').upsert(rows);
+    if (error) throw error;
+    // Gönderilenler hemen "bilinen" kaydedilir: eşitleme aşağıda yarıda kalırsa, sonra telefonda silinen fincan
+    // "hesapta yeni" sanılıp geri inmesin
+    // Hem gönderilip hem indirilecek olan (hesaptaki fotoğrafı alan fincan) telefona yazılana kadar "bilinen" sayılmaz:
+    // yoksa sonraki eşitleme telefondaki fotoğrafsız hali "yeni düzenleme" sanıp hesaptaki fotoğrafı silerdi
+    for (const e of chunk) if (plan.known[e.id] && !conflict.has(e.id) && !replacedHere.has(e.id)) state.known[e.id] = plan.known[e.id];
+    await saveState(state);
+  }
+  // Fincanı değişmediği halde fotoğrafı daha önce gidememiş olanlar
+  await uploadPhotos(local.filter((e) => !dropped.has(e.id) && !replacedHere.has(e.id) && !conflict.has(e.id)), state, fail);
   if (replaced.length) {
     await removeRemotePhotos(replaced.map(photoName));
     state.photos = state.photos.filter((p) => !replaced.includes(p));
@@ -194,21 +240,19 @@ async function syncCups(uid: string, state: SyncState) {
     if (old.length) await removeRemotePhotos(old.map(photoName));
     state.photos = state.photos.filter((p) => !old.includes(p));
   }
-  const skipped = await applyRemoteEntries(plan.download, plan.deleteLocal, local);
+  const skipped = await applyRemoteEntries(plan.download.filter((e) => !conflict.has(e.id)), plan.deleteLocal, local);
+  const here = new Set((await loadEntriesForSync()).map((e) => e.id));
   if (plan.download.length || plan.deleteLocal.length) changedLocally = true;
   // Eşitleme sürerken burada değişen fincanlar uygulanmadı: "bilinen" hali eski kalır ve çekim anı ilerlemez ki
   // sonraki eşitleme hesaptaki satırı yeniden görüp doğru karşılaştırsın
-  for (const id of skipped) {
+  for (const id of [...skipped, ...conflict]) {
+    if (!here.has(id) && !state.known[id]) continue; // bu arada burada silindi: 'bilinen' kalsın ki hesaptan da silinsin
     if (state.known[id]) plan.known[id] = state.known[id];
     else delete plan.known[id];
   }
   state.known = plan.known;
-  if (pulledAt && !skipped.length) state.lastPulled = pulledAt;
+  if (pulledAt && !skipped.length && !conflict.size) state.lastPulled = pulledAt;
   await saveState(state);
-  const before = state.photos.length;
-  await downloadMissingPhotos(await loadEntries(), state);
-  // İnen fotoğraf hesapta zaten var: kaydedilmezse sonraki eşitleme onu "gitmemiş" sanıp geri yükler
-  if (state.photos.length !== before) await saveState(state);
 }
 
 async function syncUserState(uid: string) {
@@ -289,6 +333,8 @@ export function syncNow(): Promise<SyncResult> {
       try {
         await syncCups(uid, state);
         await syncUserState(uid);
+        // En son: yeni telefonda profil ve fincanlar, uzun süren fotoğraf indirmeyi beklemeden görünsün
+        await downloadMissingPhotos(await loadEntries(), state);
       } finally {
         if (changedLocally) void refreshReminder();
       }

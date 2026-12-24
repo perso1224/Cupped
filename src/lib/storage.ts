@@ -37,6 +37,10 @@ const RECOVERED_KEY = 'cupped.recovered';
  * her yazmada listeye geri eklenir, böylece güncelleme geri alınsa da veri silinmez.
  */
 let carried: unknown[] = [];
+/** Bu kayıtların kimlikleri: listede görünmezler ama silinmiş değildirler (eşitleme hesaptan silmesin). */
+export function unreadableIds(): Set<string> {
+  return new Set(carried.map((x) => (x as { id: string }).id));
+}
 
 /**
  * Yazmadan önce okuma: hata olursa FIRLATIR, böylece bozuk/okunamayan verinin üzerine yazılmaz.
@@ -129,8 +133,11 @@ export async function loadEntries(): Promise<CupEntry[]> {
   if (entriesCache) return entriesCache;
   // Salt okunur: onarım yazmaları yalnızca kuyruktaki yazmalarda yapılır (yarış durumunda yeni kayıt ezilmesin).
   try {
-    const list = parseEntries(await readRaw('main'));
-    if (!entriesCache) entriesCache = list;
+    const { entries, unreadable } = parseEntriesDetailed(await readRaw('main'));
+    if (!entriesCache) {
+      entriesCache = entries;
+      carried = unreadable;
+    }
     return entriesCache;
   } catch {
     // Bozuk veri bellekte tutulmaz (bir sonraki yazma onarır)

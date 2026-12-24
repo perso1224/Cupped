@@ -173,6 +173,7 @@ vi.mock('./supabase', () => ({
   },
 }));
 vi.mock('./storage', () => ({
+  unreadableIds: () => new Set<string>(),
   loadEntriesForSync: async () => {
     if (phone.failRead) throw new Error('read');
     return phone.entries.map((e) => ({ ...e }));
