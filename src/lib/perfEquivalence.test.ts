@@ -275,7 +275,7 @@ function refDailyNudge(entries: CupEntry[], now: Date = new Date()): ReturnType<
     return { emoji: '☕', text: `Bugün için bir fikir: ${lowerFirst(b.howTo)}.` };
   }
   // Her gün farklı öneri (gün numarasına göre döner)
-  const dayIndex = Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 86_400_000);
+  const dayIndex = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86_400_000);
   return options[dayIndex % options.length];
 }
 function lowerFirst(t: string): string {
