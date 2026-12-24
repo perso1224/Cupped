@@ -10,6 +10,7 @@ const N = {
   scheduleNotificationAsync: vi.fn(),
   getPermissionsAsync: vi.fn(),
   requestPermissionsAsync: vi.fn(),
+  dismissAllNotificationsAsync: vi.fn(),
 };
 const store = {
   loadEntries: vi.fn(),
@@ -172,6 +173,10 @@ describe('cancelReminders', () => {
     expect(N.cancelAllScheduledNotificationsAsync).toHaveBeenCalledTimes(1);
   });
 
+  it('gelmiş bildirimleri de kaldırır (veri/hesap silindi)', async () => {
+    await R.cancelReminders();
+    expect(N.dismissAllNotificationsAsync).toHaveBeenCalled();
+  });
   it('iptal hatası yutulur', async () => {
     N.cancelAllScheduledNotificationsAsync.mockRejectedValue(new Error('x'));
     await expect(R.cancelReminders()).resolves.toBeUndefined();

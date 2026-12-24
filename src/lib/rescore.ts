@@ -20,7 +20,7 @@ export function rescoreAfter(list: CupEntry[], fromIso: string): CupEntry[] {
     let cur = e;
     const stableType = palateStep(tracker, [...done.slice(-(PALATE_RULES.window - 1)), e]);
     if (e.createdAt > fromIso) {
-      const discovery = discoveryPoints(e, ix, e.createdAt);
+      const discovery = discoveryPoints(e, ix, e.createdAt, e.utcOffset);
       const selectivity = selectivityPoints(e, ix);
       const parts = { ...e.parts, discovery, selectivity };
       const total = Math.max(0, Math.min(100, parts.base + parts.effort + parts.depth + parts.discovery + parts.selectivity));

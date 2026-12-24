@@ -29,6 +29,22 @@ const ALL: NotifyPrefs = { daily: true, streak: true, weekly: true, monthly: tru
 const WED = new Date(2026, 10, 18, 15);
 const plan = (e: CupEntry[], p: Partial<NotifyPrefs>, now = WED, h = 20, m = 30) => notificationPlan(e, { ...NONE, ...p }, now, h, m);
 
+describe('gelen özet günün sınırından sayılır', () => {
+  // Özet bildirimine dokunulunca uygulama açılır ve plan yeniden kurulur
+  it('Pazar 19:01: yalnız seri uyarısı kalır (özet + seri = 2)', () => {
+    const e = [16, 17, 18, 19, 20, 21].map((d) => cup(at(2026, 10, d)));
+    const today = (now: Date) => plan(e, ALL, now).filter((n) => dayKey(n.at) === '2026-11-22').map((n) => n.kind);
+    expect(today(new Date(2026, 10, 22, 12))).toEqual(['weekly', 'streak']);
+    expect(today(new Date(2026, 10, 22, 19, 1))).toEqual(['streak']);
+  });
+  it("ayın 1'i ve 31 Aralık", () => {
+    const e = [28, 29, 30].map((d) => cup(at(2026, 10, d)));
+    expect(plan(e, ALL, new Date(2026, 11, 1, 11, 1)).filter((n) => dayKey(n.at) === '2026-12-01').map((n) => n.kind)).toEqual(['streak']);
+    const y = [28, 29, 30].map((d) => cup(at(2026, 11, d)));
+    expect(plan(y, ALL, new Date(2026, 11, 31, 19, 1)).filter((n) => dayKey(n.at) === '2026-12-31').map((n) => n.kind)).toEqual(['streak']);
+  });
+});
+
 describe('seri tehlikede', () => {
   const streak3 = [cup(at(2026, 10, 15)), cup(at(2026, 10, 16)), cup(at(2026, 10, 17))];
   it('bugün fincan yoksa bugün 22:00', () => {

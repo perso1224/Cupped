@@ -130,6 +130,15 @@ export function notificationPlan(
     }
   }
 
+  // Bugün saati geçmiş (gelmiş) özetler: özet bildirimine dokunup uygulama açılınca plan yeniden kurulur; gelen özet
+  // günün sınırından sayılmazsa aynı akşam üçüncü bildirim gelirdi.
+  const has = (start: Date, end: Date) => periodReport(entries, start, end).cups > 0;
+  const past = (hour: number) => at(today, hour).getTime() <= now.getTime();
+  let shownToday = 0;
+  if (prefs.weekly && today.getDay() === 0 && past(WEEKLY_HOUR) && has(startOfWeek(today), addDays(today, 1))) shownToday++;
+  if (prefs.monthly && today.getDate() === 1 && past(MONTHLY_HOUR) && has(new Date(today.getFullYear(), today.getMonth() - 1, 1), today)) shownToday++;
+  if (prefs.monthly && today.getMonth() === 11 && today.getDate() === 31 && past(WEEKLY_HOUR) && has(new Date(today.getFullYear(), 0, 1), addDays(today, 1))) shownToday++;
+
   // Aynı gün: geri gel varsa günlük hatırlatma düşer; sonra günde en fazla MAX_PER_DAY, önceliğe göre.
   const comebackDays = new Set(out.filter((n) => n.kind === 'comeback').map((n) => dayKey(n.at)));
   const byDay = new Map<string, PlannedNotification[]>();
@@ -139,7 +148,8 @@ export function notificationPlan(
     byDay.set(k, [...(byDay.get(k) ?? []), n]);
   }
   const kept: PlannedNotification[] = [];
-  for (const list of byDay.values()) kept.push(...list.sort((a, b) => PRIORITY[a.kind] - PRIORITY[b.kind]).slice(0, MAX_PER_DAY));
+  for (const [day, list] of byDay)
+    kept.push(...list.sort((a, b) => PRIORITY[a.kind] - PRIORITY[b.kind]).slice(0, Math.max(0, MAX_PER_DAY - (day === dayKey(today) ? shownToday : 0))));
   return kept.sort((a, b) => a.at.getTime() - b.at.getTime());
 }
 

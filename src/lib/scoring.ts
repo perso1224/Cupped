@@ -1,3 +1,4 @@
+import { cupDate, type CupTime } from './cupDay';
 import { CHAINS, SCORING } from '../config/scoring.config';
 import { sortedByDate } from './palate';
 import type { CupEntry, CupInput, ScoreParts, ScoreResult, VenueKind } from './types';
@@ -99,15 +100,15 @@ export function placeKey(entry: Pick<CupEntry, 'placeName' | 'venueKind'>): stri
 }
 const keyCache = new Map<string, string>();
 
-/** Yerel saatle ay anahtarı. */
-function monthKey(iso: string): string {
-  const d = new Date(iso);
+/** Fincanın içildiği yerin saatiyle ay anahtarı (başka dilimdeki telefonda yeniden puanlanınca puan değişmesin). */
+function monthKey(e: CupTime): string {
+  const d = cupDate(e);
   return `${d.getFullYear()}-${d.getMonth()}`;
 }
 
-/** Yerel saatle haftanın (Pazartesi) anahtarı. */
-function weekKey(iso: string): string {
-  const d = new Date(iso);
+/** Fincanın içildiği yerin saatiyle haftanın (Pazartesi) anahtarı. */
+function weekKey(e: CupTime): string {
+  const d = cupDate(e);
   const monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
   return `${monday.getFullYear()}-${monday.getMonth()}-${monday.getDate()}`;
 }
@@ -137,18 +138,18 @@ export function createHistoryIndex(): HistoryIndex {
 }
 
 /** Özete bir fincan ekler (tarih sırasıyla çağrılmalı). `before` verilirse son ziyaret yalnızca ondan önceki fincanlardan tutulur. */
-export function addToIndex(ix: HistoryIndex, e: Pick<CupEntry, 'placeName' | 'venueKind' | 'method' | 'createdAt'>, before?: string) {
+export function addToIndex(ix: HistoryIndex, e: Pick<CupEntry, 'placeName' | 'venueKind' | 'method' | 'createdAt' | 'utcOffset'>, before?: string) {
   const k = placeKey(e);
   if (k) {
     if (!ix.seen.has(k)) {
       ix.seen.add(k);
-      const wk = weekKey(e.createdAt);
+      const wk = weekKey(e);
       ix.newPlacesByWeek.set(wk, (ix.newPlacesByWeek.get(wk) ?? 0) + 1);
     }
     if (before === undefined || e.createdAt < before) ix.lastVisit.set(k, e.createdAt);
   }
   ix.methods.add(e.method);
-  ix.methodMonths.add(`${e.method}|${monthKey(e.createdAt)}`);
+  ix.methodMonths.add(`${e.method}|${monthKey(e)}`);
   const c = e.venueKind === 'chain' && e.placeName ? matchChain(e.placeName) : null;
   if (c && c === ix.chain) ix.chainRun++;
   else {
@@ -158,11 +159,12 @@ export function addToIndex(ix: HistoryIndex, e: Pick<CupEntry, 'placeName' | 've
 }
 
 /** Keşif puanı: ilk kez gidilen mekan (haftalık sınırla), uzun aradan dönüş, yeni yöntem / bu ay ilk kez. */
-export function discoveryPoints(input: Pick<CupInput, 'placeName' | 'venueKind' | 'method'>, ix: HistoryIndex, at: string): number {
+export function discoveryPoints(input: Pick<CupInput, 'placeName' | 'venueKind' | 'method'>, ix: HistoryIndex, at: string, utcOffset?: number): number {
+  const time = { createdAt: at, utcOffset };
   let discovery = 0;
   const key = placeKey(input);
   if (key) {
-    const newThisWeek = ix.newPlacesByWeek.get(weekKey(at)) ?? 0;
+    const newThisWeek = ix.newPlacesByWeek.get(weekKey(time)) ?? 0;
     if (!ix.seen.has(key) && newThisWeek < SCORING.discovery.newPlacePerWeek) discovery += SCORING.discovery.newPlace;
     else if (ix.seen.has(key)) {
       // Uzun aradan sonra dönülen mekan: küçük "yeniden keşif" puanı
@@ -173,7 +175,7 @@ export function discoveryPoints(input: Pick<CupInput, 'placeName' | 'venueKind' 
     }
   }
   if (!ix.methods.has(input.method)) discovery += SCORING.discovery.newMethod;
-  else if (!ix.methodMonths.has(`${input.method}|${monthKey(at)}`)) discovery += SCORING.discovery.methodThisMonth; // bu ay ilk kez bu yöntem
+  else if (!ix.methodMonths.has(`${input.method}|${monthKey(time)}`)) discovery += SCORING.discovery.methodThisMonth; // bu ay ilk kez bu yöntem
   return discovery;
 }
 
@@ -181,18 +183,18 @@ export function discoveryPoints(input: Pick<CupInput, 'placeName' | 'venueKind' 
  * Bu fincan yeni bir mekan olduğu halde haftalık yeni mekan sınırı yüzünden keşif puanı almadı mı?
  * (Sonuç ekranında "neden +0" açıklaması için.) Saf, testli.
  */
-export function newPlaceCapped(entry: Pick<CupEntry, 'placeName' | 'venueKind' | 'createdAt'>, all: Pick<CupEntry, 'placeName' | 'venueKind' | 'createdAt'>[]): boolean {
+export function newPlaceCapped(entry: Pick<CupEntry, 'placeName' | 'venueKind' | 'createdAt' | 'utcOffset'>, all: Pick<CupEntry, 'placeName' | 'venueKind' | 'createdAt' | 'utcOffset'>[]): boolean {
   const key = placeKey(entry);
   if (!key) return false;
   const earlier = sortedByDate(all.filter((e) => e.createdAt < entry.createdAt));
   const seen = new Set<string>();
   let newThisWeek = 0;
-  const wk = weekKey(entry.createdAt);
+  const wk = weekKey(entry);
   for (const e of earlier) {
     const k = placeKey(e);
     if (!k || seen.has(k)) continue;
     seen.add(k);
-    if (weekKey(e.createdAt) === wk) newThisWeek++;
+    if (weekKey(e) === wk) newThisWeek++;
   }
   return !seen.has(key) && newThisWeek >= SCORING.discovery.newPlacePerWeek;
 }
@@ -202,8 +204,9 @@ export function newPlaceCapped(entry: Pick<CupEntry, 'placeName' | 'venueKind' |
  * @param input  yeni fincan
  * @param history  daha önceki kayıtlar (sıra önemsiz; tarihe göre sıralanır)
  * @param at  fincanın zamanı (haftalık keşif sınırı için)
+ * @param utcOffset  var olan fincan düzenlenirken kayıttaki dilim farkı (yoksa bu telefonunki)
  */
-export function scoreCup(input: CupInput, history: CupEntry[], at: string = new Date().toISOString()): ScoreResult {
+export function scoreCup(input: CupInput, history: CupEntry[], at: string = new Date().toISOString(), utcOffset?: number): ScoreResult {
   const past = sortedByDate(history);
   const ix = createHistoryIndex();
   for (const e of past) addToIndex(ix, e, at);
@@ -215,7 +218,7 @@ export function scoreCup(input: CupInput, history: CupEntry[], at: string = new 
   if (new Set(input.notes).size >= 2) depth += SCORING.depth.twoNotes;
   if (input.origin && input.origin.trim()) depth += SCORING.depth.origin;
 
-  const discovery = discoveryPoints(input, ix, at);
+  const discovery = discoveryPoints(input, ix, at, utcOffset);
 
   const selectivity = selectivityPoints(input, ix);
 

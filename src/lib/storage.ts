@@ -16,7 +16,7 @@ import { clearThemePref } from '../theme';
 import { resetSurveyCache } from './survey';
 import { deletedIds, forgetDeleted, noteDeleted } from './store/deletedLog';
 import { enqueue } from './store/queue';
-import { deleteAllPhotoFiles, discardPhoto } from './store/photos';
+import { deleteAllPhotoFiles, discardPhoto, photoFile } from './store/photos';
 import { loadProfile, setProfileCache } from './store/profile';
 import { loadSettings, publishSettings, settingsAreDefault, writeSettings } from './store/settingsStore';
 import { loadCounters, loadMetrics, loadMetricsStrict, writeMetrics } from './store/metrics';
@@ -361,6 +361,7 @@ export function deleteExportFile(uri: string): void {
 
 export function exportAllData(): Promise<string> {
   return enqueue(async () => {
+    // Bu sürümün okuyamadığı kayıtlar (carried) da dosyaya girer.
     // Okunamayan veri varsa boş "yedek" üretmek yerine hata ver (kullanıcı uyarılır)
     const entries = await readEntriesStrict();
     const [profile, metrics, counters, settings] = await Promise.all([loadProfile(), loadMetrics(), loadCounters(), loadSettings()]);
@@ -371,7 +372,7 @@ export function exportAllData(): Promise<string> {
     const file = new File(Paths.cache, `cupped-yedek-${stamp}.json`);
     file.create({ overwrite: true });
     await file.write(
-      JSON.stringify({ app: 'Cupped', format: 1, exportedAt: d.toISOString(), profile, settings, entries, metrics, counters }, null, 2),
+      JSON.stringify({ app: 'Cupped', format: 1, exportedAt: d.toISOString(), profile, settings, entries: [...entries, ...carried], metrics, counters }, null, 2),
     );
     return file.uri;
   });
@@ -389,7 +390,7 @@ export function importBackup(json: string): Promise<number> {
   return enqueue(async () => {
     let data: { app?: unknown; format?: unknown; entries?: unknown; profile?: unknown; settings?: unknown; metrics?: unknown };
     try {
-      data = JSON.parse(json);
+      data = JSON.parse(json.replace(/^\uFEFF/, '')); // bazı uygulamalar dosyanın başına görünmez BOM ekler
     } catch {
       throw new InvalidBackupError('json');
     }
@@ -399,10 +400,14 @@ export function importBackup(json: string): Promise<number> {
     }
     if (data.entries.length > 20000) throw new InvalidBackupError('size');
     const incoming = parseEntries(JSON.stringify(data.entries));
+    // Dosyada fincan var ama hiçbiri okunamadı: "hepsi zaten telefonunda" denmesin
+    if (data.entries.length && !incoming.length) throw new InvalidBackupError('entries');
     const current = await readEntriesStrict();
     const ids = new Set(current.map((e) => e.id));
     // Yedekteki fotoğraflar bu telefonda yok: fotoğrafsız eklenir
-    const added = incoming.filter((e) => !ids.has(e.id)).map((e) => ({ ...e, photoUri: null }));
+    // (Kayıtlar bozulup boş listeyle devam edildiyse fotoğraf dosyası hâlâ buradadır: o zaman bağlı kalır.)
+    const here = (p: string | null) => (p && /^cups\/[\w.-]+\.jpg$/.test(p) && photoFile(p).exists ? p : null);
+    const added = incoming.filter((e) => !ids.has(e.id)).map((e) => ({ ...e, photoUri: here(e.photoUri) }));
     const merged = [...added, ...current];
     // Eklenen en eski fincandan sonrası yeniden puanlanır (aynı mekana iki "ilk ziyaret" puanı kalmasın)
     const oldest = added.reduce<string | null>((m, e) => (m === null || e.createdAt < m ? e.createdAt : m), null);

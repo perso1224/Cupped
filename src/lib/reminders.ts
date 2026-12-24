@@ -48,9 +48,14 @@ export function refreshReminder(): Promise<void> {
 
 /** Tüm hatırlatmaları iptal eder ve widget'ları boşaltır (ör. "Tüm verileri sil": eski fotoğraf/seri kalmasın). */
 export function cancelReminders(): Promise<void> {
-  const clear = () => {
+  const clear = async () => {
     syncWidget([], DEFAULT_SETTINGS.caffeineRef);
-    return Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
+    await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
+    try {
+      await Notifications.dismissAllNotificationsAsync(); // bildirim merkezinde bekleyen eski özet/seri de kalkar
+    } catch {
+      // kaldırılamazsa önemli değil
+    }
   };
   chain = chain.then(clear, clear);
   return chain;

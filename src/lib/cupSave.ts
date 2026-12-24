@@ -190,7 +190,7 @@ export async function editCup(orig: CupEntry, f: CupForm & { photoChanged: boole
       input.venueKind === orig.venueKind &&
       input.notes.join() === (orig.notes ?? []).join() &&
       input.origin === orig.origin;
-    const { total, parts } = scoringSame ? { total: orig.score, parts: orig.parts } : scoreCup(input, before, createdAt);
+    const { total, parts } = scoringSame ? { total: orig.score, parts: orig.parts } : scoreCup(input, before, createdAt, f.dateChanged ? undefined : orig.utcOffset);
     const palateTypeId = scoringSame ? orig.palateTypeId : computePalateTypeId([...before, { ...input, createdAt }]);
     // Düzenleme ekranı açıkken eşitleme fotoğrafı değiştirmiş olabilir: ekrandaki eski kopya değil, kayıttaki hali korunur
     const kept = all.find((e) => e.id === orig.id) ?? orig;
