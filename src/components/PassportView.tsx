@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
+import { cupDate } from '../lib/cupDay';
 import { usePagePad } from '../lib/contentWidth';
 import Svg, { Circle, G, Rect } from 'react-native-svg';
 import { router } from 'expo-router';
@@ -97,7 +98,7 @@ export function PassportView({ header }: { header: ReactNode }) {
             </Text>
             <Text style={styles.placeMeta}>{tr.passport.visits(pl.visits)}</Text>
             <Text style={styles.placeMeta}>
-              {new Date(pl.firstVisit).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' })}
+              {cupDate({ createdAt: pl.firstVisit, utcOffset: pl.firstOffset }).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' })}
             </Text>
           </PressScale>
           </FadeIn>

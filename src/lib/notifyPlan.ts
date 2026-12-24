@@ -1,3 +1,4 @@
+import { cupDate } from './cupDay';
 import { tr } from '../i18n/tr';
 import { addDays, currentStreak, dayKey, periodReport, startOfDay, startOfMonth, startOfWeek } from './progress';
 import { reminderPlan } from './reminderTime';
@@ -42,7 +43,7 @@ export function notificationPlan(
   hour: number,
   minute: number,
 ): PlannedNotification[] {
-  const days = new Set(entries.map((e) => dayKey(new Date(e.createdAt))));
+  const days = new Set(entries.map((e) => dayKey(cupDate(e))));
   const streak = currentStreak(entries, now);
   const cupToday = days.has(dayKey(now));
   const today = startOfDay(now);
@@ -103,7 +104,7 @@ export function notificationPlan(
   if (prefs.monthly) {
     const dec31 = at(new Date(now.getFullYear(), 11, 31), WEEKLY_HOUR);
     const yearStart = new Date(now.getFullYear(), 0, 1);
-    const cups = entries.filter((e) => new Date(e.createdAt) >= yearStart).length;
+    const cups = entries.filter((e) => cupDate(e) >= yearStart).length;
     if (dec31.getTime() > now.getTime() && cups > 0 && dec31.getTime() - now.getTime() < 40 * 864e5) {
       out.push({
         kind: 'monthly',

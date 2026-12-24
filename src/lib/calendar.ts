@@ -1,3 +1,4 @@
+import { cupDate } from './cupDay';
 import { dayKey } from './progress';
 import type { CupEntry } from './types';
 
@@ -19,7 +20,7 @@ export const monthDate = (month: number) => new Date(Math.floor(month / 12), mon
 export function cupsByDay(list: CupEntry[]): Map<string, CupEntry[]> {
   const out = new Map<string, CupEntry[]>();
   for (const e of list) {
-    const k = dayKey(new Date(e.createdAt));
+    const k = dayKey(cupDate(e));
     const day = out.get(k);
     if (day) day.push(e);
     else out.set(k, [e]);

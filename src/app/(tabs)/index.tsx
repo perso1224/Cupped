@@ -1,5 +1,6 @@
 import { router, useFocusEffect } from 'expo-router';
 import { withThemeScope } from '../../components/ThemeScope';
+import { cupDate } from '../../lib/cupDay';
 import { useContentSize, usePagePad } from '../../lib/contentWidth';
 import { TRIAL_WARN_DAYS } from '../../lib/access';
 import { useAccess } from '../../lib/useAccess';
@@ -112,7 +113,7 @@ function Home() {
   const model = useMemo(() => {
     const at = new Date();
     const ws = startOfWeek(at);
-    const todays = list.filter((e) => dayKey(new Date(e.createdAt)) === todayKey);
+    const todays = list.filter((e) => dayKey(cupDate(e)) === todayKey);
     const disc = discoveriesIn(list, ws, addDays(ws, 7));
     return {
       todays,
@@ -195,7 +196,7 @@ function Home() {
 
   // Yıl özeti (Aralık sonu – Ocak ortası): yılın en paylaşılan anı, ay özetinin önüne geçer
   const yearWrap = yearWrappedFor(list, now);
-  const yearCups = yearWrap ? list.filter((e) => new Date(e.createdAt).getFullYear() === yearWrap.year).length : 0;
+  const yearCups = yearWrap ? list.filter((e) => cupDate(e).getFullYear() === yearWrap.year).length : 0;
   const showYear = yearWrap && yearCups >= WRAPPED_RULES.minCupsForBanner && (yearWrap.offset === -1 || now.getDate() >= 24) ? yearWrap : null;
   // Damak Özeti afişi: ayın ilk 7 gününde geçen ayın özeti (asıl "Wrapped anı"), sonra bu ayın özeti.
   const banner = ((): { period: 'month' | 'year'; offset: number; title: string } | null => {

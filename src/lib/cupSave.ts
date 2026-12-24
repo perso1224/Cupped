@@ -1,4 +1,5 @@
 import { trialStart } from './access';
+import { cupDate, utcOffsetAt } from './cupDay';
 import { computePalateTypeId } from './palate';
 import { earnedBadges } from './progress';
 import { refreshReminder } from './reminders';
@@ -105,6 +106,7 @@ export async function createCup(f: CupForm): Promise<CreateResult> {
     const newEntry: CupEntry = {
       id,
       createdAt,
+      utcOffset: utcOffsetAt(createdAt),
       photoUri,
       ...input,
       brew: brewOf(f),
@@ -177,7 +179,7 @@ export async function editCup(orig: CupEntry, f: CupForm & { photoChanged: boole
   let photoLost = false;
   try {
     const all = await loadEntries();
-    const createdAt = f.dateChanged ? movedToDay(orig.createdAt, f.when) : orig.createdAt;
+    const createdAt = f.dateChanged ? movedToDay(cupDate(orig).toISOString(), f.when) : orig.createdAt;
     const before = all.filter((e) => e.id !== orig.id && e.createdAt < createdAt);
     const input = cupInput(f);
     // Skoru etkileyen bilgiler değişmediyse (ör. sadece yıldız, not ya da fotoğraf) skor olduğu gibi kalır.
@@ -204,7 +206,7 @@ export async function editCup(orig: CupEntry, f: CupForm & { photoChanged: boole
         photoUri = kept.photoUri;
       }
     }
-    await updateEntry({ ...orig, ...input, createdAt, photoUri, photoCheck, brew: brewOf(f), note: f.note.trim() || null, rating: f.rating, score: total, parts, palateTypeId });
+    await updateEntry({ ...orig, ...input, createdAt, ...(f.dateChanged ? { utcOffset: utcOffsetAt(createdAt) } : {}), photoUri, photoCheck, brew: brewOf(f), note: f.note.trim() || null, rating: f.rating, score: total, parts, palateTypeId });
     refreshReminder();
     return photoLost ? 'photoLost' : 'ok';
   } catch {

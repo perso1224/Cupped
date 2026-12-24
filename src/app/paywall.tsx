@@ -8,6 +8,7 @@ import { Icon, type IconName } from '../components/Icon';
 import { CountUp, haptic, PressScale, reduceMotionNow } from '../components/motion';
 import { CloseButton, goBack } from '../components/NavButtons';
 import { tr } from '../i18n/tr';
+import { cupDate } from '../lib/cupDay';
 import { PAYWALL_ENABLED, PAYWALL_PREVIEW } from '../lib/access';
 import { CONTENT_MAX } from '../lib/contentWidth';
 import { computePalateTypeId, getPalateType } from '../lib/palate';
@@ -52,7 +53,7 @@ type Cell = { key: string; best: CupEntry | null; order: number };
 function recentWall(entries: CupEntry[], today: Date): Cell[] {
   const best = new Map<string, CupEntry>();
   for (const e of entries) {
-    const k = dayKey(new Date(e.createdAt));
+    const k = dayKey(cupDate(e));
     const cur = best.get(k);
     if (!cur || e.score > cur.score) best.set(k, e);
   }

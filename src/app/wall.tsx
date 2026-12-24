@@ -1,5 +1,6 @@
 import { LANG } from '../i18n/lang';
 import { useLocalSearchParams } from 'expo-router';
+import { cupDate } from '../lib/cupDay';
 import { useContentSize } from '../lib/contentWidth';
 import { useMemo, useRef, useState } from 'react';
 import { Alert, Image, ScrollView, StyleSheet, Text, View, type TextProps } from 'react-native';
@@ -37,7 +38,7 @@ export default function Wall() {
   const now = new Date();
   const thisYear = now.getFullYear();
   const years = useMemo(() => {
-    const ys = new Set(entries.map((e) => new Date(e.createdAt).getFullYear()));
+    const ys = new Set(entries.map((e) => cupDate(e).getFullYear()));
     ys.add(thisYear);
     return [...ys].sort((a, b) => b - a).slice(0, 3);
   }, [entries, thisYear]);
@@ -53,7 +54,7 @@ export default function Wall() {
   // Tüm yılı/geçmişi dolaşan hesaplar yalnız fincanlar, yıl ya da gün değişince (paylaş düğmesi vb. çizimlerde değil)
   const today = dayKey(now);
   const { list, wall, typeId, activeDays } = useMemo(() => {
-    const list = entries.filter((e) => new Date(e.createdAt).getFullYear() === year);
+    const list = entries.filter((e) => cupDate(e).getFullYear() === year);
     const wall = yearWall(entries, year, new Date());
     // Damak tipi her ekranda aynı: ana sayfa, profil ve Damak Kartı'ndaki güncel tip (yalnız bu yılın fincanlarına bakan
     // ayrı bir hesap, kartla çelişen tip gösteriyordu)

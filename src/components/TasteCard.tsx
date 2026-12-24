@@ -7,6 +7,7 @@ import { PressScale } from './motion';
 import { Card } from './ui';
 import { LOCALE } from '../i18n/lang';
 import { tr } from '../i18n/tr';
+import { cupDate } from '../lib/cupDay';
 import { computeTaste, cupToRate, type Favorite } from '../lib/taste';
 import type { CupEntry } from '../lib/types';
 import { useNow } from '../lib/useNow';
@@ -49,7 +50,7 @@ export function TasteCard({ entries }: { entries: CupEntry[] }) {
             cup={ask}
             inCard
             entries={entries}
-            ask={tr.taste.cup(tr.methods[ask.method], new Date(ask.createdAt).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' }))}
+            ask={tr.taste.cup(tr.methods[ask.method], cupDate(ask).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' }))}
             onStart={() => setKept(ask.id)}
           />
           {ask.rating && another ? (

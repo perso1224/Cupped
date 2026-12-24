@@ -2,6 +2,7 @@ import { BADGE_RULES, BADGES, WEEKLY, type Badge } from '../config/scoring.confi
 import { cmpCreated, computePalateTypeId, mostCommon, sortedByDate } from './palate';
 import { matchChain, normalizePlace, placeKey } from './scoring';
 import { LANG } from '../i18n/lang';
+import { cupDate, type CupTime } from './cupDay';
 import type { CupEntry, Method, TasteNote } from './types';
 
 // ---------- Tarih yardımcıları (telefonun yerel saatiyle) ----------
@@ -44,18 +45,18 @@ export function periodRange(kind: 'week' | 'month' | 'year', offset: number, now
   return { start, end: new Date(start.getFullYear(), start.getMonth() + 1, 1) };
 }
 
-export function inRange(e: Pick<CupEntry, 'createdAt'>, start: Date, end: Date): boolean {
-  const t = new Date(e.createdAt).getTime();
+export function inRange(e: CupTime, start: Date, end: Date): boolean {
+  const t = cupDate(e).getTime();
   return t >= start.getTime() && t < end.getTime();
 }
 
 const byDate = (a: CupEntry, b: CupEntry) => cmpCreated(a.createdAt, b.createdAt);
 
-/** ISO tarihten yerel gün anahtarı; art arda aynı günde dayKey'i yeniden kurmaz (sonuç dayKey(new Date(iso)) ile aynı). */
-function dayKeyer(): (iso: string) => string {
+/** Fincanın gün anahtarı; art arda aynı günde dayKey'i yeniden kurmaz (sonuç dayKey(cupDate(e)) ile aynı). */
+function dayKeyer(): (e: CupTime) => string {
   let y = NaN, m = NaN, dd = NaN, key = '';
-  return (iso) => {
-    const d = new Date(iso);
+  return (e) => {
+    const d = cupDate(e);
     const ny = d.getFullYear(), nm = d.getMonth(), nd = d.getDate();
     if (ny !== y || nm !== m || nd !== dd || key === '') {
       y = ny; m = nm; dd = nd;
@@ -103,7 +104,7 @@ export function pctText(n: number, lang: 'tr' | 'en' = LANG): string {
 export function currentStreak(entries: CupEntry[], today: Date = new Date()): number {
   const keyOf = dayKeyer();
   const days = new Set<string>();
-  for (const e of entries) days.add(keyOf(e.createdAt));
+  for (const e of entries) days.add(keyOf(e));
   let cursor = startOfDay(today);
   if (!days.has(dayKey(cursor))) cursor = addDays(cursor, -1);
   let streak = 0;
@@ -120,7 +121,7 @@ export function currentStreak(entries: CupEntry[], today: Date = new Date()): nu
  */
 export function rescuableStreak(entries: CupEntry[], today: Date = new Date()): number {
   const yesterday = addDays(startOfDay(today), -1);
-  if (entries.some((e) => dayKey(new Date(e.createdAt)) === dayKey(yesterday))) return 0;
+  if (entries.some((e) => dayKey(cupDate(e)) === dayKey(yesterday))) return 0;
   // Dünden önceki gün biten seri (dün boş olduğundan currentStreak'e "dün" gibi o günü veririz)
   return currentStreak(entries, yesterday);
 }
@@ -136,7 +137,7 @@ export function weekStrip(entries: CupEntry[], today: Date = new Date()): StripD
   const to = addDays(start, 7).getTime();
   const byDay = new Map<string, number[]>();
   for (const e of entries) {
-    const d = new Date(e.createdAt);
+    const d = cupDate(e);
     const t = d.getTime();
     if (t < from || t >= to) continue;
     const k = dayKey(d);
@@ -229,7 +230,7 @@ export function periodReport(entries: CupEntry[], start: Date, end: Date): Perio
 
 // ---------- Damak Pasaportu ----------
 
-export type PassportPlace = { key: string; name: string; visits: number; firstVisit: string };
+export type PassportPlace = { key: string; name: string; visits: number; firstVisit: string; firstOffset?: number };
 
 export type Passport = {
   methods: Method[];
@@ -247,7 +248,7 @@ export function passport(entries: CupEntry[]): Passport {
     if (!key) continue;
     const p = places.get(key);
     if (p) p.visits++;
-    else places.set(key, { key, name: matchChain(e.placeName!) ?? e.placeName!, visits: 1, firstVisit: e.createdAt });
+    else places.set(key, { key, name: matchChain(e.placeName!) ?? e.placeName!, visits: 1, firstVisit: e.createdAt, firstOffset: e.utcOffset });
   }
   return {
     methods,
@@ -289,7 +290,7 @@ export function badgeProgress(entries: CupEntry[], now: Date = new Date()): Badg
   let turkish = false;
   let coldbrew = false;
   for (const e of sorted) {
-    const k = keyOf(e.createdAt);
+    const k = keyOf(e);
     let set = dayMethods.get(k);
     if (!set) dayMethods.set(k, (set = new Set()));
     set.add(e.method);
@@ -301,7 +302,7 @@ export function badgeProgress(entries: CupEntry[], now: Date = new Date()): Badg
       // Şehir Gezgini (en iyi ay): her mekanın ilk görüldüğü ay
       if (!allPlaces.has(key)) {
         allPlaces.add(key);
-        const d = new Date(e.createdAt);
+        const d = cupDate(e);
         const month = `${d.getFullYear()}-${d.getMonth()}`;
         const c = (perMonth.get(month) ?? 0) + 1;
         perMonth.set(month, c);
@@ -441,15 +442,15 @@ export function filterEntries(entries: CupEntry[], f: { place?: string; method?:
   return entries.filter((e) => (!f.place || placeKeyOf(e) === f.place) && (!f.method || e.method === f.method));
 }
 
-export type MethodStat = { method: Method; cups: number; avg: number; lastAt: string | null };
+export type MethodStat = { method: Method; cups: number; avg: number; lastAt: string | null; lastOffset?: number };
 
 /** Her demleme yöntemi için fincan sayısı, ortalama skor ve son fincan tarihi (Koleksiyon > Yöntemler). */
 export function methodStats(entries: CupEntry[], methods: readonly Method[]): MethodStat[] {
   return methods.map((method) => {
     const list = entries.filter((e) => e.method === method);
     const avg = list.length ? Math.round(list.reduce((s, e) => s + e.score, 0) / list.length) : 0;
-    const lastAt = list.reduce<string | null>((m, e) => (m === null || e.createdAt > m ? e.createdAt : m), null);
-    return { method, cups: list.length, avg, lastAt };
+    const last = list.reduce<CupEntry | null>((m, e) => (m === null || e.createdAt > m.createdAt ? e : m), null);
+    return { method, cups: list.length, avg, lastAt: last?.createdAt ?? null, lastOffset: last?.utcOffset };
   });
 }
 
@@ -471,7 +472,7 @@ export function scoreTrend(entries: CupEntry[], range: TrendRange, now: Date = n
   const list: CupEntry[] = [];
   // Tek geçiş: aralık süzme ve gün/hafta kovaları birlikte (kova dizileri kopyalanmaz)
   for (const e of entries) {
-    const d = new Date(e.createdAt);
+    const d = cupDate(e);
     if (d >= end || (start && d < start)) continue;
     list.push(e);
     const t = (weekly ? startOfWeek(d) : startOfDay(d)).getTime();
@@ -498,7 +499,7 @@ export function weekDots(entries: CupEntry[], today: Date = new Date()): { key: 
 /** Şimdiye kadarki en uzun seri (art arda fincan eklenen gün sayısı). */
 export function longestStreak(entries: CupEntry[]): number {
   const keyOf = dayKeyer();
-  const days = [...new Set(entries.map((e) => keyOf(e.createdAt)))].sort();
+  const days = [...new Set(entries.map((e) => keyOf(e)))].sort();
   let best = 0;
   let run = 0;
   let prev: string | null = null;
@@ -578,7 +579,7 @@ export const DAY_PARTS: { key: DayPart; from: number; to: number }[] = [
  */
 export function coffeeTime(entries: CupEntry[]): { part: DayPart; hour: number } | null {
   if (!entries.length) return null;
-  return coffeeTimeOfHours(entries.map((e) => new Date(e.createdAt).getHours()));
+  return coffeeTimeOfHours(entries.map((e) => cupDate(e).getHours()));
 }
 
 /** coffeeTime'ın saat listesinden hesabı (saatler önceden ayrıştırılmışsa tekrar tarih ayrıştırılmaz). */
@@ -601,7 +602,7 @@ export type WallDay = { key: string; month: number; day: number; best: CupEntry 
 export function yearWall(entries: CupEntry[], year: number, today: Date = new Date()): WallDay[][] {
   const byDay = new Map<string, CupEntry>();
   for (const e of entries) {
-    const d = new Date(e.createdAt);
+    const d = cupDate(e);
     if (d.getFullYear() !== year) continue;
     const k = dayKey(d);
     const cur = byDay.get(k);
@@ -627,21 +628,21 @@ export function yearWrappedFor(entries: CupEntry[], now: Date = new Date()): { y
   const offset: 0 | -1 | null = m === 11 ? 0 : m === 0 && now.getDate() <= 14 ? -1 : null;
   if (offset === null) return null;
   const year = now.getFullYear() + offset;
-  return entries.some((e) => new Date(e.createdAt).getFullYear() === year) ? { year, offset } : null;
+  return entries.some((e) => cupDate(e).getFullYear() === year) ? { year, offset } : null;
 }
 
 /** İlerleme'deki duvar satırının açacağı yıl: Ocak başında yıl özetiyle aynı (biten) yıl, sonra son fincanın yılı (boş duvar açılmasın). */
 export function wallYear(entries: CupEntry[], now: Date = new Date()): number {
   const wrap = yearWrappedFor(entries, now);
   if (wrap) return wrap.year;
-  return entries.reduce((y, e) => Math.max(y, new Date(e.createdAt).getFullYear()), 0) || now.getFullYear();
+  return entries.reduce((y, e) => Math.max(y, cupDate(e).getFullYear()), 0) || now.getFullYear();
 }
 
 export function wallBanner(entries: CupEntry[], now: Date = new Date()): { kind: 'building'; daysLeft: number; year: number } | { kind: 'done'; year: number } | null {
   const m = now.getMonth();
   const d = now.getDate();
   const year = m === 0 ? now.getFullYear() - 1 : now.getFullYear();
-  const has = entries.some((e) => new Date(e.createdAt).getFullYear() === year);
+  const has = entries.some((e) => cupDate(e).getFullYear() === year);
   if (!has) return null;
   if (m === 11 && d < 31) return { kind: 'building', daysLeft: 31 - d, year };
   if ((m === 11 && d === 31) || (m === 0 && d <= 7)) return { kind: 'done', year };

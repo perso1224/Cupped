@@ -1,6 +1,7 @@
 import { CAFFEINE_MG } from '../config/scoring.config';
 import { addDays, coffeeTimeOfHours, startOfWeek } from './progress';
 import { sortedByDate } from './palate';
+import { cupDate } from './cupDay';
 import { matchChain, placeKey } from './scoring';
 import { tr } from '../i18n/tr';
 import type { CupEntry } from './types';
@@ -14,10 +15,10 @@ const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.le
 
 /** Geçen yıl (öncelikli) ya da geçen ay aynı gün içilen fincan; o gün birden fazlaysa en yüksek skorlu. */
 export function onThisDay(entries: CupEntry[], now: Date = new Date()): { entry: CupEntry; ago: 'year' | 'month' } | null {
-  return onThisDayIn(entries, entries.map((e) => new Date(e.createdAt)), now);
+  return onThisDayIn(entries, entries.map((e) => cupDate(e)), now);
 }
 
-/** onThisDay: fincan tarihleri önceden ayrıştırılmış (dates[i] = new Date(entries[i].createdAt)). */
+/** onThisDay: fincan tarihleri önceden ayrıştırılmış (dates[i] = cupDate(entries[i])). */
 function onThisDayIn(entries: CupEntry[], dates: Date[], now: Date): { entry: CupEntry; ago: 'year' | 'month' } | null {
   const pick = (d: Date) => {
     // Ay kısaysa (ör. 31 Mart → 31 Şubat yok) tarih kayar: o zaman anı yok
@@ -48,7 +49,7 @@ export function insights(entries: CupEntry[], now: Date = new Date()): Insight[]
   const out: Insight[] = [];
   const ws = startOfWeek(now);
   // Her fincanın tarihi bir kez ayrıştırılır; hafta/saat/gün hesapları bundan beslenir
-  const dates = entries.map((e) => new Date(e.createdAt));
+  const dates = entries.map((e) => cupDate(e));
   const wsT = ws.getTime();
   const weekEnd = addDays(ws, 7).getTime();
   const prevStart = addDays(ws, -7).getTime();
@@ -120,8 +121,7 @@ export function insights(entries: CupEntry[], now: Date = new Date()): Insight[]
   // 4) Haftalık kafein ortalaması (günlük)
   if (thisWeek.length) {
     // Uygulamayı hafta ortasında kullanmaya başlayan için ilk fincandan önceki günler ortalamayı düşürmesin
-    const first = entries.reduce((m, e) => (e.createdAt < m ? e.createdAt : m), entries[0].createdAt);
-    const firstDay = new Date(first);
+    const firstDay = cupDate(entries.reduce((m, e) => (e.createdAt < m.createdAt ? e : m)));
     const from = firstDay > ws ? new Date(firstDay.getFullYear(), firstDay.getMonth(), firstDay.getDate()) : ws;
     const days = Math.max(1, Math.min(7, Math.floor((now.getTime() - from.getTime()) / 86_400_000) + 1));
     const mg = Math.round(thisWeek.reduce((s, e) => s + CAFFEINE_MG[e.method], 0) / days);

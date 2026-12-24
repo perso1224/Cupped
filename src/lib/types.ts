@@ -44,6 +44,11 @@ export type ScoreResult = {
 export type CupEntry = {
   id: string;
   createdAt: string; // ISO tarih
+  /**
+   * İçildiği yerde UTC farkı, dakika (cupDay.ts). Eski fincanlarda yoktur ve sonradan eklenmez. entries.ts'te bilerek
+   * "bilinen alan" değildir: olduğu gibi taşınır, böylece eski sürümle yeni sürüm aynı özeti (entryHash) üretir.
+   */
+  utcOffset?: number;
   photoUri: string | null;
   method: Method;
   /** Kullanıcının yazdığı mekan adı; evde/ofiste ise null. */

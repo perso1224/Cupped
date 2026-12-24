@@ -1,3 +1,4 @@
+import { cupDate } from './cupDay';
 import { CUP_VOLUME_ML, WRAPPED_RULES } from '../config/scoring.config';
 import { cmpCreated, computePalateTypeId, mostCommon } from './palate';
 import { discoveriesIn, inRange, longestStreak } from './progress';
@@ -46,13 +47,13 @@ function topBy<T>(items: T[], key: (t: T) => string): { item: T; count: number }
 /** Yıl özetine özel slaytlar. `list`: yılın fincanları, eskiden yeniye. */
 function yearSlides(list: CupEntry[]): WrappedSlide[] {
   const out: WrappedSlide[] = [];
-  const monthOf = (e: CupEntry) => new Date(e.createdAt).getMonth();
+  const monthOf = (e: CupEntry) => cupDate(e).getMonth();
   const counts = Array.from({ length: 12 }, () => 0);
   for (const e of list) counts[monthOf(e)]++;
   const top = Math.max(...counts);
   // En az iki ay içilmişse ve tek bir ay öndeyse (eşitlikte rastgele ay seçilmesin)
   if (top >= 3 && counts.filter((c) => c > 0).length >= 2 && counts.filter((c) => c === top).length === 1) {
-    const first = new Date(list[0].createdAt);
+    const first = cupDate(list[0]);
     out.push({ kind: 'busyMonth', monthStart: new Date(first.getFullYear(), counts.indexOf(top), 1).toISOString(), cups: top, streak: longestStreak(list) });
   }
   // En yüksek puanlı fotoğraflar, tarih sırasıyla
@@ -111,7 +112,7 @@ export function buildWrapped(entries: CupEntry[], start: Date, end: Date): Wrapp
   slides.push(
     { kind: 'best', entry: best },
     // Seviye: dönem sonuna kadar biriken kahve puanı (asla düşmez)
-    { kind: 'score', avg, level: levelForXp(entries.filter((e) => e.createdAt < end.toISOString()).reduce((s, e) => s + Math.max(0, e.score), 0)) },
+    { kind: 'score', avg, level: levelForXp(entries.filter((e) => cupDate(e) < end).reduce((s, e) => s + Math.max(0, e.score), 0)) },
     { kind: 'type', typeId },
     {
       kind: 'summary',

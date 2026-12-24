@@ -4,14 +4,14 @@ import { CollectionScreen } from '../../components/collection';
 import { ListRow, ListSection } from '../../components/List';
 import { tr } from '../../i18n/tr';
 import { EmptyState } from '../../components/EmptyState';
+import { cupDate } from '../../lib/cupDay';
 import { passport, placeRatings } from '../../lib/progress';
 import { useEntries } from '../../lib/useEntries';
 import { tint } from '../../theme';
 import { LOCALE } from '../../i18n/lang';
 
 // Bu yılın tarihlerinde yıl yazılmaz (satır kısa kalsın)
-const shortDate = (iso: string) => {
-  const d = new Date(iso);
+const shortDate = (d: Date) => {
   const thisYear = d.getFullYear() === new Date().getFullYear();
   return d.toLocaleDateString(LOCALE, thisYear ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' });
 };
@@ -38,7 +38,7 @@ export default function Places() {
               icon={i === 0 && p.visits > 1 ? 'trophy' : 'location'}
               tint={i === 0 && p.visits > 1 ? tint.amber : tint.cherry}
               title={p.name}
-              subtitle={tr.collection.placeSub(p.visits, shortDate(p.firstVisit))}
+              subtitle={tr.collection.placeSub(p.visits, shortDate(cupDate({ createdAt: p.firstVisit, utcOffset: p.firstOffset })))}
               // Yıldız ortalaması sağda: dar ekranda alt satıra tek başına düşmesin
               value={ratings.get(p.key) ? tr.rating.avg(ratings.get(p.key)!.avg) : undefined}
               chevron

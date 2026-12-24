@@ -1,6 +1,7 @@
 import { BADGES, CAFFEINE_MG, PART_MAX, WEEKLY, XP_LEVELS } from '../config/scoring.config';
 import { addDays, badgeProgress, dayKey, discoveriesIn, inRange, startOfWeek } from './progress';
 import { sortedByDate } from './palate';
+import { cupDate } from './cupDay';
 import type { CupEntry, Method } from './types';
 import { LOCALE } from '../i18n/lang';
 import { tr } from '../i18n/tr';
@@ -31,7 +32,7 @@ export type CaffeineToday = { mg: number; cups: number; minutesSinceLast: number
 
 export function caffeineToday(entries: CupEntry[], now: Date = new Date()): CaffeineToday {
   const key = dayKey(now);
-  const today = entries.filter((e) => dayKey(new Date(e.createdAt)) === key);
+  const today = entries.filter((e) => dayKey(cupDate(e)) === key);
   const last = entries.reduce<string | null>((m, e) => (!m || e.createdAt > m ? e.createdAt : m), null);
   return {
     mg: today.reduce((s, e) => s + CAFFEINE_MG[e.method], 0),
@@ -104,7 +105,7 @@ export function dailyNudge(entries: CupEntry[], now: Date = new Date()): Nudge |
   const last3: (Method | null)[] = [null, null, null];
   let found = 0;
   for (let i = sorted.length - 1; i >= 0 && found < 3; i--) {
-    const t = new Date(sorted[i].createdAt);
+    const t = cupDate(sorted[i]);
     if (t.getTime() < lowBound) continue;
     const j = keys.indexOf(dayKey(t));
     if (j >= 0 && last3[j] === null) {

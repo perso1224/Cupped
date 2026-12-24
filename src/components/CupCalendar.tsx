@@ -7,6 +7,7 @@ import { Icon } from './Icon';
 import { PressScale, haptic } from './motion';
 import { LOCALE } from '../i18n/lang';
 import { tr, upper } from '../i18n/tr';
+import { cupDate } from '../lib/cupDay';
 import { cupsByDay, monthDate, monthOf, monthWeeks } from '../lib/calendar';
 import { dayKey } from '../lib/progress';
 import { thumbUrl } from '../lib/storage';
@@ -23,12 +24,12 @@ export function CupCalendar({ list }: { list: CupEntry[] }) {
   const todayKey = dayKey(today);
   const days = useMemo(() => cupsByDay(list), [list]);
   const [first, last] = useMemo(() => {
-    const months = list.map((e) => monthOf(new Date(e.createdAt)));
+    const months = list.map((e) => monthOf(cupDate(e)));
     return [Math.min(thisMonth, ...months), Math.max(thisMonth, ...months)];
   }, [list, thisMonth]);
   // Arama ya da silme aralığı daraltırsa gösterilen ay aralıkta kalır
   const [wanted, setMonth] = useState<number | null>(null);
-  const latest = list.length ? monthOf(new Date(list[0].createdAt)) : thisMonth;
+  const latest = list.length ? monthOf(cupDate(list[0])) : thisMonth;
   const month = Math.max(first, Math.min(last, wanted ?? latest));
   const [picked, setPicked] = useState<string | null>(null);
   const weeks = useMemo(() => monthWeeks(month), [month]);

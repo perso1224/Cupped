@@ -1,7 +1,8 @@
+import { cupDate } from './cupDay';
 import { placeKey } from './scoring';
 import type { CupEntry } from './types';
 
-type Cup = Pick<CupEntry, 'id' | 'createdAt' | 'method' | 'placeName' | 'venueKind' | 'score'>;
+type Cup = Pick<CupEntry, 'id' | 'createdAt' | 'utcOffset' | 'method' | 'placeName' | 'venueKind' | 'score'>;
 
 /** Fincanın tek cümlelik hikayesi (sonuç kartında puanın altında). Metni tr.cupStory verir. */
 export type CupStory = { kind: 'first' } | { kind: 'firstPlace' } | { kind: 'firstMethod' } | { kind: 'monthBest' } | { kind: 'visit'; n: number };
@@ -18,9 +19,9 @@ export function cupStory(entry: Cup, all: Cup[]): CupStory | null {
   const visits = key ? earlier.filter((e) => placeKey(e) === key).length : 0;
   if (key && !visits) return { kind: 'firstPlace' };
   if (!earlier.some((e) => e.method === entry.method)) return { kind: 'firstMethod' };
-  const d = new Date(entry.createdAt);
+  const d = cupDate(entry);
   const sameMonth = others.filter((e) => {
-    const t = new Date(e.createdAt);
+    const t = cupDate(e);
     return t.getMonth() === d.getMonth() && t.getFullYear() === d.getFullYear();
   });
   if (sameMonth.length + 1 >= MONTH_MIN && sameMonth.every((e) => e.score < entry.score)) return { kind: 'monthBest' };

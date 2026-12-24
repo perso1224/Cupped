@@ -1,4 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
+import { cupDate } from '../lib/cupDay';
 import { usePagePad } from '../lib/contentWidth';
 import { Fragment, useMemo, useState } from 'react';
 import { BackSpacer, FloatingBack } from '../components/NavButtons';
@@ -18,14 +19,15 @@ import { colors, layout, radius, type, themed } from '../theme';
 import { LOCALE } from '../i18n/lang';
 
 function groupByDay(list: CupEntry[]) {
-  const groups: { key: string; items: CupEntry[] }[] = [];
+  // Batıya uçunca gün geri gelir: aynı günün fincanları listede bitişik olmayabilir, tek başlıkta toplanır
+  const groups = new Map<string, CupEntry[]>();
   for (const e of list) {
-    const key = dayKey(new Date(e.createdAt)); // uzun tarih yalnız çizilen günler için yazılır (binlerce fincanda pahalı)
-    const last = groups[groups.length - 1];
-    if (last && last.key === key) last.items.push(e);
-    else groups.push({ key, items: [e] });
+    const key = dayKey(cupDate(e)); // uzun tarih yalnız çizilen günler için yazılır (binlerce fincanda pahalı)
+    const day = groups.get(key);
+    if (day) day.push(e);
+    else groups.set(key, [e]);
   }
-  return groups;
+  return [...groups].map(([key, items]) => ({ key, items })).sort((a, b) => (a.key < b.key ? 1 : -1));
 }
 
 /** Arama kutusu bu kadar fincandan sonra çıkar (azken liste zaten göz önünde). */
@@ -106,7 +108,7 @@ export default function History() {
       }
       renderItem={({ item: g, index: gi }) => (
         <FadeIn index={gi < 8 ? gi : 0}>
-          <Text style={styles.day}>{upper(new Date(g.items[0].createdAt).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</Text>
+          <Text style={styles.day}>{upper(cupDate(g.items[0]).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</Text>
           <View style={styles.group}>
             {g.items.map((e, i) => (
               <Fragment key={e.id}>

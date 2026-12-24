@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Bean, CupGauge } from './coffee';
 import { LANG } from '../i18n/lang';
 import { tr, upper } from '../i18n/tr';
+import { cupDate } from '../lib/cupDay';
 import { timeLabel } from '../lib/settings';
 import { agoLabel, caffeineToday, weekPartAverages } from '../lib/home';
 import { favorites, noteShares, pctText, weekDots } from '../lib/progress';
@@ -101,7 +102,7 @@ export function boardPages({ list, todays, todayScore, bestToday, parts, caffein
       <View style={boardStyles.timeline}>
         <View style={boardStyles.timelineLine} />
         {todays.map((e) => {
-          const d = new Date(e.createdAt);
+          const d = cupDate(e);
           const h = d.getHours() + d.getMinutes() / 60;
           return <View key={e.id} style={[boardStyles.timelineDot, { left: `${Math.max(0, Math.min(1, (h - 6) / 18)) * 100}%` }]} />;
         })}

@@ -28,7 +28,6 @@ Ayrıntılı geçmiş: docs/OTURUM_GECMISI.md (yalnız grep ile). Yayın günü:
 - Sıradaki öneriler (OTA): tablet yan yana düzen, tek dokunuşla her zamanki. Sahip kararı: girişten önce ilk fincan, davet bağlantısı için alan adı (QR yalnız Cupped yüklü telefonda işe yarıyor), TR alt başlık, Ayarlar'daki damak hedefi satırı.
 - KURUL (23 Ara) önerileri, sahip kararı bekliyor: Play hesabı hemen (12 kişi × 14 gün kapalı test şart → Android ~şubat başı); iOS 4 Oca gönderim / 11 Oca yayın / 18 Oca tanıtım; önce yalnız TR; TR alt başlık `Kahve günlüğü ve damak tipin`; bildirim izni 1. fincandan sonra; abonelik eşiği 25-30 bin değil ~35 bin TL (2027 primiyle yeniden hesap). RevenueCat'li sürüm telefonlardan kalkınca gizlilik sayfasındaki Abonelik bölümü çıkarılabilir.
 - BiGG artık 1812: 1,35 milyon TL karşılığı %3 pay (hibe değil); kabulden önce şirket/şahıs işletmesi olmamalı. 2027 tarihleri doğrulanmadı.
-- Yayından sonraya: seri başka saat diliminde bozulabiliyor (gün, telefonun o anki dilimiyle hesaplanıyor; çözüm fincana yerel gün yazmak).
 - Tanıtım filmi: yayın öncesi "Çok yakında." sürümü Video deposunda, aynı adlı dalda (cupped-tanitim-filmi-YAKINDA.mp4); yayın günü FINAL kullanılır.
 
 ## 2. Yayına kadar kalanlar

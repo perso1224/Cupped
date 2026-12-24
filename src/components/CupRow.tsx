@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { cupDate } from '../lib/cupDay';
 import { useContentSize } from '../lib/contentWidth';
 import { Image } from 'expo-image';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -13,8 +14,7 @@ import { placeLabel } from './ShareCard';
 import { Card } from './ui';
 import { HOUR, LOCALE } from '../i18n/lang';
 
-export function timeLabel(iso: string) {
-  const d = new Date(iso);
+export function timeLabel(d: Date) {
   return (
     d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' }) +
     ' · ' +
@@ -53,8 +53,8 @@ export function CupRow({ entry, timeOnly, plain }: { entry: CupEntry; timeOnly?:
           <View style={styles.timeRow}>
             <Text style={styles.rowTime} numberOfLines={1}>
               {timeOnly
-                ? new Date(entry.createdAt).toLocaleTimeString(LOCALE, { hour: HOUR, minute: '2-digit' })
-                : timeLabel(entry.createdAt)}
+                ? cupDate(entry).toLocaleTimeString(LOCALE, { hour: HOUR, minute: '2-digit' })
+                : timeLabel(cupDate(entry))}
             </Text>
             {narrow ? null : <Stars value={entry.rating} size={11} />}
           </View>

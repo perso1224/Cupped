@@ -1,3 +1,4 @@
+import { cupDate } from '../lib/cupDay';
 import { setDraftOpen } from '../lib/draftOpen';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -434,9 +435,9 @@ export default function NewCup() {
 
   // Düzenlenen fincanın günü (bugün / dün / daha eski)
   const origDay = original
-    ? dayKey(new Date(original.createdAt)) === dayKey(new Date())
+    ? dayKey(cupDate(original)) === dayKey(new Date())
       ? 'today'
-      : dayKey(new Date(original.createdAt)) === dayKey(whenToDate('yesterday'))
+      : dayKey(cupDate(original)) === dayKey(whenToDate('yesterday'))
         ? 'yesterday'
         : 'older'
     : null;
@@ -551,7 +552,7 @@ export default function NewCup() {
         <View style={formStyles.chips}>
           {original ? (
             <Chip
-              label={origDay === 'today' ? tr.capture.whenToday : origDay === 'yesterday' ? tr.capture.whenYesterdayShort : new Date(original.createdAt).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' })}
+              label={origDay === 'today' ? tr.capture.whenToday : origDay === 'yesterday' ? tr.capture.whenYesterdayShort : cupDate(original).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' })}
               selected={when === 'keep'}
               onPress={() => setWhen('keep')}
             />
@@ -564,7 +565,7 @@ export default function NewCup() {
             <Chip label={tr.capture.whenYesterdayShort} selected={when === 'yesterday'} onPress={() => setWhen('yesterday')} />
           ) : null}
           {/* Daha eski günler: "Paz 23" gibi; düzenlenen fincanın kendi günü tekrar gösterilmez */}
-          {BACKFILL_DAYS.filter((n) => !original || dayKey(whenToDate(n)) !== dayKey(new Date(original.createdAt))).map((n) => (
+          {BACKFILL_DAYS.filter((n) => !original || dayKey(whenToDate(n)) !== dayKey(cupDate(original))).map((n) => (
             <Chip
               key={n}
               label={whenToDate(n).toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric' })}

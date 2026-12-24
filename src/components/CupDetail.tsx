@@ -1,4 +1,5 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { cupDate } from '../lib/cupDay';
 import { useContentSize, sidePad } from '../lib/contentWidth';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image } from 'expo-image';
@@ -176,7 +177,7 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
   const photo = photoUrl(entry.photoUri);
   const heroH = photo ? Math.min(Math.round(width * 0.92), 440) : 190;
   const shareReady = !sharing && animDone && imageDone;
-  const when = new Date(entry.createdAt).toLocaleString(LOCALE, { day: 'numeric', month: 'short', hour: HOUR, minute: '2-digit' });
+  const when = cupDate(entry).toLocaleString(LOCALE, { day: 'numeric', month: 'short', hour: HOUR, minute: '2-digit' });
   const place = placeLabel(entry);
   // Puanın altında fincanın kendi cümlesi; söylenecek özel bir şey yoksa puan dökümü (döküm zaten alttaki kutularda)
   const story = allEntries ? cupStory(entry, allEntries) : null;
