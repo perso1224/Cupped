@@ -50,6 +50,26 @@ async function deleteAll(bucket, prefix) {
   return false;
 }
 
+/** Bir hesabın toplam fotoğraf alanı (720 px kopyalarla ~10 bin fotoğraf). Doluysa yeni yükleme reddedilir. */
+export const MAX_USER_BYTES = 1024 * 1024 * 1024;
+const usage = new Map(); // uid → { bytes, until }: her yüklemede bütün klasör sayılmasın
+async function userBytes(bucket, uid) {
+  const hit = usage.get(uid);
+  if (hit && hit.until > Date.now()) return hit;
+  let bytes = 0;
+  let cursor;
+  for (let round = 0; round < 50; round++) {
+    const page = await bucket.list({ prefix: `${uid}/`, cursor, limit: 1000 });
+    for (const o of page.objects) bytes += o.size ?? 0;
+    if (!page.truncated || bytes >= MAX_USER_BYTES) break;
+    cursor = page.cursor;
+  }
+  if (usage.size > 500) usage.clear();
+  const fresh = { bytes, until: Date.now() + 10 * 60_000 };
+  usage.set(uid, fresh);
+  return fresh;
+}
+
 export async function handlePhotos(request, env, fetchImpl = fetch) {
   const bucket = env.PHOTOS;
   if (!bucket || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return json(503, { error: 'not configured' });
@@ -58,6 +78,7 @@ export async function handlePhotos(request, env, fetchImpl = fetch) {
   const path = new URL(request.url).pathname.replace(/^\/photos\/?/, '');
 
   if (request.method === 'POST' && path === 'delete-all') {
+    usage.delete(uid);
     return (await deleteAll(bucket, `${uid}/`)) ? json(200, { ok: true }) : json(500, { error: 'too many' });
   }
   if (request.method === 'POST' && path === 'delete') {
@@ -66,6 +87,7 @@ export async function handlePhotos(request, env, fetchImpl = fetch) {
     if (!names || names.length > 1000 || !names.every((n) => typeof n === 'string' && NAME.test(n))) {
       return json(400, { error: 'bad names' });
     }
+    usage.delete(uid);
     if (names.length) await bucket.delete(names.map((n) => `${uid}/${n}`));
     return json(200, { ok: true });
   }
@@ -79,6 +101,9 @@ export async function handlePhotos(request, env, fetchImpl = fetch) {
     const bytes = await request.arrayBuffer();
     if (bytes.byteLength === 0 || bytes.byteLength > MAX_PHOTO_BYTES) return json(413, { error: 'too large' });
     if (!isJpeg(bytes)) return json(415, { error: 'jpeg only' });
+    const used = await userBytes(bucket, uid);
+    if (used.bytes + bytes.byteLength > MAX_USER_BYTES) return json(429, { error: 'storage full' });
+    used.bytes += bytes.byteLength;
     await bucket.put(key, bytes, { httpMetadata: { contentType: 'image/jpeg' } });
     return json(200, { ok: true });
   }

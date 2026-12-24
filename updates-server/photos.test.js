@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { handlePhotos, MAX_PHOTO_BYTES } from './photos.js';
+import { handlePhotos, MAX_PHOTO_BYTES, MAX_USER_BYTES } from './photos.js';
 
 // R2 kovası (bellek içi) ve Supabase (oturum doğrulama + eski depo) taklitleri
 const UID_A = '11111111-1111-1111-1111-111111111111';
@@ -110,5 +110,18 @@ describe('fotoğraf deposu', () => {
 
   it('kova bağlı değilse 503 (yanlış ayarda sessizce veri kaybolmasın)', async () => {
     expect((await handlePhotos(req('GET', '/photos/a.jpg'), {}, fakeFetch)).status).toBe(503);
+  });
+
+  it('hesabın alanı dolunca yükleme 429; fotoğraf silinince yeniden yüklenir; başkası etkilenmez', async () => {
+    const wipe = () => call(req('POST', '/photos/delete-all'));
+    await wipe(); // önceki testlerin alan hesabı kalmasın
+    let full = true;
+    const big = { ...bucket, list: async ({ prefix }) => ({ objects: full && prefix.startsWith(UID_A) ? [{ key: `${UID_A}/x.jpg`, size: MAX_USER_BYTES }] : [], truncated: false }) };
+    const put = (token) => handlePhotos(req('PUT', '/photos/n.jpg', { token, body: jpeg() }), { ...env(), PHOTOS: big }, fakeFetch);
+    expect((await put('token-aaaaaaaaaaaaaaaaaaaa')).status).toBe(429);
+    expect((await put('token-bbbbbbbbbbbbbbbbbbbb')).status).toBe(200);
+    full = false;
+    await call(req('POST', '/photos/delete', { body: JSON.stringify({ names: ['x.jpg'] }) }));
+    expect((await put('token-aaaaaaaaaaaaaaaaaaaa')).status).toBe(200);
   });
 });
