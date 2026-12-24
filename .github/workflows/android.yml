@@ -113,6 +113,7 @@ jobs:
           W="$RUNNER_TEMP/upd"
           REMOTE="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git clone --quiet --depth 1 --branch updates "$REMOTE" "$W"
+          BASE=$(git -C "$W" rev-parse HEAD) # arada başka yayın olduysa ezilmesin
           mkdir -p "$W/android"
           cp "$RUNNER_TEMP/cupped.apk" "$W/android/cupped.apk"
           cd "$W"
@@ -121,5 +122,5 @@ jobs:
           git checkout -q --orphan fresh
           git add -A
           git commit -qm "Android derleme ${GITHUB_SHA::7}"
-          git push -q -f origin HEAD:updates
+          git push -q --force-with-lease="updates:$BASE" origin HEAD:updates
           echo "::notice::Android indirme: https://cupped-updates.beratyapar4.workers.dev/android?v=${GITHUB_SHA::7}"

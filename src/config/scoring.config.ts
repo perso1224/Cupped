@@ -56,6 +56,11 @@ export const CHAINS: { name: string; aliases?: string[]; exclude?: string[] }[] 
   { name: 'Dunkin', aliases: ["dunkin donuts", 'dunkin coffee'] },
   { name: 'Mado' },
   { name: 'Big Chefs', aliases: ['bigchefs'] },
+  { name: 'Coffy' },
+  { name: 'Arabica Coffee House', aliases: ['arabica coffee'] },
+  { name: 'Tim Hortons', aliases: ['tim horton'] },
+  { name: "Peet's", aliases: ['peets coffee', "peet's coffee"] },
+  { name: 'Pret A Manger' },
 ];
 
 /**

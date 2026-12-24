@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useContentSize, usePagePad } from '../lib/contentWidth';
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { QRCode } from '../components/QRCode';
 import { Alert, BackHandler, Keyboard, KeyboardAvoidingView, Platform, ScrollView, Share, StyleSheet, Text, TextInput, View, type TextProps } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
@@ -84,8 +84,9 @@ export default function MatchScreen() {
       return;
     }
     if (myCode && canonicalCode(raw) === canonicalCode(myCode)) {
-      setResult(null);
+      // Kod yalnız damak özetidir: aynı alışkanlıktaki iki arkadaşın kodu aynı olabilir. Uyum yine gösterilir, not düşülür.
       setErr(tr.match.ownCode);
+      setResult({ friend, match: compatibility(mine, friend), code: raw.toUpperCase() });
       return;
     }
     setErr(null);
@@ -161,7 +162,11 @@ export default function MatchScreen() {
             />
           </>
         ) : (
-          <Text style={styles.muted}>{tr.match.noCode}</Text>
+          <>
+            {/* Davetle gelen ama henüz fincanı olmayan: arkadaşının kodu beklesin, çıkmaz sokak olmasın */}
+            <Text style={styles.muted}>{linkCode && decodeCode(extractCode(String(linkCode)) ?? String(linkCode)) ? tr.match.noCodeInvited : tr.match.noCode}</Text>
+            <PillButton label={tr.home.ctaButton} onPress={() => router.push('/new')} style={{ marginTop: 12, height: 46 }} />
+          </>
         )}
       </View>
 
@@ -284,7 +289,7 @@ function ResultCard({
       </View>
       <View>
         <Row u={u} th={th} k={tr.match.common} v={common} />
-        <Row u={u} th={th} k={tr.match.clash} v={match.clash ? tr.match.clashes[match.clash] : tr.match.clashNone} />
+        <Row u={u} th={th} k={tr.match.clash} v={match.clash ? tr.match.clashes[match.clash] : match.pct >= 60 ? tr.match.clashNone : tr.match.clashUnclear} />
         <Row u={u} th={th} k={tr.match.idea} v={tr.match.ideas[match.idea]} />
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>

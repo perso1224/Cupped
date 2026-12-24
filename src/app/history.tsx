@@ -9,18 +9,18 @@ import { FadeIn, useAnimatedRemovals } from '../components/motion';
 import { EmptyState } from '../components/EmptyState';
 import { tr, upper } from '../i18n/tr';
 import { useEntries } from '../lib/useEntries';
-import { filterEntries } from '../lib/progress';
+import { dayKey, filterEntries } from '../lib/progress';
 import type { CupEntry, Method } from '../lib/types';
 import { colors, layout, radius, type, themed } from '../theme';
 import { LOCALE } from '../i18n/lang';
 
 function groupByDay(list: CupEntry[]) {
-  const groups: { label: string; items: CupEntry[] }[] = [];
+  const groups: { key: string; items: CupEntry[] }[] = [];
   for (const e of list) {
-    const label = new Date(e.createdAt).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const key = dayKey(new Date(e.createdAt)); // uzun tarih yalnız çizilen günler için yazılır (binlerce fincanda pahalı)
     const last = groups[groups.length - 1];
-    if (last && last.label === label) last.items.push(e);
-    else groups.push({ label, items: [e] });
+    if (last && last.key === key) last.items.push(e);
+    else groups.push({ key, items: [e] });
   }
   return groups;
 }
@@ -46,7 +46,7 @@ export default function History() {
       style={{ flex: 1, backgroundColor: colors.bg }}
       contentContainerStyle={{ paddingTop: insets.top + layout.topPad, paddingHorizontal: layout.screenPad + pagePad, paddingBottom: 40 }}
       data={groups}
-      keyExtractor={(g) => g.label}
+      keyExtractor={(g) => g.key}
       initialNumToRender={6}
       maxToRenderPerBatch={6}
       windowSize={7}
@@ -61,7 +61,7 @@ export default function History() {
       }
       renderItem={({ item: g, index: gi }) => (
         <FadeIn index={gi < 8 ? gi : 0}>
-          <Text style={styles.day}>{upper(g.label)}</Text>
+          <Text style={styles.day}>{upper(new Date(g.items[0].createdAt).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</Text>
           <View style={styles.group}>
             {g.items.map((e, i) => (
               <Fragment key={e.id}>

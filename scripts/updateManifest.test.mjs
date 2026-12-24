@@ -84,6 +84,24 @@ describe('geri alma', () => {
     expect(JSON.parse(readFileSync(join(d, 'preview/abc/ios/manifest.json'), 'utf8')).id).toBe('bozuk');
   });
 
+  it('yalnız son yayını geri alır: eski uygulama sürümünün sağlam güncellemesine dokunmaz', async () => {
+    const { mkdtempSync, mkdirSync, writeFileSync, readFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const { tmpdir } = await import('node:os');
+    const { rollback } = await import('./updateManifest.mjs');
+    const d = mkdtempSync(join(tmpdir(), 'upd-'));
+    const m = (id, createdAt) => JSON.stringify({ id, createdAt, launchAsset: { url: `https://r/assets/${id}.bundle` } });
+    const v1 = join(d, 'production/v1/ios');
+    const v2 = join(d, 'production/v2/ios');
+    for (const x of [v1, v2]) mkdirSync(x, { recursive: true });
+    writeFileSync(join(v1, 'manifest.prev.json'), m('v1-bozuk', '2026-12-01T00:00:00.000Z'));
+    writeFileSync(join(v1, 'manifest.json'), m('v1-saglam', '2026-12-02T00:00:00.000Z'));
+    writeFileSync(join(v2, 'manifest.prev.json'), m('v2-saglam', '2026-12-03T00:00:00.000Z'));
+    writeFileSync(join(v2, 'manifest.json'), m('v2-bozuk', '2026-12-04T00:00:00.000Z'));
+    expect(rollback(d, { channel: 'production' })).toEqual([join(v2, 'manifest.json')]);
+    expect(JSON.parse(readFileSync(join(v1, 'manifest.json'), 'utf8')).id).toBe('v1-saglam');
+  });
+
   it('kanal verilince yalnız o kanalı geri alır (mağaza kanalı etkilenmez)', async () => {
     const { mkdtempSync, mkdirSync, writeFileSync, readFileSync } = await import('node:fs');
     const { join } = await import('node:path');

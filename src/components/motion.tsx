@@ -219,7 +219,9 @@ export function Pop({
       Animated.spring(s, { toValue: 1, useNativeDriver: true, speed: 12, bounciness: 14 }),
     ]).start();
   }, [s, delay, trigger, skipInitial]);
-  return <Animated.View style={[style, { transform: [{ scale: s }] }]}>{children}</Animated.View>;
+  // Gecikmeli kutu sırası gelene kadar görünmez: yoksa küçülmüş halde bekleyip sonra zıplıyor
+  const opacity = delay > 0 ? s.interpolate({ inputRange: [0.6, 0.7], outputRange: [0, 1], extrapolate: 'clamp' }) : 1;
+  return <Animated.View style={[style, { opacity, transform: [{ scale: s }] }]}>{children}</Animated.View>;
 }
 
 /**

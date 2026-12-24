@@ -48,6 +48,7 @@ jobs:
       build: ${{ steps.native.outputs.build }}
       fp: ${{ steps.native.outputs.fp }}
       rv: ${{ steps.publish.outputs.rv }}
+      base: ${{ steps.publish.outputs.base }}
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
       # Mağaza sürümü production kanalını dinler; oraya yalnız elle (channel=production) yayın yapılır.
@@ -131,6 +132,8 @@ jobs:
           done
           node scripts/updateManifest.mjs prune "$W"
           echo "rv=$CUPPED_CHANNEL / $RV" >> "$GITHUB_OUTPUT"
+          # "sign" işi yalnız bu hâlin üstüne yazar: arada geri alma olduysa onu ezmesin
+          echo "base=$(git -C "$W" rev-parse -q --verify HEAD || true)" >> "$GITHUB_OUTPUT"
           rm -rf "$W/.git"
 
       # İmzalama ayrı, temiz bir makinede yapılır (aşağıdaki "sign" işi): bu işte npm paketleri çalıştı;
@@ -166,6 +169,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           UPDATES_SIGNING_KEY: ${{ secrets.UPDATES_SIGNING_KEY }}
           RV: ${{ needs.update.outputs.rv }}
+          BASE: ${{ needs.update.outputs.base }}
         run: |
           set -euo pipefail
           W="$RUNNER_TEMP/upd"
@@ -179,7 +183,7 @@ jobs:
           # Tek commit: eski güncellemeler depoda birikmesin
           git add -A
           git commit -qm "Güncelleme: $RV / ${GITHUB_SHA::7}"
-          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:updates
+          git push -q --force-with-lease="updates:$BASE" "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:updates
           echo "::notice::Kendi sunucumuza yayınlandı ($RV)."
 
   # Yeni iOS derlemesi: varsayılan Expo bulutu; IOS_BUILDER=github-mac ise GitHub Mac sunucusu.

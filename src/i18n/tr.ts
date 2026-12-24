@@ -1,3 +1,4 @@
+import type { CupStory } from '../lib/cupStory';
 import type { DayPart } from '../lib/progress';
 import type { Method, TasteNote } from '../lib/types';
 import { en } from './en';
@@ -178,6 +179,9 @@ const trTR = {
     android: "Ana ekranda boş bir yere basılı tut › Widget'lar › Cupped. Serin ve haftan hep gözünün önünde.",
     ok: 'Tamam',
   },
+  /** Sonuç kartında puanın altındaki cümle (lib/cupStory). Mekan adı üstte yazdığı için eklenmez (ek uyumu derdi olmasın). */
+  cupStory: (s: CupStory) =>
+    s.kind === 'first' ? 'İlk fincanın.' : s.kind === 'firstPlace' ? 'Burada ilk fincanın.' : s.kind === 'firstMethod' ? 'Bu yöntemle ilk fincanın.' : s.kind === 'monthBest' ? 'Ayın en yüksek puanlı fincanı.' : `Burada ${s.n}. fincanın.`,
   discoveryCapped: 'Yeni mekan! Ama bu haftaki 2 yeni mekanın keşif puanını zaten aldın. Pasaportuna yine eklendi; haftaya yeni mekanlar yeniden keşif puanı kazandırır.',
   notify: {
     dailyStreakBody: (n: number) => `Serin ${n} gün. Bugünkü fincanını ekle, ${n + 1} olsun ☕`,
@@ -272,13 +276,13 @@ const trTR = {
     nudgeTitle: 'Günün önerisi',
     ctaTitle: 'İlk fincanını ekle',
     ctaBody: 'Fotoğrafını çek, birkaç dokunuşta kaydet; tadım puanın ve damak tipin ortaya çıksın.',
-    ctaBodyWithType: (t: string) => `Tahminimiz: ${t}. İlk fincanla gerçek damak tipin ortaya çıksın.`,
+    ctaBodyWithType: (t: string) => `Tahminimiz: ${t}. İlk fincanını ekle, damak tipin şekillenmeye başlasın.`,
     ctaButton: 'Fincan ekle',
   },
   capture: {
     permissionTitle: 'Fincanının fotoğrafını çekelim',
-    permissionBody: 'Fotoğraf isteğe bağlı. Kamera izni sadece fincan fotoğrafı için kullanılır; giriş yaparsan fotoğraflar yalnızca senin görebildiğin hesabına yedeklenir.',
-    allow: 'Kameraya izin ver',
+    permissionBody: 'Fotoğraf isteğe bağlı. Kamera, fincan fotoğrafı çekmek ve arkadaşının damak kodunu okutmak için kullanılır; giriş yaparsan fotoğraflar yalnızca senin görebildiğin hesabına yedeklenir.',
+    allow: 'Devam et',
     permissionDenied: 'Kamera izni kapalı. Ayarlar\'dan açabilir, galeriden seçebilir ya da fotoğrafsız devam edebilirsin.',
     openSettings: 'Ayarlar\'ı aç',
     cameraError: 'Fotoğraf çekilemedi. Tekrar dener misin?',
@@ -445,7 +449,7 @@ const trTR = {
     empty: 'Damak Kartın ilk fincandan sonra oluşur.',
     level: 'Seviye',
     streakLine: (n: number) => `${n} günlük seri`,
-    starterNote: 'Tahmin · ilk fincandan sonra netleşir.',
+    starterNote: 'Tahmin · fincan ekledikçe netleşir.',
     idTitle: 'Damak kimliği',
     guessTitle: (n: number) => `Damak tahmini · ${n}/5`,
     no: (n: string) => `No. ${n}`,
@@ -459,7 +463,7 @@ const trTR = {
     weeklyScore: 'Haftalık Tadım Puanı',
     weekAvg: 'Bu haftanın ortalama tadım puanı',
     monthAvg: 'Bu ayın ortalama tadım puanı',
-    firstPeriod: (k: 'week' | 'month') => (k === 'week' ? 'İlk haftan, kıyas gelecek hafta.' : 'İlk ayın, kıyas gelecek ay.'),
+    firstPeriod: (k: 'week' | 'month') => (k === 'week' ? 'Geçen hafta fincan yok; kıyas gelecek hafta.' : 'Geçen ay fincan yok; kıyas gelecek ay.'),
     vsPrev: (k: 'week' | 'month', d: number) => {
       const p = k === 'week' ? 'Geçen haftaya' : 'Geçen aya';
       return d === 0 ? `${p} göre aynı` : `${p} göre ${d > 0 ? '+' : '−'}${Math.abs(d)} puan`;
@@ -542,7 +546,7 @@ const trTR = {
   palateReason: {
     notes: (a: string, b?: string) => (b ? `Neden: en sık tat notların ${a} ve ${b}.` : `Neden: en sık tat notun ${a}.`),
     nomad: (n: number, of: number) => `Neden: son ${of} fincanında ${n} farklı mekan.`,
-    method: (m: string, home: boolean | null) => `Neden: en sık yöntemin ${m}${home === true ? ', çoğu evde' : home === false ? ', çoğu dışarıda' : ''}.`,
+    method: (m: string, home: boolean | null) => `Neden: en sık yöntemin ${m}${home === true ? ', çoğu evde' : home === false ? ', çoğu ev dışında' : ''}.`,
     settling: 'Son fincanların yeni bir tipe işaret ediyor; bir fincan daha aynı yöndeyse tipin değişir.',
   },
   match: {
@@ -550,9 +554,10 @@ const trTR = {
     sub: 'Kodunu arkadaşına gönder, onun kodunu buraya yaz; uyumunuzu görürsünüz. Kod yalnızca zevk özetini taşır, adını ya da fincanlarını değil.',
     myCode: 'Senin damak kodun',
     noCode: 'İlk fincanından sonra damak kodun oluşur.',
+    noCodeInvited: 'Arkadaşının kodu hazır. İlk fincanını ekleyince uyumunuz burada çıkacak.',
     shareCode: 'Kodumu gönder',
     shareMessage: (code: string, link: string) => `Cupped damak kodum: ${code}\nCupped'ta Profil > Damak Uyumu'na bu kodu gir, ne kadar uyumluyuz görelim.\nCupped: ${link}`,
-    qrHint: 'Arkadaşın bu QR kodu telefonunun kamerasıyla ya da Cupped\'taki "QR okut" ile okutsun; uyumunuz hemen çıkar.',
+    qrHint: 'Arkadaşında Cupped varsa bu QR kodu telefonunun kamerasıyla ya da Cupped\'taki "QR okut" ile okutsun; uyumunuz hemen çıkar.',
     scan: 'QR okut',
     scanTitle: "Arkadaşının Damak Uyumu QR kodunu çerçeveye getir",
     scanClose: 'Kapat',
@@ -560,16 +565,17 @@ const trTR = {
     scanInvalid: 'Bu bir Cupped damak kodu değil.',
     friendCode: 'Arkadaşının kodu',
     placeholder: 'ör. 975-2NQ',
-    ownCode: 'Bu senin kendi kodun. Arkadaşının kodunu yaz.',
+    ownCode: 'Kodlarınız aynı: ya damak ikizisiniz ya da bu senin kendi kodun.',
     codeNote: 'Kodun zevkinle birlikte değişir; arkadaşına en güncel halini gönder.',
     find: 'Uyumu bul',
-    invalid: 'Kod okunamadı. Harfleri kontrol eder misin?',
+    invalid: 'Kod okunamadı. Harf ve rakamları kontrol eder misin?',
     kicker: 'Damak uyumu',
     common: 'Ortak noktanız',
     clash: 'Kavga konusu',
     idea: 'Birlikte',
     commonNone: 'Zıt kutuplar birbirini çeker',
     clashNone: 'Yok gibi; ender bir uyum',
+    clashUnclear: 'Belirgin bir kavga yok',
     clashes: { milk: 'Sütlü mü, sütsüz mü?', espressoFilter: 'Espresso mu, filtre mi?', homeCafe: 'Evde mi, kafede mi?', turkish: 'Türk kahvesi her şeye bedel mi?' },
     ideas: {
       thirdWave: 'Yeni bir üçüncü dalga kafe keşfedin.',
@@ -622,6 +628,7 @@ const trTR = {
     yearTitle: 'Yıllık Damak Özeti',
     yearOpen: (y: number) => `${y} Damak Özeti`,
     open: 'Özetini izle',
+    bannerYear: (y: number) => `${y} Damak Özetin hazır`,
     bannerMonth: (month: string) => `${month} Damak Özetin hazır`,
     bannerMonthSoFar: (month: string) => `${month} özetin şimdiden hazır`,
     bannerSub: 'İzle, en sevdiğin slaytı hikayende paylaş.',
@@ -758,7 +765,7 @@ const trTR = {
     notifications: 'Bildirimler',
     reminderTime: 'Hatırlatma saati',
     reminderFooter: 'O gün fincan eklemediysen seçtiğin saatte tek bir hatırlatma gelir. Günde en fazla 1 kez.',
-    notifyBlocked: 'Bildirimler telefon ayarlarından kapalı; açık görünen hatırlatmalar gelmez. Açmak için Ayarlar\'ı aç\'a dokun.',
+    notifyBlocked: 'Bildirimler telefon ayarlarından kapalı; açık görünen hatırlatmalar gelmez. Açmak için "Bildirim ayarlarını aç" düğmesine dokun.',
     notifyBlockedButton: 'Bildirim ayarlarını aç',
     notifyAsk: 'Bu telefonda bildirimlere henüz izin verilmedi; açık görünen hatırlatmalar izin verince gelir.',
     notifyAskButton: 'Bildirimlere izin ver',
@@ -809,11 +816,13 @@ const trTR = {
     signature: 'Cupped · Her fincan bir damak kimliği.',
   },
   privacy: {
+    /** Abonelik kapalıyken gizlilik ekranında bu bölüm gösterilmez */
+    subscriptionHead: 'Abonelik.',
     title: 'Gizlilik',
     items: [
-      ['Hesabın ve verilerin.', 'Hesap isteğe bağlı. Giriş yapmazsan her şey yalnızca bu telefonda kalır. Apple ya da Google hesabınla girersen şifre tutmayız; hesabından yalnızca e-posta adresin ve kimliğin alınır. Giriş yaptığında fincanların, fotoğrafların, damak profilin ve ayarların telefonunda ve hesabında saklanır; böylece telefon değişse ya da uygulamayı silip yeniden kursan da kaybolmaz. Hesap verilerin Avrupa Birliği\'ndeki (Frankfurt) sunucularda, altyapı sağlayıcımız Supabase üzerinde; fotoğrafların ise yine Avrupa Birliği\'nde, Cloudflare üzerinde tutulur. Her kullanıcı yalnızca kendi verisine erişebilir.'],
+      ['Hesabın ve verilerin.', 'Hesap isteğe bağlı. Giriş yapmazsan her şey yalnızca bu telefonda kalır. Apple ya da Google hesabınla girersen şifre tutmayız; hesabından e-posta adresin ve hesap kimliğin (Google\'da adın ve profil resmin de) alınır. Giriş yaptığında fincanların, fotoğrafların, damak profilin ve ayarların telefonunda ve hesabında saklanır; böylece telefon değişse ya da uygulamayı silip yeniden kursan da kaybolmaz. Hesap verilerin Avrupa Birliği\'ndeki (Frankfurt) sunucularda, altyapı sağlayıcımız Supabase üzerinde; fotoğrafların ise yine Avrupa Birliği\'nde, Cloudflare üzerinde tutulur. Her kullanıcı yalnızca kendi verisine erişebilir.'],
       ['Toplu istatistik.', 'Uygulamayı geliştirmek için yalnızca toplu ve isimsiz sayılara bakarız (örneğin en çok hangi demleme yönteminin seçildiği). 10 kişiden küçük gruplar hiç gösterilmez; tek tek kişilerin fincanlarına, notlarına ya da fotoğraflarına bakılmaz. Reklam ya da reklam amaçlı izleme yok; verilerin satılmaz.'],
-      ['Kamera ve fotoğraflar.', 'Kamera ve fotoğraf arşivi sadece fincan fotoğrafı için kullanılır. Fincan fotoğrafların yalnızca senin erişebildiğin özel bir alanda hesabına yedeklenir; başka kimse göremez. Sen paylaşırsan, senin seçtiğin uygulamaya gider. Paylaşım kartını kaydetmek istersen fotoğraflarına eklenir. Fotoğrafın kahveye benzeyip benzemediği telefonun içinde kontrol edilir; bunun için fotoğraf hiçbir yere gönderilmez.'],
+      ['Kamera ve fotoğraflar.', 'Kamera, fincan fotoğrafı çekmek ve Damak Uyumu kodunu okutmak için; fotoğraf arşivi yalnızca fincan fotoğrafı seçmek için kullanılır. Fincan fotoğrafların yalnızca senin erişebildiğin özel bir alanda hesabına yedeklenir; başka kimse göremez. Sen paylaşırsan, senin seçtiğin uygulamaya gider. Paylaşım kartını kaydetmek istersen fotoğraflarına eklenir. Fotoğrafın kahveye benzeyip benzemediği telefonun içinde kontrol edilir; bunun için fotoğraf hiçbir yere gönderilmez.'],
       ['Bildirimler.', 'Hatırlatma, telefonun kendi bildirimidir; telefonda planlanır ve dışarıya veri gönderilmez.'],
       ['Kullanım istatistikleri.', 'Birkaç kullanım sayısı (paylaşım sayısı, kayıt süresi gibi) hesabında saklanır ve yalnızca toplu sayılara katılır. Reklam ya da analitik aracı yok.'],
       ['Uygulama güncellemeleri.', 'Uygulama, yeni sürümü indirmek için güncelleme sunucusuna bağlanır. Bu bağlantıda yalnızca sürüm bilgisi, rastgele bir kurulum kimliği ve her internet bağlantısında olduğu gibi IP adresin gider; fincanların ve fotoğrafların gönderilmez.'],

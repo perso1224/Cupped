@@ -7,7 +7,7 @@ import { PillButton } from './ui';
 import { BRAND, PRIVACY_URL } from '../config/brand';
 import { tr } from '../i18n/tr';
 import { appleAvailable, signInWithApple, signInWithGoogle, type SignInResult } from '../lib/auth';
-import { usePagePad } from '../lib/contentWidth';
+import { sidePad } from '../lib/contentWidth';
 import { colors, fonts, isDark, themed } from '../theme';
 
 /**
@@ -16,7 +16,8 @@ import { colors, fonts, isDark, themed } from '../theme';
  */
 export function LoginView({ title, body, skipLabel, onSkip }: { title: string; body: string; skipLabel?: string; onSkip?: () => void }) {
   const insets = useSafeAreaInsets();
-  const pagePad = usePagePad();
+  // iPad'de Ayarlar'dan açılan giriş dar bir pencerede gelir: boşluk ekrana değil, kendi genişliğine göre
+  const [boxW, setBoxW] = useState(0);
   const [apple, setApple] = useState(false);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -32,7 +33,7 @@ export function LoginView({ title, body, skipLabel, onSkip }: { title: string; b
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16, paddingHorizontal: 24 + pagePad }}>
+    <View onLayout={(e) => setBoxW(e.nativeEvent.layout.width)} style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16, paddingHorizontal: 24 + sidePad(boxW) }}>
       <View style={{ flex: 1, justifyContent: 'center' }}>
         <View style={styles.hero}>
           <View style={styles.heroRings}>

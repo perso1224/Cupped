@@ -34,6 +34,7 @@ export function Tour({ steps, onDone }: { steps: TourStep[]; onDone: (finished: 
   const insets = useSafeAreaInsets();
   const [reduce] = useState(reduceMotionNow);
   const [i, setI] = useState(0);
+  const [cardH, setCardH] = useState(210); // ölçülen kart boyu (büyük yazıda uzar; düğmeler ekran dışında kalmasın)
   const [rect, setRect] = useState<Rect | null>(null);
   const [typed, setTyped] = useState(0);
   const step = steps[i];
@@ -112,10 +113,10 @@ export function Tour({ steps, onDone }: { steps: TourStep[]; onDone: (finished: 
     if (side) place = { left: rect.x + rect.w + 20, top: Math.max(insets.top + 24, height / 2 - 110) };
     else {
       const below = rect.y + rect.h + 14;
-      const fitsBelow = below + 210 < height - insets.bottom;
+      const fitsBelow = below + cardH + 12 < height - insets.bottom;
       place = {
         left: Math.max(16, Math.min(width - cardW - 16, rect.x + rect.w / 2 - cardW / 2)),
-        ...(fitsBelow ? { top: below } : { bottom: height - rect.y + 14 }),
+        ...(fitsBelow ? { top: below } : { bottom: Math.max(insets.bottom + 12, Math.min(height - rect.y + 14, height - insets.top - cardH - 12)) }),
       };
     }
   }
@@ -158,6 +159,7 @@ export function Tour({ steps, onDone }: { steps: TourStep[]; onDone: (finished: 
 
       {/* Açıklama kartı */}
       <Animated.View
+        onLayout={(e) => setCardH(Math.round(e.nativeEvent.layout.height))}
         accessibilityViewIsModal
         style={[
           styles.card,
@@ -174,26 +176,26 @@ export function Tour({ steps, onDone }: { steps: TourStep[]; onDone: (finished: 
         ]}
       >
         <View style={styles.headRow}>
-          <Text style={styles.count}>{`${String(i + 1).padStart(2, '0')} / ${String(steps.length).padStart(2, '0')}`}</Text>
+          <Text maxFontSizeMultiplier={1.3} style={styles.count}>{`${String(i + 1).padStart(2, '0')} / ${String(steps.length).padStart(2, '0')}`}</Text>
           <View style={styles.track}>
             <Animated.View style={[styles.trackFill, { width: fill.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]} />
           </View>
         </View>
-        <Text style={styles.title} accessibilityRole="header" accessibilityLabel={step.title}>
+        <Text maxFontSizeMultiplier={1.3} style={styles.title} accessibilityRole="header" accessibilityLabel={step.title}>
           {shown}
           {typed < step.title.length ? <Text style={{ color: AMBER }}>▍</Text> : null}
         </Text>
-        <Text style={styles.body}>{step.body}</Text>
+        <Text maxFontSizeMultiplier={1.3} style={styles.body}>{step.body}</Text>
         <View style={styles.row}>
           {!last ? (
             <PressScale onPress={() => onDone(false)} hitSlop={10} accessibilityRole="button">
-              <Text style={styles.skip}>{tr.tour.skip}</Text>
+              <Text maxFontSizeMultiplier={1.3} style={styles.skip}>{tr.tour.skip}</Text>
             </PressScale>
           ) : (
             <View />
           )}
           <PressScale onPress={next} style={styles.nextBtn} scaleTo={0.94} accessibilityRole="button" accessibilityLabel={last ? tr.tour.done : tr.tour.next}>
-            <Text style={styles.nextText}>{last ? tr.tour.done : tr.tour.next}</Text>
+            <Text maxFontSizeMultiplier={1.3} style={styles.nextText}>{last ? tr.tour.done : tr.tour.next}</Text>
             <Text style={[styles.nextText, { marginLeft: 8 }]}>→</Text>
           </PressScale>
         </View>

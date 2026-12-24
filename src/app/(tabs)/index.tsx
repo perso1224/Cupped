@@ -22,9 +22,10 @@ import { Card, PillButton } from '../../components/ui';
 import { WEEKLY, WRAPPED_RULES } from '../../config/scoring.config';
 import { tr, upper } from '../../i18n/tr';
 import { caffeineToday, dailyNudge, levelProgress, weekPartAverages } from '../../lib/home';
-import { insights } from '../../lib/insights';
+import { insights, onThisDay } from '../../lib/insights';
+import { MemoryCard } from '../../components/MemoryCard';
 import { computePalateTypeId, getPalateType } from '../../lib/palate';
-import { addDays, currentStreak, dayKey, discoveriesIn, inRange, periodRange, startOfWeek, wallBanner, weekStrip, longestStreak, noteShares, favorites, rescuableStreak } from '../../lib/progress';
+import { addDays, currentStreak, dayKey, discoveriesIn, inRange, periodRange, startOfWeek, wallBanner, weekStrip, yearWrappedFor, longestStreak, noteShares, favorites, rescuableStreak } from '../../lib/progress';
 import { notificationPermission, setReminderEnabled } from '../../lib/reminders';
 import { CuppedWidget } from '../../../modules/cupped-widget';
 import { timeLabel } from '../../lib/settings';
@@ -122,6 +123,7 @@ function Home() {
       level: levelProgress(list),
       nudge: dailyNudge(list, at),
       insights: insights(list, at),
+      memory: onThisDay(list, at),
       typeId: list.length ? computePalateTypeId(list) : null,
       wall: wallBanner(list, at),
       longest: longestStreak(list),
@@ -131,7 +133,9 @@ function Home() {
   }, [list, todayKey]);
   const { rescue, todays, bestToday, streak, weekEntries, discoveries, parts, caffeine, level, nudge, wall, longest, notesMap, fav } = model;
   const todayScore = bestToday?.score ?? 0;
-  const highlights = model.insights.filter((h) => settings.showCaffeine || h.id !== 'caffeine').slice(0, 3);
+  // Fotoğraflı anı kendi kartında; aynı anı Öne Çıkanlar'da bir daha yazılmaz
+  const memory = model.memory?.entry.photoUri ? model.memory : null;
+  const highlights = model.insights.filter((h) => (settings.showCaffeine || h.id !== 'caffeine') && !(memory && h.id === 'memory')).slice(0, 3);
   const now = new Date(nowMs);
   const type_ = model.typeId ? getPalateType(model.typeId) : profile ? getPalateType(profile.starterTypeId) : null;
   // Yeni telefonda hesaptan/yedekten "açık" gelen hatırlatma: bu telefonda izin hiç sorulmadıysa bildirim gelmez, sorulur
@@ -144,7 +148,7 @@ function Home() {
     };
   }, [nowMs, metrics?.reminderEnabled]);
   const askReminder =
-    !!metrics && ((metrics.reminderEnabled === null && list.length >= 2) || (metrics.reminderEnabled === true && canAskNotify));
+    !!metrics && ((metrics.reminderEnabled === null && list.length >= 1) || (metrics.reminderEnabled === true && canAskNotify));
   // Yedek hatırlatması: 10+ fincan ve 30 gündür yedek yok (hatırlatma sorusuyla aynı anda çıkmaz)
   // Yedek hatırlatması artık gerekmiyor: fincanlar hesapta saklanıyor
   // Hesapsız kullanan: 10+ fincandan sonra ayda en fazla bir kez "hesabında sakla" önerisi
@@ -186,19 +190,23 @@ function Home() {
     reloadMetrics();
   }
 
+  // Yıl özeti (Aralık sonu – Ocak ortası): yılın en paylaşılan anı, ay özetinin önüne geçer
+  const yearWrap = yearWrappedFor(list, now);
+  const showYear = yearWrap && (yearWrap.offset === -1 || now.getDate() >= 24) ? yearWrap : null;
   // Damak Özeti afişi: ayın ilk 7 gününde geçen ayın özeti (asıl "Wrapped anı"), sonra bu ayın özeti.
-  const banner = (() => {
+  const banner = ((): { period: 'month' | 'year'; offset: number; title: string } | null => {
+    if (showYear) return { period: 'year', offset: showYear.offset, title: tr.wrapped.bannerYear(showYear.year) };
     const label = (d: Date) => {
       const m = d.toLocaleDateString(LOCALE, { month: 'long' });
       return m.charAt(0).toLocaleUpperCase(LOCALE) + m.slice(1);
     };
     const prev = periodRange('month', -1, now);
     if (now.getDate() <= 7 && list.some((e) => inRange(e, prev.start, prev.end))) {
-      return { offset: -1, title: tr.wrapped.bannerMonth(label(prev.start)) };
+      return { period: 'month', offset: -1, title: tr.wrapped.bannerMonth(label(prev.start)) };
     }
     const cur = periodRange('month', 0, now);
     if (list.filter((e) => inRange(e, cur.start, cur.end)).length >= WRAPPED_RULES.minCupsForBanner) {
-      return { offset: 0, title: tr.wrapped.bannerMonthSoFar(label(cur.start)) };
+      return { period: 'month', offset: 0, title: tr.wrapped.bannerMonthSoFar(label(cur.start)) };
     }
     return null;
   })();
@@ -254,8 +262,14 @@ function Home() {
           {/* BUGÜN */}
           <View style={{ height: 16 }} />
           <FadeIn index={1}>
-            <Pager key={pages.length} width={pageW} pages={pages} />
+            <Pager key={`${pages.length}-${pageW}`} width={pageW} pages={pages} />
           </FadeIn>
+
+          {memory ? (
+            <FadeIn index={2}>
+              <MemoryCard entry={memory.entry} ago={memory.ago} />
+            </FadeIn>
+          ) : null}
 
           {/* Abonelik: deneme bitmek üzere ya da bitti (abonelik açıkken) */}
           {access && (access.kind === 'expired' || (access.kind === 'trial' && access.until && access.daysLeft <= TRIAL_WARN_DAYS)) ? (
@@ -377,7 +391,7 @@ function Home() {
             <PressScale
               onPress={() => {
                 haptic.light();
-                router.push({ pathname: '/wrapped', params: { period: 'month', offset: String(banner.offset) } });
+                router.push({ pathname: '/wrapped', params: { period: banner.period, offset: String(banner.offset) } });
               }}
               scaleTo={0.97}
               style={styles.banner}

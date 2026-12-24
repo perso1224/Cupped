@@ -1,4 +1,4 @@
-import { setDraftOpen } from '../lib/reminders';
+import { setDraftOpen } from '../lib/draftOpen';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -69,6 +69,7 @@ export default function NewCup() {
   /** Yeni çekilen/seçilen fotoğrafın kahve kontrolü (cihaz içi), hangi fotoğrafa ait olduğuyla. */
   const [checked, setChecked] = useState<{ uri: string; result: 'coffee' | 'unsure' | null } | null>(null);
   const photoWidth = useRef<number | undefined>(undefined);
+  const seenForm = useRef(false); // yeni fincanda form en az bir kez açıldı mı
   const [step, setStep] = useState<'photo' | 'details'>(editId ? 'details' : 'photo');
   const [method, setMethod] = useState<Method | null>(null);
   // Düzenlemede 'keep' = fincanın kendi tarihi (değiştirilmedi)
@@ -254,8 +255,8 @@ export default function NewCup() {
       abandonedRef.current = true;
       return goBack();
     }
-    // Düzenlemede fotoğraf adımına yanlışlıkla geçildiyse kapat = forma dön
-    if (original && step === 'photo') return setStep('details');
+    // Formdan fotoğraf adımına geçildiyse kapat = forma dön (fincan kaybolmasın)
+    if ((original || seenForm.current) && step === 'photo') return setStep('details');
     const dirty = original
       ? photoChanged ||
         method !== original.method ||
@@ -404,9 +405,18 @@ export default function NewCup() {
           photoWidth.current = width;
           setPhoto(uri);
           setPhotoChanged(true);
+          seenForm.current = true;
           setStep('details');
         }}
-        onSkip={() => setStep('details')}
+        onSkip={() => {
+          // Yeni fincanda "Fotoğrafsız devam" daha önce çekileni de bırakır (vazgeçmek için Kapat var)
+          if (!original) {
+            setPhoto(null);
+            setPhotoChanged(false);
+          }
+          seenForm.current = true;
+          setStep('details');
+        }}
         onClose={closeNew}
       />
     );

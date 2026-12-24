@@ -5,6 +5,7 @@ import { IS_STORE_BUILD } from '../lib/build';
 import { Alert, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ListRow, ListSection } from '../components/List';
+import { LANG } from '../i18n/lang';
 import { tr } from '../i18n/tr';
 import { computeStats } from '../lib/metrics';
 import { clearProfile } from '../lib/storage';
@@ -63,7 +64,7 @@ function StatsScreen() {
       </ListSection>
 
       <ListSection title={tr.stats.h3}>
-        <ListRow icon="timer" tint={tint.sky} title={tr.stats.median} value={s.medianCaptureSec === null ? tr.stats.none : `${String(s.medianCaptureSec).replace('.', ',')} sn`} />
+        <ListRow icon="timer" tint={tint.sky} title={tr.stats.median} value={s.medianCaptureSec === null ? tr.stats.none : LANG === 'en' ? `${s.medianCaptureSec} s` : `${String(s.medianCaptureSec).replace('.', ',')} sn`} />
         <ListRow title={tr.stats.under10} value={pct(s.under10sRate)} />
         <ListRow title={tr.stats.abandon} value={pct(s.abandonRate)} />
       </ListSection>

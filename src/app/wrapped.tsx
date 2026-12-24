@@ -51,7 +51,7 @@ export default function Wrapped() {
   const { width, height } = useContentSize();
   const entries = useEntries();
 
-  const now = new Date();
+  const [now] = useState(() => new Date()); // özet açıkken gece yarısı geçerse (31 Aralık!) dönem değişmesin
   const { start, end } = periodRange(kind, offset, now);
   const periodLabel =
     kind === 'week'
@@ -182,9 +182,9 @@ export default function Wrapped() {
   }
   if (!slides.length) return <View style={styles.screen} />;
 
-  const slide = slides[index];
+  const slide = slides[Math.min(index, slides.length - 1)]; // eşitleme fincan silerse liste kısalabilir
   const theme = THEME_BY_KIND[slide.kind];
-  const isLast = index === slides.length - 1;
+  const isLast = index >= slides.length - 1;
   const lightSlide = theme.bg === '#F1E3CF'; // açık zeminde düğme koyu olur
 
   return (

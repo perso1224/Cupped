@@ -1,4 +1,5 @@
 import * as Notifications from 'expo-notifications';
+import { isDraftOpen } from './draftOpen';
 import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 import { tr } from '../i18n/tr';
@@ -74,6 +75,17 @@ function syncWidget(entries: Awaited<ReturnType<typeof loadEntries>>, caffeineRe
   }
 }
 
+/** Bildirim merkezinde bekleyen eski hatırlatmalar ("serin tehlikede" gibi) kaldırılır; okunmamış özetler kalır. */
+async function dismissStale(): Promise<void> {
+  try {
+    for (const n of await Notifications.getPresentedNotificationsAsync()) {
+      if (/-(daily|streak|comeback)-\d+$/.test(n.request.identifier)) await Notifications.dismissNotificationAsync(n.request.identifier);
+    }
+  } catch {
+    // kaldırılamazsa önemli değil
+  }
+}
+
 async function doRefresh(): Promise<void> {
   try {
     const entries = await loadEntries();
@@ -81,6 +93,7 @@ async function doRefresh(): Promise<void> {
     syncWidget(entries, s.caffeineRef);
     const m = await loadMetrics();
     await Notifications.cancelAllScheduledNotificationsAsync();
+    await dismissStale();
     const prefs = {
       daily: !!m.reminderEnabled,
       streak: s.notifyStreak,
@@ -114,7 +127,11 @@ async function doRefresh(): Promise<void> {
 export async function notificationPermission(): Promise<'ok' | 'ask' | 'blocked'> {
   try {
     const p = await Notifications.getPermissionsAsync();
-    if (p.granted) return 'ok';
+    if (p.granted) {
+      // Android: kullanıcı yalnızca "Hatırlatmalar" kanalını kapattıysa izin açık görünür ama bildirim gelmez
+      if (Platform.OS === 'android' && (await Notifications.getNotificationChannelAsync(CHANNEL_ID))?.importance === AndroidImportance.NONE) return 'blocked';
+      return 'ok';
+    }
     return p.canAskAgain === false ? 'blocked' : 'ask';
   } catch {
     return 'ok';
@@ -168,7 +185,7 @@ export function useNotificationNavigation(ready: boolean): void {
       handled.add(key);
       Notifications.clearLastNotificationResponse();
       // Yeni fincan formu açıksa (taslak var) ekranı değiştirme: taslak sessizce kaybolmasın
-      if (draftOpen) return;
+      if (isDraftOpen()) return;
       const t = parseTarget(r.notification.request.content.data);
       if (!t || t.route === 'home') {
         router.navigate('/');
@@ -187,9 +204,3 @@ export function useNotificationNavigation(ready: boolean): void {
   }, [ready]);
 }
 const handled = new Set<string>();
-
-/** Yeni fincan ekranı açık mı (new.tsx bildirir): bildirime dokunmak taslağın üstüne gezinmesin. */
-let draftOpen = false;
-export function setDraftOpen(open: boolean) {
-  draftOpen = open;
-}

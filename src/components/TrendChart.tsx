@@ -5,7 +5,7 @@ import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from 'react-nativ
 import type { TrendPoint } from '../lib/progress';
 import { colors, type, themed } from '../theme';
 import { haptic } from './motion';
-import { LOCALE } from '../i18n/lang';
+import { LANG, LOCALE } from '../i18n/lang';
 
 const H = 170;
 const PAD_L = 28; // soldaki skor etiketleri
@@ -21,6 +21,7 @@ function weekLabel(t: number): string {
   const a = new Date(t);
   const b = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 6);
   const mon = (d: Date) => d.toLocaleDateString(LOCALE, { month: 'short' });
+  if (LANG === 'en') return a.getMonth() === b.getMonth() ? `${mon(a)} ${a.getDate()}–${b.getDate()}` : `${mon(a)} ${a.getDate()} – ${mon(b)} ${b.getDate()}`;
   return a.getMonth() === b.getMonth() ? `${a.getDate()}–${b.getDate()} ${mon(b)}` : `${a.getDate()} ${mon(a)} – ${b.getDate()} ${mon(b)}`;
 }
 
@@ -159,8 +160,8 @@ export function TrendChart({ points, weekly = false }: { points: TrendPoint[]; w
           <Text style={[styles.axis, { position: 'absolute', right: 8, bottom: 0 }]}>{fmt(t1, withYear)}</Text>
           {sp ? (
             <View style={[styles.bubble, { left: bx, width: bubbleW }]} pointerEvents="none">
-              <Text style={styles.bubbleValue}>{tr.progress.trendAvg(sp.avg)}</Text>
-              <Text style={styles.bubbleDate}>{weekly ? weekLabel(sp.t) : fmt(sp.t, withYear)}</Text>
+              <Text maxFontSizeMultiplier={1.1} style={styles.bubbleValue}>{tr.progress.trendAvg(sp.avg)}</Text>
+              <Text maxFontSizeMultiplier={1.1} style={styles.bubbleDate}>{weekly ? weekLabel(sp.t) : fmt(sp.t, withYear)}</Text>
             </View>
           ) : null}
         </>

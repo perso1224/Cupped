@@ -15,9 +15,7 @@ on:
 jobs:
   rollback:
     runs-on: ubuntu-latest
-    concurrency:
-      group: updates-branch
-      cancel-in-progress: false
+    # Kilit beklemez (GitHub bekleyen işi iptal edebiliyor). Arada yayın olduysa aşağıdaki gönderim reddedilir: tekrar çalıştırın.
     permissions:
       contents: write
     steps:

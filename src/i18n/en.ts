@@ -1,3 +1,4 @@
+import type { CupStory } from '../lib/cupStory';
 import type { PeriodWord, Strings } from './tr';
 
 // English UI strings. Same shape as Turkish (trTR in tr.ts); TypeScript checks every key.
@@ -9,9 +10,9 @@ export const en: Strings = {
     methodNames: { espresso: 'espresso', filter: 'filter coffee', coldbrew: 'cold brew', milk: 'coffee with milk', turkish: 'Turkish coffee' },
     untried: (m: string) => `You've never tried ${m}. +10 Discovery on your first one.`,
     sameThree: (m: string) => `${m.charAt(0).toUpperCase() + m.slice(1)} three days running. Something different tomorrow? Or keep the streak, a badge is close 😉`,
-    discoverLeft: (n: number) => `${n} more ${n === 1 ? 'discovery' : 'discoveries'} this week: a new café or a new method.`,
+    discoverLeft: (n: number) => `${n} more ${n === 1 ? 'discovery' : 'discoveries'} this week: a new cafe or a new method.`,
     nearBadge: (name: string, cur: number, target: number, howTo: string) => `${name}: ${cur}/${target}. ${howTo}.`,
-    tryDetail: "On your next cup, tap 'Add details' and pick 2 tasting notes to sharpen your palate type.",
+    tryDetail: "On your next cup, tap 'Add detail' and pick 2 taste notes to sharpen your palate type.",
     idea: (howTo: string) => `An idea for today: ${howTo}.`,
   },
   insight: {
@@ -29,7 +30,7 @@ export const en: Strings = {
     placeTitle: 'Your favorite spot',
     place: (name: string, n: number) => `${name}: ${n} ${n === 1 ? 'visit' : 'visits'}.`,
     caffeineTitle: 'Caffeine',
-    caffeine: (mg: number) => `About ~${mg} mg a day this week.`,
+    caffeine: (mg: number) => `About ${mg} mg a day this week.`,
     dayTitle: 'Your best day',
     day: (weekday: number) => `Your highest Tasting Scores come on ${['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'][weekday]}.`,
   },
@@ -51,7 +52,7 @@ export const en: Strings = {
     progress: 'progress',
     levelBar: 'Level progress',
     discoveryBar: 'Weekly discovery goal',
-    streak: (n: number) => `${pl(n, 'day')} streak`,
+    streak: (n: number) => `${n}-day streak`,
     weekChart: (n: number, avg: number | null) =>
       n ? `Cups logged on ${pl(n, 'day')} this week${avg !== null ? `, average Tasting Score ${avg}` : ''}` : 'No cups this week yet',
     trend: (first: number, last: number, n: number) => `Tasting Score chart, ${pl(n, 'day')}: first ${first}, latest ${last}`,
@@ -72,7 +73,7 @@ export const en: Strings = {
     statStreak: 'day streak',
     statType: 'your palate type',
     cups: (n: number) => pl(n, 'cup'),
-    streak: (n: number) => `${pl(n, 'day')} streak`,
+    streak: (n: number) => `${n}-day streak`,
     flexible: 'Cancel anytime',
     previewNote: 'Preview: prices will come from the store.',
     cancelAnytime: 'You can cancel anytime.',
@@ -128,7 +129,7 @@ export const en: Strings = {
   },
   streakRescue: {
     title: 'Rescue your streak',
-    body: (n: number) => `You forgot to log a cup yesterday. Add yesterday's cup before today ends to keep your ${pl(n, 'day')} streak going.`,
+    body: (n: number) => `You forgot to log a cup yesterday. Add yesterday's cup before today ends to keep your ${n}-day streak going.`,
     button: "Add yesterday's cup",
   },
   widgetPromo: {
@@ -137,6 +138,8 @@ export const en: Strings = {
     android: 'Touch and hold an empty spot on your home screen › Widgets › Cupped. Your streak and your week, always in view.',
     ok: 'OK',
   },
+  cupStory: (s: CupStory) =>
+    s.kind === 'first' ? 'Your first cup.' : s.kind === 'firstPlace' ? 'Your first cup here.' : s.kind === 'firstMethod' ? 'Your first cup with this method.' : s.kind === 'monthBest' ? 'The highest-scoring cup of the month.' : `Cup number ${s.n} here.`,
   discoveryCapped: "New spot! But you've already earned discovery points for 2 new spots this week. It was still added to your passport; next week, new spots earn discovery points again.",
   notify: {
     dailyStreakBody: (n: number) => `Your streak is ${pl(n, 'day')}. Add today's cup to make it ${n + 1} ☕`,
@@ -162,7 +165,7 @@ export const en: Strings = {
     espresso: 'Espresso',
     filter: 'Filter / V60',
     coldbrew: 'Cold brew',
-    milk: 'With milk',
+    milk: 'Milk coffee',
     turkish: 'Turkish coffee',
   },
   notes: {
@@ -183,7 +186,7 @@ export const en: Strings = {
     empty: 'Tap the + button to add your first cup.',
     palateType: 'Your palate type',
     palateGuess: (n: number) => `Your palate type · guess (${n}/5 cups)`,
-    streak: (n: number) => (n > 0 ? `${pl(n, 'day')} streak` : 'Start a streak'),
+    streak: (n: number) => (n > 0 ? `${n}-day streak` : 'Start a streak'),
     goal: (done: number, goal: number) => `${Math.min(done, goal)}/${goal} new discoveries this week`,
     goalDone: 'Weekly discovery goal reached!',
     seeAll: 'See all',
@@ -230,13 +233,13 @@ export const en: Strings = {
     nudgeTitle: 'Idea of the day',
     ctaTitle: 'Add your first cup',
     ctaBody: 'Snap a photo, save it in a few taps, and your Tasting Score and palate type appear.',
-    ctaBodyWithType: (t: string) => `Our guess: ${t}. Your first cup reveals your real palate type.`,
+    ctaBodyWithType: (t: string) => `Our guess: ${t}. Add your first cup and your palate type starts to take shape.`,
     ctaButton: 'Add a cup',
   },
   capture: {
     permissionTitle: "Let's take a photo of your cup",
-    permissionBody: 'The photo is optional. Camera access is only used for cup photos; if you sign in, photos are backed up to your account, visible only to you.',
-    allow: 'Allow camera',
+    permissionBody: 'The photo is optional. The camera is used for cup photos and for scanning a friend\'s palate code; if you sign in, photos are backed up to your account, visible only to you.',
+    allow: 'Continue',
     permissionDenied: 'Camera access is off. You can turn it on in Settings, pick from your gallery, or continue without a photo.',
     openSettings: 'Open Settings',
     cameraError: "Couldn't take the photo. Mind trying again?",
@@ -262,7 +265,7 @@ export const en: Strings = {
     placeLimit: (n: number, max: number) => `${n}/${max} characters`,
     add: 'Add',
     save: 'See score',
-    chooseMethod: 'Pick how you drank it first',
+    chooseMethod: 'First, pick how you drank it',
     addDetail: 'Add detail (optional)',
     keyboardDone: 'Done',
     discardTitle: 'Leave without saving the cup?',
@@ -270,7 +273,7 @@ export const en: Strings = {
     discard: 'Leave, don\'t save',
     keepEditing: 'Keep editing',
     hideDetail: 'Hide detail',
-    detailHint: 'A simple log is perfectly fine. Detail makes your palate type more accurate and counts toward the Tasting Diary badge.',
+    detailHint: 'A simple log is perfectly fine. Detail makes your palate type more accurate and counts toward the Tasting Notebook badge.',
     notesLabel: 'Taste notes (up to 2)',
     originLabel: 'Bean origin',
     originPlaceholder: 'e.g. Colombia',
@@ -350,7 +353,7 @@ export const en: Strings = {
   },
   card: {
     cupScore: 'Tasting Score',
-    homeBrew: 'Home brew',
+    homeBrew: 'Made at home',
     office: 'Office coffee',
     question: "What's your palate type?",
     explainer: 'Log your coffee, find your palate type',
@@ -402,8 +405,8 @@ export const en: Strings = {
     hint: 'Hold out your phone and show your card.',
     empty: 'Your Palate Card appears after your first cup.',
     level: 'Level',
-    streakLine: (n: number) => `${pl(n, 'day')} streak`,
-    starterNote: 'A guess · gets clearer after your first cup.',
+    streakLine: (n: number) => `${n}-day streak`,
+    starterNote: 'A guess · gets clearer as you add cups.',
     idTitle: 'Palate ID',
     guessTitle: (n: number) => `Palate guess · ${n}/5`,
     no: (n: string) => `No. ${n}`,
@@ -417,7 +420,7 @@ export const en: Strings = {
     weeklyScore: 'Weekly Tasting Score',
     weekAvg: "This week's average Tasting Score",
     monthAvg: "This month's average Tasting Score",
-    firstPeriod: ((k: 'week' | 'month') => (k === 'week' ? 'Your first week, comparisons start next week.' : 'Your first month, comparisons start next month.')) as unknown as Strings['progress']['firstPeriod'],
+    firstPeriod: ((k: 'week' | 'month') => (k === 'week' ? 'No cups last week; comparisons start next week.' : 'No cups last month; comparisons start next month.')) as unknown as Strings['progress']['firstPeriod'],
     vsPrev: (k: 'week' | 'month', d: number) => {
       const p = k === 'week' ? 'last week' : 'last month';
       return d === 0 ? `Same as ${p}` : `${d > 0 ? '+' : '−'}${Math.abs(d)} ${Math.abs(d) === 1 ? 'point' : 'points'} vs. ${p}`;
@@ -495,12 +498,12 @@ export const en: Strings = {
     bannerBuilding: (y: number) => `Your ${y} Cup Wall is in the making`,
     bannerBuildingSub: (n: number) => `${pl(n, 'day')} left in the year. Fill in the empty tiles.`,
     bannerDone: (y: number) => `Your ${y} Cup Wall is complete`,
-    bannerDoneSub: "All your cups of the year on one poster. Open it and share.",
+    bannerDoneSub: "Your year of cups on one poster. Open it and share it.",
   },
   palateReason: {
     notes: (a: string, b?: string) => (b ? `Why: your most frequent taste notes are ${a} and ${b}.` : `Why: your most frequent taste note is ${a}.`),
     nomad: (n: number, of: number) => `Why: ${pl(n, 'different spot')} in your last ${of} cups.`,
-    method: (m: string, home: boolean | null) => `Why: your most frequent method is ${m}${home === true ? ', mostly at home' : home === false ? ', mostly out' : ''}.`,
+    method: (m: string, home: boolean | null) => `Why: your most frequent method is ${m}${home === true ? ', mostly at home' : home === false ? ', mostly away from home' : ''}.`,
     settling: 'Your recent cups point to a new type; one more cup in the same direction and your type changes.',
   },
   match: {
@@ -508,9 +511,10 @@ export const en: Strings = {
     sub: "Send your code to a friend and enter theirs here to see your match. A code only carries a summary of your taste, not your name or your cups.",
     myCode: 'Your palate code',
     noCode: 'Your palate code appears after your first cup.',
+    noCodeInvited: "Your friend's code is ready. Add your first cup and your match will show up here.",
     shareCode: 'Send my code',
     shareMessage: (code: string, link: string) => `My Cupped palate code: ${code}\nEnter this code in Cupped under Profile > Palate Match and let's see how compatible we are.\nCupped: ${link}`,
-    qrHint: 'Have your friend scan this QR code with their phone camera or with "Scan QR" in Cupped; your match shows up right away.',
+    qrHint: 'If your friend has Cupped, have them scan this QR code with their phone camera or with "Scan QR" in Cupped; your match shows up right away.',
     scan: 'Scan QR',
     scanTitle: "Point the camera at your friend's Palate Match QR code",
     scanClose: 'Close',
@@ -518,7 +522,7 @@ export const en: Strings = {
     scanInvalid: "This isn't a Cupped palate code.",
     friendCode: "Your friend's code",
     placeholder: 'e.g. 975-2NQ',
-    ownCode: "This is your own code. Enter your friend's code.",
+    ownCode: 'Your codes are identical: either you are taste twins or this is your own code.',
     codeNote: 'Your code changes along with your taste; send your friend the latest one.',
     find: 'Find match',
     invalid: "Couldn't read the code. Mind checking the letters?",
@@ -528,7 +532,8 @@ export const en: Strings = {
     idea: 'Together',
     commonNone: 'Opposites attract',
     clashNone: 'Practically none; a rare match',
-    clashes: { milk: 'With milk or without?', espressoFilter: 'Espresso or filter?', homeCafe: 'At home or at a cafe?', turkish: 'Is Turkish coffee worth everything?' },
+    clashUnclear: 'Nothing obvious',
+    clashes: { milk: 'With milk or without?', espressoFilter: 'Espresso or filter?', homeCafe: 'At home or at a cafe?', turkish: 'Is Turkish coffee the best of all?' },
     ideas: {
       thirdWave: 'Discover a new third-wave cafe together.',
       homeBrew: "Brew a V60 at one of your places.",
@@ -565,7 +570,7 @@ export const en: Strings = {
     cups: (n: number) => pl(n, 'cup'),
     visa: 'VISA',
     emptyTitle: 'Your passport is empty',
-    emptyBody: 'Every new method is stamped here as a stamp, every new palate type as a visa.',
+    emptyBody: 'Every new method earns a stamp here, and every new palate type a visa.',
     emptyCta: 'Get your first stamp',
   },
   wrapped: {
@@ -580,6 +585,7 @@ export const en: Strings = {
     yearTitle: 'Yearly Palate Recap',
     yearOpen: (y: number) => `${y} Palate Recap`,
     open: 'Watch your recap',
+    bannerYear: (y: number) => `Your ${y} Palate Recap is ready`,
     bannerMonth: (month: string) => `Your ${month} Palate Recap is ready`,
     bannerMonthSoFar: (month: string) => `Your ${month} recap is already ready`,
     bannerSub: 'Watch it and share your favorite slide to your story.',
@@ -596,7 +602,7 @@ export const en: Strings = {
     placeFact: (n: number) =>
       n >= 3 ? `${n} visits. The barista might know you.` : n === 2 ? '2 visits. Something is going on here.' : 'You stopped by once; first impressions matter.',
     homeTitle: 'Your best cafe: your own kitchen',
-    homeFact: (pct: number) => `Home brew share: ${pct}%`,
+    homeFact: (pct: number) => `Made at home: ${pct}%`,
     discoverTitle: 'Discovery mode',
     discoverPlaces: (n: number) => (n === 1 ? 'new spot' : 'new spots'),
     discoverMethods: (n: number) => (n === 1 ? 'new method' : 'new methods'),
@@ -767,13 +773,15 @@ export const en: Strings = {
     signature: 'Cupped · Every cup is a palate identity.',
   },
   privacy: {
+    /** Abonelik kapalıyken gizlilik ekranında bu bölüm gösterilmez */
+    subscriptionHead: 'Subscription.',
     title: 'Privacy',
     items: [
-      ['Your account and data.', "An account is optional. If you don't sign in, everything stays only on this phone. If you sign in with your Apple or Google account, we don't store a password; we only take your email address and ID from your account. When you sign in, your cups, photos, palate profile and settings are kept on your phone and in your account, so they aren't lost even if you switch phones or delete and reinstall the app. Your account data is held on servers in the European Union (Frankfurt), on our infrastructure provider Supabase; your photos are held on Cloudflare, also in the European Union. Each user can only access their own data."],
+      ['Your account and data.', "An account is optional. If you don't sign in, everything stays only on this phone. If you sign in with your Apple or Google account, we don't store a password; we receive your email address and account ID (with Google, also your name and profile picture). When you sign in, your cups, photos, palate profile and settings are kept on your phone and in your account, so they aren't lost even if you switch phones or delete and reinstall the app. Your account data is held on servers in the European Union (Frankfurt), on our infrastructure provider Supabase; your photos are held on Cloudflare, also in the European Union. Each user can only access their own data."],
       ['Aggregate statistics.', "To improve the app, we only look at aggregate, anonymous numbers (for example, which brewing method is chosen most). Groups smaller than 10 people are never shown; no one's individual cups, notes or photos are looked at. There are no ads or ad tracking; your data is never sold."],
-      ['Camera and photos.', "The camera and photo library are only used for cup photos. Your cup photos are backed up to your account in a private area only you can access; no one else can see them. If you share, it goes to the app you choose. If you save a share card, it is added to your photos. Whether a photo looks like coffee is checked on your phone; the photo is not sent anywhere for that."],
+      ['Camera and photos.', "The camera is used for cup photos and for scanning a Palate Match code; the photo library is only used to pick a cup photo. Your cup photos are backed up to your account in a private area only you can access; no one else can see them. If you share a photo, it goes to the app you choose. If you save a share card, it is added to your photos. Whether a photo looks like coffee is checked on your phone; the photo is not sent anywhere for that."],
       ['Notifications.', "Reminders are your phone's own notifications; they are scheduled on the phone and no data is sent out."],
-      ['Usage statistics.', 'A few usage counts (such as number of shares and logging time) are stored in your account and only join aggregate numbers. There are no ad or analytics tools.'],
+      ['Usage statistics.', 'A few usage counts (such as number of shares and how long logging a cup takes) are stored in your account and only join aggregate numbers. There are no ad or analytics tools.'],
       ['App updates.', "To download a new version, the app connects to the update server. Only the version info, a random install ID and, as with any internet connection, your IP address are sent in this connection; your cups and photos are not sent."],
       ['Error reports.', "If the app crashes or an unexpected error occurs, a short report is sent to our error reporting service (Sentry) so we can fix it: the error message, which screen you were on, device model, operating system and app version. Your cups, photos and name are not sent."],
       ['Subscription.', "If you buy Cupped Premium, payment is handled by Apple/Google; we never see your card details. Your subscription status is checked through our subscription infrastructure (RevenueCat) using your account ID (your email is not sent); this way your subscription stays valid even if you switch phones."],
@@ -832,7 +840,7 @@ export const en: Strings = {
     filterSummary: (n: number, avg: number) => `${pl(n, 'cup')} · average ${avg}`,
   },
   venue: {
-    home: 'Home brew',
+    home: 'Made at home',
     office: 'Office coffee',
   },
 };

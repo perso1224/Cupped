@@ -92,8 +92,13 @@ export function rollback(dir, { id = randomUUID, now = () => new Date().toISOStr
   const done = [];
   // Kanal verilirse yalnız o kanal geri alınır (ör. preview); mağaza kanalı (production) etkilenmez
   if (channel !== undefined && !safeName(channel)) throw new Error('kanal geçersiz');
-  for (const cur of listManifests(channel ? join(dir, channel) : dir)) {
-    if (!cur.endsWith('manifest.json')) continue;
+  // Yalnız SON yayın geri alınır (aynı anda yayınlanan platformlar). Eski uygulama sürümlerinin güncellemesi
+  // sağlam olabilir; hepsini geri almak onlara eski hatalı güncellemeyi yeniden gönderiyordu.
+  const all = listManifests(channel ? join(dir, channel) : dir).filter((p) => p.endsWith('manifest.json'));
+  const at = (p) => Date.parse(JSON.parse(readFileSync(p, 'utf8')).createdAt) || 0;
+  const newest = Math.max(0, ...all.map(at));
+  for (const cur of all) {
+    if (newest - at(cur) > 10 * 60_000) continue;
     const prevPath = cur.replace(/manifest\.json$/, 'manifest.prev.json');
     if (!existsSync(prevPath)) continue;
     const bad = readFileSync(cur, 'utf8');

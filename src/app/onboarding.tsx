@@ -189,7 +189,7 @@ export default function Onboarding() {
       <Question title={tr.onboarding.notesQ} hint={noteLimit ? tr.onboarding.notesLimit : tr.onboarding.notesHint}>
         <View style={styles.chips}>
           {NOTES.map((n) => (
-            <Chip key={n} label={tr.notes[n]} selected={(a.notes ?? []).includes(n)} onPress={() => toggleNote(n)} />
+            <Chip key={n} label={tr.notes[n]} multi selected={(a.notes ?? []).includes(n)} onPress={() => toggleNote(n)} />
           ))}
         </View>
       </Question>

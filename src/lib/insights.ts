@@ -1,5 +1,6 @@
 import { CAFFEINE_MG } from '../config/scoring.config';
 import { addDays, coffeeTimeOfHours, startOfWeek } from './progress';
+import { sortedByDate } from './palate';
 import { matchChain, placeKey } from './scoring';
 import { tr } from '../i18n/tr';
 import type { CupEntry } from './types';
@@ -80,7 +81,8 @@ export function insights(entries: CupEntry[], now: Date = new Date()): Insight[]
 
   // 1) Bu hafta vs geçen hafta (yarım hafta tek fincanla tam haftayla kıyaslanmasın: en az 3 fincan)
   if (thisWeek.length >= 3 && lastWeek.length >= 2) {
-    const d = Math.round(avg(thisWeek.map((e) => e.score)) - avg(lastWeek.map((e) => e.score)));
+    // İlerleme ekranıyla aynı hesap: yuvarlanmış ortalamaların farkı
+    const d = Math.round(avg(thisWeek.map((e) => e.score))) - Math.round(avg(lastWeek.map((e) => e.score)));
     out.push({
       id: 'trend',
       icon: d > 0 ? 'trending-up' : d < 0 ? 'trending-down' : 'remove',
@@ -97,7 +99,8 @@ export function insights(entries: CupEntry[], now: Date = new Date()): Insight[]
 
   // 3) En sadık olunan mekan (en az 2 ziyaret)
   const places = new Map<string, { name: string; n: number }>();
-  for (const e of entries) {
+  // Eskiden yeniye: ziyaret sayısı eşitse Favoriler kartıyla aynı (ilk gidilen) mekan seçilsin
+  for (const e of sortedByDate(entries)) {
     if (!e.placeName || e.venueKind === 'home' || e.venueKind === 'office') continue;
     // Skor ve Favoriler kartıyla aynı mekan kimliği: zincirin şubeleri tek mekan sayılır
     const k = placeKey(e)!;

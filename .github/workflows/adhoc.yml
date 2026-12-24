@@ -98,6 +98,7 @@ jobs:
           W="$RUNNER_TEMP/upd"
           REMOTE="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git clone --quiet --depth 1 --branch updates "$REMOTE" "$W"
+          BASE=$(git -C "$W" rev-parse HEAD) # arada başka yayın olduysa ezilmesin
           mkdir -p "$W/adhoc"
           cp "$RUNNER_TEMP/cupped-adhoc.ipa" "$W/adhoc/cupped.ipa"
           V=$(node -p "require('./app.json').expo.version")
@@ -109,5 +110,5 @@ jobs:
           git checkout -q --orphan fresh
           git add -A
           git commit -qm "Ad Hoc derleme ${GITHUB_SHA::7}"
-          git push -q -f origin HEAD:updates
+          git push -q --force-with-lease="updates:$BASE" origin HEAD:updates
           echo "::notice::Kurulum: https://cupped-updates.beratyapar4.workers.dev/install (iPhone'da Safari)"

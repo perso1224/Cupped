@@ -1,3 +1,4 @@
+import { PAYWALL_ENABLED } from '../lib/access';
 import { BackSpacer, FloatingBack } from '../components/NavButtons';
 import { usePagePad } from '../lib/contentWidth';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -17,7 +18,7 @@ export default function Privacy() {
     >
       <BackSpacer />
       <Text accessibilityRole="header" style={styles.title}>{tr.privacy.title}</Text>
-      {tr.privacy.items.map(([h, b]) => (
+      {tr.privacy.items.filter(([h]) => PAYWALL_ENABLED || h !== tr.privacy.subscriptionHead).map(([h, b]) => (
         <Text key={h} style={styles.p}>
           <Text style={styles.h}>{h} </Text>
           {b}

@@ -1,5 +1,5 @@
 // Referans kopyalar: optimizasyondan ÖNCEKİ uygulamalar. Yeni kod bunlarla birebir aynı çıktıyı vermeli.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { BADGE_RULES, BADGES, CAFFEINE_MG, METHOD_TYPES, NOTE_PAIR_TYPES, PALATE_RULES, SINGLE_NOTE_TYPES, WEEKLY } from '../config/scoring.config';
 import { computePalateTypeId, mostCommon, palateReason, rawPalateTypeId } from './palate';
 import { addDays, badgeProgress, coffeeTime, type DayPart, currentStreak, dayKey, discoveriesIn, earnedBadges, inRange, isDetailed, longestStreak, profileSummary, startOfWeek } from './progress';
@@ -56,11 +56,10 @@ function refRawPalateTypeId(entries: PalateSource[], opts: { wholePeriod?: boole
   }
 
   // 2) Çok farklı mekan → Kafe Göçebesi
-  const nomadSlice = recent.slice(-PALATE_RULES.nomadWindow);
-  const places = new Set(
-    nomadSlice.map((e) => placeKey(e)).filter((k): k is string => !!k), // zincirin şubeleri tek mekan
-  );
-  if (places.size >= PALATE_RULES.nomadDistinctPlaces) return 'cafe_nomad';
+  const w = PALATE_RULES.nomadWindow;
+  const ends = opts.wholePeriod && recent.length > w ? recent.map((_, i) => i + 1).filter((n) => n >= w) : [recent.length];
+  const nomad = ends.filter((n) => new Set(recent.slice(Math.max(0, n - w), n).map((e) => placeKey(e)).filter(Boolean)).size >= PALATE_RULES.nomadDistinctPlaces);
+  if (nomad.length * 2 >= ends.length) return 'cafe_nomad';
 
   // 3) En sık yöntem
   const method: Method = mostCommon(recent.map((e) => e.method))[0];
@@ -76,7 +75,7 @@ function refPalateReason(entries: PalateSource[]): ReturnType<typeof palateReaso
   if (!entries.length) return null;
   const sorted = [...entries].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   const stable = refComputePalateTypeId(sorted);
-  if (refRawPalateTypeId(sorted) !== stable) return { kind: 'settling' };
+  if (refRawPalateTypeId(sorted) !== stable) return sorted.length + 1 < PALATE_RULES.minCupsToChange ? null : { kind: 'settling' };
   const recent = sorted.slice(-PALATE_RULES.window);
   const notes: TasteNote[] = recent.flatMap((e) => e.notes);
   const withNotes = recent.filter((e) => e.notes.length > 0).length;
@@ -110,7 +109,7 @@ function refDiscoveriesIn(entries: CupEntry[], start: Date, end: Date): { places
   return { places, methods };
 }
 
-function refBadgeProgress(entries: CupEntry[]): ReturnType<typeof badgeProgress> {
+function refBadgeProgress(entries: CupEntry[], now: Date = new Date()): ReturnType<typeof badgeProgress> {
   const sorted = [...entries].sort(byDate);
   const best = new Map<string, number>();
   const bump = (id: string, v: number) => best.set(id, Math.max(best.get(id) ?? 0, v));
@@ -122,6 +121,7 @@ function refBadgeProgress(entries: CupEntry[]): ReturnType<typeof badgeProgress>
     dayMethods.set(k, (dayMethods.get(k) ?? new Set()).add(e.method));
   }
   const days = [...dayMethods.keys()].sort();
+  let liveRoutine = 0;
   for (const m of new Set(sorted.map((e) => e.method))) {
     let run = 0;
     let prev: string | null = null;
@@ -135,6 +135,7 @@ function refBadgeProgress(entries: CupEntry[]): ReturnType<typeof badgeProgress>
       run = consecutive && run > 0 ? run + 1 : 1;
       prev = k;
       bump('routine', run);
+      if (k === dayKey(now) || k === dayKey(addDays(now, -1))) liveRoutine = Math.max(liveRoutine, run);
     }
   }
 
@@ -146,6 +147,7 @@ function refBadgeProgress(entries: CupEntry[]): ReturnType<typeof badgeProgress>
   let lastChain: string | null = null;
   for (const e of sorted) {
     const chain = e.venueKind === 'chain' && e.placeName ? matchChain(e.placeName) : null;
+    if (!placeKeyOf(e)) continue; // ev/ofis seriyi bozmaz
     chainRun = chain && chain === lastChain ? chainRun + 1 : chain ? 1 : 0;
     lastChain = chain;
     bump('chain_loyal', chainRun);
@@ -155,7 +157,7 @@ function refBadgeProgress(entries: CupEntry[]): ReturnType<typeof badgeProgress>
   bump('pourover_patience', sorted.filter((e) => e.method === 'filter' && e.venueKind === 'home').length);
 
   // Geisha Anı
-  bump('first_geisha', sorted.some((e) => e.origin && normalizePlace(e.origin).includes('geisha')) ? 1 : 0);
+  bump('first_geisha', sorted.some((e) => e.origin && /gei?sha/.test(normalizePlace(e.origin))) ? 1 : 0);
 
   // Şehir Gezgini (en iyi ay)
   const seen = new Set<string>();
@@ -194,10 +196,11 @@ function refBadgeProgress(entries: CupEntry[]): ReturnType<typeof badgeProgress>
     streak30: BADGE_RULES.streakDays,
     hundred_cups: BADGE_RULES.cups,
   };
+  const live: Record<string, number> = { routine: liveRoutine, chain_loyal: chainRun, streak30: currentStreak(sorted, now), five_new_month: perMonth.get(`${now.getFullYear()}-${now.getMonth()}`) ?? 0 };
   return BADGES.map((badge) => {
     const target = targets[badge.id] ?? 1;
-    const current = Math.min(best.get(badge.id) ?? 0, target);
-    return { badge, current, target, earned: current >= target };
+    const earned = (best.get(badge.id) ?? 0) >= target;
+    return { badge, current: earned ? target : Math.min(live[badge.id] ?? best.get(badge.id) ?? 0, target), target, earned };
   });
 }
 
@@ -240,13 +243,14 @@ function refDailyNudge(entries: CupEntry[], now: Date = new Date()): ReturnType<
     options.push({ emoji: '🧪', text: `Hiç ${METHOD_NAMES[m]} denemedin. İlk denemene +10 Keşif.` });
   }
 
+  const badges = refBadgeProgress(entries, now);
   // Son 3 gün aynı yöntem → hafif takılma
   const last3 = [0, 1, 2].map((d) => {
     const k = dayKey(addDays(now, -d));
     const day = sorted.filter((e) => dayKey(new Date(e.createdAt)) === k);
     return day.length ? day[day.length - 1].method : null;
   });
-  if (last3.every((m) => m && m === last3[0])) {
+  if (last3.every((m) => m && m === last3[0]) && !badges.find((p) => p.badge.id === 'routine')!.earned) {
     options.push({ emoji: '🔁', text: `3 gündür ${METHOD_NAMES[last3[0]!]}. Yarın farklı bir şey? Ya da seriye devam, rozet yakın 😉` });
   }
 
@@ -260,7 +264,7 @@ function refDailyNudge(entries: CupEntry[], now: Date = new Date()): ReturnType<
   }
 
   // Yakın rozet (%40 ve üstü ilerlemiş, kazanılmamış)
-  const near = refBadgeProgress(entries)
+  const near = badges
     .filter((p) => !p.earned && p.target > 1 && p.current / p.target >= 0.4)
     .sort((a, b) => b.current / b.target - a.current / a.target)[0];
   if (near) options.push({ emoji: '🏅', text: `${near.badge.name}: ${near.current}/${near.target}. ${near.badge.howTo}.` });
@@ -313,7 +317,8 @@ function refInsights(entries: CupEntry[], now: Date = new Date()): Insight[] {
 
   // 1) Bu hafta vs geçen hafta (yarım hafta tek fincanla tam haftayla kıyaslanmasın: en az 3 fincan)
   if (thisWeek.length >= 3 && lastWeek.length >= 2) {
-    const d = Math.round(avg(thisWeek.map((e) => e.score)) - avg(lastWeek.map((e) => e.score)));
+    const diff = Math.round(avg(thisWeek.map((e) => e.score))) - Math.round(avg(lastWeek.map((e) => e.score)));
+    const d = diff;
     out.push({
       id: 'trend',
       icon: d > 0 ? 'trending-up' : d < 0 ? 'trending-down' : 'remove',
@@ -335,7 +340,7 @@ function refInsights(entries: CupEntry[], now: Date = new Date()): Insight[] {
 
   // 3) En sadık olunan mekan (en az 2 ziyaret)
   const places = new Map<string, { name: string; n: number }>();
-  for (const e of entries) {
+  for (const e of [...entries].sort((x, y) => x.createdAt.localeCompare(y.createdAt))) {
     if (!e.placeName || e.venueKind === 'home' || e.venueKind === 'office') continue;
     // Skor ve Favoriler kartıyla aynı mekan kimliği: zincirin şubeleri tek mekan sayılır
     const k = placeKey(e)!;
@@ -429,6 +434,9 @@ function histories(seed: number, count: number, maxN: number) {
 }
 // Aynı createdAt'li fincanlar: sıralamanın kararlılığı (eşit zamanda özgün sıra korunmalı)
 const sameTs = (): CupEntry[] => gen(rng(7), 40, 'sorted').map((e, i) => ({ ...e, createdAt: i < 20 ? '2025-03-01T09:00:00.000Z' : '2025-03-02T09:00:00.000Z' }));
+
+// Ağır karşılaştırma (binlerce örnek): başka kontrollerle aynı anda çalışınca 5 sn sınırı yetmiyor
+vi.setConfig({ testTimeout: 30_000 });
 
 describe('performans optimizasyonu: çıktı birebir aynı', () => {
   const hs = [...histories(1, 400, 300), sameTs()];

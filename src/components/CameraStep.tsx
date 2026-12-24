@@ -65,7 +65,13 @@ export function CameraStep({
   }
 
   async function pickFromGallery() {
+    // iPhone'da seçiciden sonra fotoğraf hazırlanır (iCloud'dan da inebilir): o sırada bekleme göstergesi çıkar, deklanşör kapanır
+    if (capturingRef.current) return;
+    capturingRef.current = true;
+    setCapturing(true);
     const r = await safely(() => ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.6 }));
+    capturingRef.current = false;
+    setCapturing(false);
     if (!r.ok) {
       Alert.alert(tr.capture.galleryError);
       return;
@@ -80,7 +86,8 @@ export function CameraStep({
     <View style={styles.cameraScreen}>
       <StatusBar style="light" />
       {permission == null ? null : permission.granted ? (
-        <CameraView ref={cameraRef} style={StyleSheet.absoluteFill} facing="back" onCameraReady={() => setCameraReady(true)} />
+        // Uygulama dikey kilitli: bu olmadan iPhone yan tutularak çekilen fotoğrafı yan kaydediyor
+        <CameraView ref={cameraRef} style={StyleSheet.absoluteFill} facing="back" responsiveOrientationWhenOrientationLocked onCameraReady={() => setCameraReady(true)} />
       ) : (
         <View style={[styles.permission, { paddingTop: insets.top + 60, paddingHorizontal: 28 + pad }]}>
           <Text accessibilityRole="header" style={styles.permTitle}>{tr.capture.permissionTitle}</Text>

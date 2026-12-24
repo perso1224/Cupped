@@ -1,7 +1,6 @@
 // Damak Özeti slaytları: her slayt türünün çizimi ve renk teması. Ölçüler slayt genişliğine (u = %1) bağlı;
 // aynı çizim hem ekranda hem paylaşılan 9:16 görselde kullanılır.
-import { Image } from 'expo-image';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { Animated, Image, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { Icon } from './Icon';
 import { placeLabel } from './ShareCard';
@@ -59,6 +58,12 @@ function Rings({ color, size, style }: { color: string; size: number; style: obj
   );
 }
 
+/** En uzun kelime satıra sığacak yazı boyu (genişliğin %'si). RN yalnız satır taşınca küçültüyor, uzun kelimeyi ortadan bölüyordu. */
+const fitWord = (s: string, max: number) => Math.min(max, 86 / (0.64 * Math.max(1, ...s.split(/\s+/).map((w) => w.length))));
+
+/** Fincan sayısının boyu: üç ve dört haneli sayı da tek satıra sığsın. */
+const fitCount = (n: number) => (n < 100 ? 48 : n < 1000 ? 38 : 28);
+
 export function SlideView({
   slide,
   theme,
@@ -107,6 +112,7 @@ export function SlideView({
   );
 
   const pad = { paddingHorizontal: u * 7, paddingTop: u * 16 };
+  const placeSize = u * fitWord(slide.kind === 'place' ? slide.name : tr.card.homeBrew, 15);
 
   let body: React.ReactNode = null;
   switch (slide.kind) {
@@ -125,7 +131,7 @@ export function SlideView({
       body = (
         <View style={[pad, { flex: 1, justifyContent: 'center' }]}>
           <Animated.Text allowFontScaling={false} style={[styles.sub, t, { fontSize: u * 6 }, rise(0)]}>{tr.wrapped.cupsTitle(pw)}</Animated.Text>
-          <Animated.Text allowFontScaling={false} style={[styles.mega, t, { fontSize: u * 48, lineHeight: u * 50 }, pop]}>{slide.cups}</Animated.Text>
+          <Animated.Text allowFontScaling={false} style={[styles.mega, t, { fontSize: u * fitCount(slide.cups), lineHeight: u * (fitCount(slide.cups) + 2) }, pop]} numberOfLines={1}>{slide.cups}</Animated.Text>
           <Animated.Text allowFontScaling={false} style={[styles.huge, t, { fontSize: u * 11 }, rise(0.2)]}>{tr.wrapped.cupsUnit(slide.cups)}</Animated.Text>
           <Animated.Text allowFontScaling={false} style={[styles.sub, a, { fontSize: u * 5.5, marginTop: u * 4 }, rise(0.45)]}>{tr.wrapped.cupsFact(slide.ml)}</Animated.Text>
         </View>
@@ -151,7 +157,7 @@ export function SlideView({
           <Kicker style={[styles.kicker, a, { fontSize: u * 4 }, rise(0)]}>
             {slide.kind === 'place' ? tr.wrapped.placeTitle : tr.wrapped.homeTitle}
           </Kicker>
-          <Animated.Text allowFontScaling={false} style={[styles.huge, t, { fontSize: u * 15, lineHeight: u * 16, ...descPad(u * 15) }, pop]} adjustsFontSizeToFit numberOfLines={3}>
+          <Animated.Text allowFontScaling={false} style={[styles.huge, t, { fontSize: placeSize, lineHeight: placeSize * 1.07, ...descPad(placeSize) }, pop]} adjustsFontSizeToFit numberOfLines={3}>
             {slide.kind === 'place' ? slide.name : tr.card.homeBrew}
           </Animated.Text>
           <Animated.Text allowFontScaling={false} style={[styles.sub, t, { fontSize: u * 5.5, marginTop: u * 4 }, rise(0.35)]}>
@@ -189,7 +195,7 @@ export function SlideView({
       body = (
         <View style={{ flex: 1 }}>
           {photoUrl(slide.entry.photoUri) ? (
-            <Image source={{ uri: photoUrl(slide.entry.photoUri)! }} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk" transition={0} />
+            <Image source={{ uri: photoUrl(slide.entry.photoUri)! }} style={StyleSheet.absoluteFill} resizeMode="cover" resizeMethod="resize" fadeDuration={0} />
           ) : (
             <View style={[StyleSheet.absoluteFill, { alignItems: 'center', paddingTop: H * 0.14 }]}>
               <Icon name="cafe" size={u * 30} color={theme.accent} />
@@ -216,10 +222,11 @@ export function SlideView({
       break;
     case 'type': {
       const type = getPalateType(slide.typeId);
+      const typeSize = u * fitWord(type.name, 17);
       body = (
         <View style={[pad, { flex: 1, justifyContent: 'center' }]}>
           <Animated.Text allowFontScaling={false} style={[styles.sub, t, { fontSize: u * 6 }, rise(0)]}>{tr.wrapped.typeTitle(pw)}</Animated.Text>
-          <Animated.Text allowFontScaling={false} style={[styles.huge, t, { fontSize: u * 17, lineHeight: u * 18, ...descPad(u * 17), marginTop: u * 3 }, pop]} adjustsFontSizeToFit numberOfLines={3}>
+          <Animated.Text allowFontScaling={false} style={[styles.huge, t, { fontSize: typeSize, lineHeight: typeSize * 1.06, ...descPad(typeSize), marginTop: u * 3 }, pop]} adjustsFontSizeToFit numberOfLines={3}>
             {type.name}
           </Animated.Text>
           <Animated.Text allowFontScaling={false} style={[styles.sub, t, { fontSize: u * 5.5, marginTop: u * 4 }, rise(0.45)]}>{type.tagline}</Animated.Text>
@@ -248,7 +255,7 @@ export function SlideView({
               [slide.best, tr.wrapped.summaryBest],
             ].map(([v, l]) => (
               <View key={String(l)} style={{ flex: 1 }}>
-                <Text allowFontScaling={false} style={[styles.mega, a, { fontSize: u * 14, lineHeight: u * 15 }]}>{v}</Text>
+                <Text allowFontScaling={false} style={[styles.mega, a, { fontSize: u * (Number(v) > 999 ? 10 : 14), lineHeight: u * 15 }]}>{v}</Text>
                 <Text allowFontScaling={false} style={[styles.sub, { color: hexA(theme.fg, 0.7), fontSize: u * 3.8 }]}>{l}</Text>
               </View>
             ))}

@@ -134,7 +134,7 @@ export async function signOut(): Promise<'ok' | 'syncFailed'> {
   // Uygulama girişli görünürken eşitleme "çıkılmış" derse de (oturum okunamadı) fincanların gittiği doğrulanamaz
   const r = await syncFresh();
   if (r === 'error' || (r === 'signedOut' && session) || (await hasUnsyncedCups())) return 'syncFailed';
-  await supabase.auth.signOut().catch(() => {});
+  await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
   await googleSignOut();
   await deleteAllData();
   return 'ok';
@@ -151,7 +151,7 @@ export async function leaveBeforeRestore(): Promise<void> {
 
 /** Çıkış (eşitleme olmadan): kullanıcı "yine de çık" derse. */
 export async function forceSignOut(): Promise<void> {
-  await supabase.auth.signOut().catch(() => {});
+  await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
   await googleSignOut();
   await deleteAllData();
 }
@@ -195,7 +195,9 @@ export async function deleteAccount(): Promise<boolean | 'cancelled'> {
   const uid = session?.user.id;
   if (!uid) return false;
   // Apple ile girildiyse önce Apple'daki bağlantı koparılır (Apple zorunluluğu). Kullanıcı onayı iptal ederse silinmez.
-  if (Platform.OS === 'ios' && session?.user.app_metadata?.provider === 'apple') {
+  // Önce Google ile açılıp sonra Apple bağlanan hesapta Apple yalnızca `providers` içinde görünür
+  const meta = session?.user.app_metadata;
+  if (Platform.OS === 'ios' && (meta?.provider === 'apple' || meta?.providers?.includes('apple'))) {
     const r = await revokeApple();
     if (r === 'cancelled') return 'cancelled';
   }

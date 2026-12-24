@@ -49,7 +49,9 @@ describe('Gizlilik', () => {
   it('başlık ve tüm maddeler görünür', async () => {
     await render(<Privacy />);
     expect(await screen.findByText(tr.privacy.title)).toBeTruthy();
-    for (const [head] of tr.privacy.items) expect(screen.getByText(head, { exact: false })).toBeTruthy();
+    // Ücretsiz sürümde abonelik bölümü gösterilmez
+    expect(screen.queryByText(tr.privacy.subscriptionHead, { exact: false })).toBeNull();
+    for (const [head] of tr.privacy.items.filter(([h]) => h !== tr.privacy.subscriptionHead)) expect(screen.getByText(head, { exact: false })).toBeTruthy();
   });
 });
 

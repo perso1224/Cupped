@@ -97,11 +97,11 @@ export function palateStep(t: PalateTracker, recent: PalateSource[]): string {
 export function rawPalateTypeId(entries: PalateSource[], opts: { wholePeriod?: boolean } = {}): string {
   const sorted = sortedByDate(entries);
   // Profil için son N fincan; dönem raporları (Özet) için dönemin tamamı (en çok yöntemle çelişmesin).
-  return rawRange(sorted, opts.wholePeriod ? 0 : Math.max(0, sorted.length - PALATE_RULES.window), sorted.length);
+  return rawRange(sorted, opts.wholePeriod ? 0 : Math.max(0, sorted.length - PALATE_RULES.window), sorted.length, !!opts.wholePeriod);
 }
 
 /** Ham hesap: sıralı dizinin [from, to) aralığı ("son N fincan"). Kopya/slice yok. */
-function rawRange(a: readonly PalateSource[], from: number, to: number): string {
+function rawRange(a: readonly PalateSource[], from: number, to: number, whole = false): string {
   const n = to - from;
   if (n <= 0) return METHOD_TYPES.filter.out;
 
@@ -128,12 +128,20 @@ function rawRange(a: readonly PalateSource[], from: number, to: number): string 
   }
 
   // 2) Çok farklı mekan → Kafe Göçebesi (son nomadWindow fincan; küçük dizi, Set kurulmaz)
-  const places: string[] = [];
-  for (let i = Math.max(from, to - PALATE_RULES.nomadWindow); i < to; i++) {
-    const k = placeKey(a[i]); // zincirin şubeleri tek mekan
-    if (k && places.indexOf(k) < 0) places.push(k);
+  // Dönem özetinde (whole) dönemin geneline bakılır: yıl sonundaki 6 fincanlık bir gezi bütün yılı "göçebe" yapmasın
+  const w = PALATE_RULES.nomadWindow;
+  let nomad = 0;
+  let windows = 0;
+  for (let end = whole ? Math.min(to, from + w) : to; end <= to; end++) {
+    const places: string[] = [];
+    for (let i = Math.max(from, end - w); i < end; i++) {
+      const k = placeKey(a[i]); // zincirin şubeleri tek mekan
+      if (k && places.indexOf(k) < 0) places.push(k);
+    }
+    windows++;
+    if (places.length >= PALATE_RULES.nomadDistinctPlaces) nomad++;
   }
-  if (places.length >= PALATE_RULES.nomadDistinctPlaces) return 'cafe_nomad';
+  if (nomad * 2 >= windows) return 'cafe_nomad';
 
   // 3) En sık yöntem (eşitlikte en son görülen önce; mostCommon ile aynı kural). Birkaç yöntem: paralel diziler.
   const ms: Method[] = [];
@@ -181,7 +189,10 @@ export function palateReason(entries: PalateSource[]): PalateReason | null {
   if (!entries.length) return null;
   const sorted = sortedByDate(entries);
   const stable = stablePalateTypeId(sorted);
-  if (rawRange(sorted, Math.max(0, sorted.length - PALATE_RULES.window), sorted.length) !== stable) return { kind: 'settling' };
+  if (rawRange(sorted, Math.max(0, sorted.length - PALATE_RULES.window), sorted.length) !== stable) {
+    // "Bir fincan daha aynı yöndeyse değişir" sözü: tip ancak yeterli fincanla değişir, erken söz verilmez
+    return sorted.length + 1 < PALATE_RULES.minCupsToChange ? null : { kind: 'settling' };
+  }
   const recent = sorted.slice(-PALATE_RULES.window);
   const notes: TasteNote[] = recent.flatMap((e) => e.notes);
   const withNotes = recent.filter((e) => e.notes.length > 0).length;

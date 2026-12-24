@@ -45,7 +45,7 @@ export function agoLabel(minutes: number | null): string {
   if (minutes === null) return '—';
   if (minutes < 60) return tr.home.agoMin(Math.max(1, minutes));
   if (minutes < 60 * 24) return tr.home.agoHour(Math.round(minutes / 60));
-  return tr.home.agoDay(Math.round(minutes / 1440));
+  return tr.home.agoDay(Math.floor(minutes / 1440));
 }
 
 export type LevelProgress = { xp: number; level: string; next: string | null; toNext: number; fraction: number };
@@ -112,7 +112,9 @@ export function dailyNudge(entries: CupEntry[], now: Date = new Date()): Nudge |
       found++;
     }
   }
-  if (last3.every((m) => m && m === last3[0])) {
+  const badges = badgeProgress(sorted, now);
+  // Metin "rozet yakın" diyor: Sadık Fincan zaten kazanıldıysa gösterilmez
+  if (last3.every((m) => m && m === last3[0]) && !badges.find((p) => p.badge.id === 'routine')?.earned) {
     options.push({ emoji: '🔁', text: tr.nudge.sameThree(METHOD_NAMES[last3[0]!]) });
   }
 
@@ -126,7 +128,7 @@ export function dailyNudge(entries: CupEntry[], now: Date = new Date()): Nudge |
   }
 
   // Yakın rozet (%40 ve üstü ilerlemiş, kazanılmamış)
-  const near = badgeProgress(sorted)
+  const near = badges
     .filter((p) => !p.earned && p.target > 1 && p.current / p.target >= 0.4)
     .sort((a, b) => b.current / b.target - a.current / a.target)[0];
   if (near) options.push({ emoji: '🏅', text: tr.nudge.nearBadge(near.badge.name, near.current, near.target, near.badge.howTo) });

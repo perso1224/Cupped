@@ -218,13 +218,32 @@ export function syncSystemScheme() {
   notify();
 }
 
+/** Telefonun görünüm bildirimi gelince (ya da değişiklik yoksa kısa süre sonra) biter. */
+function schemeSettled(): Promise<void> {
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(t);
+      sub.remove();
+      resolve();
+    };
+    const sub = Appearance.addChangeListener(done);
+    const t = setTimeout(done, 600);
+  });
+}
+
 /** Ayarlar > Görünüm: kaydeder ve renkleri hemen değiştirir. */
 export async function setThemePref(p: ThemePref): Promise<void> {
   themePref = p;
+  // "Telefona uy": React Native telefonun gerçek görünümünü biraz sonra bildirir; hemen okunursa eski renk kalıyordu
+  const settled = p === 'system' ? schemeSettled() : null;
   applyNativeScheme();
   applyScheme();
   notify();
   await saveThemePref(p);
+  if (settled) {
+    await settled;
+    syncSystemScheme();
+  }
 }
 
 function subscribe(l: () => void) {

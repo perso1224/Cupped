@@ -9,6 +9,7 @@ import type { CupEntry } from '../lib/types';
 let mockParams: Record<string, string> = {};
 const mockReplace = jest.fn();
 const mockBack = jest.fn();
+jest.mock('../lib/reminders', () => ({ refreshReminder: () => {} }));
 jest.mock('expo-router', () => ({
   router: { replace: (p: unknown) => mockReplace(p), back: () => mockBack(), push: jest.fn(), canGoBack: () => true },
   useLocalSearchParams: () => mockParams,
@@ -26,7 +27,6 @@ jest.mock('../lib/storage', () => ({
   ...jest.requireActual<object>('../lib/storage'),
   getEntry: async () => mockExisting,
 }));
-jest.mock('../lib/reminders', () => ({ setDraftOpen: () => {} }));
 jest.mock('../lib/useAccess', () => ({ useAccess: () => null }));
 jest.mock('../lib/coffeeCheckRunner', () => ({ coffeeCheckAvailable: async () => false, checkCoffeePhoto: async () => null }));
 jest.mock('../components/CameraStep', () => {

@@ -106,13 +106,13 @@ DAMAK PASAPORTU
 Denediğin her yöntem pasaportuna bir damga, keşfettiğin her damak tipi bir vize olarak işlenir. Gittiğin mekanlar ve kazandığın rozetler de burada.
 
 SERİ VE ÖZETLER
-Günlük serini koru, haftalık ve aylık Damak Özeti'ni izle. Yıl sonunda tüm fincanların Fincan Duvarı'nda bir arada.
+Günlük serini koru, haftalık ve aylık Damak Özeti'ni izle. Fincan Duvarı'nda yılın her günü bir kare: o günün en yüksek puanlı fincanı.
 
 PAYLAŞ
 Fincan kartını, Damak Kartı'nı ya da özetini paylaşım menüsünden Instagram, WhatsApp ve diğer uygulamalarda paylaş. Damak kodunla arkadaşlarınla Damak Uyumu'na bak.
 
 GİZLİLİK ÖNCE
-Hesap açmak isteğe bağlı. Hesapsız kullanırsan her şey telefonunda kalır; giriş yaparsan fincanların ve fotoğrafların yalnız sana açık hesabında saklanır. Reklam yok, verin satılmaz. İstediğin zaman verilerini dışa aktarabilir, silebilir ya da hesabını kapatabilirsin.
+Hesap açmak isteğe bağlı. Hesapsız kullanırsan fincanların ve fotoğrafların telefonunda kalır; giriş yaparsan fincanların ve fotoğrafların yalnız sana açık hesabında saklanır. Reklam yok, verin satılmaz. İstediğin zaman verilerini dışa aktarabilir, silebilir ya da hesabını kapatabilirsin.
 
 Gizlilik Politikası: https://perso1224.github.io/Cupped/gizlilik.html
 ```
@@ -120,7 +120,7 @@ Gizlilik Politikası: https://perso1224.github.io/Cupped/gizlilik.html
 **Anahtar kelimeler (100)** (virgülle, boşluksuz; adda geçen kelimeler tekrar edilmez)
 
 ```
-espresso,filtre,türk,kafe,barista,tadım,latte,v60,demleme,çekirdek,rozet,seri,damak,pasaport
+kahve,espresso,filtre,türk,kafe,barista,tadım,latte,v60,demleme,çekirdek,fincan,kafein,günlük
 ```
 
 **Destek URL'si:** `https://perso1224.github.io/Cupped/#destek`
@@ -131,10 +131,10 @@ espresso,filtre,türk,kafe,barista,tadım,latte,v60,demleme,çekirdek,rozet,seri
 
 ### App Review notu (sürüm 1.0 sayfası > Notes; 11 Ara güncel)
 
-DİKKAT: "Sürüm satırına 5 kez dokun" gizli deneme bölümü MAĞAZA derlemesinde kapalıdır (IS_STORE_BUILD). Notta o yol yazılmamalı. Ödeme ekranı mağaza sürümünde Ayarlar > Cupped Premium satırından açılır.
+DİKKAT: "Sürüm satırına 5 kez dokun" gizli deneme bölümü MAĞAZA derlemesinde kapalıdır (IS_STORE_BUILD). Notta o yol yazılmamalı. Ödeme ekranı ücretsiz sürümde kapalıdır.
 
 ```
-No account is required; the whole app works without signing in. Sign in with Apple/Google is optional and only used for backup and sync. To add a coffee, tap the "+" button (photo is optional). The app is completely free; there are no in-app purchases in this version. Account deletion: Settings > Account > Delete account.
+No account is required; the whole app works without signing in. Sign in with Apple/Google is optional and only used for backup and sync. To add a coffee, tap the "+" button (photo is optional). The app is completely free; there are no in-app purchases in this version. Account deletion (visible after sign-in): Profile > Settings > Account > Delete account.
 ```
 
 ### Kategori ve yaş

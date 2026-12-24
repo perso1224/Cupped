@@ -22,15 +22,15 @@ export const EN_PALATE_TYPES: Record<string, { name: string; tagline: string }> 
   cool_head: { name: 'Cool Head', tagline: 'Whatever the season, you stay cool.' },
   pourover_philosopher: { name: 'Pour-over Philosopher', tagline: "You know the water temperature to the degree, and people learn it whether they asked or not." },
   third_wave_nomad: { name: 'Third Wave Wanderer', tagline: 'When a menu says "single origin", your steps slow down on their own.' },
-  cafe_nomad: { name: 'Café Nomad', tagline: 'Going to the same café twice is practically a commitment for you.' },
+  cafe_nomad: { name: 'Cafe Nomad', tagline: 'Going to the same cafe twice is practically a commitment for you.' },
 };
 
 export const EN_BADGES: Record<string, { name: string; description: string; howTo: string }> = {
   routine: { name: 'Loyal Cup', description: 'Same brew method 5 days in a row. Surprise yourself tomorrow?', howTo: 'Have at least one cup with the same method every day for 5 days in a row' },
-  third_wave_refugee: { name: 'Café Explorer', description: 'You visited 5 different independent cafés.', howTo: 'Visit 5 different independent (non-chain) cafés' },
+  third_wave_refugee: { name: 'Cafe Explorer', description: 'You visited 5 different independent cafes.', howTo: 'Visit 5 different independent (non-chain) cafes' },
   chain_loyal: { name: 'Regular', description: 'You went to the same chain 3 times in a row. Loyalty is a fine thing.', howTo: 'Visit the same coffee chain (e.g. Starbucks) 3 times in a row' },
   pourover_patience: { name: 'Home Barista', description: 'You brewed 5 filter coffees at home.', howTo: 'Brew 5 filter coffees at home' },
-  first_geisha: { name: 'Geisha Moment', description: 'You met the Geisha bean.', howTo: 'Try a Geisha bean (Details > Bean)' },
+  first_geisha: { name: 'Geisha Moment', description: 'You met the Geisha bean.', howTo: 'Try a Geisha bean (Add detail > Bean origin)' },
   five_new_month: { name: 'City Wanderer', description: 'You discovered 5 new places in one month.', howTo: 'Discover 5 new places within a month' },
   first_turkish: { name: 'Fortune Ready', description: 'You logged your first Turkish coffee. Don’t forget to flip the cup.', howTo: 'Log a Turkish coffee' },
   first_coldbrew: { name: 'Ice Cold', description: 'You had your first cold brew.', howTo: 'Log a cold brew' },

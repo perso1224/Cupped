@@ -21,6 +21,9 @@ export function initCrashReport() {
       dsn: SENTRY_DSN,
       sendDefaultPii: false,
       attachScreenshot: false,
+      // Ağ istekleri rapora eklenmez: adreslerde hesap kimliği geçiyor, raporlar hesaba bağlanmasın
+      enableNetworkBreadcrumbs: false,
+      beforeBreadcrumb: (b) => (['fetch', 'xhr', 'http'].includes(b.category ?? '') ? null : b),
       environment: 'production',
     });
   } catch {

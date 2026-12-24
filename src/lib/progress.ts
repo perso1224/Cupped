@@ -262,8 +262,12 @@ export function passport(entries: CupEntry[]): Passport {
 
 export type BadgeProgress = { badge: Badge; current: number; target: number; earned: boolean };
 
-/** Her rozet için ilerleme (ör. 2/5). Kilitli rozetler hedef gösterebilsin diye. */
-export function badgeProgress(entries: CupEntry[]): BadgeProgress[] {
+/**
+ * Her rozet için ilerleme (ör. 2/5). Kilitli rozetler hedef gösterebilsin diye.
+ * Kazanıldı mı: bugüne kadarki en iyi. Kazanılmamış seri/ay rozetlerinde gösterilen sayı ŞU ANKİ seri/ay
+ * (yoksa haftalar önce kopan 25 günlük seri "25/30" görünüyordu).
+ */
+export function badgeProgress(entries: CupEntry[], now: Date = new Date()): BadgeProgress[] {
   const sorted = sortedByDate(entries);
   const best = new Map<string, number>();
   const bump = (id: string, v: number) => best.set(id, Math.max(best.get(id) ?? 0, v));
@@ -310,12 +314,15 @@ export function badgeProgress(entries: CupEntry[]): BadgeProgress[] {
       chain = chainOf.get(e.placeName) ?? null;
       if (!chainOf.has(e.placeName)) chainOf.set(e.placeName, (chain = matchChain(e.placeName)));
     }
-    chainRun = chain && chain === lastChain ? chainRun + 1 : chain ? 1 : 0;
-    lastChain = chain;
-    if (chainRun > 0) bump('chain_loyal', chainRun);
+    // Evde/ofiste içilen kahve mekan ziyareti değildir: seriyi bozmaz, başka bir mekan bozar
+    if (key) {
+      chainRun = chain && chain === lastChain ? chainRun + 1 : chain ? 1 : 0;
+      lastChain = chain;
+      if (chainRun > 0) bump('chain_loyal', chainRun);
+    }
 
     if (e.method === 'filter' && e.venueKind === 'home') homeFilters++;
-    if (!geisha && e.origin && normalizePlace(e.origin).includes('geisha')) geisha = true;
+    if (!geisha && e.origin && /gei?sha/.test(normalizePlace(e.origin))) geisha = true;
     if (isDetailed(e)) detailed++;
     if (e.method === 'turkish') turkish = true;
     if (e.method === 'coldbrew') coldbrew = true;
@@ -325,6 +332,9 @@ export function badgeProgress(entries: CupEntry[]): BadgeProgress[] {
   const days = [...dayMethods.keys()].sort();
   // Ardışık gün kontrolü her gün için bir kez (yönteme bağlı değil)
   const nextOfPrev = days.map((k, i) => i > 0 && dayKey(addDays(new Date(`${days[i - 1]}T00:00:00`), 1)) === k);
+  const today = dayKey(now);
+  const yesterday = dayKey(addDays(now, -1));
+  let liveRoutine = 0; // bugün ya da dün biten (hâlâ süren) en uzun aynı yöntem serisi
   for (const m of methodsSeen) {
     let run = 0;
     for (let i = 0; i < days.length; i++) {
@@ -334,6 +344,7 @@ export function badgeProgress(entries: CupEntry[]): BadgeProgress[] {
       }
       run = nextOfPrev[i] && run > 0 ? run + 1 : 1;
       bump('routine', run);
+      if (days[i] === today || days[i] === yesterday) liveRoutine = Math.max(liveRoutine, run);
     }
   }
   // En uzun seri (longestStreak ile aynı hesap, gün listesi hazır)
@@ -369,10 +380,17 @@ export function badgeProgress(entries: CupEntry[]): BadgeProgress[] {
     streak30: BADGE_RULES.streakDays,
     hundred_cups: BADGE_RULES.cups,
   };
+  const live: Record<string, number> = {
+    routine: liveRoutine,
+    chain_loyal: chainRun,
+    five_new_month: perMonth.get(`${now.getFullYear()}-${now.getMonth()}`) ?? 0,
+    streak30: currentStreak(sorted as CupEntry[], now),
+  };
   return BADGES.map((badge) => {
     const target = targets[badge.id] ?? 1;
-    const current = Math.min(best.get(badge.id) ?? 0, target);
-    return { badge, current, target, earned: current >= target };
+    const top = best.get(badge.id) ?? 0;
+    const earned = top >= target;
+    return { badge, current: earned ? target : Math.min(live[badge.id] ?? top, target), target, earned };
   });
 }
 

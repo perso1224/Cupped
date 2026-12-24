@@ -7,6 +7,7 @@ Kural (Google sayfası buradan açılamadı, Play Console'da yazan esas alınır
 2. 15-18 kişiden Google Play'de kullandıkları **Gmail adresini** topla.
 3. Bana "Android mağaza derlemesini gönder" de; `.aab` dosyası hazırlanır.
 4. Play Console > Test > Kapalı test: dosyayı yükle, e-posta listesini ekle, katılım bağlantısını kopyala.
+   Sonra Play Console > Uygulama bütünlüğü'ndeki **SHA-1**'i bana gönder ya da Google Cloud'daki Android istemcisine ekle (yoksa denemecilerde Google ile giriş çalışmaz). Formlar: Reklam kimliği = Hayır; Sağlık uygulamaları beyanı da doldurulmalı.
 5. Bağlantıyı aşağıdaki mesajla gönder. 14 gün sonra "Üretime erişim için başvur".
 
 ## Davet mesajı (WhatsApp)

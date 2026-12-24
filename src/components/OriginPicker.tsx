@@ -107,7 +107,7 @@ export function OriginPicker({
             const selected = parts.includes(item.label);
             const isRegion = !!item.region;
             return (
-              <PressScale onPress={() => pick(item)} scaleTo={0.98} style={[styles.row, isRegion && styles.regionRow]}>
+              <PressScale onPress={() => pick(item)} accessibilityState={{ selected }} scaleTo={0.98} style={[styles.row, isRegion && styles.regionRow]}>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.rowText, !isRegion && item.kind === 'origin' && styles.countryText]}>{item.label}</Text>
                   {item.sub ? <Text style={styles.rowSub}>{item.sub}</Text> : null}

@@ -1,6 +1,8 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Bean, CupGauge } from './coffee';
+import { LANG } from '../i18n/lang';
 import { tr, upper } from '../i18n/tr';
+import { timeLabel } from '../lib/settings';
 import { agoLabel, caffeineToday, weekPartAverages } from '../lib/home';
 import { favorites, noteShares, pctText, weekDots } from '../lib/progress';
 import type { CupEntry } from '../lib/types';
@@ -72,9 +74,9 @@ export function boardPages({ list, todays, todayScore, bestToday, parts, caffein
         </View>
       </View>
       <View style={boardStyles.boardRule} />
-      <MenuLine color={tint.amber} label={tr.home.effortWeek} value={`+${parts.effort.avg}`} />
-      <MenuLine color={tint.cherry} label={tr.home.discoveryWeek} value={`+${parts.discovery.avg}`} />
-      <MenuLine color={sageOnDark()} label={tr.home.depthWeek} value={`+${parts.depth.avg}`} />
+      <MenuLine color={tint.amber} label={tr.home.effortWeek} value={parts.cups ? `+${parts.effort.avg}` : '–'} />
+      <MenuLine color={tint.cherry} label={tr.home.discoveryWeek} value={parts.cups ? `+${parts.discovery.avg}` : '–'} />
+      <MenuLine color={sageOnDark()} label={tr.home.depthWeek} value={parts.cups ? `+${parts.depth.avg}` : '–'} />
     </View>
   );
 
@@ -105,7 +107,7 @@ export function boardPages({ list, todays, todayScore, bestToday, parts, caffein
         })}
       </View>
       <View style={boardStyles.timelineLabels}>
-        {['06', '12', '18', '24'].map((t) => (
+        {(LANG === 'en' ? ['6 AM', '12 PM', '6 PM', '12 AM'] : ['06', '12', '18', '24']).map((t) => (
           <Text key={t} style={boardStyles.timelineLabel}>
             {t}
           </Text>
@@ -174,7 +176,7 @@ export function boardPages({ list, todays, todayScore, bestToday, parts, caffein
       {fav.loved ? <MenuLine color={STAR_COLOR} label={tr.home.board.loved} value={`${fav.loved.name} ${tr.rating.avg(fav.loved.avg)}`} /> : null}
       <MenuLine color={tint.amber} label={tr.home.board.method} value={fav.method ? tr.methods[fav.method] : '—'} />
       <MenuLine color={sageOnDark()} label={tr.home.board.bean} value={fav.origin ?? '—'} />
-      <MenuLine color={BOARD.muted} label={tr.home.board.hour} value={fav.hour !== null ? `${String(fav.hour).padStart(2, '0')}:00` : '—'} />
+      <MenuLine color={BOARD.muted} label={tr.home.board.hour} value={fav.hour !== null ? timeLabel(fav.hour, 0) : '—'} />
     </View>
   );
 

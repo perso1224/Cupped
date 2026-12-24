@@ -77,7 +77,7 @@ export function ScoreRing({
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
         />
       </Svg>
-      <Text style={[styles.number, { fontSize: size * 0.32 }]}>{empty ? '–' : shown}</Text>
+      <Text allowFontScaling={false} style={[styles.number, { fontSize: size * 0.32 }]}>{empty ? '–' : shown}</Text>
       {caption ? <Text style={styles.caption}>{caption}</Text> : null}
     </View>
   );

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 // Telefon görünümü: test içinde değiştirilir
 let system: 'light' | 'dark' = 'light';
-vi.mock('react-native', () => ({ Platform: { OS: 'web' }, Appearance: { setColorScheme: () => {}, getColorScheme: () => system } }));
+vi.mock('react-native', () => ({ Platform: { OS: 'web' }, Appearance: { setColorScheme: () => {}, getColorScheme: () => system, addChangeListener: () => ({ remove() {} }) } }));
 vi.mock('expo-file-system', () => ({ File: class {}, Paths: {} }));
 const store = new Map<string, string>();
 globalThis.localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) } as unknown as Storage;

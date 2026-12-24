@@ -15,8 +15,8 @@ const EN = {
   keywords: 'espresso,pour over,v60,barista,latte,cafe,tasting,brew,beans,streak,badges,palate,passport,diary',
   promotionalText:
     'What did you drink today? Log your cup in seconds, see your Tasting Score, discover your palate type and fill your passport with stamps.',
-  supportUrl: 'https://perso1224.github.io/Cupped/#destek',
-  marketingUrl: 'https://perso1224.github.io/Cupped/',
+  supportUrl: 'https://perso1224.github.io/Cupped/en/#support',
+  marketingUrl: 'https://perso1224.github.io/Cupped/en/',
 };
 const SUB_EN = {
   cupped_premium_monthly: { name: 'Cupped Premium Monthly', description: 'Unlimited cups and all features' },

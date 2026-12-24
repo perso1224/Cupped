@@ -111,14 +111,19 @@ async function uploadPhotos(entries: CupEntry[], state: SyncState) {
 /** Telefonda olmayan fotoğrafları indirir (yeni indirilen fincanlar ya da önceki denemede inemeyenler). */
 async function downloadMissingPhotos(entries: CupEntry[], state: SyncState) {
   const missing = entries.map((e) => e.photoUri).filter(isLocalPhoto).filter((p) => !photoFile(p).exists);
-  for (const p of missing) {
+  // Altışar altışar: çok fotoğraflı günlükte tek tek inmek yeni telefonda "hesabına ulaşılamadı" uyarısına takılıyordu
+  const next = missing.values();
+  const worker = async () => {
+    for (const p of next) {
     // R2'den (yoksa sunucu Supabase'deki eski kopyayı getirip R2'ye taşır). İnemezse yarım dosya kalmaz,
     // sonraki eşitlemede yeniden denenir.
     if (!(await downloadRemotePhoto(photoName(p), photoTarget(p)))) continue;
     await preparePhotoThumb(p);
     changedLocally = true;
     if (!state.photos.includes(p)) state.photos.push(p);
-  }
+    }
+  };
+  await Promise.all(Array.from({ length: 6 }, worker));
 }
 
 async function syncCups(uid: string, state: SyncState) {

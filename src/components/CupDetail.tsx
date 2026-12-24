@@ -22,6 +22,7 @@ import { refreshReminder } from '../lib/reminders';
 import { shareViewSafely } from '../lib/share';
 import { getPalateType } from '../lib/palate';
 import { newPlaceCapped, partsSummary } from '../lib/scoring';
+import { cupStory } from '../lib/cupStory';
 import { useEntries } from '../lib/useEntries';
 import { bumpCounter, deleteEntry, getEntry, photoUrl } from '../lib/storage';
 import type { CupEntry } from '../lib/types';
@@ -168,6 +169,9 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
   const shareReady = !sharing && animDone && imageDone;
   const when = new Date(entry.createdAt).toLocaleString(LOCALE, { day: 'numeric', month: 'short', hour: HOUR, minute: '2-digit' });
   const place = placeLabel(entry);
+  // Puanın altında fincanın kendi cümlesi; söylenecek özel bir şey yoksa puan dökümü (döküm zaten alttaki kutularda)
+  const story = allEntries ? cupStory(entry, allEntries) : null;
+  const storyText = story ? tr.cupStory(story) : partsSummary(entry.parts, tr.result.breakdown);
   const extras = [
     `${tr.result.breakdown.base} ${entry.parts.base}`,
     entry.parts.selectivity ? `${tr.result.breakdown.selectivity} ${entry.parts.selectivity > 0 ? '+' : ''}${entry.parts.selectivity}` : null,
@@ -254,11 +258,11 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
               <View
                 style={{ flex: 1 }}
                 accessible
-                accessibilityLabel={`${tr.card.cupScore} ${entry.score}. ${partsSummary(entry.parts, tr.result.breakdown)}. ${entry.rating ? tr.scoreHelp.oneLine : tr.scoreHelp.oneLineNoRating}`}
+                accessibilityLabel={`${tr.card.cupScore} ${entry.score}. ${storyText.replace(/\.$/, '')}. ${entry.rating ? tr.scoreHelp.oneLine : tr.scoreHelp.oneLineNoRating}`}
               >
                 {isFresh ? <CountUp value={entry.score} style={styles.scoreNumber} duration={1100} /> : <Text style={styles.scoreNumber}>{entry.score}</Text>}
                 <Text style={styles.scoreLabel}>{tr.card.cupScore}</Text>
-                <Text style={styles.scoreSub}>{partsSummary(entry.parts, tr.result.breakdown)}</Text>
+                <Text style={story ? styles.scoreStory : styles.scoreSub}>{storyText}</Text>
                 <Text style={styles.scoreHint}>{entry.rating ? tr.scoreHelp.oneLine : tr.scoreHelp.oneLineNoRating}</Text>
               </View>
               <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -311,9 +315,7 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
                 onPress={() => router.push({ pathname: '/new', params: { again: String(id) } })}
               />
             ) : null}
-            {mode === 'detail' ? (
-              <ListRow icon="create" tint={colors.accent} title={tr.result.edit} onPress={edit} />
-            ) : null}
+            <ListRow icon="create" tint={colors.accent} title={tr.result.edit} onPress={edit} />
             <ListRow icon="trash" tint={colors.danger} title={tr.result.delete} destructive onPress={confirmDelete} />
           </ListSection>
         </View>
@@ -326,7 +328,7 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
 
       {mode === 'result' ? (
         <View style={[styles.bar, { paddingBottom: insets.bottom + 12 }]}>
-          <PillButton label={tr.result.edit} variant="light" onPress={edit} style={{ flex: 1, marginRight: 10 }} />
+          <PillButton label={tr.result.share} variant="light" icon="share-outline" onPress={share} disabled={!shareReady} style={{ flex: 1, marginRight: 10 }} />
           <PillButton label={tr.result.done} onPress={goBack} style={{ flex: 1 }} />
         </View>
       ) : null}
@@ -433,6 +435,7 @@ const styles = themed(() => StyleSheet.create({
   scoreNumber: { fontSize: 60, fontFamily: fonts.heavy, color: colors.text },
   scoreLabel: { ...type.footnote, fontWeight: '600', color: colors.text },
   scoreHint: { ...type.caption, marginTop: 6 },
+  scoreStory: { fontSize: 18, lineHeight: 23, fontFamily: fonts.heavy, color: colors.text, marginTop: 6 },
   scoreSub: { ...type.footnote, marginTop: 2 },
   tiles: { flexDirection: 'row', gap: 10, marginTop: 10 },
   helpLink: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'center', marginTop: 8, paddingVertical: 6 },

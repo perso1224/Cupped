@@ -109,7 +109,7 @@ export const VARIETIES: string[] = [
 export const SPECIES: string[] = ['Arabica', 'Robusta', 'Liberica', 'Excelsa', 'Harman (blend)'];
 
 /** Seçici listesinin düz hali: her satır bir seçenek. */
-export type OriginOption = { label: string; kind: 'origin' | 'variety'; sub?: string; region?: boolean };
+export type OriginOption = { label: string; kind: 'origin' | 'variety'; sub?: string; region?: boolean; /** Öteki dildeki adı: paketlerde ülke adı çoğu kez İngilizce yazar, aramada o da bulunur */ alt?: string };
 
 /**
  * İngilizce adlar (yalnız Türkçeden farklı olanlar). Liste yalnız gösterim içindir: seçilen ad fincanın serbest
@@ -159,6 +159,7 @@ const EN_NAMES: Record<string, string> = {
 
 export function originOptions(lang: 'tr' | 'en' = LANG): { title: string; data: OriginOption[] }[] {
   const n = (s: string) => (lang === 'en' ? (EN_NAMES[s] ?? s) : s);
+  const other = (s: string) => (lang === 'en' ? s : (EN_NAMES[s] ?? s));
   const en = lang === 'en';
   return [
     ...ORIGIN_GROUPS.map((g) => ({
@@ -166,14 +167,15 @@ export function originOptions(lang: 'tr' | 'en' = LANG): { title: string; data: 
       data: g.countries.flatMap((c) => [
         {
           label: n(c.name),
+          alt: other(c.name),
           kind: 'origin' as const,
           sub: c.regions.length ? `${c.regions.length} ${en ? (c.regions.length === 1 ? 'region' : 'regions') : 'bölge'}` : undefined,
         },
-        ...c.regions.map((r) => ({ label: `${n(c.name)} ${n(r)}`, kind: 'origin' as const, region: true })),
+        ...c.regions.map((r) => ({ label: `${n(c.name)} ${n(r)}`, alt: `${other(c.name)} ${other(r)}`, kind: 'origin' as const, region: true })),
       ]),
     })),
-    { title: en ? 'Varieties' : 'Çeşitler', data: VARIETIES.map((v) => ({ label: n(v), kind: 'variety' as const })) },
-    { title: en ? 'Species' : 'Türler', data: SPECIES.map((v) => ({ label: n(v), kind: 'variety' as const })) },
+    { title: en ? 'Varieties' : 'Çeşitler', data: VARIETIES.map((v) => ({ label: n(v), alt: other(v), kind: 'variety' as const })) },
+    { title: en ? 'Species' : 'Türler', data: SPECIES.map((v) => ({ label: n(v), alt: other(v), kind: 'variety' as const })) },
   ];
 }
 
@@ -200,5 +202,5 @@ const norm = (s: string) =>
 export function filterOrigins(sections: { title: string; data: OriginOption[] }[], query: string) {
   const q = norm(query.trim());
   if (!q) return sections;
-  return sections.map((s) => ({ ...s, data: s.data.filter((o) => norm(o.label).includes(q)) })).filter((s) => s.data.length);
+  return sections.map((s) => ({ ...s, data: s.data.filter((o) => (norm(o.label).includes(q) || (!!o.alt && norm(o.alt).includes(q)))) })).filter((s) => s.data.length);
 }
