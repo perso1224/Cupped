@@ -59,6 +59,23 @@ describe('planMerge', () => {
     expect(planMerge([edited], [remote(a)], { a: entryHash(a) }).upload[0].note).toBe('güzel');
   });
 
+  it('yedekten geri yüklenen fotoğrafsız fincan, girişte hesaptaki fotoğrafı silmez', () => {
+    const inAccount = cup('a', { photoUri: 'photos/a.jpg' });
+    const same = planMerge([cup('a')], [remote(inAccount)], {});
+    expect(same.upload).toEqual([]);
+    expect(same.download.map((e) => e.photoUri)).toEqual(['photos/a.jpg']);
+    // Bilgiler farklıysa telefondaki bilgi + hesaptaki fotoğraf iki tarafa da yazılır
+    const edited = planMerge([cup('a', { score: 75 })], [remote(inAccount)], {});
+    expect(edited.upload).toEqual(edited.download);
+    expect(edited.upload[0]).toMatchObject({ score: 75, photoUri: 'photos/a.jpg' });
+    // Sonraki eşitlemede iki taraf aynı
+    const again = planMerge(edited.download, [remote(edited.upload[0])], edited.known);
+    expect([again.upload, again.download]).toEqual([[], []]);
+    // Daha önce eşitlenmiş fincanın fotoğrafı bilerek kaldırıldıysa bu geçerlidir
+    const removed = planMerge([cup('a')], [remote(inAccount)], { a: entryHash(inAccount) });
+    expect(removed.upload[0].photoUri).toBeNull();
+  });
+
   it('aynıysa hiçbir şey yapılmaz', () => {
     const a = cup('a');
     const p = planMerge([a], [remote(a)], {});

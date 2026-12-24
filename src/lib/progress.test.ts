@@ -18,6 +18,7 @@ import {
   coffeeTime,
   yearWall,
   wallBanner,
+  wallYear,
   scoreTrend,
   passport,
   periodReport,
@@ -390,6 +391,11 @@ describe('Fincan Duvarı afişi', () => {
     expect(wallBanner(l, new Date(2026, 11, 10))).toEqual({ kind: 'building', daysLeft: 21, year: 2026 });
     expect(wallBanner(l, new Date(2026, 11, 31))).toEqual({ kind: 'done', year: 2026 });
     expect(wallBanner(l, new Date(2027, 0, 5))).toEqual({ kind: 'done', year: 2026 });
+    // İlerleme'deki duvar satırı: yeni yılda henüz fincan yokken boş duvar açılmaz
+    expect(wallYear(l, new Date(2026, 11, 31))).toBe(2026);
+    expect(wallYear(l, new Date(2027, 0, 1))).toBe(2026);
+    expect(wallYear(l, new Date(2027, 1, 20))).toBe(2026);
+    expect(wallYear([], new Date(2027, 1, 20))).toBe(2027);
     expect(wallBanner(l, new Date(2027, 0, 9))).toBeNull();
     expect(wallBanner(l, new Date(2026, 10, 30))).toBeNull();
     expect(wallBanner([], new Date(2026, 11, 10))).toBeNull();

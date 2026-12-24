@@ -14,7 +14,7 @@ import { Card, PillButton, Segmented } from '../../components/ui';
 import { tr } from '../../i18n/tr';
 import { getPalateType } from '../../lib/palate';
 import { levelProgress } from '../../lib/home';
-import { addDays, currentStreak, dayKey, inRange, periodRange, periodReport, scoreTrend, startOfMonth, startOfWeek, weekDots, yearWrappedFor, type TrendRange } from '../../lib/progress';
+import { addDays, currentStreak, dayKey, inRange, periodRange, periodReport, scoreTrend, startOfMonth, startOfWeek, wallYear, weekDots, yearWrappedFor, type TrendRange } from '../../lib/progress';
 import { useEntries } from '../../lib/useEntries';
 import { useNow } from '../../lib/useNow';
 import { colors, fonts, layout, tint, type, themed } from '../../theme';
@@ -36,7 +36,7 @@ function Progress() {
   // Tüm geçmişi dolaşan hesaplar yalnız fincanlar, dönem, aralık ya da gün değişince (binlerce fincanda her
   // dokunuşta yüzlerce ms tutardı)
   const today = dayKey(new Date(useNow()));
-  const { report, palate, diff, level, yearWrap, streak, dots, range, trend, hasPrev } = useMemo(() => {
+  const { report, palate, diff, level, yearWrap, openWallYear, streak, dots, range, trend, hasPrev } = useMemo(() => {
     const entries = entriesList ?? [];
     const now = new Date();
     const ws = startOfWeek(now);
@@ -53,13 +53,14 @@ function Progress() {
     const diff = prevAvg !== null && report.cups ? report.avg - prevAvg : null;
     const level = levelProgress(entries);
     const yearWrap = yearWrappedFor(entries, now);
+    const openWallYear = wallYear(entries, now);
     const streak = currentStreak(entries, now);
     const dots = weekDots(entries, now);
     const firstAt = entries.length ? entries.reduce((m, e) => (e.createdAt < m ? e.createdAt : m), entries[0].createdAt) : null;
     const isNew = !firstAt || now.getTime() - Date.parse(firstAt) < 31 * 86400000;
     const range: TrendRange = picked ?? (isNew ? '1m' : '3m');
     const trend = scoreTrend(entries, range, now);
-    return { report, palate, diff, level, yearWrap, streak, dots, range, trend, hasPrev };
+    return { report, palate, diff, level, yearWrap, openWallYear, streak, dots, range, trend, hasPrev };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- today yalnız gün değişince yenilemek için
   }, [entriesList, kind, picked, today]);
   const trendAvg = trend.avg ?? 0;
@@ -219,7 +220,7 @@ function Progress() {
                 onPress={() => router.push({ pathname: '/wrapped', params: { period: 'year', offset: String(yearWrap.offset) } })}
               />
             ) : null}
-            <ListRow icon="grid" tint={tint.espresso} title={tr.wall.open} chevron onPress={() => router.push('/wall')} />
+            <ListRow icon="grid" tint={tint.espresso} title={tr.wall.open} chevron onPress={() => router.push({ pathname: '/wall', params: { year: String(openWallYear) } })} />
             <ListRow icon="time" tint={tint.slate} title={tr.progress.history} chevron onPress={() => router.push('/history')} />
           </ListSection>
         ) : null}

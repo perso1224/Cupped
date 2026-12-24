@@ -19,7 +19,7 @@ vi.mock('@react-native-async-storage/async-storage', () => ({
 vi.mock('expo-file-system', () => ({ Directory: class {}, File: class {}, Paths: {} }));
 vi.mock('expo-image-manipulator', () => ({ ImageManipulator: {}, SaveFormat: {} }));
 
-const { importBackup, loadEntries, saveEntry, consumeRecoveryNotice, deleteAllData, loadMetrics } = await import('./storage');
+const { applyRemoteEntries, deleteEntry, updateEntry, importBackup, loadEntries, saveEntry, consumeRecoveryNotice, deleteAllData, loadMetrics } = await import('./storage');
 const { scoreCup } = await import('./scoring');
 type CupEntry = import('./types').CupEntry;
 
@@ -123,6 +123,22 @@ describe('veri katmanı', () => {
     await saveEntry(cup('y', '2026-11-02T09:00:00.000Z', null));
     const raw = JSON.parse(mem.get('cupped.entries.v1')!);
     expect(raw.find((e: { id: string }) => e.id === 'x').futureField).toBe('kalsın');
+  });
+});
+
+describe('hesaptan gelen değişiklikler', () => {
+  it('eşitleme sürerken burada düzenlenen ya da silinen fincan ezilmez, dokunulmayan güncellenir', async () => {
+    const at = '2026-11-20T09:00:00.000Z';
+    for (const id of ['a', 'b', 'c', 'd']) await saveEntry(cup(id, at, null));
+    const seen = await loadEntries();
+    // Karardan sonra: a düzenlendi, b silindi, d düzenlendi
+    await updateEntry({ ...seen.find((e) => e.id === 'a')!, note: 'yeni not' });
+    await deleteEntry('b');
+    await updateEntry({ ...seen.find((e) => e.id === 'd')!, note: 'kalsın' });
+    const down = ['a', 'b', 'c', 'yeni'].map((id) => ({ ...cup(id, at, null), note: 'hesaptan' }));
+    await applyRemoteEntries(down, ['d'], seen);
+    const notes = Object.fromEntries((await loadEntries()).map((e) => [e.id, e.note]));
+    expect(notes).toEqual({ a: 'yeni not', c: 'hesaptan', d: 'kalsın', yeni: 'hesaptan' });
   });
 });
 

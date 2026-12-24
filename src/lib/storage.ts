@@ -10,6 +10,7 @@ import { createPalateTracker, palateStep } from './palate';
 import { PALATE_RULES } from '../config/scoring.config';
 import { normalizeSettings } from './settings';
 import { placeNameKey } from './scoring';
+import { entryHash } from './syncMerge';
 import type { CupEntry } from './types';
 import { clearThemePref } from '../theme';
 import { resetSurveyCache } from './survey';
@@ -202,11 +203,27 @@ export function deleteEntry(id: string): Promise<void> {
 /**
  * Hesaptan gelen değişiklikleri uygular (eşitleme): indirilen fincanlar eklenir/güncellenir, silinenler kaldırılır.
  * Skorlar kaynağında hesaplandığı için yeniden puanlanmaz.
+ * `seen`: eşitleme kararının verildiği andaki fincanlar. O andan sonra burada düzenlenen, silinen ya da yeniden
+ * eklenen fincana dokunulmaz (fotoğraf yüklemesi sürerken yapılan değişiklik ezilmesin); sonraki eşitleme gönderir.
  */
-export function applyRemoteEntries(download: CupEntry[], deleteIds: string[]): Promise<void> {
-  if (!download.length && !deleteIds.length) return Promise.resolve();
+export function applyRemoteEntries(downloads: CupEntry[], deletes: string[], seen?: CupEntry[]): Promise<void> {
+  if (!downloads.length && !deletes.length) return Promise.resolve();
   return enqueue(async () => {
     const list = await readEntriesStrict();
+    let download = downloads;
+    let deleteIds = deletes;
+    if (seen) {
+      const then = new Map(seen.map((e) => [e.id, e]));
+      const nowById = new Map(list.map((e) => [e.id, e]));
+      const untouched = (id: string) => {
+        const a = then.get(id);
+        const b = nowById.get(id);
+        return a === b || (!!a && !!b && entryHash(a) === entryHash(b));
+      };
+      download = downloads.filter((e) => untouched(e.id));
+      deleteIds = deletes.filter(untouched);
+      if (!download.length && !deleteIds.length) return;
+    }
     const drop = new Set([...deleteIds, ...download.map((e) => e.id)]);
     const removed = list.filter((e) => deleteIds.includes(e.id));
     const byId = new Map(list.map((e) => [e.id, e]));

@@ -179,7 +179,7 @@ async function syncCups(uid: string, state: SyncState) {
     if (old.length) await removeRemotePhotos(old.map(photoName));
     state.photos = state.photos.filter((p) => !old.includes(p));
   }
-  await applyRemoteEntries(plan.download, plan.deleteLocal);
+  await applyRemoteEntries(plan.download, plan.deleteLocal, local);
   if (plan.download.length || plan.deleteLocal.length) changedLocally = true;
   state.known = plan.known;
   if (pulledAt) state.lastPulled = pulledAt;

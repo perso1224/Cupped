@@ -606,6 +606,13 @@ export function yearWrappedFor(entries: CupEntry[], now: Date = new Date()): { y
   return entries.some((e) => new Date(e.createdAt).getFullYear() === year) ? { year, offset } : null;
 }
 
+/** İlerleme'deki duvar satırının açacağı yıl: Ocak başında yıl özetiyle aynı (biten) yıl, sonra son fincanın yılı (boş duvar açılmasın). */
+export function wallYear(entries: CupEntry[], now: Date = new Date()): number {
+  const wrap = yearWrappedFor(entries, now);
+  if (wrap) return wrap.year;
+  return entries.reduce((y, e) => Math.max(y, new Date(e.createdAt).getFullYear()), 0) || now.getFullYear();
+}
+
 export function wallBanner(entries: CupEntry[], now: Date = new Date()): { kind: 'building'; daysLeft: number; year: number } | { kind: 'done'; year: number } | null {
   const m = now.getMonth();
   const d = now.getDate();

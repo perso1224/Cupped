@@ -5,7 +5,8 @@
  * - Yalnız telefonda: yüklenir (ya da hesapta silinmişse ve burada değişmediyse burada da silinir).
  * - Yalnız hesapta: daha önce görülmüşse burada silinmiştir → hesapta da silinir; görülmemişse indirilir
  *   (yeniden kurulum, başka cihaz).
- * - İkisinde de farklıysa: hangisi son eşitlemeden beri değiştiyse o kazanır; ikisi de değiştiyse telefon kazanır.
+ * - İkisinde de farklıysa: hangisi son eşitlemeden beri değiştiyse o kazanır; ikisi de değiştiyse telefon kazanır
+ *   (hiç eşitlenmemiş, fotoğrafsız fincan hesaptaki fotoğrafı silmez).
  */
 import { normalizeEntry } from './entries';
 import type { CupEntry } from './types';
@@ -141,6 +142,14 @@ export function planMerge(local: CupEntry[], remote: RemoteCup[], known: Record<
       else if (hl === k) {
         plan.download.push(r.entry);
         plan.known[id] = hr;
+      } else if (k === undefined && !l.photoUri && r.entry.photoUri) {
+        // Bu telefonda hiç eşitlenmemiş ve fotoğrafsız (yedek dosyası fotoğraf taşımaz): hesaptaki fotoğraf
+        // silinmesin. Bilgiler telefondan, fotoğraf hesaptan alınır.
+        const both = { ...l, photoUri: r.entry.photoUri, photoCheck: l.photoCheck ?? r.entry.photoCheck };
+        const hb = hashNormalized(normalizeEntry(both) ?? both);
+        plan.download.push(both);
+        if (hb !== hr) plan.upload.push(both);
+        plan.known[id] = hb;
       } else {
         plan.upload.push(l);
         plan.known[id] = hl;
