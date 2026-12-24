@@ -81,3 +81,4 @@ Claude (yayından hemen önce): mağaza derlemeleri (iOS expo-update.yml ios_bui
 - 1 günlük seri için "Serini kurtar" çıkıyor; anket takma ad/hedef sormuyor (FLOW=[0,2,3,4,7]).
 - İş akışı güvenlik önerileri (contents:read, eas-cli sürüm sabitleme, .p8 npm ci'dan sonra) uygulanmadı.
 - Tüm fincanlarını tek tek silen (≥3 eşitlenmiş) kullanıcıda hesaptakiler geri iner (bilerek).
+- 24 Ara: 7a4331d telefonlara yayınlandı (iOS + Android, OTA). Dikkat: `android.yml`/`adhoc.yml` değişip main'e gidince derleme kendiliğinden başlıyor; bu sefer ikisi iptal edildi.
