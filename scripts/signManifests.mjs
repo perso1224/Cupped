@@ -4,7 +4,7 @@
 // uygulamadaki sertifikayla (certs/certificate.pem) doğrular. İmzası tutmayan güncelleme kurulmaz.
 //
 // Kullanım: UPDATES_SIGNING_KEY="<PEM özel anahtar>" node scripts/signManifests.mjs <updates klasörü>
-import { createSign } from 'node:crypto';
+import { X509Certificate, createPublicKey, createSign } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -13,6 +13,11 @@ export function signBody(body, privateKeyPem) {
   s.update(body, 'utf8');
   s.end();
   return s.sign(privateKeyPem, 'base64');
+}
+
+/** Özel anahtar uygulamadaki sertifikanın anahtarı mı? Değilse hiçbir telefon güncellemeyi kurmaz. */
+export function keyMatches(privateKeyPem, certPem) {
+  return createPublicKey(privateKeyPem).equals(new X509Certificate(certPem).publicKey);
 }
 
 function* manifests(dir, depth = 0) {
@@ -32,6 +37,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (!key) {
     // İmzasız yayın kurulu (imzalı) derlemelere zaten gitmez; eski imza dosyası yeni manifestin yanında kalmasın diye durur
     console.log('::error::UPDATES_SIGNING_KEY yok: yayın durduruldu (imzalı derlemeler imzasız güncellemeyi kurmaz).');
+    process.exit(1);
+  }
+  if (!keyMatches(key, readFileSync(new URL('../certs/certificate.pem', import.meta.url), 'utf8'))) {
+    console.log('::error::UPDATES_SIGNING_KEY uygulamadaki sertifikayla (certs/certificate.pem) eşleşmiyor: yayın durduruldu.');
     process.exit(1);
   }
   let n = 0;

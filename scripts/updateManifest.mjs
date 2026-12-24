@@ -5,7 +5,8 @@
 //
 // Kullanım: node scripts/updateManifest.mjs <dist> <çıktı klasörü> <kanal> <runtimeVersion> <dosya tabanı URL> [expoConfig.json]
 //          node scripts/updateManifest.mjs prune <klasör>     (kullanılmayan dosyaları siler)
-//          node scripts/updateManifest.mjs rollback <klasör> [kanal]  (bir önceki güncellemeye döner; kanal yoksa hepsi)
+//          node scripts/updateManifest.mjs rollback <klasör> [kanal] [tekrar]  (bir önceki güncellemeye döner; kanal yoksa hepsi;
+//          zaten geri alınmışsa durur, "tekrar" ile geri alınanı yeniden yayınlar)
 import { createHash, randomUUID } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
@@ -83,12 +84,30 @@ export function pruneAssets(dir) {
   return { kept: used.size, removed };
 }
 
+/** İki manifest aynı içeriği mi veriyor (kimlik ve tarih dışında)? */
+export function sameContent(a, b) {
+  const files = (m) => JSON.stringify([m.launchAsset?.hash, (m.assets ?? []).map((x) => x.hash)]);
+  return !!a.launchAsset?.hash && files(a) === files(b);
+}
+
+/**
+ * Yeni manifesti yazar, yayındakini "önceki" yapar. Aynı içerik ikinci kez yayınlanıyorsa (iş akışı yeniden
+ * çalıştırıldı) "önceki" değişmez: geri alma aynı içeriğe değil, gerçekten önceki güncellemeye dönsün.
+ */
+export function writeManifest(dir, manifest) {
+  mkdirSync(dir, { recursive: true });
+  const cur = join(dir, 'manifest.json');
+  if (existsSync(cur) && !sameContent(JSON.parse(readFileSync(cur, 'utf8')), manifest)) renameSync(cur, join(dir, 'manifest.prev.json'));
+  writeFileSync(cur, JSON.stringify(manifest));
+}
+
 /**
  * Geri alma: her platformda bir önceki güncellemeyi (manifest.prev.json) yeniden yayınlar. Telefonlar yalnız
- * daha yeni güncellemeyi kurduğu için yeni kimlik ve tarih alır; bozuk olan "önceki" olur (tekrar çalıştırmak ileri alır).
+ * daha yeni güncellemeyi kurduğu için yeni kimlik ve tarih alır; bozuk olan "önceki" olur ve
+ * `rolledBack` ile işaretlenir: ikinci kez çalıştırmak onu yanlışlıkla geri getirmez, `again` gerekir.
  * Dosyalar zaten duruyor (prune her iki manifestin dosyalarını korur). Dönen: geri alınan manifest yolları.
  */
-export function rollback(dir, { id = randomUUID, now = () => new Date().toISOString(), channel, skipped = [] } = {}) {
+export function rollback(dir, { id = randomUUID, now = () => new Date().toISOString(), channel, skipped = [], again = false } = {}) {
   const done = [];
   // Kanal verilirse yalnız o kanal geri alınır (ör. preview); mağaza kanalı (production) etkilenmez
   if (channel !== undefined && !safeName(channel)) throw new Error('kanal geçersiz');
@@ -106,9 +125,10 @@ export function rollback(dir, { id = randomUUID, now = () => new Date().toISOStr
       continue;
     }
     const bad = readFileSync(cur, 'utf8');
-    const prev = JSON.parse(readFileSync(prevPath, 'utf8'));
+    const { rolledBack, ...prev } = JSON.parse(readFileSync(prevPath, 'utf8'));
+    if (rolledBack && !again) throw new Error('Bu yayın zaten geri alındı; telefonlara ulaşması birkaç dakika sürebilir. Geri alınanı yeniden yayınlamak için "tekrar" seçin.');
     writeFileSync(cur, JSON.stringify({ ...prev, id: id(), createdAt: now() }));
-    writeFileSync(prevPath, bad);
+    writeFileSync(prevPath, again ? bad : JSON.stringify({ ...JSON.parse(bad), rolledBack: true }));
     done.push(cur);
   }
   return done;
@@ -117,7 +137,7 @@ export function rollback(dir, { id = randomUUID, now = () => new Date().toISOStr
 function main() {
   if (process.argv[2] === 'rollback') {
     const skipped = [];
-    const r = rollback(process.argv[3], { channel: process.argv[4] || undefined, skipped });
+    const r = rollback(process.argv[3], { channel: process.argv[4] || undefined, skipped, again: process.argv[5] === 'tekrar' });
     for (const m of skipped) console.log(`::warning::GERİ ALINAMADI (önceki güncellemesi yok, son yayın hâlâ yayında): ${m}`);
     for (const m of r) console.log(`geri alındı: ${m}`);
     if (!r.length) {
@@ -152,10 +172,8 @@ function main() {
     });
     for (const f of files) copyFileSync(join(dist, f.src), join(out, 'assets', f.name));
     const dir = join(out, channel, runtimeVersion, platform);
-    mkdirSync(dir, { recursive: true });
-    // Bir önceki güncelleme saklanır: indirme ortasındaki telefonların dosyaları hemen silinmesin
-    if (existsSync(join(dir, 'manifest.json'))) renameSync(join(dir, 'manifest.json'), join(dir, 'manifest.prev.json'));
-    writeFileSync(join(dir, 'manifest.json'), JSON.stringify(manifest));
+    // Bir önceki güncelleme saklanır: geri alınabilsin, indirme ortasındaki telefonların dosyaları silinmesin
+    writeManifest(dir, manifest);
     console.log(`${platform}: ${manifest.id} · ${files.length} dosya`);
   }
 }

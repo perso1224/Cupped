@@ -33,6 +33,13 @@ on:
         options: [preview, production]
         default: preview
 
+# Yayınlar baştan sona (imza dahil) sırayla: art arda iki gönderimde ikincisi reddedilmesin, bekleyen iptal edilmesin.
+# iOS derlemesi istenen çalıştırma saatlerce sürebilir; sırayı tutmaz.
+concurrency:
+  group: ${{ inputs.ios_build && format('expo-update-{0}', github.run_id) || 'expo-update' }}
+  cancel-in-progress: false
+  queue: max
+
 jobs:
   # Mac havuzu: GitHub'ın Apple çipli Mac'leri (macos-latest) yoğun saatlerde hiç verilmiyor ("capacity constraints"),
   # Intel Mac'ler (macos-15-intel, Xcode 26.3) hemen veriliyor. Bu yüzden github-mac = Intel; github-mac-arm = Apple çipli.
@@ -42,8 +49,10 @@ jobs:
     concurrency:
       group: updates-branch
       cancel-in-progress: false
+      queue: max
+    # Yalnız okur; `updates` dalına "sign" işi yazar
     permissions:
-      contents: write
+      contents: read
     outputs:
       build: ${{ steps.native.outputs.build }}
       fp: ${{ steps.native.outputs.fp }}
@@ -155,7 +164,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: scripts/signManifests.mjs
+          sparse-checkout: |
+            scripts/signManifests.mjs
+            certs/certificate.pem
           sparse-checkout-cone-mode: false
           persist-credentials: false
 

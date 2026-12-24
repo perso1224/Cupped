@@ -1,5 +1,6 @@
 # Son anlık güncellemeyi geri alır: telefonlar bir önceki güncellemeye döner (yeni güncelleme gibi iner).
-# Elle çalıştırılır (Actions > "Güncellemeyi geri al" > Run workflow). Tekrar çalıştırmak geri alınanı yeniden yayınlar.
+# Elle çalıştırılır (Actions > "Güncellemeyi geri al" > Run workflow). İkinci kez çalıştırmak bir şey değiştirmez;
+# geri alınanı yeniden yayınlamak için `again` işaretlenir.
 # Not: main'e yeni bir commit gönderilince normal yayın yine çalışır; bozuk kodu düzeltmeden göndermeyin.
 name: Güncellemeyi geri al
 
@@ -11,6 +12,10 @@ on:
         type: choice
         options: [preview, production]
         default: preview
+      again:
+        description: "Dikkat: geri alınan güncellemeyi YENİDEN yayınla (geri almayı geri al)"
+        type: boolean
+        default: false
 
 jobs:
   rollback:
@@ -24,6 +29,7 @@ jobs:
           sparse-checkout: |
             scripts/updateManifest.mjs
             scripts/signManifests.mjs
+            certs/certificate.pem
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
@@ -36,11 +42,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           UPDATES_SIGNING_KEY: ${{ secrets.UPDATES_SIGNING_KEY }}
           CHANNEL: ${{ inputs.channel }}
+          AGAIN: ${{ inputs.again }}
         run: |
           set -euo pipefail
           W="$RUNNER_TEMP/upd"
           git clone --quiet --depth 1 --branch updates "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$W"
-          node scripts/updateManifest.mjs rollback "$W" "$CHANNEL"
+          node scripts/updateManifest.mjs rollback "$W" "$CHANNEL" "$([ "$AGAIN" = true ] && echo tekrar || true)"
           node scripts/signManifests.mjs "$W"
           unset UPDATES_SIGNING_KEY
           cd "$W"

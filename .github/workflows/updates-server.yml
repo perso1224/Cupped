@@ -10,6 +10,10 @@ on:
     paths: ['updates-server/**', '.github/workflows/updates-server.yml']
   workflow_dispatch:
 
+concurrency:
+  group: updates-server
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -22,6 +26,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
       - name: Anahtar kontrolü
         run: |
@@ -29,10 +34,17 @@ jobs:
             if [ -z "${!v}" ]; then echo "::error::$v eksik (Settings > Secrets and variables > Actions)."; exit 1; fi
           done
 
+      # Yükleme hemen canlıya geçer: önce sunucu testleri
+      - name: Sunucu testleri
+        run: |
+          npm ci
+          npx vitest run updates-server
+
       - name: Cloudflare'e yükle
         id: deploy
         working-directory: updates-server
         run: |
+          set -o pipefail
           npx --yes wrangler@4.158.0 deploy 2>&1 | tee "$RUNNER_TEMP/deploy.log"
           URL=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' "$RUNNER_TEMP/deploy.log" | head -1)
           if [ -z "$URL" ]; then echo "::error::Sunucu adresi bulunamadı (workers.dev alt alan adı tanımlı mı?)."; exit 1; fi

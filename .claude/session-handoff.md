@@ -61,6 +61,7 @@ Claude (yayından hemen önce): mağaza derlemeleri (iOS expo-update.yml ios_bui
 
 ## 6. Derleme bekleyen (sahip "şimdilik gerek yok" dedi → mağaza derlemesine eklenecek)
 - 24 Ara denetiminden, hepsi parmak izini değiştirir: Android kod küçültme (R8; Google 15 Şub 2027'den sonra 10 MB üstü DEX için istiyor, sonra yeniden test); READ_PHONE_STATE iznini engelle; kamera `required=false`; CFBundleDevelopmentRegion en; widget Info.plist çevirileri; widget foto en çok 900 px; Kontrol Merkezi düğmesi cihazda denenmeli; Android yedek kurallarında `.expo-internal` + updates.db hariç; Android widget varsayılan metinleri İngilizce (+values-tr), düzendeki sabit Türkçe; seri 100+ yazı boyu; kamera izin metnine QR; expo-store-review. Fikirler: Android foto widget'ı, widget ekle düğmesi, hızlı ayar kutucuğu.
+- 25 Ara: derlemeler artık yalnız elle başlar (push tetikleyicileri kaldırıldı); "Güncellemeyi geri al" ikinci basışta durur, ileri almak için `again`.
 - Ders (12 Ara derlemesi): AppIntent `static var title/description` SABİT yazı olmalı; ControlWidget .description LocalizedStringResource ister.
 - İsteğe bağlı: Android per-app dil menüsü için localeConfig (sahip istemedi).
 - Derleme yolları: iPhone Ad Hoc `adhoc.yml` (~50-70 dk; GitHub Mac bazen verilmez → yeniden çalıştır) → …workers.dev/install; Android `android.yml` (~15 dk) → …/android.

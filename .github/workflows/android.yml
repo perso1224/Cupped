@@ -7,10 +7,7 @@
 name: Android derleme (APK)
 
 on:
-  # İlk çalıştırma için (yeni iş akışı ana dalda olmadan elle başlatılamıyor)
-  push:
-    branches: ['main']
-    paths: ['.github/workflows/android.yml']
+  # Yalnız elle: derleme kendiliğinden başlamaz (sahip kararı)
   workflow_dispatch:
     inputs:
       store:
@@ -98,6 +95,7 @@ jobs:
     concurrency:
       group: updates-branch
       cancel-in-progress: false
+      queue: max
     permissions:
       contents: write
     steps:

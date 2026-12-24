@@ -123,4 +123,56 @@ describe('geri alma', () => {
     expect(JSON.parse(readFileSync(join(d, 'production/abc/ios/manifest.json'), 'utf8')).id).toBe('bozuk');
     expect(() => rollback(d, { channel: '../x' })).toThrow();
   });
+
+  const setup = async () => {
+    const { mkdtempSync, readFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const { tmpdir } = await import('node:os');
+    const { rollback, writeManifest } = await import('./updateManifest.mjs');
+    const d = mkdtempSync(join(tmpdir(), 'upd-'));
+    const dir = join(d, 'preview/abc/ios');
+    let t = Date.parse('2026-12-01T00:00:00.000Z');
+    const now = () => new Date((t += 3_600_000)).toISOString();
+    return {
+      publish: (h) => writeManifest(dir, { id: `${h}-${t}`, createdAt: now(), launchAsset: { hash: h, url: `https://r/assets/${h}.bundle` }, assets: [] }),
+      back: (again) => rollback(d, { channel: 'preview', now, again }),
+      live: () => JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8')),
+    };
+  };
+
+  it('aynı paket iki kez yayınlanınca geri alma yine önceki sağlam güncellemeye döner', async () => {
+    const s = await setup();
+    s.publish('iyi');
+    s.publish('bozuk');
+    s.publish('bozuk');
+    s.back();
+    expect(s.live().launchAsset.hash).toBe('iyi');
+  });
+
+  it('ikinci geri alma bozuk güncellemeyi geri getirmez; yalnız açıkça istenince', async () => {
+    const s = await setup();
+    s.publish('iyi');
+    s.publish('bozuk');
+    s.back();
+    expect(() => s.back()).toThrow('zaten geri alındı');
+    expect(s.live().launchAsset.hash).toBe('iyi');
+    s.back(true);
+    expect(s.live().launchAsset.hash).toBe('bozuk');
+    expect(s.live().rolledBack).toBeUndefined();
+    s.back();
+    expect(s.live().launchAsset.hash).toBe('iyi');
+    s.publish('yeni');
+    s.back();
+    expect(s.live().launchAsset.hash).toBe('iyi');
+  });
+});
+
+describe('imza anahtarı', () => {
+  it('uygulamadaki sertifikaya ait olmayan anahtar reddedilir', async () => {
+    const { generateKeyPairSync } = await import('node:crypto');
+    const { readFileSync } = await import('node:fs');
+    const { keyMatches } = await import('./signManifests.mjs');
+    const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+    expect(keyMatches(privateKey.export({ type: 'pkcs8', format: 'pem' }), readFileSync('certs/certificate.pem', 'utf8'))).toBe(false);
+  });
 });
