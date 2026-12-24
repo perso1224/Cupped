@@ -318,6 +318,23 @@ export const en: Strings = {
       '• Depth: 2 taste notes +5, bean origin +5.\n\n' +
       "Going back to a cafe you love never penalizes you; you just don't get discovery points. Your level grows with every cup.",
   },
+  taste: {
+    title: 'What you really like',
+    learning: (left: number) => `Rate ${pl(left, 'more cup')} and I can tell whether your usual is also your favorite.`,
+    oneMethod: 'Rate 2 cups of a second method so I can compare.',
+    unsure: 'Your ratings are close together, so there is no clear favorite yet.',
+    same: 'Your usual is your favorite too.',
+    other: (habit: string) => `Your usual: ${habit}. But your stars point here.`,
+    note: 'Taste you like',
+    origin: 'Beans you like',
+    next: 'Try next',
+    nextNew: "I don't know your take on this one yet",
+    nextStars: (n: string) => `My guess: ${n} stars`,
+    accuracy: (n: string, cups: number) => `Over your last ${cups} ratings, my guesses were off by ${n} stars on average.`,
+    help: 'How does this work?',
+    helpBody:
+      'Your palate type looks at what you drink most. This looks at the stars you give.\n\nEach rating makes it a little clearer how much a method, bean or taste note suits you. When I am not sure, I say so.\n\nIt is calculated only on your phone.',
+  },
   result: {
     photo: 'Cup photo',
     typeReady: 'CUP 5 · YOUR PALATE TYPE IS IN',

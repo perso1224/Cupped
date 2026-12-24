@@ -361,6 +361,24 @@ const trTR = {
       '• Derinlik: 2 tat notu +5, çekirdeğin menşei +5.\n\n' +
       'Sevdiğin kafeye tekrar gitmek seni cezalandırmaz; sadece keşif puanı gelmez. Seviyen her fincanla büyür.',
   },
+  /** Tat motoru kartı. Yöntem adları ek almadan yazılır ("Sütlü", "Filtre / V60"). */
+  taste: {
+    title: 'Gerçekten sevdiğin',
+    learning: (left: number) => `${left} fincana daha yıldız ver; en çok içtiğinle en sevdiğin aynı mı, söyleyeyim.`,
+    oneMethod: 'Kıyaslayabilmem için ikinci bir yöntemden de 2 fincana yıldız ver.',
+    unsure: 'Yıldızların birbirine yakın; henüz net bir favorin yok.',
+    same: 'En çok içtiğin, en sevdiğin de.',
+    other: (habit: string) => `En çok içtiğin: ${habit}. Ama yıldızların bunu gösteriyor.`,
+    note: 'Sevdiğin tat',
+    origin: 'Sevdiğin çekirdek',
+    next: 'Sıradaki için öneri',
+    nextNew: 'Ne kadar seversin, henüz bilmiyorum',
+    nextStars: (n: string) => `Tahminim ${n} yıldız`,
+    accuracy: (n: string, cups: number) => `Son ${cups} yıldızında tahminim ortalama ${n} yıldız şaştı.`,
+    help: 'Nasıl hesaplanıyor?',
+    helpBody:
+      'Damak tipin en çok ne içtiğine bakar. Burası ise verdiğin yıldızlara bakar.\n\nHer yıldız; yöntemin, çekirdeğin ve tat notlarının sana ne kadar iyi geldiğini biraz daha netleştirir. Emin olmadığımda bunu söylerim.\n\nHesap yalnızca telefonunda yapılır.',
+  },
   result: {
     photo: 'Fincan fotoğrafı',
     typeReady: '5. FİNCAN · DAMAK TİPİN NETLEŞTİ',

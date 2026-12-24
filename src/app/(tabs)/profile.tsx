@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '../../components/Icon';
 import { ListRow, ListSection } from '../../components/List';
 import { CountUp } from '../../components/motion';
+import { TasteCard } from '../../components/TasteCard';
 import { Card, PillButton } from '../../components/ui';
 import { tr } from '../../i18n/tr';
 import { PALATE_RULES } from '../../config/scoring.config';
@@ -122,6 +123,8 @@ function Profile() {
           </View>
         </Card>
       ) : null}
+
+      {entries.length ? <TasteCard entries={entries} /> : null}
 
       <ListSection title={tr.profile.collection}>
         <ListRow icon="ribbon" tint={tint.amber} title={tr.profile.badges} value={`${earned}/${badges.length}`} chevron onPress={() => router.push('/collection/badges')} />

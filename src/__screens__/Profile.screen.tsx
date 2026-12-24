@@ -69,4 +69,21 @@ describe('Profil', () => {
     await fireEvent.press(screen.getByText(tr.profile.showCard));
     expect(mockPush).toHaveBeenLastCalledWith('/card');
   });
+
+  it('tat kartı: yıldız azken kaç fincan kaldığını, yetince içilenle sevilenin farkını söyler', async () => {
+    const day = (i: number) => new Date(Date.UTC(2026, 1, 1 + i)).toISOString();
+    const list = [
+      ...Array.from({ length: 9 }, (_, i) => cup(`m${i}`, { method: 'milk', rating: 2, createdAt: day(i) })),
+      ...Array.from({ length: 6 }, (_, i) => cup(`f${i}`, { method: 'filter', rating: 5, createdAt: day(9 + i) })),
+    ];
+    mockEntries = list.slice(0, 3);
+    const v = await render(<Profile />);
+    expect(await screen.findByText(tr.taste.learning(2))).toBeTruthy();
+    mockEntries = list;
+    await v.rerender(<Profile />);
+    expect(await screen.findByText(tr.taste.other(tr.methods.milk))).toBeTruthy();
+    expect(screen.getByText(tr.methods.filter)).toBeTruthy();
+    await fireEvent.press(screen.getByText(tr.taste.help));
+    expect(await screen.findByText(tr.taste.helpBody)).toBeTruthy();
+  });
 });

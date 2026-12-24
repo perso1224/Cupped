@@ -144,6 +144,34 @@ export const PALATE_RULES = {
   sureFrom: 5,
 } as const;
 
+/** Tat motoru (lib/taste.ts): yıldızlardan sevilen yöntem, not ve menşei. Birimler yıldız. */
+export const TASTE_RULES = {
+  /** Kimse yıldız vermeden önceki beklenti ve kişiden kişiye oynaması */
+  priorStars: 3.6,
+  sdPerson: 0.6,
+  /** Bir yöntem / menşei / not yıldızı tipik olarak ne kadar değiştirir */
+  sdMethod: 0.45,
+  sdOrigin: 0.35,
+  sdNote: 0.35,
+  /** Aynı kahveye farklı gün verilen yıldızın oynaması */
+  noise: 0.8,
+  /** Kişinin oynaklığı ölçülürken baştaki varsayımın ağırlığı (fincan) */
+  noiseTrust: 8,
+  maxOrigins: 8,
+  /** Bu kadar yıldızlı fincandan önce hiçbir şey söylenmez */
+  minRated: 5,
+  minCupsPerMethod: 2,
+  minCupsForNote: 3,
+  /** Cümle kurmak için gereken olasılık (yöntem kıyası / not ve menşei) */
+  sureMethod: 0.88,
+  sureNote: 0.9,
+  /** Öneri: bilinmeyene verilen pay; sevme olasılığı bunun altındaki denenmiş yöntem önerilmez */
+  curiosity: 0.7,
+  skipBelow: 0.35,
+  /** "Tahminim şu kadar şaşıyor" satırı için tahmin edilmiş fincan sayısı */
+  minForAccuracy: 10,
+} as const;
+
 /** Haftalık Damak Skoru: çeşitliliğe dayalı kişisel skor (kendi rekorunla kıyaslanır). */
 export const WEEKLY = {
   perMethod: 12, // haftada denenen her farklı yöntem
