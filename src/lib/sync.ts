@@ -39,7 +39,7 @@ import type { CupEntry } from './types';
 
 const STATE_KEY = 'cupped.sync.v1';
 /** lastPulled: hesaptan son çekilen an (sunucu saati); yoksa ilk eşitleme, hepsi çekilir. */
-type SyncState = { uid: string; known: Record<string, string>; photos: string[]; /** photos içinde olup sunucunun kabul etmediği */ rejected?: string[]; lastPulled?: string; /** Son başarılı yedekleme (telefon saati, yalnız gösterim) */ lastAt?: number };
+type SyncState = { uid: string; known: Record<string, string>; photos: string[]; /** Sunucunun kabul etmediği (açılıştaki yeniden deneme dışında photos içinde de durur) */ rejected?: string[]; lastPulled?: string; /** Son başarılı yedekleme (telefon saati, yalnız gösterim) */ lastAt?: number };
 
 export type SyncResult = 'ok' | 'signedOut' | 'error';
 
@@ -114,12 +114,22 @@ async function uploadPhotos(entries: CupEntry[], state: SyncState, fail: { n: nu
       }
       refused = true;
     }
-    if (refused) state.rejected = [...(state.rejected ?? []), p];
+    state.rejected = (state.rejected ?? []).filter((x) => x !== p);
+    if (refused) state.rejected.push(p);
     state.photos = [...state.photos, p];
     // Ara kayıt yalnız fincan satırı hesapta olan fotoğraflarda: satırı gitmemiş fotoğraf "gitti" sayılırsa
     // başka telefonun düzenlemesi onu eski fotoğrafla ezebilir
     if (checkpoint && ++ok % 10 === 0) await saveState(state);
   }
+}
+
+/** Telefondaki veriler silinirken hâlâ süren eşitleme: bundan sonra telefona hiçbir şey yazmaz. */
+let abandoned = false;
+export function abandonSync() {
+  abandoned = true;
+}
+function checkAbandoned() {
+  if (abandoned) throw new Error('eşitleme bırakıldı');
 }
 
 /** Telefonda olmayan fotoğrafları indirir (yeni indirilen fincanlar ya da önceki denemede inemeyenler). */
@@ -132,7 +142,10 @@ async function downloadMissingPhotos(entries: CupEntry[], state: SyncState) {
     for (const p of next) {
       // R2'den (yoksa sunucu Supabase'deki eski kopyayı getirip R2'ye taşır). İnemezse yarım dosya kalmaz,
       // sonraki eşitlemede yeniden denenir.
+      checkAbandoned();
       if (!(await downloadRemotePhoto(photoName(p), photoTarget(p)))) continue;
+      if (abandoned) photoFile(p).delete();
+      checkAbandoned();
       await preparePhotoThumb(p);
       changedLocally = true;
       if (!state.photos.includes(p)) state.photos.push(p);
@@ -180,12 +193,12 @@ async function syncCups(uid: string, state: SyncState) {
     retriedRejected = true;
     const again = new Set(state.rejected);
     state.photos = state.photos.filter((p) => !again.has(p));
-    state.rejected = [];
   }
   const pulledAt = await serverNow();
   const partial = !!state.lastPulled && !!pulledAt;
   const remote = await fetchRemoteCups(partial ? state.lastPulled : undefined);
-  const sent = new Set(state.photos);
+  // Yeniden denenen reddedilmiş fotoğraf yeni değildir: başka telefonun sonradan koyduğu fotoğrafı ezmesin
+  const sent = new Set([...state.photos, ...(state.rejected ?? [])]);
   const plan = planMerge(local, remote, state.known, partial, (p) => !isLocalPhoto(p) || photoFile(p).exists, (p) => sent.has(p));
   // Bu sürümün okuyamadığı kayıtlar listede yok ama silinmiş de değil: hesaptan silinmezler
   const hidden = unreadableIds();
@@ -205,6 +218,7 @@ async function syncCups(uid: string, state: SyncState) {
   );
   if (state.photos.some((p) => resend.has(p))) {
     state.photos = state.photos.filter((p) => !resend.has(p));
+    state.rejected = state.rejected?.filter((p) => !resend.has(p));
     await saveState(state);
   }
   const dropped = new Set(plan.deleteLocal);
@@ -240,7 +254,10 @@ async function syncCups(uid: string, state: SyncState) {
     }
     // Satırı yazılmayan fincanın yeni yüklenen fotoğrafı "gitti" sayılmaz (sonraki eşitleme buradaki yeni fotoğrafı korusun)
     const unsettled = new Set(chunk.filter((e) => conflict.has(e.id)).map((e) => e.photoUri));
-    if (unsettled.size) state.photos = state.photos.filter((p) => sent.has(p) || !unsettled.has(p));
+    if (unsettled.size) {
+      state.photos = state.photos.filter((p) => sent.has(p) || !unsettled.has(p));
+      state.rejected = state.rejected?.filter((p) => sent.has(p) || !unsettled.has(p));
+    }
     const rows = chunk.filter((e) => !conflict.has(e.id)).map((e) => ({ user_id: uid, id: e.id, data: e, cup_at: e.createdAt, deleted: false, updated_at: now }));
     if (!rows.length) continue;
     // Satırı henüz hesapta olmayan eklemeler gönderilen özetle işaretlenir: yanıt kaybolur da satır sonra hesapta
@@ -275,6 +292,7 @@ async function syncCups(uid: string, state: SyncState) {
     if (old.length) await removeRemotePhotos(old.map(photoName));
     state.photos = state.photos.filter((p) => !old.includes(p));
   }
+  checkAbandoned();
   const skipped = await applyRemoteEntries(plan.download.filter((e) => !conflict.has(e.id)), plan.deleteLocal, local);
   const here = new Set((await loadEntriesForSync()).map((e) => e.id));
   if (plan.download.length || plan.deleteLocal.length) changedLocally = true;
@@ -297,10 +315,14 @@ async function syncUserState(uid: string) {
   const profile = await loadProfile();
   if (remote && !profile) {
     // Yeniden kurulum / yeni cihaz: hesaptaki durum alınır
+    checkAbandoned();
     if (remote.metrics) await replaceMetrics({ ...remote.metrics, trialStartedAt: remote.trial_started_at ?? remote.metrics.trialStartedAt ?? null });
+    checkAbandoned();
     if (remote.settings) await updateSettings(normalizeSettings(remote.settings));
+    checkAbandoned();
     if (remote.counters) await setCounters(remote.counters);
     const p = remote.profile ? normalizeProfile(remote.profile) : null;
+    checkAbandoned();
     if (p) await saveProfile(p); // en son: profil gelince ana ekrana geçilir
     changedLocally = true;
     return;
@@ -314,6 +336,7 @@ async function syncUserState(uid: string) {
   if (e2) throw e2;
   // Deneme başlangıcı hesapta ilk yazılan kalır (telefon değişse de deneme sıfırlanmaz)
   const serverStart = saved?.trial_started_at as string | null | undefined;
+  checkAbandoned();
   if (serverStart && serverStart !== metrics.trialStartedAt) {
     await updateMetrics((m) => {
       m.trialStartedAt = serverStart;
@@ -358,6 +381,7 @@ export function syncNow(): Promise<SyncResult> {
     again = true;
     return running;
   }
+  abandoned = false;
   running = (async (): Promise<SyncResult> => {
     try {
       // Süresi dolmuş oturum internetsiz yenilenemezse Supabase session: null + error döner: bu "çıkılmış" değil hatadır

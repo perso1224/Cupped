@@ -21,6 +21,7 @@ const sync = {
   hasUnsyncedCups: vi.fn(),
   wipeRemoteData: vi.fn(),
   removeAllRemotePhotos: vi.fn(),
+  abandonSync: vi.fn(),
   pauseSync: vi.fn(async () => resume),
   resetSyncState: vi.fn(async () => {}),
 };

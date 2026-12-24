@@ -14,7 +14,7 @@ import { entryHash } from './syncMerge';
 import type { CupEntry } from './types';
 import { clearThemePref } from '../theme';
 import { resetSurveyCache } from './survey';
-import { noteDeleted } from './store/deletedLog';
+import { deletedIds, forgetDeleted, noteDeleted } from './store/deletedLog';
 import { enqueue } from './store/queue';
 import { deleteAllPhotoFiles, discardPhoto } from './store/photos';
 import { loadProfile, setProfileCache } from './store/profile';
@@ -34,6 +34,24 @@ export * from './store/metrics';
 const RECOVERED_KEY = 'cupped.recovered';
 /** sync.ts STATE_KEY */
 const SYNC_STATE_KEY = 'cupped.sync.v1';
+
+/**
+ * Yedekten dönüldü: yedekte olmayan ve burada silinmemiş fincanlar eşitleme kaydından çıkar, hepsi yeniden çekilir.
+ * Yedektekilerin "bilinen" hali kalır: silinseydi başka telefonun düzenlemesi ve silmesi eski yedekle ezilirdi.
+ */
+async function forgetMissing(have: Set<string>): Promise<void> {
+  let s: { known?: Record<string, string>; lastPulled?: string } | null = null;
+  try {
+    s = JSON.parse((await AsyncStorage.getItem(SYNC_STATE_KEY)) ?? 'null');
+  } catch {
+    // okunamıyorsa tamamen silinir
+  }
+  if (!s?.known) return AsyncStorage.removeItem(SYNC_STATE_KEY);
+  const gone = await deletedIds();
+  s.known = Object.fromEntries(Object.entries(s.known).filter(([id]) => have.has(id) || gone.has(id)));
+  delete s.lastPulled;
+  await AsyncStorage.setItem(SYNC_STATE_KEY, JSON.stringify(s));
+}
 
 /** Ana liste hiçbir zaman boş metin olarak yazılmaz ("[]" yazılır): yazarken telefon kapanmıştır, bozuk sayılır (yedekten dönülür). */
 function parseMain(raw: string | null) {
@@ -87,7 +105,7 @@ async function readEntriesStrict(): Promise<CupEntry[]> {
       await AsyncStorage.setItem(RECOVERED_KEY, String(Date.now()));
     }
     // Yedek bir kayıt geridedir: eksik fincan "burada silindi" sanılıp hesaptan silinmesin, geri insin
-    await AsyncStorage.removeItem(SYNC_STATE_KEY);
+    await forgetMissing(new Set(backup.map((e) => e.id)));
     const text = JSON.stringify(backup);
     mainRaw = undefined; // yazma yarıda kalırsa dosyanın ne olduğu bilinmez
     await writeRaw('main', text);
@@ -178,6 +196,7 @@ export function saveEntry(entry: CupEntry): Promise<void> {
     // Geçmişe eklenen fincan ("dün"): sonraki fincanların keşif puanı ve damak tipi buna göre yenilenir
     // (aynı mekana iki fincan birden "ilk ziyaret" puanı almasın).
     const later = list.some((e) => e.createdAt > entry.createdAt);
+    await forgetDeleted(new Set([entry.id]));
     await writeEntries(later ? rescoreAfter(next, entry.createdAt) : next);
   });
 }
@@ -407,6 +426,7 @@ export function importBackup(json: string): Promise<number> {
       metricsChanged = true;
     }
     if (metricsChanged) await writeMetrics(m);
+    await forgetDeleted(new Set(added.map((e) => e.id)));
     await writeEntries(from ? rescoreAfter(merged, from) : merged);
     // Ayarlar: bu telefonda hâlâ varsayılanlar kullanılıyorsa yedekteki ayarları al (hatırlatma saati, kafein…).
     // Fincanlar eklendi: ayar yazılamazsa içe aktarma başarısız sayılmaz.

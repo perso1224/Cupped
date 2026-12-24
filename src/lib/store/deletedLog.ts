@@ -23,6 +23,13 @@ export async function noteDeleted(id: string): Promise<void> {
   }
 }
 
+/** Yeniden eklenen (yedekten geri yüklenen) fincan artık silinmiş değildir. Kuyruğun İÇİNDEN, fincan yazılmadan önce çağrılır. */
+export async function forgetDeleted(ids: Set<string>): Promise<void> {
+  const all = [...(await deletedIds())];
+  const left = all.filter((id) => !ids.has(id));
+  if (left.length !== all.length) await AsyncStorage.setItem(DELETED_KEY, JSON.stringify(left));
+}
+
 /** Eşitlemeden sonra yalnız hâlâ gerekli olanlar kalır. */
 export function pruneDeleted(keep: (id: string) => boolean): Promise<void> {
   return enqueue(async () => {

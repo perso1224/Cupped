@@ -77,6 +77,12 @@ vi.mock('expo-image-manipulator', () => ({
   },
   SaveFormat: {},
 }));
+// Karışık denemede silme/ekleme komşu fincanın puanını değiştirmesin (o da "düzenleme" sayılır, beklenen hal bilinmez olurdu)
+let keepScores = false;
+vi.mock('./rescore', async (real) => {
+  const m = await real<typeof import('./rescore')>();
+  return { ...m, rescoreAfter: (l: CupEntry[], from: string) => (keepScores ? l : m.rescoreAfter(l, from)) };
+});
 vi.mock('./reminders', () => ({ refreshReminder: async () => {} }));
 vi.mock('./remotePhotos', () => ({
   uploadRemotePhoto: async (name: string) => {
@@ -445,4 +451,130 @@ describe('eşitleme: belirli kayıp senaryoları', () => {
     await a.m.s.saveEntry({ ...make('c0', 0, null), origin: `${'x'.repeat(79)}☕😀`.replace('☕', '').slice(0, 80) }); await go(a);
     expect(rows[0].data.origin).toBe('x'.repeat(79));
   });
+
+  // ---- ikinci denetim ----
+  const corrupt = async (p: Phone) => { p.mem.set('cupped.entries.v1', '[{"id":"c0"'); await restart(p); };
+  const quiet = async (p: Phone) => { later(); await go(p); later(); await go(p); };
+  it('R1 bozuk dosya: B düzenlemesi, yedekten dönen eski halle ezilmez', async () => {
+    reset(); const a = await newPhone(); const b = await newPhone(); for (let i = 0; i < 4; i++) await add(a, `c${i}`, false); await go(a); await go(b); await quiet(a);
+    await edit(b, { note: 'B' }, 'c1'); await go(b); await corrupt(a); await add(a, 'c7', false); await go(a); await go(b);
+    expect((await one(b, 'c1'))!.note).toBe('B'); expect((await one(a, 'c1'))!.note).toBe('B'); expect(live()).toEqual(['c0', 'c1', 'c2', 'c3', 'c7']);
+  });
+  it('R2 bozuk dosya: B sildiği fincan geri gelmez', async () => {
+    reset(); const a = await newPhone(); const b = await newPhone(); for (let i = 0; i < 4; i++) await add(a, `c${i}`, false); await go(a); await go(b); await quiet(a);
+    await del(b, 'c1'); await go(b); await corrupt(a); await add(a, 'c7', false); await go(a); await go(b);
+    expect(live()).toEqual(['c0', 'c2', 'c3', 'c7']);
+  });
+  it('R3 bozuk dosya: burada silinip henüz gitmemiş fincan geri inmez', async () => {
+    reset(); const a = await newPhone(); for (let i = 0; i < 4; i++) await add(a, `c${i}`, false); await go(a); await quiet(a);
+    await del(a, 'c1'); await add(a, 'c5', false); await corrupt(a); await add(a, 'c7', false); await go(a);
+    expect(live()).not.toContain('c1');
+  });
+  it('R4 silinip yedekten geri yüklenen fincanlar, dosya kaybolursa hesaptan silinmez', async () => {
+    reset(); const a = await newPhone(); for (let i = 0; i < 4; i++) await add(a, `c${i}`, false); await go(a); const bk = await list(a);
+    for (let i = 0; i < 4; i++) await del(a, `c${i}`);
+    await a.m.s.importBackup(JSON.stringify({ app: 'Cupped', format: 1, entries: bk }));
+    a.mem.delete('cupped.entries.v1'); a.mem.delete('cupped.entries.v1.bak'); await restart(a); await go(a);
+    expect(live()).toHaveLength(4);
+  });
+  it('R5 reddedilen fotoğraf yeniden denenirken B yeni fotoğrafı ezilmez', async () => {
+    reset(); const a = await newPhone(); const b = await newPhone(); await add(a, 'c0'); reject.add('c0.jpg'); await go(a); await go(b); await quiet(a);
+    await list(b); b.files.add('cups/new.jpg'); await edit(b, { photoUri: 'cups/new.jpg' }); await go(b);
+    await restart(a); await edit(a, { note: 'x' }); await go(a); await go(b);
+    expect((await one(b))!.photoUri).toBe('cups/new.jpg'); expect(bucket.has('new.jpg')).toBe(true); expect(b.files.has('cups/new.jpg')).toBe(true);
+  });
+  it('R6 yanıtı kaybolan eklemede reddedilen fotoğraf bir kez sayılır', async () => {
+    reset(); const a = await newPhone(); await add(a, 'c0'); reject.add('c0.jpg');
+    for (let i = 0; i < 3; i++) { loseCups = 1; await go(a); } await go(a);
+    expect((await a.m.y.backupStatus())!.photos).toBe(1);
+  });
+  it('R6b yeniden denemede kabul edilen fotoğraf "bekliyor" görünmez', async () => {
+    reset(); const a = await newPhone(); await add(a, 'c0'); reject.add('c0.jpg'); loseCups = 1; await go(a); reject.clear(); await go(a);
+    expect(bucket.has('c0.jpg')).toBe(true); expect((await a.m.y.backupStatus())!.photos).toBe(0);
+  });
+  it('R7 "yine de çık", eşitleme 10 sn sonra biter: eski hesabın fincanı sonraki hesaba geçmez', async () => {
+    reset(); const b = await newPhone(); await add(b, 'c1', false); await go(b);
+    const a = await newPhone(); cur = a; const auth = await import('./auth');
+    let gate = () => {}; const wait = new Promise<void>((ok) => { gate = ok; });
+    afterFetch = () => wait; const running = a.m.y.syncNow(); await new Promise((ok) => setTimeout(ok, 5));
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try { const out = auth.forceSignOut(); await vi.advanceTimersByTimeAsync(10_001); await out; } finally { vi.useRealTimers(); }
+    gate(); await running; await new Promise((ok) => setTimeout(ok, 5));
+    expect(await ids(a)).toEqual([]);
+    rows = []; state = null; uid = 'u2'; await go(a); expect(live()).toEqual([]);
+  });
+  it('R8 iki kez "çıkış": veri kaybolmaz, yeniden girişte hepsi iner', async () => {
+    reset(); const a = await newPhone(); for (let i = 0; i < 4; i++) await add(a, `c${i}`); await go(a); const auth = await import('./auth');
+    await Promise.all([auth.signOut(), auth.signOut()]); await Promise.all([auth.forceSignOut(), auth.forceSignOut()]); await new Promise((ok) => setTimeout(ok, 5));
+    uid = 'u1'; await go(a); expect(await ids(a)).toHaveLength(4); expect(live()).toHaveLength(4); expect(bucket.size).toBe(4);
+  });
+  it('R9 çıkıştan sonra silinenler listesi sonraki girişte iş görmez', async () => {
+    reset(); const a = await newPhone(); for (let i = 0; i < 4; i++) await add(a, `c${i}`, false); await go(a); const auth = await import('./auth');
+    for (let i = 0; i < 4; i++) await del(a, `c${i}`);
+    await auth.forceSignOut(); await new Promise((ok) => setTimeout(ok, 5)); uid = 'u1'; await go(a); expect(live()).toHaveLength(4); expect(await ids(a)).toHaveLength(4);
+  });
+
+  // Uzun deneme: FUZZ2=600 npx vitest run src/lib/syncScenarios.test.ts -t karışık
+  const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
+  it('karışık: iki telefon, kayıp yanıt, silme, yedek, bozuk dosya, zorla çıkış, reddedilen fotoğraf', async () => {
+    keepScores = true; const bad: string[] = [];
+    const from = Number(env.FUZZ2_FROM ?? 0);
+    for (let seed = from + 1; seed <= from + Number(env.FUZZ2 ?? 25); seed++) {
+      reset(seed); const r = rng(seed * 31 + 7); const ph = [await newPhone(), await newPhone()];
+      const auth = [] as (typeof import('./auth'))[]; const log: string[] = [];
+      const boot = async (i: number) => { await restart(ph[i]); auth[i] = await import('./auth'); };
+      await boot(0); await boot(1);
+      let n = 0; let bk: CupEntry[] = [];
+      // Fincan başına: silindi mi; notu her düzenlemede artan sayı. Çakışan (iki telefon da eşitlenmemişken) işlemler ayrı sayılır.
+      const touched = new Map<string, Set<number>>(); const loose = new Set<string>();
+      const settled = async () => { for (let k = 0; k < 3; k++) for (const i of [0, 1]) { later(); expect(await go(ph[i])).toBe('ok'); } touched.clear(); };
+      const want = new Map<string, string | null>(); // beklenen not; null = silinmiş
+      const wantPhoto = new Map<string, string | null>();
+      const note = (id: string, i: number) => { const t = touched.get(id) ?? new Set(); t.add(i); touched.set(id, t); if (t.size > 1) loose.add(id); };
+      const check = async (tag: string) => {
+        for (const i of [0, 1]) {
+          const l = new Map((await list(ph[i])).map((e) => [e.id, e]));
+          for (const [id, w] of want) {
+            if (loose.has(id)) continue;
+            const e = l.get(id);
+            if (w === null ? e : !e || (e.note ?? '') !== w) bad.push(`${seed} ${tag} t${i} ${id}: beklenen ${w}, olan ${e ? e.note : 'yok'} | ${log.join(' ')}`);
+            else if (e && (e.photoUri ?? null) !== wantPhoto.get(id)) bad.push(`${seed} ${tag} t${i} ${id}: foto ${wantPhoto.get(id)} olan ${e.photoUri} | ${log.join(' ')}`);
+            else if (e?.photoUri && !reject.has(e.photoUri.split('/')[1]) && !bucket.has(e.photoUri.split('/')[1])) bad.push(`${seed} ${tag} ${id}: hesapta fotoğraf yok | ${log.join(' ')}`);
+          }
+          if (JSON.stringify([...l.keys()].sort()) !== JSON.stringify(live())) bad.push(`${seed} ${tag} t${i}: hesaptan farklı ${[...l.keys()].sort()} / ${live()} | ${log.join(' ')}`);
+        }
+        const rej = st(ph[0]).rejected ?? []; if (new Set(rej).size !== rej.length) bad.push(`${seed} reddedilen tekrarlı`);
+      };
+      const before = bad.length; for (let round = 0; round < 5 && bad.length === before; round++) {
+        for (let k = 0; k < 10; k++) {
+          const i = r(2); const p = ph[i]; const l = await list(p); const e = l[r(Math.max(1, l.length))]; const op = r(12);
+          if (op < 2 || !e) { const id = `c${n++}`; const f = r(2) === 0; if (f && r(4) === 0) reject.add(`${id}.jpg`); await add(p, id, f); want.set(id, ''); wantPhoto.set(id, f ? `cups/${id}.jpg` : null); note(id, i); log.push(`${i}+${id}`); }
+          else if (op < 4) { const w = `n${n++}`; await edit(p, { note: w }, e.id); want.set(e.id, w); note(e.id, i); log.push(`${i}~${e.id}`); }
+          else if (op === 4) { const u = `cups/p${n++}.jpg`; p.files.add(u); await edit(p, { photoUri: u }, e.id); wantPhoto.set(e.id, u); note(e.id, i); log.push(`${i}F${e.id}`); }
+          else if (op === 5) { await del(p, e.id); want.set(e.id, null); note(e.id, i); log.push(`${i}-${e.id}`); }
+          else if (op === 6) { bk = l; log.push(`${i}yedek`); }
+          else if (op === 7 && r(3) === 0 && bk.length) {
+            // Aynı yedek iki telefona: geri gelen fincanın içeriği serbest, ama telefonlar ve hesap aynı olmalı
+            const have = new Set(l.map((x) => x.id)); for (const x of bk) if (!have.has(x.id)) loose.add(x.id);
+            cur = p; await p.m.s.importBackup(JSON.stringify({ app: 'Cupped', format: 1, entries: bk })); log.push(`${i}geri`);
+          } else if (op === 8) { await boot(i); log.push(`${i}aç`); }
+          else if (op === 9 && env.FUZZ2_CORRUPT !== '0' && r(2) === 0) {
+            // Yalnız son yazma eşitlenmişken: yedek bir kayıt geridedir, eşitlenmemiş son değişiklik zaten kurtarılamaz
+            for (let j = 0; j < 2; j++) { later(); await go(p); }
+            const w = await list(p); if (w.length) { const id = `c${n++}`; await add(p, id, false); await go(p); await go(p); want.set(id, ''); wantPhoto.set(id, null); note(id, i);
+              p.mem.set('cupped.entries.v1.bak', p.mem.get('cupped.entries.v1')!);
+              const stale = JSON.parse(p.mem.get('cupped.entries.v1.bak')!) as CupEntry[]; const cut = r(2) ? stale.filter((x) => x.id !== id) : stale;
+              p.mem.set('cupped.entries.v1.bak', JSON.stringify(cut)); 
+              if (r(2)) { const o = ph[1 - i]; await go(o); const x = (await list(o))[0]; if (x && x.id !== id) { if (r(2)) { await del(o, x.id); want.set(x.id, null); } else { const v = `n${n++}`; await edit(o, { note: v }, x.id); want.set(x.id, v); } note(x.id, 1 - i); await go(o); log.push(`${1 - i}*${x.id}`); } }
+              p.mem.set('cupped.entries.v1', '[{"i'); await boot(i); const id2 = `c${n++}`; await add(p, id2, false); want.set(id2, ''); wantPhoto.set(id2, null); note(id2, i); log.push(`${i}BOZUK`); }
+          } else if (op === 10 && r(3) === 0) {
+            later(); await go(p); await go(p); cur = p;
+            if (!(await p.m.y.hasUnsyncedCups())) { const pr = p.mem.get('cupped.profile.v1')!; const slow = p.m.y.syncNow(); await Promise.all([auth[i].forceSignOut(), r(2) ? auth[i].forceSignOut() : null]); await slow; await new Promise((ok) => setTimeout(ok, 1)); p.mem.set('cupped.profile.v1', pr); uid = 'u1'; log.push(`${i}ÇIK`); for (const x of rows) if (!x.deleted && x.data.photoUri && reject.has(x.data.photoUri.split('/')[1])) loose.add(x.id); }
+          } else { loseCups = r(3) === 0 ? 1 + r(2) : 0; failPct = r(4) === 0 ? 25 : 0; const res = await go(p); loseCups = 0; failPct = 0; log.push(`${i}S${res === 'ok' ? '' : '!'}`); }
+        }
+        await settled(); await check(`tur${round}`); log.push('||');
+      }
+    }
+    keepScores = false; expect(bad.slice(0, 6), `${new Set(bad.map((x) => x.split(' ')[0])).size} tohum`).toEqual([]);
+  }, 120000);
 });

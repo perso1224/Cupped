@@ -10,7 +10,7 @@ import { ACCOUNT } from '../config/brand';
 import { linkPurchasesUser } from './purchases';
 import { deleteAllData } from './storage';
 import { supabase } from './supabase';
-import { hasUnsyncedCups, pauseSync, removeAllRemotePhotos, resetSyncState, syncFresh, wipeRemoteData } from './sync';
+import { abandonSync, hasUnsyncedCups, pauseSync, removeAllRemotePhotos, resetSyncState, syncFresh, wipeRemoteData } from './sync';
 
 export type SignInResult = 'ok' | 'cancelled' | 'unavailable' | 'error';
 
@@ -164,6 +164,7 @@ export async function forceSignOut(): Promise<void> {
   await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
   await googleSignOut();
   await Promise.race([paused, new Promise((ok) => setTimeout(ok, 10_000))]); // yanıt vermeyen istek çıkışı kilitlemesin
+  abandonSync(); // geç biten eşitleme silinen fincanları/profili telefona geri yazmasın (sonraki hesaba geçerdi)
   try {
     await deleteAllData();
   } finally {
