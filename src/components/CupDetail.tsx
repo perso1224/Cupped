@@ -22,7 +22,7 @@ import { tr } from '../i18n/tr';
 import { brewRatio, isDetailed, trNum } from '../lib/progress';
 import { refreshReminder } from '../lib/reminders';
 import { shareViewSafely } from '../lib/share';
-import { computePalateTypeId, getPalateType } from '../lib/palate';
+import { computePalateTypeId, getPalateType, palateReason } from '../lib/palate';
 import { newPlaceCapped, partsSummary } from '../lib/scoring';
 import { cupStory } from '../lib/cupStory';
 import { useEntries } from '../lib/useEntries';
@@ -181,7 +181,7 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
   // Puanın altında fincanın kendi cümlesi; söylenecek özel bir şey yoksa puan dökümü (döküm zaten alttaki kutularda)
   const story = allEntries ? cupStory(entry, allEntries) : null;
   const storyText = story ? tr.cupStory(story) : partsSummary(entry.parts, tr.result.breakdown);
-  const settledType = isFresh && allEntries?.length === PALATE_RULES.sureFrom ? getPalateType(computePalateTypeId(allEntries)) : null;
+  const settledType = isFresh && allEntries?.length === PALATE_RULES.sureFrom && palateReason(allEntries)?.kind !== 'settling' ? getPalateType(computePalateTypeId(allEntries)) : null;
   const extras = [
     `${tr.result.breakdown.base} ${entry.parts.base}`,
     entry.parts.selectivity ? `${tr.result.breakdown.selectivity} ${entry.parts.selectivity > 0 ? '+' : ''}${entry.parts.selectivity}` : null,
@@ -300,6 +300,9 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
                 <Text style={styles.scoreLabel}>{tr.card.cupScore}</Text>
                 <Text style={story ? styles.scoreStory : styles.scoreSub}>{storyText}</Text>
                 <Text style={styles.scoreHint}>{entry.rating ? tr.scoreHelp.oneLine : tr.scoreHelp.oneLineNoRating}</Text>
+                {isFresh && allEntries?.length && allEntries.length < PALATE_RULES.sureFrom ? (
+                  <Text style={styles.scoreHint}>{tr.result.typeGoal(allEntries.length, PALATE_RULES.sureFrom)}</Text>
+                ) : null}
               </View>
               <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                 <CupGauge size={104} fraction={entry.score / 100} animate={isFresh} />

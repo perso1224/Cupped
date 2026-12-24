@@ -384,6 +384,7 @@ const trTR = {
   },
   result: {
     photo: 'Fincan fotoğrafı',
+    typeGoal: (n: number, of: number) => `Damak tipin ${of} fincanda netleşir: ${n}/${of}`,
     typeReady: '5. FİNCAN · DAMAK TİPİN NETLEŞTİ',
     typeReadyOpen: 'Damak Kartını gör',
     openPhoto: 'Fotoğrafı tam ekran aç',
@@ -787,7 +788,7 @@ const trTR = {
     nickPlaceholder: 'Takma ad',
     revealKicker: 'Başlangıç damak tipin',
     revealNote: 'Bu bir tahmin. Gerçek damak tipin fincan ekledikçe ortaya çıkacak.',
-    finish: 'Hadi, ilk fincanını ekle',
+    finish: 'Devam',
   },
   settings: {
     appearance: 'Görünüm',
@@ -883,7 +884,7 @@ const trTR = {
   },
   homePrompt: {
     reminderTitle: 'Seriyi kaçırma',
-    reminderBody: 'O gün fincan eklemediysen günde tek bir hatırlatma gönderelim mi? Saatini Ayarlar\'dan seçebilirsin.',
+    reminderBody: 'Fincan eklemediğin günlerde hatırlatalım mı? Saatini ve hangilerini istediğini Ayarlar\'dan seçebilirsin.',
     yes: 'Evet, hatırlat',
     no: 'Hayır',
     backupTitle: 'Fincanlarını hesabında sakla',

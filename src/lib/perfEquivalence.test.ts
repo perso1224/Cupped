@@ -334,8 +334,8 @@ function refInsights(entries: CupEntry[], now: Date = new Date()): Insight[] {
 
   // 2) En sık içilen gün dilimi (en az 4 fincan)
   if (entries.length >= 4) {
-    const t = coffeeTime(entries)!; // ana sayfadaki Favoriler kartıyla aynı hesap
-    out.push({ id: 'time', icon: 'time', title: 'Kahve saatin', text: `En çok ${PART_LABEL[t.part]} içiyorsun.` });
+    const t = coffeeTime(entries); // ana sayfadaki Favoriler kartıyla aynı hesap
+    if (t) out.push({ id: 'time', icon: 'time', title: 'Kahve saatin', text: `En çok ${PART_LABEL[t.part]} içiyorsun.` });
   }
 
   // 3) En sadık olunan mekan (en az 2 ziyaret)
@@ -367,9 +367,10 @@ function refInsights(entries: CupEntry[], now: Date = new Date()): Insight[] {
   // 5) En yüksek skorların günü (en az 7 fincan)
   if (entries.length >= 7) {
     const byDay = WEEKDAYS.map((_, d) => entries.filter((e) => new Date(e.createdAt).getDay() === d).map((e) => e.score));
-    const best = byDay.map((xs) => (xs.length >= 2 ? avg(xs) : -1));
+    const datesOf = WEEKDAYS.map((_, d) => new Set(entries.map((e) => new Date(e.createdAt)).filter((x) => x.getDay() === d).map((x) => dayKey(x))).size);
+    const best = byDay.map((xs, i) => (datesOf[i] >= 2 ? avg(xs) : -1));
     const d = best.indexOf(Math.max(...best));
-    if (best[d] > 0) out.push({ id: 'day', icon: 'calendar', title: 'En iyi günün', text: `En yüksek tadım puanların ${WEEKDAYS[d]} günleri.` });
+    if (best[d] > 0 && best.filter((x) => x >= 0).length >= 2) out.push({ id: 'day', icon: 'calendar', title: 'En iyi günün', text: `En yüksek tadım puanların ${WEEKDAYS[d]} günleri.` });
   }
 
   return out;

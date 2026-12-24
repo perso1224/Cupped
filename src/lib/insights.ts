@@ -56,6 +56,7 @@ export function insights(entries: CupEntry[], now: Date = new Date()): Insight[]
   const lastWeek: CupEntry[] = [];
   const hours: number[] = [];
   const byDay: number[][] = Array.from({ length: 7 }, () => []);
+  const datesOf = Array.from({ length: 7 }, () => new Set<string>());
   for (let i = 0; i < entries.length; i++) {
     const d = dates[i];
     const t = d.getTime();
@@ -63,7 +64,10 @@ export function insights(entries: CupEntry[], now: Date = new Date()): Insight[]
     if (t >= prevStart && t < wsT) lastWeek.push(entries[i]);
     hours.push(d.getHours());
     const wd = d.getDay();
-    if (wd >= 0 && wd < 7) byDay[wd].push(entries[i].score);
+    if (wd >= 0 && wd < 7) {
+      byDay[wd].push(entries[i].score);
+      datesOf[wd].add(d.toDateString());
+    }
   }
 
   // 0) Anı: geçen yıl ya da geçen ay bugün içilen fincan (en üstte; hafızayı tazeleyen küçük bir sürpriz)
@@ -94,7 +98,7 @@ export function insights(entries: CupEntry[], now: Date = new Date()): Insight[]
   // 2) En sık içilen gün dilimi (en az 4 fincan)
   if (entries.length >= 4) {
     const t = coffeeTimeOfHours(hours); // ana sayfadaki Favoriler kartıyla aynı hesap
-    out.push({ id: 'time', icon: 'time', title: tr.insight.timeTitle, text: tr.insight.time(t.part) });
+    if (t) out.push({ id: 'time', icon: 'time', title: tr.insight.timeTitle, text: tr.insight.time(t.part) });
   }
 
   // 3) En sadık olunan mekan (en az 2 ziyaret)
@@ -124,11 +128,11 @@ export function insights(entries: CupEntry[], now: Date = new Date()): Insight[]
     out.push({ id: 'caffeine', icon: 'flash', title: tr.insight.caffeineTitle, text: tr.insight.caffeine(mg) });
   }
 
-  // 5) En yüksek skorların günü (en az 7 fincan)
+  // 5) En yüksek skorların günü (en az 7 fincan; en az iki ayrı haftadan fincanı olan iki gün kıyaslanabiliyorsa)
   if (entries.length >= 7) {
-    const best = byDay.map((xs) => (xs.length >= 2 ? avg(xs) : -1));
+    const best = byDay.map((xs, i) => (datesOf[i].size >= 2 ? avg(xs) : -1));
     const d = best.indexOf(Math.max(...best));
-    if (best[d] > 0) out.push({ id: 'day', icon: 'calendar', title: tr.insight.dayTitle, text: tr.insight.day(d) });
+    if (best[d] > 0 && best.filter((x) => x >= 0).length >= 2) out.push({ id: 'day', icon: 'calendar', title: tr.insight.dayTitle, text: tr.insight.day(d) });
   }
 
   return out;

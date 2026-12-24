@@ -340,6 +340,7 @@ export const en: Strings = {
   },
   result: {
     photo: 'Cup photo',
+    typeGoal: (n: number, of: number) => `Your palate type settles at ${of} cups: ${n}/${of}`,
     typeReady: 'CUP 5 · YOUR PALATE TYPE IS IN',
     typeReadyOpen: 'See your Palate Card',
     openPhoto: 'Open photo full screen',
@@ -743,7 +744,7 @@ export const en: Strings = {
     nickPlaceholder: 'Nickname',
     revealKicker: 'Your starter palate type',
     revealNote: 'This is a guess. Your real palate type will emerge as you add cups.',
-    finish: 'Go, add your first cup',
+    finish: 'Continue',
   },
   settings: {
     appearance: 'Appearance',
@@ -839,7 +840,7 @@ export const en: Strings = {
   },
   homePrompt: {
     reminderTitle: "Don't miss your streak",
-    reminderBody: "Should we send a single reminder a day if you haven't added a cup that day? You can pick the time in Settings.",
+    reminderBody: "Should we remind you on days you haven't added a cup? You can pick the time and which reminders you want in Settings.",
     yes: 'Yes, remind me',
     no: 'No',
     backupTitle: 'Keep your cups in your account',

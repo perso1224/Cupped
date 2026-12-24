@@ -578,10 +578,12 @@ export function coffeeTime(entries: CupEntry[]): { part: DayPart; hour: number }
 }
 
 /** coffeeTime'ın saat listesinden hesabı (saatler önceden ayrıştırılmışsa tekrar tarih ayrıştırılmaz). */
-export function coffeeTimeOfHours(hours: number[]): { part: DayPart; hour: number } {
+export function coffeeTimeOfHours(hours: number[]): { part: DayPart; hour: number } | null {
   const counts = DAY_PARTS.map(() => 0);
   for (const h of hours) for (let j = 0; j < DAY_PARTS.length; j++) if (h >= DAY_PARTS[j].from && h < DAY_PARTS[j].to) counts[j]++;
   const i = counts.indexOf(Math.max(...counts));
+  // Eşitlikte belirli bir kahve saati yok ("sabah kahvecisisin" denmesin)
+  if (counts.lastIndexOf(counts[i]) !== i) return null;
   const inPart = hours.filter((h) => h >= DAY_PARTS[i].from && h < DAY_PARTS[i].to).map(String);
   return { part: DAY_PARTS[i].key, hour: Number(mostCommon(inPart)[0]) };
 }

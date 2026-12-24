@@ -369,6 +369,8 @@ describe('kahve saati tek hesap', () => {
     const l = hs.map((h, i) => cup(at(2026, 10, 1 + i, h)));
     expect(coffeeTime(l)).toEqual({ part: 'noon', hour: 12 });
     expect(favorites(l)).toMatchObject({ part: 'noon', hour: 12 });
+    // Eşitlikte belirli bir saat söylenmez
+    expect(coffeeTime([9, 12, 16].map((h, i) => cup(at(2026, 10, 1 + i, h))))).toBeNull();
   });
 });
 
