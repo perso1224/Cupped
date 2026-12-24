@@ -94,7 +94,7 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
         const prevPhoto = shown.current && shown.current !== 'null' ? (JSON.parse(shown.current) as CupEntry).photoUri : undefined;
         shown.current = json;
         setEntry(e ?? null);
-        setRatable(e && !e.rating ? e.id : null);
+        setRatable((was) => (e && (!e.rating || was === e.id) ? e.id : null));
         if (!e?.photoUri) setImageDone(true);
         else if (e.photoUri !== prevPhoto) {
           setImageDone(false);
@@ -228,7 +228,7 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
             {/* Yıldızsız açılan fincan burada yıldızlanır; verilen yıldız sayfa kapanana kadar burada değiştirilebilir */}
             {ratable === entry.id ? (
               <View style={{ marginTop: 12, alignSelf: 'stretch' }}>
-                <RateCup id={entry.id} entries={allEntries} onSaved={onRated} />
+                <RateCup cup={entry} entries={allEntries} onSaved={onRated} />
               </View>
             ) : entry.rating ? (
               <View style={{ marginTop: 8 }}>

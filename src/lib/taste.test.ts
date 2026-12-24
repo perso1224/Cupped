@@ -86,22 +86,28 @@ describe('tat motoru', () => {
 
   it('yıldıza cevap: kalan sayı, yeni favori, tutan/tutmayan öneri; yeni bir şey yoksa susar', () => {
     const few = [cup('milk', 4), cup('milk', null)];
-    expect(tasteReply(few, few[1].id, 5)).toEqual({ kind: 'left', left: 3 });
-    expect(tasteReply(few, 'yok', 5)).toBeNull();
+    const soon = () => Math.max(...[...few, ...seen].map((e) => Date.parse(e.createdAt))) + 1000;
+    const seen: CupEntry[] = [];
+    expect(tasteReply(few, few[1].id, 5, soon())).toEqual({ kind: 'left', left: 3 });
+    expect(tasteReply(few, 'yok', 5, soon())).toBeNull();
 
     const base = many(8, (i) => cup('milk', i % 2 ? 4 : 3));
     const first = cup(computeTaste(base).next!.method, null);
-    expect(tasteReply([...base, first], first.id, 5)).toEqual({ kind: 'hit' });
-    expect(tasteReply([...base, first], first.id, 1)).toEqual({ kind: 'miss' });
-    expect(tasteReply([...base, first], first.id, 3)).toBeNull();
+    seen.push(first);
+    expect(tasteReply([...base, first], first.id, 5, soon())).toEqual({ kind: 'hit' });
+    expect(tasteReply([...base, first], first.id, 1, soon())).toEqual({ kind: 'miss' });
+    expect(tasteReply([...base, first], first.id, 3, soon())).toBeNull();
+    // Sonradan yıldızlanan eski fincanda öneri sözü edilmez
+    expect(tasteReply([...base, first], first.id, 5, soon() + 3 * 86_400_000)).toBeNull();
+    expect(tasteReply([...base, first, cup('milk', null)], first.id, 5, soon())).toBeNull();
     const usual = cup('milk', null);
-    expect(tasteReply([...base, usual], usual.id, 4)).toBeNull();
+    expect(tasteReply([...base, usual], usual.id, 4, soon())).toBeNull();
 
     const list = [...many(8, () => cup('milk', 2)), ...many(6, () => cup('filter', 5))];
     const at = list.findIndex((_, i) => i > 8 && 'method' in computeTaste(list.slice(0, i + 1)).favorite);
     expect(at).toBeGreaterThan(8);
     const upto = list.slice(0, at + 1).map((e, i) => (i === at ? { ...e, rating: null } : e));
-    expect(tasteReply(upto, upto[at].id, 5)).toEqual({ kind: 'favorite', method: 'filter' });
+    expect(tasteReply(upto, upto[at].id, 5, soon())).toEqual({ kind: 'favorite', method: 'filter' });
   });
 
   it('karttan yıldızlanacak fincan: son 7 günün en yenisi; ikinci yöntem gerekiyorsa o yöntemden', () => {

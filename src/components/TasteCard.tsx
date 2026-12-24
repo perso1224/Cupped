@@ -46,7 +46,8 @@ export function TasteCard({ entries }: { entries: CupEntry[] }) {
         <View style={styles.row}>
           <RateCup
             key={ask.id}
-            id={ask.id}
+            cup={ask}
+            inCard
             entries={entries}
             ask={tr.taste.cup(tr.methods[ask.method], new Date(ask.createdAt).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' }))}
             onStart={() => setKept(ask.id)}

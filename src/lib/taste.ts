@@ -187,7 +187,7 @@ export function computeTaste(entries: readonly CupEntry[]): Taste {
 export type TasteReply = { kind: 'favorite'; method: Method } | { kind: 'hit' } | { kind: 'miss' } | { kind: 'left'; left: number };
 
 /** Bir fincana yıldız verilince motorun tek satırlık cevabı; söyleyecek yeni bir şey yoksa null. */
-export function tasteReply(entries: readonly CupEntry[], id: string, stars: number): TasteReply | null {
+export function tasteReply(entries: readonly CupEntry[], id: string, stars: number, nowMs: number): TasteReply | null {
   const cup = entries.find((e) => e.id === id);
   if (!cup) return null;
   const fav = (t: Taste) => ('method' in t.favorite ? t.favorite.method : null);
@@ -196,7 +196,9 @@ export function tasteReply(entries: readonly CupEntry[], id: string, stars: numb
   const now = fav(after);
   if (now && now !== fav(with_(null))) return { kind: 'favorite', method: now };
   // Fincan içilmeden önceki öneri bu, kişinin henüz tanınmadığı yöntem miydi?
-  const next = computeTaste(entries.filter((e) => e.createdAt < cup.createdAt)).next;
+  // (yalnız yeni içilen son fincanda: sonradan yıldızlanan eski fincana o gün böyle bir öneri gösterilmemiştir)
+  const fresh = nowMs - Date.parse(cup.createdAt) < 48 * 3_600_000 && !entries.some((e) => e.createdAt > cup.createdAt);
+  const next = fresh ? computeTaste(entries.filter((e) => e.createdAt < cup.createdAt)).next : null;
   if (next?.method === cup.method && next.stars === null && stars !== 3) return { kind: stars > 3 ? 'hit' : 'miss' };
   return after.rated < R.minRated ? { kind: 'left', left: R.minRated - after.rated } : null;
 }
@@ -205,7 +207,7 @@ export function tasteReply(entries: readonly CupEntry[], id: string, stars: numb
 export function cupToRate(entries: readonly CupEntry[], favorite: Favorite, now: number): CupEntry | null {
   if (favorite.kind !== 'learning' && favorite.kind !== 'oneMethod' && favorite.kind !== 'rateHabit') return null;
   const rated = new Map<Method, number>();
-  for (const e of entries) if (e.rating) rated.set(e.method, (rated.get(e.method) ?? 0) + 1);
+  for (const e of sortedByDate(entries).filter((x) => x.rating).slice(-R.window)) rated.set(e.method, (rated.get(e.method) ?? 0) + 1);
   const useful = (e: CupEntry) => (favorite.kind === 'rateHabit' ? e.method === favorite.habit : favorite.kind === 'learning' || (rated.get(e.method) ?? 0) < R.minCupsPerMethod);
   let best: CupEntry | null = null;
   for (const e of entries) {

@@ -99,4 +99,14 @@ describe('Fincan detayı', () => {
     expect(await screen.findByLabelText(tr.rating.label(3))).toBeTruthy();
     expect(screen.queryByText(tr.rating.ask)).toBeNull();
   });
+
+  it('yıldız başka yerde değişince satır da değişir', async () => {
+    const v = await render(<Detail />);
+    await fireEvent.press(await screen.findByLabelText(tr.rating.label(4)));
+    mockEntry = { ...base, rating: 2, note: 'değişti' };
+    mockParams = { id: 'd1', x: '1' };
+    await v.unmount();
+    await render(<Detail />);
+    expect(await screen.findByLabelText(tr.rating.label(2))).toBeTruthy();
+  });
 });
