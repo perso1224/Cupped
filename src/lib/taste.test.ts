@@ -149,6 +149,22 @@ describe('tat motoru', () => {
     expect(right / said).toBeGreaterThan(0.85);
   });
 
+  it('zevk yeni değişmişse eski favoride ısrar etmez; değişmemişse uzun geçmişte de söyler', () => {
+    const old = many(100, (i) => (i % 2 ? cup('milk', 5) : cup('filter', 3)));
+    const turned = (n: number) => computeTaste([...old, ...many(n, (i) => (i % 2 ? cup('milk', 3) : cup('filter', 5)))]).favorite;
+    expect(turned(0)).toMatchObject({ method: 'milk' });
+    expect(turned(48)).toEqual({ kind: 'unsure' });
+    expect(turned(110)).toMatchObject({ method: 'filter' });
+    expect(computeTaste(many(320, (i) => (i % 2 ? cup('milk', 5) : cup('filter', 3)))).favorite).toMatchObject({ method: 'milk' });
+  });
+
+  it('sayılar yalnız son 150 yıldızlı fincandan', () => {
+    const t = computeTaste([...many(100, () => cup('filter', 5, ['fruity'])), ...many(150, (i) => (i % 3 ? cup('milk', 3) : cup('filter', 5, ['fruity'])))]);
+    expect(t.rated).toBe(250);
+    expect(t.favorite).toEqual({ kind: 'other', method: 'filter', habit: 'milk' });
+    if (t.note) expect(t.note.cups).toBe(50);
+  });
+
   it('5.000 fincanda hızlı', () => {
     const list = many(5000, (i) => cup(METHODS[i % 5], 1 + (i % 5), [NOTES[i % 7]], `m${i % 12}`));
     const t0 = performance.now();

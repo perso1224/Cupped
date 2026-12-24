@@ -46,12 +46,14 @@ export function normalCdf(z: number): number {
 class Belief {
   readonly m: number[];
   readonly P: number[][];
+  private readonly drift: number[];
   constructor(
     sds: number[],
     readonly noise2: number,
   ) {
     this.m = sds.map((_, i) => (i === 0 ? R.priorStars : 0));
     this.P = sds.map((s, i) => sds.map((_, j) => (i === j ? s * s : 0)));
+    this.drift = sds.map((s, i) => (i === 0 ? 0 : (R.drift * s) ** 2));
   }
   mean(on: number[]) {
     return on.reduce((s, i) => s + this.m[i], 0);
@@ -66,6 +68,8 @@ class Belief {
       this.m[i] += (g[i] * err) / S;
       for (let j = 0; j < g.length; j++) this.P[i][j] -= (g[i] * g[j]) / S;
     }
+    // Zevk zamanla değişir: her fincanda bilinenler biraz belirsizleşir, yeni fincanlar daha çok ağır basar
+    for (let i = 1; i < g.length; i++) this.P[i][i] += this.drift[i];
     return (err * err) / S;
   }
   /** a'nın etkisi b'ninkinden büyük olma olasılığı (b yoksa sıfırdan) */
@@ -80,8 +84,9 @@ export function computeTaste(entries: readonly CupEntry[]): Taste {
   const sorted = sortedByDate(entries);
   const allRated = sorted.filter((e) => e.rating);
   const cups = allRated.slice(-R.window);
-  // "En çok içtiğin" de aynı dönemden sayılır; eşitlikte en son içilen kazanır
-  const since = cups.length < allRated.length ? cups[0].createdAt : '';
+  // "En çok içtiğin", sayılar ve düz ortalamalar yakın dönemden; eşitlikte en son içilen kazanır
+  const recentFrom = Math.max(0, cups.length - R.recent);
+  const since = recentFrom > 0 ? cups[recentFrom].createdAt : '';
   const drunk = new Map<Method, number>();
   let habit: Method | null = null;
   for (const e of sorted) if (e.createdAt >= since) drunk.set(e.method, (drunk.get(e.method) ?? 0) + 1);
@@ -124,6 +129,7 @@ export function computeTaste(entries: readonly CupEntry[]): Taste {
       errN++;
     }
     belief.learn(on, stars);
+    if (i < recentFrom) continue;
     const bm = byMethod.get(method) ?? { n: 0, sum: 0 };
     byMethod.set(method, { n: bm.n + 1, sum: bm.sum + stars });
     for (const k of on) sumAt.set(k, (sumAt.get(k) ?? 0) + stars);
@@ -131,15 +137,16 @@ export function computeTaste(entries: readonly CupEntry[]): Taste {
   }
 
   const enough = cups.length >= R.minRated;
+  const recentCups = cups.length - recentFrom;
 
   /** Olumlu etkisi en kesin olan not/menşei */
   const surest = <K,>(xs: { key: K; cups: number; at: number }[]): Named<K> | null => {
     if (!enough) return null;
     let best: (Named<K> & { p: number }) | null = null;
     for (const x of xs) {
-      if (x.cups < R.minCupsForNote || x.cups === cups.length) continue; // hepsinde varsa kıyas yok
+      if (x.cups < R.minCupsForNote || x.cups === recentCups) continue; // hepsinde varsa kıyas yok
       // Kişi kendi yıldızlarına bakınca da görmeli: o fincanların ortalaması genel ortalamanın üstünde
-      if (sumAt.get(x.at)! / x.cups <= sumAt.get(0)! / cups.length) continue;
+      if (sumAt.get(x.at)! / x.cups <= sumAt.get(0)! / recentCups) continue;
       const p = belief.above(x.at);
       if (p >= R.sureNote && (!best || p > best.p)) best = { key: x.key, cups: x.cups, p };
     }
@@ -207,7 +214,7 @@ export function tasteReply(entries: readonly CupEntry[], id: string, stars: numb
 export function cupToRate(entries: readonly CupEntry[], favorite: Favorite, now: number): CupEntry | null {
   if (favorite.kind !== 'learning' && favorite.kind !== 'oneMethod' && favorite.kind !== 'rateHabit') return null;
   const rated = new Map<Method, number>();
-  for (const e of sortedByDate(entries).filter((x) => x.rating).slice(-R.window)) rated.set(e.method, (rated.get(e.method) ?? 0) + 1);
+  for (const e of sortedByDate(entries).filter((x) => x.rating).slice(-R.recent)) rated.set(e.method, (rated.get(e.method) ?? 0) + 1);
   const useful = (e: CupEntry) => (favorite.kind === 'rateHabit' ? e.method === favorite.habit : favorite.kind === 'learning' || (rated.get(e.method) ?? 0) < R.minCupsPerMethod);
   let best: CupEntry | null = null;
   for (const e of entries) {

@@ -157,8 +157,12 @@ export const TASTE_RULES = {
   noise: 0.8,
   /** Kişinin oynaklığı ölçülürken baştaki varsayımın ağırlığı (fincan) */
   noiseTrust: 8,
-  /** Yalnız son bu kadar yıldızlı fincana bakılır: zevk değişince eski fincanlar ağır basmasın */
-  window: 150,
+  /** Hesap yalnız son bu kadar yıldızlı fincanla yapılır */
+  window: 300,
+  /** "En çok içtiğin", fincan sayıları ve düz ortalamalar yalnız son bu kadar yıldızlı fincandan */
+  recent: 150,
+  /** Zevkin fincandan fincana kayması (sdMethod / sdNote / sdOrigin'in oranı): eski fincanlar yavaş yavaş hafifler */
+  drift: 0.04,
   maxOrigins: 8,
   /** Bu kadar yıldızlı fincandan önce hiçbir şey söylenmez */
   minRated: 5,
