@@ -574,6 +574,9 @@ export const en: Strings = {
   },
   rating: {
     question: 'How was it? (optional)',
+    ask: 'How was it?',
+    thanks: 'Rating saved',
+    left: (n: number) => `${pl(n, 'more rated cup')} and I can tell what you really like.`,
     label: (n: number) => pl(n, 'star'),
     none: 'No rating given',
     current: (n: number) => `Your rating: ${pl(n, 'star')}`,

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image } from 'expo-image';
 import { AccessibilityInfo, Alert, Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { RateCup } from './RateCup';
 import { PhotoViewer } from './PhotoViewer';
 import { placeLabel, ShareCard, type CardHandle } from './ShareCard';
 import { CupGauge } from './coffee';
@@ -78,6 +79,11 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
   const shown = useRef<string | null>(null);
   const unlockTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [ratable, setRatable] = useState<string | null>(null);
+  const onRated = useCallback((e: CupEntry) => {
+    shown.current = JSON.stringify(e);
+    setEntry(e);
+  }, []);
   useFocusEffect(
     useCallback(() => {
       let alive = true;
@@ -88,6 +94,7 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
         const prevPhoto = shown.current && shown.current !== 'null' ? (JSON.parse(shown.current) as CupEntry).photoUri : undefined;
         shown.current = json;
         setEntry(e ?? null);
+        setRatable(e && !e.rating ? e.id : null);
         if (!e?.photoUri) setImageDone(true);
         else if (e.photoUri !== prevPhoto) {
           setImageDone(false);
@@ -218,7 +225,10 @@ export function CupScreen({ mode }: { mode: 'result' | 'detail' }) {
             </View>
             <Text accessibilityRole="header" style={styles.title}>{tr.methods[entry.method]}</Text>
             {place ? <Text style={styles.place}>{place}</Text> : null}
-            {entry.rating ? (
+            {/* Yıldızsız açılan fincan burada yıldızlanır; verilen yıldız sayfa kapanana kadar burada değiştirilebilir */}
+            {ratable === entry.id ? (
+              <RateCup id={entry.id} entries={allEntries} onSaved={onRated} />
+            ) : entry.rating ? (
               <View style={{ marginTop: 8 }}>
                 <Stars value={entry.rating} size={20} />
               </View>

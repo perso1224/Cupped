@@ -196,6 +196,18 @@ export function updateEntry(entry: CupEntry): Promise<void> {
   });
 }
 
+/** Yalnız yıldızı değiştirir (fincan sayfasından); kayıttaki diğer her şey, eşitlemenin az önce getirdiği de, olduğu gibi kalır. */
+export function rateEntry(id: string, rating: number | null): Promise<CupEntry> {
+  return enqueue(async () => {
+    const list = await readEntriesStrict();
+    const old = list.find((e) => e.id === id);
+    if (!old) throw new Error('entry not found');
+    const entry: CupEntry = { ...old, rating };
+    await writeEntries(list.map((e) => (e.id === id ? entry : e)));
+    return entry;
+  });
+}
+
 export function deleteEntry(id: string): Promise<void> {
   return enqueue(async () => {
     const list = await readEntriesStrict();

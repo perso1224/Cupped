@@ -618,6 +618,9 @@ const trTR = {
   },
   rating: {
     question: 'Nasıl buldun? (isteğe bağlı)',
+    ask: 'Nasıl buldun?',
+    thanks: 'Yıldızın kaydedildi',
+    left: (n: number) => `Gerçekten neyi sevdiğini söylemem için ${n} yıldızlı fincan kaldı.`,
     label: (n: number) => `${n} yıldız`,
     none: 'Yıldız verilmedi',
     current: (n: number) => `Değerlendirmen: ${n} yıldız`,

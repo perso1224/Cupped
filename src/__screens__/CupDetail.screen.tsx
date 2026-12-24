@@ -9,6 +9,7 @@ import { Alert } from 'react-native';
 let mockParams: Record<string, string> = { id: 'd1' };
 let mockEntry: CupEntry | null = null;
 const mockPush = jest.fn();
+const mockRate = jest.fn(async (_id: string, rating: number | null) => ({ ...mockEntry!, rating }));
 const mockDelete = jest.fn(async (_id: string) => {});
 jest.mock('expo-router', () => {
   const { useEffect } = require('react');
@@ -22,6 +23,7 @@ jest.mock('../lib/storage', () => ({
   ...jest.requireActual<object>('../lib/storage'),
   getEntry: async () => mockEntry,
   deleteEntry: (id: string) => mockDelete(id),
+  rateEntry: (id: string, r: number | null) => mockRate(id, r),
 }));
 jest.mock('../lib/useEntries', () => ({ useEntries: () => [] }));
 jest.mock('../lib/reminders', () => ({ refreshReminder: async () => {} }));
@@ -74,5 +76,27 @@ describe('Fincan detayı', () => {
     mockParams = { id: 'yok' };
     await render(<Detail />);
     expect(await screen.findByText(tr.result.notFound)).toBeTruthy();
+  });
+
+  it('yıldızsız fincan sayfasından yıldızlanır ve değiştirilebilir; kaydedilemezse geri döner', async () => {
+    await render(<Detail />);
+    expect(await screen.findByText(tr.rating.ask)).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText(tr.rating.label(4)));
+    expect(mockRate).toHaveBeenLastCalledWith('d1', 4);
+    expect(await screen.findByText(tr.rating.thanks)).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText(tr.rating.label(2)));
+    expect(mockRate).toHaveBeenLastCalledWith('d1', 2);
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    mockRate.mockRejectedValueOnce(new Error('disk'));
+    await fireEvent.press(screen.getByLabelText(tr.rating.label(5)));
+    expect(alert).toHaveBeenCalledWith(tr.capture.saveError);
+    expect(screen.getByLabelText(tr.rating.label(2)).props.accessibilityState.selected).toBe(true);
+  });
+
+  it('yıldızlı fincanda yıldız seçici çıkmaz', async () => {
+    mockEntry = { ...base, rating: 3 };
+    await render(<Detail />);
+    expect(await screen.findByLabelText(tr.rating.label(3))).toBeTruthy();
+    expect(screen.queryByText(tr.rating.ask)).toBeNull();
   });
 });

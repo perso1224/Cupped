@@ -19,7 +19,7 @@ vi.mock('@react-native-async-storage/async-storage', () => ({
 vi.mock('expo-file-system', () => ({ Directory: class {}, File: class {}, Paths: {} }));
 vi.mock('expo-image-manipulator', () => ({ ImageManipulator: {}, SaveFormat: {} }));
 
-const { applyRemoteEntries, deleteEntry, updateEntry, importBackup, loadEntries, saveEntry, consumeRecoveryNotice, deleteAllData, loadMetrics } = await import('./storage');
+const { applyRemoteEntries, deleteEntry, rateEntry, updateEntry, importBackup, loadEntries, saveEntry, consumeRecoveryNotice, deleteAllData, loadMetrics } = await import('./storage');
 const { scoreCup } = await import('./scoring');
 type CupEntry = import('./types').CupEntry;
 
@@ -135,6 +135,12 @@ describe('hesaptan gelen değişiklikler', () => {
     await updateEntry({ ...seen.find((e) => e.id === 'a')!, note: 'yeni not' });
     await deleteEntry('b');
     await updateEntry({ ...seen.find((e) => e.id === 'd')!, note: 'kalsın' });
+    // Sayfadan verilen yıldız yalnız yıldızı değiştirir
+    const rated = await rateEntry('d', 4);
+    expect(rated).toMatchObject({ id: 'd', note: 'kalsın', rating: 4 });
+    expect((await loadEntries()).find((e) => e.id === 'd')).toEqual(rated);
+    await rateEntry('d', null);
+    await expect(rateEntry('yok', 3)).rejects.toThrow();
     const down = ['a', 'b', 'c', 'yeni'].map((id) => ({ ...cup(id, at, null), note: 'hesaptan' }));
     await applyRemoteEntries(down, ['d'], seen);
     const notes = Object.fromEntries((await loadEntries()).map((e) => [e.id, e.note]));
