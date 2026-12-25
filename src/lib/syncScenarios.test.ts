@@ -358,6 +358,14 @@ describe('eşitleme: belirli kayıp senaryoları', () => {
     await upgrade(a); await list(a); await go(a); await go(b);
     expect((await one(a))!.note).toBe('B'); expect((await one(b))!.note).toBe('B');
   });
+  it('D21 B daha yeni sürümle düzenler, A ara sürüme güncellenip baştan çeker: B düzenlemesi ezilmez', async () => {
+    reset(); const a = await newPhone(); const b = await newPhone(); await add(a, 'c0', false); await go(a); await go(b); later(); await go(a); later();
+    await upgrade(b); await edit(b, { method: 'gelecek' }); await go(b); later(); await go(a);
+    await restart(a); (((await import('./types')).METHODS as unknown) as string[]).push('ara'); later(); await go(a);
+    expect(rows.find((r) => r.id === 'c0')!.data.method).toBe('gelecek');
+    await upgrade(a); later(); await go(a);
+    expect((await one(a))!.method).toBe('gelecek');
+  });
   it('D15 okunamayan kayıt çıkışı engellemez', async () => {
     reset(); const a = await newPhone(); await add(a, 'c0', false); await add(a, 'c1', false); await go(a); await go(a); later();
     const key = [...a.mem.keys()].find((k) => a.mem.get(k)!.startsWith('[{') && !/backup|yedek/.test(k))!;

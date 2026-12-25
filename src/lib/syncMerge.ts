@@ -110,10 +110,14 @@ export function planMerge(local: CupEntry[], remote: RemoteCup[], known: Record<
   // İki taraf da aynı biçime getirilir (eksik alanlar null), yoksa aynı fincan "farklı" görünür
   const L = new Map(local.map((e) => [e.id, normHash(e)]));
   const R = new Map<string, { entry: CupEntry | null; deleted: boolean }>();
+  const unreadable = new Set<string>();
   for (const r of remote) {
     const entry = r.deleted ? null : normalizeEntry(r.data);
     // Bu sürümün okuyamadığı hesap kaydı (daha yeni bir sürüm yazmış): dokunulmaz
-    if (!r.deleted && !entry) continue;
+    if (!r.deleted && !entry) {
+      if (known[r.id] !== undefined) unreadable.add(r.id);
+      continue;
+    }
     R.set(r.id, { entry, deleted: r.deleted });
   }
   const ids = new Set([...L.keys(), ...R.keys()]);
@@ -128,7 +132,8 @@ export function planMerge(local: CupEntry[], remote: RemoteCup[], known: Record<
     const seen = k?.replace(/^\?/, '');
     if (l && !r) {
       const hl = lm!.hash;
-      if (!(partial && k === hl)) plan.upload.push(l);
+      // Tam çekimde de: burada değişmemiş eski hali, daha yeni sürümün yazdığı satırı ezmesin
+      if (!((partial || unreadable.has(id)) && k === hl)) plan.upload.push(l);
       plan.known[id] = hl;
     } else if (l && r?.deleted) {
       const hl = lm!.hash;
