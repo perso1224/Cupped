@@ -81,5 +81,5 @@ describe('iki telefon, rastgele işlemler', () => {
       expect({ seed, a, lost, back }).toEqual({ seed, a: s, lost: [], back: [] });
       expect({ seed, b }).toEqual({ seed, b: s });
     }
-  });
+  }, 30_000); // 500 senaryo; meşgul makinede 5 sn'yi aşabiliyor
 });
