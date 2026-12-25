@@ -377,7 +377,7 @@ const trTR = {
     next: 'Sıradaki için öneri',
     nextNew: 'Ne kadar seveceğini henüz tam bilmiyorum',
     nextStars: (n: string) => `Tahminim ${n} yıldız`,
-    accuracy: (n: string, cups: number) => `Son ${cups} puanlamanda tahminim ortalama ${n} yıldız şaştı.`,
+    accuracy: (n: string, cups: number) => `Son ${cups} puanlamanda tahminlerim ortalama ${n} yıldız yanıldı.`,
     help: 'Nasıl hesaplanıyor?',
     helpBody:
       'Damak tipin en çok ne içtiğine bakar. Burası ise verdiğin yıldızlara bakar.\n\nHer yıldız; yöntemin, çekirdeğin ve tat notlarının sana ne kadar uyduğunu biraz daha netleştirir. Emin olmadığımda bunu söylerim.\n\nHesaplama yalnızca telefonunda yapılır.',
