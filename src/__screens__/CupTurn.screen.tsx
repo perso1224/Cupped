@@ -50,4 +50,17 @@ describe.each([false, true])('Fincanı kapat (hareketi azalt: %s)', (reduced) =>
     expect(screen.queryByText(visitLine)).toBeNull();
     expect(screen.getByText(tr.cupTurn.kicker)).toBeTruthy();
   });
+
+  // Açılıştaki kıpırdanma (700. ms) dönmekte olan fincanı durdurup ekranı "dönüyor"da kilitliyordu
+  it('açılır açılmaz kapatılırsa da kapanır ve kaldırılabilir', async () => {
+    await render(<CupTurn visible entry={cups[4]} all={cups} onClose={jest.fn()} />);
+    await wait(695); // taklit native animasyon 16 ms sürer: dönüş tam kıpırdanmanın başına denk gelsin
+    await fireEvent.press(screen.getByText(tr.cupTurn.close));
+    await wait(700);
+    expect(screen.getByText(tr.cupTurn.wait)).toBeTruthy();
+    await wait(1600);
+    await fireEvent.press(screen.getByText(tr.cupTurn.lift));
+    await wait(1500);
+    expect(screen.getByText(visitLine)).toBeTruthy();
+  });
 });

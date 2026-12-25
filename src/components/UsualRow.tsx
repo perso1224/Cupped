@@ -73,7 +73,7 @@ export function UsualRow({ entries, nowMs, quiet = false }: { entries: CupEntry[
           <Icon name="checkmark-circle" size={22} color={colors.accentText} />
           <View style={styles.text}>
             <Text style={styles.title}>{tr.usual.saved(saved.score)}</Text>
-            <PressScale onPress={open} disabled={working} hitSlop={12} accessibilityRole="button" style={styles.linkBox}>
+            <PressScale onPress={open} disabled={working} hitSlop={14} accessibilityRole="button" style={styles.linkBox}>
               <Text style={styles.link}>{celebrate ? tr.usual.celebrate : tr.usual.addMore}</Text>
             </PressScale>
           </View>

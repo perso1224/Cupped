@@ -37,6 +37,11 @@ export function PassportView({ header }: { header: ReactNode }) {
     for (const e of list) by[e.method] = (by[e.method] ?? 0) + 1;
     return { p: passport(list), cupsBy: by };
   }, [loadedEntries]);
+  // Kazanılan rozetler en üstte; kalanlar kendi sırasında. Tüm geçmişe bakar: damgalar okununca yeniden hesaplanmasın
+  const badges = useMemo(
+    () => [...badgeProgress(loadedEntries ?? [], new Date(nowMs))].sort((a, b) => Number(b.earned) - Number(a.earned)),
+    [loadedEntries, nowMs],
+  );
   // En çok içilen yöntem kehribar mürekkeple öne çıkar; diğerleri tek renk
   const topMethod = ALL_METHODS.reduce<Method | null>((best, m) => ((cupsBy[m] ?? 0) > (best ? (cupsBy[best] ?? 0) : 0) ? m : best), null);
 
@@ -78,8 +83,7 @@ export function PassportView({ header }: { header: ReactNode }) {
       <View style={paper.rule}>
         <Text accessibilityRole="header" style={styles.sectionTight}>{tr.passport.badges}</Text>
       </View>
-      {/* Kazanılan rozetler en üstte; kalanlar kendi sırasında */}
-      {[...badgeProgress(entries, new Date(nowMs))].sort((a, b) => Number(b.earned) - Number(a.earned)).map((bp, i) => (
+      {badges.map((bp, i) => (
         <FadeIn key={bp.badge.id} index={i}>
           <BadgeCard progress={bp} first={i === 0} />
         </FadeIn>

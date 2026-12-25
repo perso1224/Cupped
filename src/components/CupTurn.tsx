@@ -59,17 +59,20 @@ function TurnStage({ entry, all, onClose }: { entry: CupEntry; all: CupEntry[]; 
     };
   }, [entry, all]);
 
-  // Açılışta fincan bir kez hafifçe kıpırdar: tutulabildiği belli olsun
-  useEffect(() => {
-    if (reduced) return;
-    const hint = Animated.sequence([
+  // Açılışta fincan bir kez hafifçe kıpırdar: tutulabildiği belli olsun. Dokununca ya da kapatınca önce o durdurulur;
+  // yoksa gecikmesi dolunca aynı değeri kapıp dönüşü yarıda keser ve ekran "dönüyor"da kalırdı.
+  const [nudge] = useState(() =>
+    Animated.sequence([
       Animated.delay(700),
       Animated.timing(turn, { toValue: 0.07, duration: 260, easing: Easing.out(Easing.quad), useNativeDriver: true }),
       Animated.spring(turn, { toValue: 0, speed: 14, bounciness: 10, useNativeDriver: true }),
-    ]);
-    hint.start();
-    return () => hint.stop();
-  }, [turn, reduced]);
+    ]),
+  );
+  useEffect(() => {
+    if (reduced) return;
+    nudge.start();
+    return () => nudge.stop();
+  }, [nudge, reduced]);
 
   useEffect(() => {
     if (phase !== 'resting') return;
@@ -107,6 +110,7 @@ function TurnStage({ entry, all, onClose }: { entry: CupEntry; all: CupEntry[]; 
   }, [phase, spoken, fact, entry.id, reduced, words]);
 
   function close() {
+    nudge.stop();
     if (reduced) {
       turn.setValue(1);
       setPhase('resting');
@@ -141,7 +145,10 @@ function TurnStage({ entry, all, onClose }: { entry: CupEntry; all: CupEntry[]; 
     return PanResponder.create({
       onStartShouldSetPanResponder: () => !!value && !reduced,
       onMoveShouldSetPanResponder: () => !!value && !reduced,
-      onPanResponderGrant: () => value?.stopAnimation(),
+      onPanResponderGrant: () => {
+        nudge.stop();
+        value?.stopAnimation();
+      },
       onPanResponderMove: (_, g) => value?.setValue(at(g.dy)),
       onPanResponderRelease: (_, g) => {
         if (at(g.dy) < ENOUGH) back();
@@ -152,7 +159,7 @@ function TurnStage({ entry, all, onClose }: { entry: CupEntry; all: CupEntry[]; 
     });
     // close/raise yalnız sabit animasyon değerlerini ve reduced'ı okur
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value, phase, rise, reduced]);
+  }, [value, phase, rise, reduced, nudge]);
 
   // Kapanırken: parmakla yukarı kalkıp döner, sonra tabağa iner. Kaldırırken: yukarı çıkar, ağzı bize döner (boyu kısalır).
   const cupMove = {
