@@ -1,7 +1,10 @@
-Cupped is a palate diary for coffee lovers. Log every cup in a few seconds, and over time Cupped shows you what you really like.
+Which coffee do you really like? Log your cups in seconds and find out.
+Get your palate type and compare it with a friend, even one without the app.
+A coffee diary that works without an account.
 
 LOG YOUR CUP
 Snap a photo (or skip it), pick the method and the place. That's it. Add tasting notes, bean origin, grams, water and grind if you like.
+After your first cup the form comes pre-filled: your last method and place, or, once a habit is clear, what you usually drink at that time of day. Drinking Turkish coffee? Note the sugar if you like. At home, a note you left last time for the same method shows up as you log.
 
 TASTING SCORE
 Every cup gets a Tasting Score: effort, discovery and depth. Trying a new café, a different method or noting the taste raises your score.
@@ -17,7 +20,7 @@ STREAKS AND RECAPS
 Keep your daily streak and follow your weekly and monthly Palate Recap. On your Cup Wall, every day of the year is a square: that day's highest-scoring cup.
 
 SHARE
-Share your cup card, Palate Card or recap to Instagram, WhatsApp and more. Compare palates with friends using your palate code.
+Share your cup card, Palate Card or recap to Instagram, WhatsApp and more. Send a friend your palate code, link or QR for a Palate Match. Without Cupped, they answer three questions in their browser and get a first guess of how your tastes match.
 
 PRIVACY FIRST
 An account is optional. Without one, your cups and photos stay on your phone; if you sign in, your cups and photos are stored in an account only you can access. No ads, your data is never sold. Export or delete your data, or close your account, any time.

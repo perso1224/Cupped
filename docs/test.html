@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Cupped · Kahve kişiliğin ne?</title>
+<meta name="description" content="Üç soruya cevap ver, damak tipini gör ve arkadaşınla uyumuna bak.">
+<meta property="og:title" content="Cupped · Kahve kişiliğin ne?">
+<meta property="og:description" content="Üç soruya cevap ver, damak tipini gör ve arkadaşınla uyumuna bak.">
+<meta property="og:image" content="https://perso1224.github.io/Cupped/icon.png">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+  :root { --bg: #FAF8F5; --text: #1C1410; --muted: #6E655E; --accent: #9A5A18; --brand: #D98B2B; --card: #FFFFFF; --line: #ECE6DF; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #17110D; --text: #F4EDE6; --muted: #B3A89F; --accent: #E0A15A; --card: #221A15; --line: #3A2E26; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 520px; margin: 0 auto; padding: 24px 16px 48px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font: 700 20px Georgia, "Times New Roman", serif; text-decoration: none; margin-bottom: 24px; }
+  .brand img { width: 36px; height: 36px; border-radius: 9px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: 32px; line-height: 1.15; margin: 0 0 8px; }
+  h2 { font-size: 20px; line-height: 1.3; margin: 0 0 8px; }
+  h1:focus, h2:focus { outline: none; }
+  p { margin: 0; }
+  a { color: var(--accent); }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; margin-top: 16px; }
+  .lead, .hint, .open { color: var(--muted); }
+  .hint { font-size: 15px; margin-top: 8px; }
+  .step { display: block; color: var(--accent); font: 700 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  button, .outline { font: inherit; color: var(--text); border-radius: 14px; min-height: 48px; cursor: pointer; }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .option { display: block; width: 100%; text-align: left; padding: 12px 16px; margin-top: 10px; background: var(--bg); border: 1px solid var(--line); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chip { padding: 8px 14px; background: var(--bg); border: 2px solid var(--line); }
+  .chip[aria-pressed=true] { background: var(--brand); border-color: var(--brand); color: #1C1410; font-weight: 700; }
+  .chip[aria-disabled=true] { opacity: .55; cursor: default; }
+  .primary { display: block; width: 100%; margin-top: 16px; padding: 12px 16px; border: 0; background: var(--brand); color: #1C1410; font-weight: 700; }
+  .outline { display: inline-block; padding: 9px 16px; border: 1px solid var(--accent); background: none; color: var(--accent); font-weight: 700; text-decoration: none; }
+  .wide { width: 100%; margin-top: 10px; }
+  .plain { margin-top: 12px; padding: 8px 12px; border: 0; background: none; color: var(--accent); font-weight: 600; }
+  .open { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 16px; }
+  .pct { display: block; font-size: min(72px, 24vw); line-height: 1.05; }
+  .verdict { font: 700 22px/1.3 Georgia, "Times New Roman", serif; }
+  dl { margin: 16px 0 0; }
+  dl div + div { margin-top: 10px; }
+  dt { color: var(--muted); font-size: 14px; }
+  dd { margin: 0; font-weight: 600; }
+  .types { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .types div + div { margin-top: 0; }
+  .code { margin-top: 10px; }
+  .code strong { letter-spacing: 1px; white-space: nowrap; }
+  .link { color: var(--text); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+  .stores { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .soon { margin-top: 12px; font-weight: 700; color: var(--accent); }
+  footer { color: var(--muted); font-size: 14px; margin-top: 32px; }
+  footer p + p { margin-top: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="brand" href="index.html"><img src="icon.png" alt="">Cupped</a>
+  <div id="app" data-match="uyum.html"></div>
+  <noscript><p>Bu sayfa için tarayıcında JavaScript açık olmalı.</p></noscript>
+  <footer>
+    <p>Cevapların tarayıcında kalır, kaydedilmez. Damak kodun yalnız sen gönderirsen arkadaşına gider.</p>
+    <p><a href="gizlilik.html">Gizlilik Politikası</a> · <a id="lang" href="en/quiz.html">English</a></p>
+  </footer>
+</main>
+<script src="uyum.js"></script>
+</body>
+</html>

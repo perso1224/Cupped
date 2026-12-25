@@ -7,6 +7,7 @@ import { Alert, Image, ScrollView, StyleSheet, Text, View, type TextProps } from
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bean } from '../components/coffee';
 import { CloseButton } from '../components/NavButtons';
+import { ColorPoster } from '../components/ColorPoster';
 import type { CardHandle } from '../components/ShareCard';
 import { PillButton, Segmented } from '../components/ui';
 import { BRAND } from '../config/brand';
@@ -17,6 +18,7 @@ import { dayKey, longestStreak, yearWall } from '../lib/progress';
 import { shareViewSafely } from '../lib/share';
 import { thumbUrl } from '../lib/storage';
 import { useDamakCode } from '../lib/useDamakCode';
+import { useCupColors } from '../lib/cupColors';
 import { useEntries } from '../lib/useEntries';
 import { colors, fonts, type, themed } from '../theme';
 
@@ -50,6 +52,7 @@ export default function Wall() {
   });
   const cardRef = useRef<CardHandle>(null);
   const [sharing, setSharing] = useState(false);
+  const [view, setView] = useState<'days' | 'colors'>('days');
 
   // Tüm yılı/geçmişi dolaşan hesaplar yalnız fincanlar, yıl ya da gün değişince (paylaş düğmesi vb. çizimlerde değil)
   const today = dayKey(now);
@@ -63,6 +66,10 @@ export default function Wall() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- today yalnız gün değişince yenilemek için
   }, [entries, year, today]);
   const th = cardTheme(typeId);
+  // Fotoğrafı olmayan yılda renk posteri de seçici de gösterilmez
+  const hasPhotos = list.some((e) => e.photoUri);
+  const showColors = view === 'colors' && hasPhotos;
+  const palette = useCupColors(list, showColors);
 
   const posterW = Math.min(width - 32, ((height - insets.top - insets.bottom - 150) * 9) / 16);
   const posterH = (posterW * 16) / 9;
@@ -88,15 +95,34 @@ export default function Wall() {
       <View style={styles.topBar}>
         <CloseButton />
         <Text style={styles.hint}>{tr.wall.title}</Text>
-        <PillButton glass label={tr.palateCard.share} onPress={share} disabled={sharing || !list.length} style={styles.shareBtn} />
+        <PillButton glass label={tr.palateCard.share} onPress={share} disabled={sharing || !(showColors ? palette.colors.length : list.length)} style={styles.shareBtn} />
       </View>
       {years.length > 1 ? (
         <View style={{ paddingHorizontal: 16, marginTop: 10 }}>
           <Segmented value={String(year)} onChange={(v) => setYear(Number(v))} options={years.map((y) => ({ value: String(y), label: String(y) }))} />
         </View>
       ) : null}
+      {hasPhotos ? (
+        <View style={{ paddingHorizontal: 16, marginTop: 10 }}>
+          <Segmented value={view} onChange={setView} options={[{ value: 'days', label: tr.wall.viewDays }, { value: 'colors', label: tr.wall.viewColors }]} />
+        </View>
+      ) : null}
 
       <ScrollView contentContainerStyle={{ alignItems: 'center', paddingVertical: 14 }}>
+        {showColors ? (
+          <>
+            <ColorPoster ref={cardRef} year={year} colors={palette.colors} width={posterW} code={code} />
+            <Text style={[styles.hint, styles.note]}>
+              {palette.busy
+                ? tr.wall.colorReading(palette.done, palette.total)
+                : !palette.colors.length
+                  ? tr.wall.colorEmpty
+                  : palette.done > palette.colors.length
+                    ? tr.wall.colorSkipped(palette.done - palette.colors.length)
+                    : ''}
+            </Text>
+          </>
+        ) : (
         <View style={{ borderRadius: u * 5, overflow: 'hidden' }}>
           <View ref={cardRef} collapsable={false} accessible accessibilityRole="image" accessibilityLabel={`${tr.wall.kicker} ${year}: ${tr.wall.sub(list.length, activeDays)}`} style={{ width: posterW, height: posterH, backgroundColor: th.bg, padding: pad, justifyContent: 'space-between' }}>
             <View>
@@ -156,6 +182,7 @@ export default function Wall() {
             </View>
           </View>
         </View>
+        )}
         {!list.length ? <Text style={[styles.hint, { marginTop: 14 }]}>{tr.wall.empty}</Text> : null}
       </ScrollView>
     </View>
@@ -171,6 +198,7 @@ const styles = themed(() => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
   hint: { ...type.footnote, fontWeight: '600' },
+  note: { marginTop: 14, paddingHorizontal: 24, textAlign: 'center' },
   shareBtn: { height: 36, paddingHorizontal: 16 },
   stats: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 10 },
   stat: { flex: 1, alignItems: 'center' },

@@ -40,15 +40,18 @@ function base64ToBytes(b64: string): Uint8Array {
   return out;
 }
 
-/** Fotoğrafın ortasından kare kesip 224×224 RGB piksellere çevirir. */
-async function photoPixels(uri: string): Promise<Uint8Array> {
-  const small = await ImageManipulator.manipulate(uri).resize({ width: 320 }).renderAsync();
+/** Fotoğrafın ortasından kare kesip size×size RGBA piksellere çevirir (kahve kontrolü ve kahve rengi, cupColors.ts). */
+export async function photoSquare(uri: string, size: number): Promise<Uint8Array> {
+  const small = await ImageManipulator.manipulate(uri).resize({ width: size < 100 ? size * 2 : 320 }).renderAsync();
   const side = Math.min(small.width, small.height);
   const square = await ImageManipulator.manipulate(small)
     .crop({ originX: Math.floor((small.width - side) / 2), originY: Math.floor((small.height - side) / 2), width: side, height: side })
-    .resize({ width: SIZE, height: SIZE })
+    .resize({ width: size, height: size })
     .renderAsync();
   const saved = await square.saveAsync({ format: SaveFormat.JPEG, compress: 0.95, base64: true });
+  // Yüzlerce fotoğraf art arda okunabilir: çözülmüş görüntüler belleği doldurmasın
+  small.release?.();
+  square.release?.();
   const img = decode(base64ToBytes(saved.base64 ?? ''), { useTArray: true, formatAsRGBA: true });
   // Geçici küçük kopyayı önbellekte bırakma
   try {
@@ -56,8 +59,8 @@ async function photoPixels(uri: string): Promise<Uint8Array> {
   } catch {
     // silinemezse sistem önbelleği zamanla temizler
   }
-  if (img.width !== SIZE || img.height !== SIZE) throw new Error('unexpected size');
-  return rgbaToRgb(img.data, SIZE * SIZE);
+  if (img.width !== size || img.height !== size) throw new Error('unexpected size');
+  return img.data;
 }
 
 /** Model kullanılabiliyor mu (önceden yüklemek için de çağrılabilir). */
@@ -73,7 +76,7 @@ export async function checkCoffeePhoto(uri: string): Promise<Exclude<PhotoCheck,
   try {
     const model = await loadModel();
     if (!model) return null;
-    const input = await photoPixels(uri);
+    const input = rgbaToRgb(await photoSquare(uri, SIZE), SIZE * SIZE);
     const [out] = await model.run([input.buffer as ArrayBuffer]);
     if (!out) return null;
     return judgeCoffee(toImagenet1001(dequantize(new Uint8Array(out))));

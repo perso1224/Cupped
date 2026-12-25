@@ -17,6 +17,7 @@ import { WeekChart } from '../../components/WeekChart';
 import { WeekStrip } from '../../components/WeekStrip';
 import { Bean } from '../../components/coffee';
 import { Pager } from '../../components/dashboard';
+import { UsualRow } from '../../components/UsualRow';
 import { PromptCard } from '../../components/PromptCard';
 import { FadeIn, GrowBar, Pop, PressScale, animateLayout, haptic, useAnimatedRemovals, useIntroDone } from '../../components/motion';
 import { Card, PillButton } from '../../components/ui';
@@ -160,6 +161,9 @@ function Home() {
   const askBackup = session === null && !!metrics && !askReminder && needsBackupNudge(metrics, list.length, now);
   // Widget tanıtımı: yalnızca widget'ı olan derlemelerde, 3. fincandan sonra, bir kez (diğer sorularla aynı anda çıkmaz)
   const showWidgetPromo = !!CuppedWidget && !!metrics && !askReminder && !askBackup && !metrics.widgetPromoDone && list.length >= 3;
+  const showTrial = !!access && (access.kind === 'expired' || (access.kind === 'trial' && !!access.until && access.daysLeft <= TRIAL_WARN_DAYS));
+  // Aynı anda tek soru: aşağıdaki kartlardan biri varken "Her zamanki kahven mi?" sorulmaz (ölçümler okunmadan bilinmez)
+  const hasPrompt = !metrics || showTrial || rescue > 0 || askBackup || askReminder || showWidgetPromo;
   async function closeWidgetPromo() {
     animateLayout();
     await updateMetrics((m) => {
@@ -270,6 +274,9 @@ function Home() {
             <Pager key={`${pages.length}-${pageW}`} width={pageW} pages={pages} />
           </FadeIn>
 
+          {/* Bu saatteki alışılmış kahve: tek dokunuşla eklenir (soru kartı varsa önce o) */}
+          <UsualRow entries={list} nowMs={nowMs} quiet={hasPrompt} />
+
           {memory ? (
             <FadeIn index={2}>
               <MemoryCard entry={memory.entry} ago={memory.ago} />
@@ -277,7 +284,7 @@ function Home() {
           ) : null}
 
           {/* Abonelik: deneme bitmek üzere ya da bitti (abonelik açıkken) */}
-          {access && (access.kind === 'expired' || (access.kind === 'trial' && access.until && access.daysLeft <= TRIAL_WARN_DAYS)) ? (
+          {access && showTrial ? (
             <PromptCard
               icon={<Icon name="sparkles" size={18} color={tint.amber} />}
               title={access.kind === 'trial' ? tr.premium.trialTitle(access.daysLeft) : tr.premium.expiredTitle}

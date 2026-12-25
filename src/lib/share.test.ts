@@ -42,10 +42,10 @@ vi.mock('../i18n/tr', () => ({
     result: { shareWhere: 'where', shareInstagramStory: 'story', shareOtherApps: 'other', shareCancel: 'cancel' },
   },
 }));
-const store = vi.hoisted(() => ({ recordShare: vi.fn(async () => ({})), bumpCounter: vi.fn(async () => {}) }));
+const store = vi.hoisted(() => ({ recordShare: vi.fn(async () => ({})), bumpCounter: vi.fn(async () => {}), photoFile: (p: string) => ({ uri: `file:///doc/${p}` }), copyPhotosForShare: vi.fn() }));
 vi.mock('./storage', () => store);
 
-const { shareViewAsImage, shareViewSafely, shareFile, instagramStoryAvailable, STORY_PX } = await import('./share');
+const { shareViewAsImage, shareViewSafely, shareFile, sharePhotosToKeep, instagramStoryAvailable, STORY_PX } = await import('./share');
 
 type Btn = { text: string; onPress: () => void };
 /** Alert.alert'te verilen düğmeye basar. */
@@ -88,6 +88,28 @@ describe('instagramStoryAvailable', () => {
   it('sorgu hata verirse false', async () => {
     rn.Linking.canOpenURL.mockRejectedValue(new Error('x'));
     expect(await instagramStoryAvailable()).toBe(false);
+  });
+});
+
+describe('sharePhotosToKeep', () => {
+  it('iOS: sırayla, reklam metni olmadan; sayfa kapatılınca durur', async () => {
+    await sharePhotosToKeep(['cups/a.jpg', 'cups/b.jpg']);
+    expect(rn.Share.share.mock.calls).toEqual([[{ url: 'file:///doc/cups/a.jpg' }], [{ url: 'file:///doc/cups/b.jpg' }]]);
+    rn.Share.share.mockClear();
+    rn.Share.share.mockResolvedValue({ action: 'dismissedAction' });
+    await sharePhotosToKeep(['cups/a.jpg', 'cups/b.jpg']);
+    expect(rn.Share.share).toHaveBeenCalledTimes(1);
+    expect(store.recordShare).not.toHaveBeenCalled();
+  });
+  it('Android: asıl dosya değil kopyası paylaşılır; hata olsa da kopyalar bırakılır', async () => {
+    rn.Platform.OS = 'android';
+    const release = vi.fn();
+    store.copyPhotosForShare.mockResolvedValue({ uris: ['file:///cache/1.jpg'], release });
+    await sharePhotosToKeep(['cups/a.jpg']);
+    expect(sharing.shareAsync).toHaveBeenCalledWith('file:///cache/1.jpg', { mimeType: 'image/jpeg' });
+    sharing.shareAsync.mockRejectedValue(new Error('x'));
+    await expect(sharePhotosToKeep(['cups/a.jpg'])).rejects.toThrow('x');
+    expect(release).toHaveBeenCalledTimes(2);
   });
 });
 

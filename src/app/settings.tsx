@@ -20,7 +20,8 @@ import { safely } from '../lib/safe';
 import { clipChars, type PalateGoal } from '../lib/onboarding';
 import { cancelReminders, ensureNotificationPermission, notificationPermission, refreshReminder, setReminderEnabled } from '../lib/reminders';
 import { CAFFEINE_REFS, REMINDER_TIMES, timeLabel, type Settings } from '../lib/settings';
-import { shareFile } from '../lib/share';
+import { shareFile, sharePhotosToKeep } from '../lib/share';
+import { phoneOnlyPhotos } from '../lib/sync';
 import { deleteAccount, deleteAllDataEverywhere, forceSignOut, signOut, useSession } from '../lib/auth';
 import { cachedProfile, deleteExportFile, exportAllData, importBackup, saveProfile, updateMetrics, updateSettings } from '../lib/storage';
 import { useMetrics } from '../lib/useMetrics';
@@ -34,24 +35,28 @@ const GOALS: PalateGoal[] = ['explore', 'brew', 'taste', 'log'];
 
 // Çıkış / silme işlemleri sürerken (Face ID, fotoğraf silme, sunucu) ikinci bir silme ya da çıkış başlamasın
 let destructiveBusy = false;
-function confirm(title: string, body: string, ok: string, onOk: () => void | Promise<void>) {
+type ConfirmMore = { cancel?: string; extra?: { text: string; onPress: () => Promise<void> } };
+function confirm(title: string, body: string, ok: string, onOk: () => void | Promise<void>, more: ConfirmMore = {}) {
   // Pencere her zaman açılır (iç içe "yine de çık" onayı dıştaki işlem bitmeden açılır); kilit onaya basınca
-  const run = async () => {
+  const run = async (work: () => void | Promise<void>) => {
     if (destructiveBusy) return;
     destructiveBusy = true;
     try {
-      await onOk();
+      await work();
     } finally {
       destructiveBusy = false;
     }
   };
   if (Platform.OS === 'web') {
-    if (globalThis.confirm?.(`${title}\n${body}`)) void run();
+    if (globalThis.confirm?.(`${title}\n${body}`)) void run(onOk);
     return;
   }
+  const { extra } = more;
   Alert.alert(title, body, [
-    { text: tr.settings.cancel, style: 'cancel' },
-    { text: ok, style: 'destructive', onPress: () => void run() },
+    // Android'de sıra: soldaki ek seçenek, vazgeç, onay (en çok 3 düğme)
+    ...(extra ? [{ text: extra.text, onPress: () => void run(extra.onPress) }] : []),
+    { text: more.cancel ?? tr.settings.cancel, style: 'cancel' },
+    { text: ok, style: 'destructive', onPress: () => void run(onOk) },
   ]);
 }
 
@@ -266,20 +271,39 @@ export default function SettingsScreen() {
   const saveGuarded = (fn: () => Promise<void>) => guarded(fn, tr.onboarding.saveError);
 
   function doSignOut() {
-    confirm(tr.account.signOutTitle, tr.account.signOutBody, tr.account.signOut, () =>
-      guarded(async () => {
-        if ((await signOut()) === 'syncFailed') {
-          confirm(tr.account.signOutTitle, tr.account.signOutSyncFailed, tr.account.signOutAnyway, () =>
-            guarded(async () => {
-              await forceSignOut();
-              await afterAccountGone();
-            }),
-          );
-          return;
-        }
-        await afterAccountGone();
-      }),
-    );
+    confirm(tr.account.signOutTitle, tr.account.signOutBody, tr.account.signOut, () => trySignOut([]));
+  }
+
+  /** acceptedLoss: kullanıcının silinmesini kabul ettiği (yalnız bu telefonda duran) fotoğraflar. */
+  function trySignOut(acceptedLoss: string[]) {
+    return guarded(async () => {
+      const r = await signOut(acceptedLoss);
+      if (r === 'ok') return afterAccountGone();
+      const only = await safely(phoneOnlyPhotos);
+      const photos = only.ok ? only.value : [];
+      askSignOutAnyway(photos, r === 'syncFailed' || !photos.length);
+    });
+  }
+
+  /** Çıkınca bir şey kaybolacaksa: kaç fotoğrafın yalnız bu telefonda olduğu ve önce paylaşma seçeneği. */
+  function askSignOutAnyway(photos: string[], syncFailed: boolean, note?: string) {
+    const body = [note, syncFailed && tr.account.signOutSyncFailed, photos.length > 0 && tr.account.signOutPhotos(photos.length)].filter(Boolean).join('\n\n');
+    const leave = () =>
+      syncFailed
+        ? guarded(async () => {
+            await forceSignOut();
+            await afterAccountGone();
+          })
+        : trySignOut(photos);
+    const share = async () => {
+      const r = await safely(() => sharePhotosToKeep(photos));
+      // Kaydedildiği bilinemez: kendiliğinden çıkılmaz, yeniden sorulur
+      askSignOutAnyway(photos, syncFailed, r.ok ? tr.account.signOutPhotosCheck : tr.account.signOutPhotosShareFailed);
+    };
+    confirm(tr.account.signOutTitle, body, tr.account.signOutAnyway, leave, {
+      cancel: tr.account.signOutStay,
+      extra: photos.length ? { text: tr.account.signOutSharePhotos, onPress: share } : undefined,
+    });
   }
 
   function doDeleteAccount() {

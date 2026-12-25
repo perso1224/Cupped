@@ -3,17 +3,19 @@ import { describe, expect, it, jest, beforeEach } from '@jest/globals';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { AppState, type AppStateStatus } from 'react-native';
 import { tr } from '../i18n/tr';
+import { EMPTY_METRICS, type Metrics } from '../lib/metrics';
 import type { CupEntry } from '../lib/types';
 
 // Ana sayfa: fincan listesi kancası sahte; yerel saklama (ayar/profil) gerçek kalır.
 let mockEntries: CupEntry[] | null = [];
+let mockMetrics: Metrics | null = null;
 const mockPush = jest.fn();
 jest.mock('expo-router', () => {
   const { useEffect } = require('react');
   return { router: { push: (p: string) => mockPush(p) }, useScrollToTop: () => {}, useFocusEffect: (cb: () => void) => useEffect(cb, [cb]) };
 });
 jest.mock('../lib/useEntries', () => ({ useEntries: () => mockEntries }));
-jest.mock('../lib/useMetrics', () => ({ useMetrics: () => [null, () => {}] }));
+jest.mock('../lib/useMetrics', () => ({ useMetrics: () => [mockMetrics, () => {}] }));
 jest.mock('../lib/useAccess', () => ({ useAccess: () => null }));
 jest.mock('../lib/auth', () => ({ useSession: () => null, currentSession: () => null }));
 jest.mock('../lib/reminders', () => ({ setReminderEnabled: async () => true, notificationPermission: async () => 'ok' }));
@@ -45,6 +47,7 @@ describe('Ana sayfa', () => {
   beforeEach(() => {
     mockPush.mockClear();
     mockEntries = [];
+    mockMetrics = null;
   });
 
   it('fincan yokken ilk fincan çağrısı görünür ve /new açar', async () => {
@@ -76,6 +79,24 @@ describe('Ana sayfa', () => {
     await render(<Home />);
     expect(await screen.findByText(tr.home.thisWeek)).toBeTruthy();
     expect(screen.queryByText(tr.streakRescue.title)).toBeNull();
+  });
+
+  it('her zamanki kahve yalnız başka soru kartı yokken sorulur', async () => {
+    const daily = (from: number) => Array.from({ length: 14 }, (_, i) => ({ ...cup(`u${i}`, 0), createdAt: new Date(Date.now() - (i + from) * 86_400_000).toISOString() }));
+    const quiet = { ...EMPTY_METRICS, reminderEnabled: false, backupNudgeAt: new Date().toISOString(), widgetPromoDone: true };
+    const show = async (m: Metrics | null, list: CupEntry[]) => {
+      mockMetrics = m;
+      mockEntries = list;
+      const v = await render(<Home />);
+      await act(async () => void (await new Promise((r) => setTimeout(r, 50))));
+      const shown = !!screen.queryByText(tr.usual.title);
+      await v.unmount();
+      return shown;
+    };
+    expect(await show(quiet, daily(1))).toBe(true);
+    expect(await show(null, daily(1))).toBe(false); // ölçümler okunmadı: kart çıkacak mı bilinmiyor
+    expect(await show({ ...quiet, reminderEnabled: null }, daily(1))).toBe(false); // hatırlatma sorusu
+    expect(await show(quiet, daily(2))).toBe(false); // seri kurtarma
   });
 
   it('uygulama kapatılmadan ertesi gün açılınca yeni günü gösterir (React Compiler eski günü saklamaz)', async () => {

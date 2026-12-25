@@ -540,6 +540,13 @@ export const en: Strings = {
     bannerBuildingSub: (n: number) => `${pl(n, 'day')} left in the year. Fill in the empty tiles.`,
     bannerDone: (y: number) => `Your ${y} Cup Wall is complete`,
     bannerDoneSub: "Your year of cups on one poster. Open it and share it.",
+    viewDays: 'Days',
+    viewColors: 'Colors',
+    colorTitle: (y: number) => `The color of my coffee in ${y}`,
+    colorCount: (n: number) => `${pl(n, 'cup')}, first at the center`,
+    colorReading: (done: number, all: number) => `Reading coffee colors from your photos: ${done}/${all}`,
+    colorSkipped: (n: number) => `${pl(n, 'cup')} left out: the coffee color wasn't clear.`,
+    colorEmpty: 'The colors come from your cup photos. Add a photo that shows the top of the coffee.',
   },
   palateReason: {
     notes: (a: string, b?: string) => (b ? `Why: your most frequent taste notes are ${a} and ${b}.` : `Why: your most frequent taste note is ${a}.`),
@@ -725,6 +732,14 @@ export const en: Strings = {
     signOutBody: "Your cups stay in your account; they're removed from this phone. They come back when you sign in again.",
     signOutSyncFailed: "Your latest changes couldn't be sent to your account (no internet). If you sign out now, anything added since the last sync will be lost.",
     signOutAnyway: 'Sign out anyway',
+    signOutPhotos: (n: number) =>
+      n === 1
+        ? "1 photo is only on this phone, not in your account. If you sign out, it will be permanently deleted."
+        : `${n} photos are only on this phone, not in your account. If you sign out, they will be permanently deleted.`,
+    signOutPhotosCheck: 'Check that your photos were saved before you sign out.',
+    signOutPhotosShareFailed: "Couldn't share the photos.",
+    signOutStay: 'Stay signed in',
+    signOutSharePhotos: 'Share photos',
     deleteAccount: 'Delete my account',
     deleteAccountTitle: 'Delete your account?',
     deleteAccountBody: 'Your account, all your cups and photos will be permanently deleted. This can\'t be undone.',
@@ -852,6 +867,26 @@ export const en: Strings = {
   recovered: {
     title: "Cup records couldn't be read",
     body: "Your cup records on this phone seem to be corrupted; the app is continuing with an empty list. The corrupted records weren't deleted, they were stored separately. If you have a backup, you can bring them back with Settings > Restore from backup.",
+  },
+  usual: {
+    title: 'Your usual coffee?',
+    add: 'Add',
+    addLabel: (cup) => `${cup}. Add without a photo`,
+    hide: 'Hide for today',
+    saved: (score) => `Saved: ${score} points`,
+    addMore: 'Add a photo or stars',
+    celebrate: 'You earned something new, take a look',
+    undo: 'Undo',
+    undone: 'Cup removed',
+    undoError: 'Could not undo this cup. Try again.',
+  },
+  placeMemory: {
+    title: 'Your stars here',
+    best: (method) => `Your favorite here: ${method}`,
+    stars: (avg, n) =>
+      `★ ${avg.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} · ${n === 1 ? '1 cup' : `average of ${n} cups`}`,
+    short: (avg, n) => `★ ${avg.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} (${n} ${n === 1 ? 'cup' : 'cups'})`,
+    note: (text) => `Your last note: “${text}”`,
   },
   homePrompt: {
     reminderTitle: "Don't miss your streak",

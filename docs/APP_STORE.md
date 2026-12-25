@@ -28,12 +28,13 @@ App Store Connect'e kopyala-yapıştır yapılacak metinler. Karakter sınırlar
 Cupped, içtiğin her fincanı birkaç saniyede kaydettiğin bir kahve günlüğü. Fotoğrafını çek, yöntemi ve yeri seç; Cupped fincanına bir tadım puanı verir ve zamanla damak tipini çıkarır.
 
 Bu beta sürümünde:
-• Hızlı fincan kaydı (fotoğraflı ya da fotoğrafsız)
+• Hızlı fincan kaydı (fotoğraflı ya da fotoğrafsız); form son seçimin ya da alışkanlığınla hazır gelir
+• Türk kahvesinde isteğe bağlı şeker
 • Tadım puanı ve damak tipi
 • Damak Pasaportu: yöntem ve vize damgaları, mekanlar, rozetler
 • Günlük seri, haftalık ve aylık Damak Özeti
 • Damak Kartı ve paylaşım kartları
-• Damak Uyumu: arkadaşınla damak kodunu karşılaştır
+• Damak Uyumu: kod ya da QR ile; uygulaması olmayan arkadaş tarayıcıda görür
 
 Hesap açmak isteğe bağlı: istersen Apple ya da Google ile giriş yapıp fincanlarını hesabında saklarsın, yeni telefonda geri gelir.
 ```
@@ -82,19 +83,30 @@ English: Login is optional. After three short onboarding questions, tap "Şimdil
 
 **Alt başlık (30):** `Her fincan bir damak kimliği`
 
+Seçenekler (değiştirmek sahip kararı):
+
+| Seçenek | Neden |
+|---|---|
+| `Her fincan bir damak kimliği` (şimdiki) | Marka cümlesi, tanıtımdakiyle aynı. Aramada yalnız "fincan, damak" kazandırır. |
+| `Kahve günlüğü ve damak tipin` (öneri) | Ne olduğunu ilk bakışta söyler; "kahve" ve "günlüğü" alt başlıktan da aranır. |
+| `Kaydet, tadını keşfet, eşleş` | Üç eylemi söyler ama "kahve" geçmez. |
+
 **Tanıtım metni (170)** (yayından sonra da sürüm göndermeden değiştirilebilir)
 
 ```
-Bugün ne içtin? Fincanını saniyeler içinde kaydet, tadım puanını gör, damak tipini keşfet ve pasaportunu damgalarla doldur.
+Bugün ne içtin? Saniyeler içinde kaydet, damak tipini keşfet. Arkadaşın Cupped'ı olmasa da tarayıcıdan damak uyumunuza bakabilir.
 ```
 
 **Açıklama (4000)**
 
 ```
-Cupped, kahve içenler için bir damak günlüğü. Her fincanı birkaç saniyede kaydet; Cupped zamanla neyi sevdiğini sana gösterir.
+Gerçekten hangi kahveyi seviyorsun? Fincanlarını saniyeler içinde kaydet, gör.
+Damak tipini öğren; uygulaması olmayan arkadaşınla bile uyumunuza bak.
+Hesap açmadan kullanabileceğin bir kahve günlüğü.
 
 FİNCANINI KAYDET
 Fotoğrafını çek (ya da fotoğrafsız devam et), yöntemi ve yeri seç. Hepsi bu. İstersen tat notları, çekirdeğin menşei, gram, su ve öğütme gibi ayrıntıları da ekle.
+İlk fincandan sonra form hazır gelir: son yöntemin ve mekanın ya da alışkanlığın belli olunca o saatte genelde içtiğin. Türk kahvesinde istersen şekerini de seç. Evde geçen sefer aynı yönteme not bıraktıysan, kaydederken karşına çıkar.
 
 TADIM PUANI
 Her fincan bir tadım puanı alır: emek, keşif ve derinlik. Yeni bir kafe denemek, farklı bir yöntem seçmek ve tadı not etmek puanını yükseltir.
@@ -110,7 +122,7 @@ SERİ VE ÖZETLER
 Günlük serini koru, haftalık ve aylık Damak Özeti'ni izle. Fincan Duvarı'nda yılın her günü bir kare: o günün en yüksek puanlı fincanı.
 
 PAYLAŞ
-Fincan kartını, Damak Kartı'nı ya da özetini paylaşım menüsünden Instagram, WhatsApp ve diğer uygulamalarda paylaş. Damak kodunla arkadaşlarınla Damak Uyumu'na bak.
+Fincan kartını, Damak Kartı'nı ya da özetini paylaşım menüsünden Instagram, WhatsApp ve diğer uygulamalarda paylaş. Damak kodunu, bağlantını ya da QR'ını arkadaşına gönder, Damak Uyumu'na bakın. Cupped'ı yoksa tarayıcıda üç soru cevaplar ve uyumunuzun ilk tahminini görür.
 
 GİZLİLİK ÖNCE
 Hesap açmak isteğe bağlı. Hesapsız kullanırsan fincanların ve fotoğrafların telefonunda kalır; giriş yaparsan fincanların ve fotoğrafların yalnız sana açık hesabında saklanır. Reklam yok, verin satılmaz. İstediğin zaman verilerini dışa aktarabilir, silebilir ya da hesabını kapatabilirsin.
@@ -121,7 +133,14 @@ Gizlilik Politikası: https://perso1224.github.io/Cupped/gizlilik.html
 **Anahtar kelimeler (100)** (virgülle, boşluksuz; adda geçen kelimeler tekrar edilmez)
 
 ```
-kahve,espresso,filtre,türk,kafe,barista,tadım,latte,demleme,çekirdek,fincan,kafein,günlük
+kahve,günlük,espresso,filtre,türk,kafe,barista,tadım,latte,demleme,çekirdek,kafein,v60,defter,uyum
+```
+
+"fincan" çıkarıldı (alt başlıkta var). "v60" (demleme yöntemi), "defter" (günlük yerine aranan söz), "uyum" (Damak Uyumu) eklendi.
+Alt başlık `Kahve günlüğü ve damak tipin` olursa onun yerine (alt başlıktaki kelimeler tekrarlanmaz):
+
+```
+espresso,filtre,türk,kafe,barista,tadım,latte,demleme,çekirdek,fincan,kafein,v60,defter,uyum,arkadaş
 ```
 
 **Destek URL'si:** `https://perso1224.github.io/Cupped/#destek`
@@ -130,13 +149,11 @@ kahve,espresso,filtre,türk,kafe,barista,tadım,latte,demleme,çekirdek,fincan,k
 
 **Abonelik (App Store Connect > Abonelikler)** (SONRA: ücretsiz ilk sürümde gönderilmez): her iki plana görünen ad + açıklama (TR), inceleme ekran görüntüsü (ödeme ekranı). Uygulama içi ürünler abonelik açılacağı sürümle birlikte incelemeye gönderilir.
 
-### App Review notu (sürüm 1.0 sayfası > Notes; 11 Ara güncel)
+### App Review notu (sürüm 1.0 sayfası > Notes)
 
-DİKKAT: "Sürüm satırına 5 kez dokun" gizli deneme bölümü MAĞAZA derlemesinde kapalıdır (IS_STORE_BUILD). Notta o yol yazılmamalı. Ödeme ekranı ücretsiz sürümde kapalıdır.
+Tek kaynak: `store/review-notes.txt` (Actions > "App Store sayfası" > apply yazar). Buraya kopyası tutulmaz.
 
-```
-No account is required; the whole app works without signing in. Sign in with Apple/Google is optional and only used for backup and sync. To add a coffee, tap the "+" button (photo is optional). The app is completely free; there are no in-app purchases in this version. Account deletion (visible after sign-in): Profile > Settings > Delete my account (bottom).
-```
+DİKKAT: "Sürüm satırına 5 kez dokun" gizli deneme bölümü MAĞAZA derlemesinde kapalıdır (IS_STORE_BUILD); notta o yol yazılmamalı.
 
 ### Kategori ve yaş
 
@@ -176,7 +193,7 @@ Güncel durum (24 Ara 2026, ücretsiz sürüm; abonelik açılınca RevenueCat v
 
 **Uygulama adı (30):** `Cupped: Kahve Günlüğü`
 
-**Kısa açıklama (80):** `Fincanını kaydet, tadım puanını gör, damak tipini ve kahve pasaportunu keşfet.`
+**Kısa açıklama (80):** `Kahveni kaydet, damak tipini gör, arkadaşınla damak uyumuna bak.`
 
 **Tam açıklama (4000):** App Store açıklamasının aynısı (17 Ara: ücretsiz yayın, abonelik paragrafı çıkarıldı; abonelik açılınca geri eklenir: "Google Play > Ödemeler ve abonelikler bölümünden" ve Kullanım Koşulları `https://perso1224.github.io/Cupped/kosullar.html`).
 
@@ -241,17 +258,28 @@ Aynı sayfa, içinde iletişim e-postası olduğu için Destek URL'si olarak da 
 
 **Subtitle (30):** `Every cup, a palate profile`
 
+Options (the owner decides; the value in `scripts/ascListing.mjs` must match):
+
+| Option | Why |
+|---|---|
+| `Every cup, a palate profile` (current) | Brand line. Adds only "cup, palate, profile" to search. |
+| `Tasting log & palate match` (suggested) | Says both things the app does; adds "tasting, log, match". |
+| `Rate cups, find your taste` | Leads with the benefit of star ratings. |
+
 **Promotional text (170):**
 ```
-What did you drink today? Log your cup in seconds, see your Tasting Score, discover your palate type and fill your passport with stamps.
+What did you drink today? Log it in seconds and find your palate type. A friend without the app can check your Palate Match in their browser.
 ```
 
 **Description:**
 ```
-Cupped is a palate diary for coffee lovers. Log every cup in a few seconds, and over time Cupped shows you what you really like.
+Which coffee do you really like? Log your cups in seconds and find out.
+Get your palate type and compare it with a friend, even one without the app.
+A coffee diary that works without an account.
 
 LOG YOUR CUP
 Snap a photo (or skip it), pick the method and the place. That's it. Add tasting notes, bean origin, grams, water and grind if you like.
+After your first cup the form comes pre-filled: your last method and place, or, once a habit is clear, what you usually drink at that time of day. Drinking Turkish coffee? Note the sugar if you like. At home, a note you left last time for the same method shows up as you log.
 
 TASTING SCORE
 Every cup gets a Tasting Score: effort, discovery and depth. Trying a new café, a different method or noting the taste raises your score.
@@ -267,17 +295,19 @@ STREAKS AND RECAPS
 Keep your daily streak and follow your weekly and monthly Palate Recap. On your Cup Wall, every day of the year is a square: that day's highest-scoring cup.
 
 SHARE
-Share your cup card, Palate Card or recap to Instagram, WhatsApp and more. Compare palates with friends using your palate code.
+Share your cup card, Palate Card or recap to Instagram, WhatsApp and more. Send a friend your palate code, link or QR for a Palate Match. Without Cupped, they answer three questions in their browser and get a first guess of how your tastes match.
 
 PRIVACY FIRST
-An account is optional. Without one, everything stays on your phone; if you sign in, your cups and photos are stored in an account only you can access. No ads, your data is never sold. Export or delete your data, or close your account, any time.
+An account is optional. Without one, your cups and photos stay on your phone; if you sign in, your cups and photos are stored in an account only you can access. No ads, your data is never sold. Export or delete your data, or close your account, any time.
 
 Privacy Policy: https://perso1224.github.io/Cupped/en/privacy.html
 ```
 
 **Keywords (100):**
 ```
-espresso,pour over,barista,latte,cafe,tasting,brew,beans,streak,badges,palate,passport,diary
+espresso,pour over,v60,barista,latte,cafe,tasting,brew,beans,turkish,journal,match,streak,passport
 ```
 
-**Google Play short description (80):** `Log your cup, see your Tasting Score, discover your palate type and passport.`
+"diary" (in the name) and "palate" (in the subtitle) were repeats, so they are out; "badges" made room. Added "v60", "turkish" (sugar choice), "journal" (searched instead of diary) and "match". If the subtitle becomes `Tasting log & palate match`, swap `tasting` and `match` for `badges,tracker`.
+
+**Google Play short description (80):** `Log your coffee, get your palate type and compare tastes with a friend.`

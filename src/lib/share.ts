@@ -6,7 +6,7 @@ import { BRAND, INSTAGRAM } from '../config/brand';
 import { tr } from '../i18n/tr';
 import { colors } from '../theme';
 import type { ShareSource } from './metrics';
-import { bumpCounter, recordShare } from './storage';
+import { bumpCounter, copyPhotosForShare, photoFile, recordShare } from './storage';
 
 type RNShareModule = typeof import('react-native-share');
 let rnShare: RNShareModule | null | undefined;
@@ -146,6 +146,28 @@ export async function shareViewSafely(ref: RefObject<unknown>, source: ShareSour
 /** Herhangi bir dosyayı (ör. veri yedeği) paylaşım sayfasıyla gönderir. */
 export async function shareFile(uri: string, mimeType = 'application/json'): Promise<boolean> {
   return (await shareFileUrl(asFileUrl(uri), mimeType)).shared;
+}
+
+/**
+ * Yalnız bu telefonda duran fotoğrafları çıkıştan önce saklamak için sırayla paylaşım sayfasına verir
+ * (iPhone'da "Görüntüyü Kaydet" de orada). iPhone'da sayfa kapatılırsa kalanlar sorulmaz.
+ * Kaydın gerçekten yapıldığı bilinemez: çağıran çıkıştan önce yeniden sorar. Reklam metni eklenmez, ölçüme yazılmaz.
+ */
+export async function sharePhotosToKeep(stored: string[]): Promise<void> {
+  if (Platform.OS === 'android') {
+    const { uris, release } = await copyPhotosForShare(stored);
+    try {
+      for (const uri of uris) await Sharing.shareAsync(uri, { mimeType: 'image/jpeg' });
+    } finally {
+      release();
+    }
+    return;
+  }
+  for (const [i, p] of stored.entries()) {
+    if (i) await new Promise((r) => setTimeout(r, 500)); // önceki sayfanın kapanma animasyonu bitsin
+    const res = await Share.share({ url: photoFile(p).uri });
+    if (res.action !== Share.sharedAction) return;
+  }
 }
 
 /**

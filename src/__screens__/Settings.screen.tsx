@@ -20,7 +20,7 @@ jest.mock('../lib/reminders', () => ({
   setReminderEnabled: async () => true,
 }));
 const mockSession: { value: unknown } = { value: null };
-const mockSignOut = jest.fn(async (): Promise<string> => 'ok');
+const mockSignOut = jest.fn(async (_accepted?: string[]): Promise<string> => 'ok');
 const mockForceSignOut = jest.fn(async () => {});
 jest.mock('../lib/auth', () => ({
   useSession: () => mockSession.value,
@@ -28,15 +28,19 @@ jest.mock('../lib/auth', () => ({
   deleteAccount: async () => {},
   deleteAllDataEverywhere: async () => {},
   forceSignOut: () => mockForceSignOut(),
-  signOut: () => mockSignOut(),
+  signOut: (accepted?: string[]) => mockSignOut(accepted),
 }));
 
 let mockBackup = { lastAt: null as number | null, cups: 0, photos: 0 };
 const mockSync = jest.fn(async () => 'ok');
+let mockOnly: string[] = [];
+const mockShare = jest.fn(async (_p: string[]) => {});
+jest.mock('../lib/share', () => ({ ...(jest.requireActual('../lib/share') as object), sharePhotosToKeep: (p: string[]) => mockShare(p) }));
 jest.mock('../lib/sync', () => ({
   ...(jest.requireActual('../lib/sync') as object),
   backupStatus: async () => mockBackup,
   syncFresh: () => mockSync(),
+  phoneOnlyPhotos: async () => mockOnly,
 }));
 
 const Settings = require('../app/settings').default as () => React.JSX.Element;
@@ -77,6 +81,60 @@ describe('Ayarlar', () => {
       second.find((b) => b.text === tr.account.signOutAnyway)!.onPress!();
     });
     await waitFor(() => expect(mockForceSignOut).toHaveBeenCalled());
+  });
+
+  describe('çıkışta yalnız bu telefonda duran fotoğraf', () => {
+    type B = { text: string; onPress?: () => void };
+    const start = async (result: string, only: string[]) => {
+      mockSession.value = { user: { id: 'u1', email: 'a@b.c', app_metadata: { provider: 'google' } } };
+      mockSignOut.mockReset().mockResolvedValue(result);
+      mockForceSignOut.mockClear();
+      mockShare.mockReset().mockResolvedValue(undefined);
+      mockOnly = only;
+      const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+      await render(<Settings />);
+      await fireEvent.press(screen.getByText(tr.account.signOut));
+      const last = () => alert.mock.calls.at(-1)!;
+      const tap = (text: string) => act(async () => (last()[2] as B[]).find((b) => b.text === text)!.onPress!());
+      await tap(tr.account.signOut);
+      return { alert, last, tap };
+    };
+
+    it('sayıyı söyler; paylaşınca kendiliğinden çıkmaz, yeniden sorar; "yine de çık" bu fotoğraflarla çıkar', async () => {
+      const { alert, last, tap } = await start('photosOnly', ['cups/a.jpg', 'cups/b.jpg']);
+      expect(last()[1]).toBe(tr.account.signOutPhotos(2));
+      expect((last()[2] as B[]).map((b) => b.text)).toEqual([tr.account.signOutSharePhotos, tr.account.signOutStay, tr.account.signOutAnyway]);
+      await tap(tr.account.signOutSharePhotos);
+      expect(mockShare).toHaveBeenCalledWith(['cups/a.jpg', 'cups/b.jpg']);
+      expect(alert).toHaveBeenCalledTimes(3);
+      expect(last()[1]).toContain(tr.account.signOutPhotosCheck);
+      expect(mockSignOut).toHaveBeenCalledTimes(1);
+      mockSignOut.mockResolvedValue('ok');
+      await tap(tr.account.signOutAnyway);
+      expect(mockSignOut).toHaveBeenLastCalledWith(['cups/a.jpg', 'cups/b.jpg']);
+      expect(mockForceSignOut).not.toHaveBeenCalled();
+      expect(alert).toHaveBeenCalledTimes(3);
+    });
+
+    it('paylaşım hata verirse söyler ve yeniden sorar', async () => {
+      const { last, tap } = await start('photosOnly', ['cups/a.jpg']);
+      mockShare.mockRejectedValue(new Error('x'));
+      await tap(tr.account.signOutSharePhotos);
+      expect(last()[1]).toBe(`${tr.account.signOutPhotosShareFailed}\n\n${tr.account.signOutPhotos(1)}`);
+    });
+
+    it('eşitlenemezse iç içe onay da fotoğraf sayısını söyler ve çıkışı kilitlemez', async () => {
+      const { last, tap } = await start('syncFailed', ['cups/a.jpg']);
+      expect(last()[1]).toBe(`${tr.account.signOutSyncFailed}\n\n${tr.account.signOutPhotos(1)}`);
+      await tap(tr.account.signOutAnyway);
+      expect(mockForceSignOut).toHaveBeenCalledTimes(1);
+    });
+
+    it('kaybolacak bir şey yoksa ikinci soru yok', async () => {
+      const { alert } = await start('ok', []);
+      expect(alert).toHaveBeenCalledTimes(1);
+      expect(mockForceSignOut).not.toHaveBeenCalled();
+    });
   });
 
   it('hesapsızken "giriş yap" satırı görünür ve hesap ekranını açar', async () => {

@@ -1,4 +1,4 @@
-// Web uyum sayfasının betiğini (docs/uyum.js) uygulamanın kendi kaynağından üretir.
+// Web uyum ve "Kahve kişiliğin ne?" sayfalarının ortak betiğini (docs/uyum.js) uygulamanın kendi kaynağından üretir.
 //   node scripts/buildMatchPage.mjs          üretir
 //   node scripts/buildMatchPage.mjs --check  yazmaz; dosya eskiyse hata verir (matchPage.test.ts kullanır)
 // rolldown, vitest ile birlikte zaten kurulu (ek paket yok).

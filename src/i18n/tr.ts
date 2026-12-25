@@ -583,6 +583,13 @@ const trTR = {
     bannerBuildingSub: (n: number) => `Yılın bitmesine ${n} gün kaldı. Boş kareleri doldur.`,
     bannerDone: (y: number) => `${y} Fincan Duvarın tamamlandı`,
     bannerDoneSub: 'Yılın tek posterde. Aç ve paylaş.',
+    viewDays: 'Günler',
+    viewColors: 'Renkler',
+    colorTitle: (y: number) => `${y}${yearLocative(y)} kahvemin rengi`,
+    colorCount: (n: number) => `${n} fincan, içten dışa sırayla`,
+    colorReading: (done: number, all: number) => `Fotoğraflardaki kahve renkleri okunuyor: ${done}/${all}`,
+    colorSkipped: (n: number) => `${n} fincanda kahvenin rengi seçilemedi; posterde yok.`,
+    colorEmpty: 'Posterin rengi fincan fotoğraflarından gelir. Kahvenin üstü görünen bir fotoğraf ekle.',
   },
   palateReason: {
     notes: (a: string, b?: string) => (b ? `Neden: en çok seçtiğin tat notları ${a} ve ${b}.` : `Neden: en çok seçtiğin tat notu ${a}.`),
@@ -768,6 +775,11 @@ const trTR = {
     signOutBody: 'Fincanların hesabında kalır; bu telefondan silinir. Tekrar giriş yapınca geri gelir.',
     signOutSyncFailed: 'Son değişiklikler hesabına gönderilemedi (internet yok). Şimdi çıkarsan son eşitlemeden sonra eklenenler kaybolur.',
     signOutAnyway: 'Yine de çık',
+    signOutPhotos: (n: number) => `${n} fotoğraf yalnız bu telefonda, hesabında yok. Çıkarsan kalıcı olarak silinir.`,
+    signOutPhotosCheck: 'Çıkmadan önce fotoğrafların kaydedildiğini kontrol et.',
+    signOutPhotosShareFailed: 'Fotoğraflar paylaşılamadı.',
+    signOutStay: 'Hesapta kal',
+    signOutSharePhotos: 'Fotoğrafları paylaş',
     deleteAccount: 'Hesabımı sil',
     deleteAccountTitle: 'Hesabın silinsin mi?',
     deleteAccountBody: 'Hesabın, tüm fincanların ve fotoğrafların kalıcı olarak silinir. Bu geri alınamaz.',
@@ -896,6 +908,27 @@ const trTR = {
     title: 'Fincan kayıtları okunamadı',
     body: 'Telefondaki fincan kayıtların bozulmuş görünüyor; uygulama boş bir listeyle devam ediyor. Bozuk kayıtlar silinmedi, ayrıca saklandı. Bir yedeğin varsa Ayarlar > Yedekten geri yükle ile geri getirebilirsin.',
   },
+  usual: {
+    title: 'Her zamanki kahven mi?',
+    add: 'Ekle',
+    addLabel: (cup: string) => `${cup}. Fotoğrafsız ekle`,
+    hide: 'Bugün gösterme',
+    saved: (score: number) => `Kaydedildi: ${score} puan`,
+    addMore: 'Foto ya da yıldız ekle',
+    celebrate: 'Yeni bir şey kazandın, bak',
+    undo: 'Geri al',
+    undone: 'Fincan geri alındı',
+    undoError: 'Fincan geri alınamadı. Yeniden dene.',
+  },
+  placeMemory: {
+    title: 'Buradaki yıldızların',
+    best: (method: string) => `Burada en sevdiğin: ${method}`,
+    stars: (avg: number, n: number) =>
+      `★ ${avg.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} · ${n === 1 ? '1 fincan' : `${n} fincanın ortalaması`}`,
+    /** Formdaki tek satır */
+    short: (avg: number, n: number) => `★ ${avg.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} (${n} fincan)`,
+    note: (text: string) => `Son notun: “${text}”`,
+  },
   homePrompt: {
     reminderTitle: 'Seriyi kaçırma',
     reminderBody: 'Fincan eklemediğin günlerde hatırlatalım mı? Saatini ve hangilerini istediğini Ayarlar\'dan seçebilirsin.',
@@ -958,6 +991,13 @@ const trTR = {
 
 /** Tüm arayüz metinlerinin biçimi (İngilizce çeviri aynı biçimde olmalı: tür denetimi eksik/fazla anahtarı yakalar). */
 export type Strings = typeof trTR;
+
+/** Yılın bulunma eki, okunuşuna göre: 2024'te, 2026'da, 2027'de, 2030'da. */
+export function yearLocative(y: number): string {
+  const ones = ['', 'de', 'de', 'te', 'te', 'te', 'da', 'de', 'de', 'da'][y % 10];
+  const tens = ['', 'da', 'de', 'da', 'ta', 'de', 'ta', 'te', 'de', 'da'][Math.floor(y / 10) % 10];
+  return `'${ones || tens || 'de'}`;
+}
 
 /** Uygulamanın kullandığı metinler: dil açılışta seçilir (lang.ts; İngilizce şimdilik kapalı). */
 export const tr: Strings = LANG === 'en' ? en : trTR;

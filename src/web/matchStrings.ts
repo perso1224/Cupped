@@ -4,7 +4,7 @@ import { tr, type Strings } from '../i18n/tr';
 import { PALATE_TYPES } from '../config/scoring.config';
 
 /**
- * Web uyum sayfasının metinleri. Uygulamada zaten olanlar oradan alınır (iki kopya olmasın); yalnız sayfaya özgü
+ * Web uyum ve "Kahve kişiliğin ne?" sayfalarının metinleri. Uygulamada zaten olanlar oradan alınır (iki kopya olmasın); yalnız sayfaya özgü
  * olanlar burada. scripts/buildMatchPage.mjs bunları üretim anında (Türkçe ortamda) okuyup docs/uyum.js'e gömer.
  */
 const PAGE = {
@@ -36,6 +36,19 @@ const PAGE = {
     again: 'Yeniden cevapla',
     badTitle: 'Bu bağlantı okunamadı',
     badBody: 'Damak kodu eksik ya da hatalı. Arkadaşından bağlantıyı yeniden göndermesini iste.',
+    quizTitle: 'Kahve kişiliğin ne?',
+    quizLead: 'Üç soruya cevap ver, damak tipini gör.',
+    quizSee: 'Sonucu gör',
+    quizSeeNoNotes: 'Bilmiyorum, sonucu gör',
+    quizKicker: 'Kahve kişiliğin',
+    quizGuess: 'Bu bir ilk tahmin: yalnız üç cevabına dayanıyor.',
+    quizSendTitle: 'Arkadaşınla uyuşuyor musunuz?',
+    quizSendBody: 'Bağlantıyı gönder. Arkadaşın üç soruya cevap verince uyumunuzu görür. Bağlantıda damak kodun var.',
+    quizMessage: (type: string, link: string) => `Kahve kişiliğim: ${type}. Uyuşuyor muyuz, bak: ${link}`,
+    imageKicker: 'Kahve kişiliğim',
+    imageCode: 'Damak kodum',
+    shareImage: 'Görseli paylaş',
+    saveImage: 'Görseli indir',
   },
   en: {
     title: 'Do your coffee tastes match?',
@@ -65,6 +78,19 @@ const PAGE = {
     again: 'Answer again',
     badTitle: "This link couldn't be read",
     badBody: 'The palate code is missing or wrong. Ask your friend to send the link again.',
+    quizTitle: "What's your coffee personality?",
+    quizLead: 'Answer three questions to see your palate type.',
+    quizSee: 'See my result',
+    quizSeeNoNotes: 'Not sure, see my result',
+    quizKicker: 'Your coffee personality',
+    quizGuess: 'This is a first guess: it is based on just three answers.',
+    quizSendTitle: 'Do you and a friend match?',
+    quizSendBody: 'Send the link. Once your friend answers three questions, they see your match. The link holds your palate code.',
+    quizMessage: (type: string, link: string) => `My coffee personality: ${type}. Do we match? ${link}`,
+    imageKicker: 'My coffee personality',
+    imageCode: 'My palate code',
+    shareImage: 'Share image',
+    saveImage: 'Download image',
   },
 };
 
@@ -82,6 +108,7 @@ function build(s: Strings, page: (typeof PAGE)['tr'], types: Record<string, { na
     ...page,
     invite: page.invite('{type}'),
     message: page.message('{pct}', '{link}'),
+    quizMessage: page.quizMessage('{type}', '{link}'),
     match: { common, clash, idea, commonNone, clashNone, clashUnclear, clashes, ideas, sameType, kicker },
     verdict: verdictSteps(s.match.verdict),
     placeQ,

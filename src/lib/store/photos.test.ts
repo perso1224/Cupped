@@ -42,6 +42,9 @@ vi.mock('expo-file-system', () => {
     constructor(...parts: unknown[]) {
       this.uri = join(parts);
     }
+    get name() {
+      return this.uri.split('/').pop()!;
+    }
     get exists() {
       return fs.dirs.has(this.uri);
     }
@@ -53,7 +56,7 @@ vi.mock('expo-file-system', () => {
       for (const k of [...fs.files.keys()]) if (k.startsWith(this.uri + '/')) fs.files.delete(k);
     }
   }
-  return { File, Directory, Paths: { document: { uri: 'file:///doc' }, cache: { list: () => [] } } };
+  return { File, Directory, Paths: { document: { uri: 'file:///doc' }, cache: { uri: 'file:///cache', list: () => [...fs.dirs].filter((d) => d.startsWith('file:///cache/')).map((d) => new Directory(d)) } } };
 });
 
 // ImageManipulator: width verilen genişlik; saveAsync yeni bir geçici dosya üretir, boyutu `sizes` kuyruğundan
@@ -199,6 +202,24 @@ describe('discardPhoto', () => {
     expect(fs.files.size).toBe(1);
     fs.deleteThrows.add('file:///doc/cups/a.jpg');
     expect(() => photos.discardPhoto('cups/a.jpg')).not.toThrow();
+  });
+});
+
+describe('copyPhotosForShare', () => {
+  it('kopyalar çıkıştaki silmeden sağ çıkar, 2 dk sonra silinir; eski kalıntı temizlenir', async () => {
+    vi.useFakeTimers();
+    fs.files.set('file:///doc/cups/a.jpg', 5);
+    fs.dirs.add('file:///doc/cups');
+    fs.dirs.add('file:///cache/cupped-paylas-1000');
+    const { uris, release } = await photos.copyPhotosForShare(['cups/a.jpg']);
+    expect(fs.dirs.has('file:///cache/cupped-paylas-1000')).toBe(false);
+    photos.deleteAllPhotoFiles();
+    expect(fs.files.has('file:///doc/cups/a.jpg')).toBe(false);
+    expect(fs.files.has(uris[0])).toBe(true);
+    release();
+    vi.advanceTimersByTime(120000);
+    expect(fs.files.has(uris[0])).toBe(false);
+    vi.useRealTimers();
   });
 });
 

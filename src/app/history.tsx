@@ -7,6 +7,7 @@ import { AccessibilityInfo, FlatList, Platform, StyleSheet, Text, TextInput, Vie
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CupCalendar } from '../components/CupCalendar';
 import { CupScreen } from '../components/CupDetail';
+import { PlaceMemoryCard } from '../components/PlaceMemoryCard';
 import { CupRow } from '../components/CupRow';
 import { FadeIn, useAnimatedRemovals } from '../components/motion';
 import { Segmented } from '../components/ui';
@@ -14,6 +15,7 @@ import { EmptyState } from '../components/EmptyState';
 import { tr, upper } from '../i18n/tr';
 import { useEntries } from '../lib/useEntries';
 import { dayKey, filterEntries } from '../lib/progress';
+import { placeMemory } from '../lib/placeMemory';
 import { searchCups } from '../lib/searchCups';
 import type { CupEntry, Method } from '../lib/types';
 import { colors, layout, radius, type, themed } from '../theme';
@@ -49,6 +51,7 @@ export default function History() {
   const [query, setQuery] = useState('');
   const [wantCalendar, setCalendar] = useState(false);
   const scoped = useMemo(() => (all && filtered ? filterEntries(all, { place, method }) : all), [all, filtered, place, method]);
+  const memory = useMemo(() => (place && scoped ? placeMemory(scoped, place) : null), [place, scoped]);
   const calendar = wantCalendar && (scoped?.length ?? 0) >= CALENDAR_FROM;
   const entries = useMemo(() => (scoped ? searchCups(scoped, query) : scoped), [scoped, query]);
   const searching = !!query.trim();
@@ -88,6 +91,7 @@ export default function History() {
         <>
           <BackSpacer />
           <Text accessibilityRole="header" style={styles.title}>{heading}</Text>
+          {memory && !searching ? <PlaceMemoryCard memory={memory} /> : null}
           {searching || (scoped?.length ?? 0) >= SEARCH_FROM ? (
             <TextInput
               value={query}

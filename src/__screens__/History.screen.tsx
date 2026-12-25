@@ -2,13 +2,15 @@
 import { describe, expect, it, jest, beforeEach } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { tr, upper } from '../i18n/tr';
+import { placeKey } from '../lib/scoring';
 import type { CupEntry } from '../lib/types';
 
 let mockEntries: CupEntry[] | null = [];
+let mockParams: Record<string, string> = {};
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
   router: { push: (p: string) => mockPush(p), back: jest.fn(), canGoBack: () => true, replace: jest.fn() },
-  useLocalSearchParams: () => ({}),
+  useLocalSearchParams: () => mockParams,
   useFocusEffect: () => {},
 }));
 jest.mock('../lib/useEntries', () => ({ useEntries: () => mockEntries }));
@@ -29,6 +31,22 @@ describe('Geçmiş ekranı', () => {
   beforeEach(() => {
     mockPush.mockClear();
     mockEntries = [];
+    mockParams = {};
+  });
+
+  it('mekan listesinin başında yıldızlar ve son not; yıldız yoksa hiçbir şey', async () => {
+    mockParams = { place: placeKey({ placeName: 'Moc', venueKind: 'independent' })!, title: 'Moc' };
+    const at = (id: string, method: CupEntry['method'], rating: number | null, note: string | null = null) => ({ ...cup(id, new Date(2025, 2, 12, 12, id.charCodeAt(0) % 60), method, 70), placeName: 'Moc', venueKind: 'independent' as const, rating, note });
+    mockEntries = [at('a', 'filter', 5, 'şeftali'), at('b', 'filter', 4), at('c', 'milk', 2)];
+    const v = await render(<History />);
+    expect(await screen.findByText(tr.placeMemory.best(tr.methods.filter))).toBeTruthy();
+    expect(screen.getByText(tr.placeMemory.stars(4.5, 2))).toBeTruthy();
+    expect(screen.getByText(tr.placeMemory.stars(2, 1))).toBeTruthy();
+    expect(screen.getByText(tr.placeMemory.note('şeftali'))).toBeTruthy();
+    await v.unmount();
+    mockEntries = [at('a', 'filter', null, 'şeftali')];
+    await render(<History />);
+    expect(screen.queryByText(tr.placeMemory.title)).toBeNull();
   });
 
   it('fincan yokken boş durum görünür', async () => {

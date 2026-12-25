@@ -49,6 +49,36 @@ export async function photoBytesForUpload(stored: string, limit: number): Promis
   return f.size <= limit ? f.arrayBuffer() : null;
 }
 
+const KEEP_DIR = 'cupped-paylas-';
+
+/**
+ * Android'de paylaşılacak fotoğrafların önbellek kopyaları: alan uygulama dosyayı pencere kapandıktan sonra okuyabilir,
+ * o sırada çıkış yapılırsa asıl dosya silinmiş olur. release 2 dk sonra siler; yarıda kalan eskiler burada temizlenir.
+ */
+export async function copyPhotosForShare(stored: string[]): Promise<{ uris: string[]; release: () => void }> {
+  const now = Date.now();
+  for (const d of Paths.cache.list()) {
+    if (d instanceof Directory && d.name.startsWith(KEEP_DIR) && now - Number(d.name.slice(KEEP_DIR.length)) > 600000) d.delete();
+  }
+  const dir = new Directory(Paths.cache, `${KEEP_DIR}${now}`);
+  dir.create({ intermediates: true, idempotent: true });
+  const uris: string[] = [];
+  for (const [i, p] of stored.entries()) {
+    const to = new File(dir, `Cupped-${i + 1}.jpg`);
+    await photoFile(p).copy(to);
+    uris.push(to.uri);
+  }
+  const release = () =>
+    void setTimeout(() => {
+      try {
+        dir.delete();
+      } catch {
+        // geçici kopya önbellekte kalır
+      }
+    }, 120000);
+  return { uris, release };
+}
+
 /** İndirilen fotoğraf için klasörü hazırlar ve küçük kopyasını üretir. */
 export function photoTarget(stored: string): File {
   const dir = new Directory(Paths.document, 'cups');

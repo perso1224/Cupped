@@ -28,13 +28,15 @@ import { StarInput } from '../components/Stars';
 import { FadeIn, Pop, PressScale, animateLayout, haptic } from '../components/motion';
 import { Chip, PillButton } from '../components/ui';
 import { tr } from '../i18n/tr';
-import { placeNameKey } from '../lib/scoring';
+import { classifyPlace, placeKey, placeNameKey } from '../lib/scoring';
+import { placeMemory } from '../lib/placeMemory';
 import { clearUsual, USUAL_RULES } from '../lib/usual';
 import { getEntry, knownPlaces, loadEntries, loadProfile, photoUrl, prepareShrink, preparedPhoto, updateMetrics } from '../lib/storage';
 import { dayKey } from '../lib/progress';
 import { canAddCups } from '../lib/access';
 import { useAccess } from '../lib/useAccess';
 import { BACKFILL_DAYS, whenToDate, type When } from '../lib/when';
+import { readColorLater } from '../lib/cupColors';
 import { createCup, editCup, saveStage, type Where } from '../lib/cupSave';
 import { checkCoffeePhoto, coffeeCheckAvailable } from '../lib/coffeeCheckRunner';
 import { useProfile } from '../lib/useProfile';
@@ -377,6 +379,7 @@ export default function NewCup() {
       ...(r.evolvedFrom && r.evolvedTo ? { evolvedFrom: r.evolvedFrom, evolvedTo: r.evolvedTo } : {}),
     };
     router.replace({ pathname: '/result/[id]', params: { id: r.id, fresh: '1', ...extra } });
+    readColorLater(r.id); // renk posteri için; kaydı beklemez, etkilemez
     // Fotoğraf kopyalanamadıysa fincan fotoğrafsız kaydedildi: sessizce kaybolmasın
     if (r.photoLost) Alert.alert(tr.capture.photoLost);
   }
@@ -406,6 +409,7 @@ export default function NewCup() {
     if (ok === 'photoLost') Alert.alert(tr.capture.photoLost);
     haptic.success();
     goBack();
+    readColorLater(orig.id); // fotoğraf sonradan eklendiyse ya da değiştiyse (renk zaten biliniyorsa okunmaz)
   }
 
   // --- 1. adım: fotoğraf (components/CameraStep) ---
@@ -454,6 +458,8 @@ export default function NewCup() {
 
   // --- 2. adım: Nasıl? + Nerede? ---
   const typedKey = placeNameKey(typed);
+  const memory =
+    !original && where?.kind === 'place' ? placeMemory(history, placeKey({ placeName: where.name, venueKind: classifyPlace(where.name) })) : null;
   return (
     // Android'de klavye formun altındaki alanları örtmesin (iOS'ta ScrollView kendisi ayarlıyor)
     <KeyboardAvoidingView behavior={Platform.OS === 'android' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -555,6 +561,13 @@ export default function NewCup() {
             returnKeyType="done"
             style={formStyles.input}
           />
+          {memory ? (
+            <Text style={styles.memory}>
+              {memory.best
+                ? `${tr.placeMemory.best(tr.methods[memory.best.method])} ${tr.placeMemory.short(memory.best.avg, memory.best.rated)}`
+                : `${tr.placeMemory.title}: ${memory.methods.slice(0, 2).map((m) => `${tr.methods[m.method]} ${tr.placeMemory.short(m.avg, m.rated)}`).join(', ')}`}
+            </Text>
+          ) : null}
           {typed.length >= 60 ? <Text style={formStyles.limitHint}>{tr.capture.placeLimit(typed.length, 80)}</Text> : null}
         </View>
 
@@ -672,6 +685,7 @@ const styles = themed(() => StyleSheet.create({
   notCoffeeBody: { ...type.footnote, color: colors.muted, marginTop: 2 },
   notCoffeeAction: { ...type.body, fontWeight: '700', color: colors.accentText },
   inputRow: { marginTop: 4 },
+  memory: { ...type.footnote, color: colors.muted, marginTop: 8, lineHeight: 18 },
   detailToggle: { marginTop: 24, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6 },
   detailToggleText: { fontSize: 16, fontWeight: '800', color: colors.accentText },
   // Tüm soru başlıkları aynı ailede (Fraunces); ana sorular (Nasıl?, Nerede?) biraz daha büyük

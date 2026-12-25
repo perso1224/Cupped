@@ -10,7 +10,7 @@ import { ACCOUNT } from '../config/brand';
 import { linkPurchasesUser } from './purchases';
 import { deleteAllData } from './storage';
 import { supabase } from './supabase';
-import { abandonSync, hasUnsyncedCups, pauseSync, removeAllRemotePhotos, resetSyncState, syncFresh, wipeRemoteData } from './sync';
+import { abandonSync, hasUnsyncedCups, pauseSync, phoneOnlyPhotos, removeAllRemotePhotos, resetSyncState, syncFresh, wipeRemoteData } from './sync';
 
 export type SignInResult = 'ok' | 'cancelled' | 'unavailable' | 'error';
 
@@ -128,8 +128,9 @@ async function googleSignOut() {
 /**
  * Çıkış: önce son değişiklikler hesaba gönderilir; sonra bu telefondaki veriler silinir (hesapta kalır;
  * başka biri giriş yaparsa önceki kullanıcının fincanlarını görmesin). Eşitleme başarısızsa çıkılmaz.
+ * Sunucunun kabul etmediği fotoğrafın tek kopyası telefonda: kullanıcı kaybını kabul etmediyse (acceptedLoss) 'photosOnly'.
  */
-export async function signOut(): Promise<'ok' | 'syncFailed'> {
+export async function signOut(acceptedLoss: string[] = []): Promise<'ok' | 'syncFailed' | 'photosOnly'> {
   // Sürmekte olan eşitleme yeni eklenen fincanı kapsamayabilir: baştan eşitle ve hepsinin gittiğini doğrula
   // Uygulama girişli görünürken eşitleme "çıkılmış" derse de (oturum okunamadı) fincanların gittiği doğrulanamaz
   const r = await syncFresh();
@@ -139,6 +140,7 @@ export async function signOut(): Promise<'ok' | 'syncFailed'> {
   const resume = await pauseSync();
   try {
     if (await hasUnsyncedCups()) return 'syncFailed';
+    if ((await phoneOnlyPhotos()).some((p) => !acceptedLoss.includes(p))) return 'photosOnly';
     await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
     await googleSignOut();
     await deleteAllData();

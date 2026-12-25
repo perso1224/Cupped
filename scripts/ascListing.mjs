@@ -12,9 +12,9 @@ const EN = {
   subtitle: 'Every cup, a palate profile',
   privacyPolicyUrl: 'https://perso1224.github.io/Cupped/en/privacy.html',
   description: readFileSync(new URL('../store/en-description.txt', import.meta.url), 'utf8').trim(),
-  keywords: 'espresso,pour over,v60,barista,latte,cafe,tasting,brew,beans,streak,badges,palate,passport,diary',
+  keywords: 'espresso,pour over,v60,barista,latte,cafe,tasting,brew,beans,turkish,journal,match,streak,passport',
   promotionalText:
-    'What did you drink today? Log your cup in seconds, see your Tasting Score, discover your palate type and fill your passport with stamps.',
+    'What did you drink today? Log it in seconds and find your palate type. A friend without the app can check your Palate Match in their browser.',
   supportUrl: 'https://perso1224.github.io/Cupped/en/#support',
   marketingUrl: 'https://perso1224.github.io/Cupped/en/',
 };

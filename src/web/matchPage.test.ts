@@ -75,6 +75,24 @@ describe('web uyum sayfası = uygulama', () => {
   });
 });
 
+describe('"Kahve kişiliğin ne?" sayfası', () => {
+  const read = (p: string): string => readFileSync(`docs/${p}`, 'utf8');
+  const style = (p: string) => /<style>[^]*<\/style>/.exec(read(p))![0];
+  const csp = (p: string) => /<meta http-equiv[^>]*>/.exec(read(p))![0];
+  it('uyum sayfasıyla aynı stil, aynı güvenlik kuralı, aynı betik; bağlantısı uyum sayfasını açar', () => {
+    for (const [quiz, match, link, script] of [
+      ['test.html', 'uyum.html', 'uyum.html', 'uyum.js'],
+      ['en/quiz.html', 'en/match.html', 'match.html', '../uyum.js'],
+    ]) {
+      expect(style(quiz)).toBe(style(match));
+      expect(csp(quiz)).toBe(csp(match));
+      expect(read(quiz)).toContain(`<div id="app" data-match="${link}">`);
+      expect(read(quiz)).toContain(`<script src="${script}">`);
+      expect(read(match)).not.toContain('data-match');
+    }
+  });
+});
+
 describe('uyum bağlantısı', () => {
   it('QR, tek başına bağlantı ve mesajın tamamından aynı kod okunur; eski bağlantı da okunur', () => {
     for (const t of PALATE_TYPES)
@@ -83,6 +101,7 @@ describe('uyum bağlantısı', () => {
         const link = matchLink(code);
         const texts = [link, link.replace('uyum.html', 'en/match.html'), tr.match.shareMessage(code, link), en.match.shareMessage(code, link), `cupped://match?code=${code}`];
         for (const s of ['tr', 'en'] as const) texts.push(MATCH_PAGE_STRINGS[s].message.replace('{pct}', '72%').replace('{link}', link));
+        for (const s of ['tr', 'en'] as const) texts.push(MATCH_PAGE_STRINGS[s].quizMessage.replace('{type}', MATCH_PAGE_STRINGS[s].types[t.id].name).replace('{link}', link));
         for (const s of texts) expect(extractCode(s)).toBe(code);
       }
   });

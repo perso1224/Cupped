@@ -442,10 +442,30 @@ export async function backupStatus(): Promise<BackupStatus | null> {
   const hidden = unreadableIds();
   const changed = local.filter((e) => state.known[e.id] !== entryHash(e)).length;
   const removed = Object.keys(state.known).filter((id) => !ids.has(id) && !hidden.has(id)).length;
-  // Sunucunun kabul etmediği fotoğraf yalnız bu telefonda: "yedekte" denmez
+  return { lastAt: state.lastAt ?? null, cups: changed + removed, photos: photosOnlyHere(local, state).length };
+}
+
+/** Hesapta kopyası olmayan fotoğraflar: gitmeyi bekleyenler ve sunucunun kabul etmedikleri ("yedekte" denmez). */
+function photosOnlyHere(local: CupEntry[], state: SyncState): string[] {
   const uris = new Set(local.map((e) => e.photoUri));
-  const refused = (state.rejected ?? []).filter((p) => state.photos.includes(p) && uris.has(p) && photoFile(p).exists).length;
-  return { lastAt: state.lastAt ?? null, cups: changed + removed, photos: pendingPhotos(local, state).length + refused };
+  const refused = (state.rejected ?? []).filter((p) => state.photos.includes(p) && uris.has(p) && photoFile(p).exists);
+  return [...new Set([...pendingPhotos(local, state), ...refused])];
+}
+
+/** Çıkışta kaybolacak (yalnız bu telefonda duran) fotoğraflar. İnternetsiz oturum okunamasa da son kayıttan bilinir. */
+export async function phoneOnlyPhotos(): Promise<string[]> {
+  const { data } = await supabase.auth.getSession();
+  const uid = data.session?.user.id ?? (await savedUid());
+  const [state, local] = await Promise.all([loadState(uid), loadEntriesForSync()]);
+  return photosOnlyHere(local, state);
+}
+
+async function savedUid(): Promise<string> {
+  try {
+    return JSON.parse((await AsyncStorage.getItem(STATE_KEY)) ?? 'null')?.uid ?? '';
+  } catch {
+    return '';
+  }
 }
 
 /** Telefonda hesaba henüz gitmemiş fincan (eklenen, değişen ya da silinen) ya da fotoğraf var mı? Okunamazsa "var" sayılır. */

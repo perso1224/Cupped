@@ -259,6 +259,21 @@ describe('eşitleme: belirli kayıp senaryoları', () => {
     await list(a); await a.m.s.deleteEntry('c1'); await go(a);
     expect((await list(a)).map((e) => e.id)).toEqual(['c0']);
   });
+  it('"Her zamanki" geri alınınca hesaptan ve öbür telefondan da silinir (eşitleme önce çalıştıysa da, tam o anda da)', async () => {
+    for (const during of [false, true]) {
+      reset(); const b = await newPhone(); const a = await newPhone(); await add(a, 'c0', false); await go(a);
+      const { saveUsual, undoUsual } = await import('./usualSave');
+      cur = a;
+      const saved = (await saveUsual({ method: 'filter', where: { kind: 'home' } }))!;
+      if (during) beforeUpsert = async () => { cur = a; await undoUsual(saved); };
+      await go(a);
+      if (!during) { expect(rows.find((r) => r.id === saved.result.id)?.deleted).toBe(false); await go(b); expect(await list(b)).toHaveLength(2); cur = a; await undoUsual(saved); }
+      for (let i = 0; i < 2; i++) { later(); await go(a); await go(b); }
+      expect((await list(a)).map((e) => e.id)).toEqual(['c0']);
+      expect((await list(b)).map((e) => e.id)).toEqual(['c0']);
+      expect(rows.filter((r) => !r.deleted).map((r) => r.id)).toEqual(['c0']);
+    }
+  });
   it('D5 çevrimdışı sil + yedekten geri yükle: hesaptaki fotoğraf kalmalı', async () => {
     reset(); const a = await newPhone(); await add(a, 'c0'); await go(a); later(); await go(a); later();
     const bk = await list(a); await a.m.s.deleteEntry('c0');
@@ -433,6 +448,16 @@ describe('eşitleme: belirli kayıp senaryoları', () => {
     zero(); await go(a); expect(cnt.up).toBe(0);
     reject.clear(); await restart(a); await go(a);
     expect(bucket.has('c0.jpg')).toBe(true); expect((await a.m.y.backupStatus())!.photos).toBe(0);
+  });
+  it('E3a reddedilen fotoğraf varken çıkış sormadan silmez; kabul edilince çıkar, kayıp yoksa hiç sormaz', async () => {
+    reset(); const a = await newPhone(); await add(a, 'c0'); await add(a, 'c1'); reject.add('c0.jpg'); await go(a);
+    const auth = await import('./auth');
+    expect(await auth.signOut()).toBe('photosOnly');
+    expect(a.files.has('cups/c0.jpg')).toBe(true); expect(await ids(a)).toEqual(['c0', 'c1']);
+    expect(await a.m.y.phoneOnlyPhotos()).toEqual(['cups/c0.jpg']);
+    expect(await auth.signOut(['cups/c0.jpg'])).toBe('ok'); expect(await ids(a)).toEqual([]);
+    reset(); const b = await newPhone(); await add(b, 'c0'); await go(b);
+    expect(await b.m.y.phoneOnlyPhotos()).toEqual([]); expect(await (await import('./auth')).signOut()).toBe('ok');
   });
   it('E3b adı geçerli fotoğrafa 400: gitmemiş sayılır (çıkışta sessizce silinmesin)', async () => {
     reset(); const a = await newPhone(); await add(a, 'c0'); reject.add('c0.jpg'); rejectStatus = 400;

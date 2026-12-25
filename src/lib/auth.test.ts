@@ -19,6 +19,7 @@ const resume = vi.fn();
 const sync = {
   syncFresh: vi.fn(),
   hasUnsyncedCups: vi.fn(),
+  phoneOnlyPhotos: vi.fn(),
   wipeRemoteData: vi.fn(),
   removeAllRemotePhotos: vi.fn(),
   abandonSync: vi.fn(),
@@ -84,6 +85,7 @@ beforeEach(() => {
   sb.rpc.mockResolvedValue({ error: null });
   sync.syncFresh.mockResolvedValue('ok');
   sync.hasUnsyncedCups.mockResolvedValue(false);
+  sync.phoneOnlyPhotos.mockResolvedValue([]);
   sync.wipeRemoteData.mockResolvedValue(true);
   sync.removeAllRemotePhotos.mockResolvedValue(true);
   deleteAllData.mockResolvedValue(undefined);
@@ -113,6 +115,18 @@ describe('signOut', () => {
     expect(await A.signOut()).toBe('syncFailed');
     expect(sb.auth.signOut).not.toHaveBeenCalled();
     expect(deleteAllData).not.toHaveBeenCalled();
+  });
+
+  it('sunucunun almadığı fotoğraf varsa kabul edilmeden çıkmaz; kabul edilen liste yeterse çıkar', async () => {
+    await load(session());
+    sync.phoneOnlyPhotos.mockResolvedValue(['cups/a.jpg', 'cups/b.jpg']);
+    expect(await A.signOut()).toBe('photosOnly');
+    expect(await A.signOut(['cups/a.jpg'])).toBe('photosOnly');
+    expect(sb.auth.signOut).not.toHaveBeenCalled();
+    expect(deleteAllData).not.toHaveBeenCalled();
+    expect(resume).toHaveBeenCalledTimes(2);
+    expect(await A.signOut(['cups/a.jpg', 'cups/b.jpg'])).toBe('ok');
+    expect(deleteAllData).toHaveBeenCalledTimes(1);
   });
 
   it('her şey eşitse çıkar, sonra telefon verisini siler', async () => {

@@ -65,7 +65,7 @@ describe('Yeni fincan', () => {
     jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   });
 
-  describe('hazır seçim', () => {
+  describe('hazır seçim ve mekan hafızası', () => {
     const past = (id: string, back: number, extra: Partial<CupEntry>): CupEntry => {
       const d = new Date();
       d.setDate(d.getDate() - back);
@@ -90,12 +90,20 @@ describe('Yeni fincan', () => {
       await toDetails();
       expect(await save()).toMatchObject({ method: 'milk', where: { kind: 'place', name: 'Moc' } });
     });
+    it('seçilen mekanın yıldızlarını sayısıyla gösterir; düzenlemede göstermez', async () => {
+      mockHistory = [odd];
+      await toDetails();
+      expect(await screen.findByText(`${tr.placeMemory.title}: ${tr.methods.milk} ${tr.placeMemory.short(5, 1)}`)).toBeTruthy();
+      await fireEvent.press(screen.getByText(tr.capture.home));
+      expect(screen.queryByText(new RegExp(tr.placeMemory.title))).toBeNull();
+    });
     it('düzenlemede fincanın kendi bilgileri kalır', async () => {
       mockHistory = [odd, ...usual];
       mockExisting = odd;
       mockParams = { edit: 'odd' };
       await render(<NewCup />);
       expect(await screen.findByDisplayValue('özel')).toBeTruthy();
+      expect(screen.queryByText(new RegExp(tr.placeMemory.title))).toBeNull();
       mockEditCup.mockResolvedValue(true);
       await fireEvent.press(screen.getByText(tr.capture.saveChanges));
       await waitFor(() => expect(mockEditCup).toHaveBeenCalled());
