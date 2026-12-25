@@ -1,30 +1,33 @@
 import { Children, Fragment, type ReactNode } from 'react';
 import { Platform, StyleSheet, Switch, Text, View, type ColorValue } from 'react-native';
 import { upper } from '../i18n/tr';
-import { colors, isDark, type, themed } from '../theme';
+import { colors, isDark, paper, radius, type, themed } from '../theme';
 import { Glyph, type GlyphName } from './Glyph';
 import { Icon, type IconName } from './Icon';
 import { haptic, PressScale } from './motion';
 
-/** iOS Ayarlar tarzı gruplu bölüm: başlık + beyaz yuvarlak grup + alt not. */
-export function ListSection({ title, footer, children }: { title?: string; footer?: string; children: ReactNode }) {
+/**
+ * Gruplu bölüm: başlık + satırlar + alt not. Varsayılan: gölgesiz kutu (Ayarlar gibi çok gruplu, alt notlu ekranlarda
+ * neyin neye ait olduğu belli olsun). `flat`: kutusuz, kâğıdın üstünde; bölüm üstteki ince çizgiyle ayrılır.
+ */
+export function ListSection({ title, footer, flat, children }: { title?: string; footer?: string; flat?: boolean; children: ReactNode }) {
   const items = Children.toArray(children).filter(Boolean);
   return (
-    <View style={styles.section}>
+    <View style={flat ? styles.sectionFlat : styles.section}>
       {title ? (
-        <Text accessibilityRole="header" style={styles.header}>
+        <Text accessibilityRole="header" style={flat ? styles.headerFlat : styles.header}>
           {upper(title)}
         </Text>
       ) : null}
-      <View style={styles.group}>
+      <View style={flat ? paper.rows : styles.group}>
         {items.map((child, i) => (
           <Fragment key={i}>
             {child}
-            {i < items.length - 1 ? <View style={styles.separator} /> : null}
+            {i < items.length - 1 ? <View style={flat ? styles.separatorFlat : styles.separator} /> : null}
           </Fragment>
         ))}
       </View>
-      {footer ? <Text style={styles.footer}>{footer}</Text> : null}
+      {footer ? <Text style={flat ? styles.footerFlat : styles.footer}>{footer}</Text> : null}
     </View>
   );
 }
@@ -126,7 +129,11 @@ const styles = themed(() => StyleSheet.create({
   section: { marginTop: 24 },
   header: { ...type.sectionHeader, marginLeft: 16, marginBottom: 6 },
   footer: { ...type.footnote, marginHorizontal: 16, marginTop: 6, lineHeight: 18 },
-  group: { backgroundColor: colors.card, borderRadius: 14, overflow: 'hidden' },
+  group: { ...paper.box, borderRadius: radius.inner, overflow: 'hidden' },
+  sectionFlat: { ...paper.rule, paddingTop: 12 },
+  headerFlat: { ...type.sectionHeader, marginBottom: 2 },
+  footerFlat: { ...type.footnote, marginTop: 6, lineHeight: 18 },
+  separatorFlat: { ...paper.rowLine, marginLeft: 56 },
   separator: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line, marginLeft: 56 },
   row: { flexDirection: 'row', alignItems: 'center', minHeight: 50, paddingHorizontal: 14, paddingVertical: 10, gap: 12 },
   iconBox: { width: 30, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },

@@ -1,13 +1,13 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Bean, CupGauge } from './coffee';
 import { LANG } from '../i18n/lang';
-import { tr, upper } from '../i18n/tr';
+import { tr } from '../i18n/tr';
 import { cupDate } from '../lib/cupDay';
 import { timeLabel } from '../lib/settings';
 import { agoLabel, caffeineToday, weekPartAverages } from '../lib/home';
 import { favorites, noteShares, pctText, weekDots } from '../lib/progress';
 import type { CupEntry } from '../lib/types';
-import { colors, fonts, isDark, tint, themed } from '../theme';
+import { colors, fonts, isDark, paper, tint, themed } from '../theme';
 
 /**
  * Ana sayfanın kaydırmalı "menü tahtası" sayfaları (bugün, kafein, seri, tat, favoriler).
@@ -69,8 +69,8 @@ export function boardPages({ list, todays, todayScore, bestToday, parts, caffein
       <View style={boardStyles.boardTop}>
         <CupGauge size={104} fraction={todays.length ? todayScore / 100 : 0} method={bestToday?.method} label={bestToday ? tr.methods[bestToday.method] : undefined} onDark={isDark} />
         <View style={{ flex: 1, marginLeft: 16 }}>
-          <Text style={boardStyles.boardKicker}>{upper(todays.length > 1 ? tr.home.todayBest : tr.home.todayScore)}</Text>
-          <Text style={boardStyles.boardScore}>{todays.length ? todayScore : '–'}</Text>
+          <Text style={boardStyles.boardKicker}>{todays.length > 1 ? tr.home.todayBest : tr.home.todayScore}</Text>
+          <Text style={boardStyles.boardScore} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.3}>{todays.length ? todayScore : '–'}</Text>
           {bestToday ? null : <Text style={boardStyles.boardSub}>{tr.home.noCupToday}</Text>}
         </View>
       </View>
@@ -83,8 +83,8 @@ export function boardPages({ list, todays, todayScore, bestToday, parts, caffein
 
   const caffeinePage = (
     <View key="caffeine" style={boardStyles.board}>
-      <Text style={boardStyles.boardKicker}>{upper(tr.home.caffeineToday)}</Text>
-      <Text style={boardStyles.boardScore}>
+      <Text style={boardStyles.boardKicker}>{tr.home.caffeineToday}</Text>
+      <Text style={boardStyles.boardScore} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.3}>
         {caffeine.mg}
         <Text style={boardStyles.boardUnit}> mg</Text>
       </Text>
@@ -124,8 +124,8 @@ export function boardPages({ list, todays, todayScore, bestToday, parts, caffein
       <View style={boardStyles.boardTop}>
         <Bean size={64} color={BOARD.bean} line={isDark ? BOARD.text : colors.onColor} />
         <View style={{ flex: 1, marginLeft: 16 }}>
-          <Text style={boardStyles.boardKicker}>{upper(tr.home.board.streak)}</Text>
-          <Text style={boardStyles.boardScore}>
+          <Text style={boardStyles.boardKicker}>{tr.home.board.streak}</Text>
+          <Text style={boardStyles.boardScore} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.3}>
             {streak}
             <Text style={boardStyles.boardUnit}> {tr.home.board.days(streak)}</Text>
           </Text>
@@ -147,7 +147,7 @@ export function boardPages({ list, todays, todayScore, bestToday, parts, caffein
 
   const tastePage = (
     <View key="taste" style={boardStyles.board}>
-      <Text style={boardStyles.boardKicker}>{upper(tr.home.board.taste)}</Text>
+      <Text style={boardStyles.boardKicker}>{tr.home.board.taste}</Text>
       {notesMap.length ? (
         <View style={{ marginTop: 10, gap: 12 }}>
           {notesMap.map((n, i) => (
@@ -170,7 +170,7 @@ export function boardPages({ list, todays, todayScore, bestToday, parts, caffein
 
   const favPage = (
     <View key="fav" style={boardStyles.board}>
-      <Text style={boardStyles.boardKicker}>{upper(tr.home.board.favorites)}</Text>
+      <Text style={boardStyles.boardKicker}>{tr.home.board.favorites}</Text>
       {fav.part && list.length >= 3 ? <Text style={boardStyles.boardTitle}>{tr.home.board.hourType(fav.part)}</Text> : null}
       <View style={boardStyles.boardRule} />
       <MenuLine color={tint.cherry} label={tr.home.board.place} value={fav.place ?? '—'} />
@@ -187,19 +187,16 @@ export function boardPages({ list, todays, todayScore, bestToday, parts, caffein
 
 export const boardStyles = themed(() => StyleSheet.create({
   board: {
+    // Ana sayfanın tek kabarık kartı
+    ...paper.raised,
     backgroundColor: BOARD.bg,
-    borderRadius: 24, borderWidth: isDark ? 1 : 0, borderColor: '#4A3324',
+    borderColor: isDark ? '#4A3324' : colors.edge,
     padding: 18,
     flex: 1, // kaydırmalı sayfalar aynı yükseklikte
     minHeight: 300,
-    shadowColor: '#2B1A12',
-    shadowOpacity: isDark ? 0.18 : 0.06,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: isDark ? 0 : 3, // Android gölgesi
   },
   boardTop: { flexDirection: 'row', alignItems: 'center' },
-  boardKicker: { fontSize: 11, fontWeight: '700', letterSpacing: 0.8, color: BOARD.muted },
+  boardKicker: { fontSize: 14, fontWeight: '600', color: BOARD.muted },
   boardScore: { fontSize: 56, fontFamily: fonts.heavy, color: BOARD.text, marginTop: 2 },
   boardSub: { fontSize: 14, color: BOARD.muted, marginTop: 2 },
   boardRule: { height: 1, backgroundColor: BOARD.rule, marginTop: 16, marginBottom: 6 },
@@ -211,7 +208,7 @@ export const boardStyles = themed(() => StyleSheet.create({
   timelineLine: { height: 2, backgroundColor: BOARD.faint, borderRadius: 1 },
   timelineDot: { position: 'absolute', width: 12, height: 12, borderRadius: 6, marginLeft: -6, backgroundColor: '#D98B2B', borderWidth: 2, borderColor: BOARD.bg },
   timelineLabels: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 4, marginBottom: 6 },
-  timelineLabel: { fontSize: 11, fontWeight: '600', color: BOARD.muted },
+  timelineLabel: { fontSize: 13, fontWeight: '600', color: BOARD.muted },
   weekDots: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
   weekDot: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: BOARD.faint },
   weekDotOn: { backgroundColor: '#D98B2B', borderColor: '#D98B2B' },

@@ -20,7 +20,7 @@ import { computePalateTypeId, getPalateType } from '../lib/palate';
 import { shareViewSafely } from '../lib/share';
 import { useEntries } from '../lib/useEntries';
 import { useProfile } from '../lib/useProfile';
-import { colors, fonts, layout, type, themed } from '../theme';
+import { colors, fonts, layout, type, themed, paper } from '../theme';
 import { pctText } from '../lib/progress';
 
 /** Damak Uyumu: kendi kodun + arkadaşının kodu → telefonda hesaplanan uyum kartı (sunucu yok). */
@@ -329,7 +329,7 @@ function T(props: TextProps) {
 const styles = themed(() => StyleSheet.create({
   title: { ...type.largeTitle, marginTop: 6 },
   sub: { ...type.subhead, marginTop: 6, lineHeight: 21 },
-  box: { backgroundColor: colors.card, borderRadius: 20, padding: 18, marginTop: 18 },
+  box: { ...paper.box, padding: 18, marginTop: 18 },
   label: { ...type.footnote, fontWeight: '600' },
   err: { ...type.footnote, color: colors.danger, marginTop: 6, fontWeight: '600' },
   codeNote: { ...type.footnote, marginTop: 6 },

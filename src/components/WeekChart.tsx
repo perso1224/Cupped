@@ -13,7 +13,7 @@ const VALUE_SCALE = 1.3; // bugünün puanı en fazla bu kadar büyür
 
 /**
  * Haftalık çubuk grafik: her günün ortalama skoru, kesikli çizgi = haftalık ortalama (ikisi aynı ölçü).
- * Bugün kehribar ve puanı üstünde. Ortalama çizgisi çubukların üstünde kart rengiyle sürer ki kaybolmasın.
+ * Bugün kehribar ve puanı üstünde. Ortalama çizgisi çubukların üstünde zemin rengiyle sürer ki kaybolmasın.
  * avg verilirse (haftanın tüm fincanlarının ortalaması) çizgi, kartın üstündeki "Ortalama" ile aynı değeri gösterir.
  */
 export function WeekChart({ days, avg: avgProp }: { days: StripDay[]; avg?: number | null }) {
@@ -76,7 +76,7 @@ export function WeekChart({ days, avg: avgProp }: { days: StripDay[]; avg?: numb
         <View style={[styles.bars, StyleSheet.absoluteFill]} pointerEvents="none">
           {days.map((d) => (
             <View key={d.key} style={styles.col}>
-              {/* Ortalama çizgisi çubuğun üstünde kart rengiyle sürer: orada gri çizgi seçilmiyor */}
+              {/* Ortalama çizgisi çubuğun üstünde zemin rengiyle sürer: orada gri çizgi seçilmiyor */}
               {avg !== null && d.avg !== null && barH(d.avg) > px(avg) + 1 ? (
                 <Animated.View style={[styles.cross, { bottom: px(avg) - 0.75, opacity: grow }]}>
                   <View style={styles.crossDash} />
@@ -125,7 +125,7 @@ const styles = themed(() => StyleSheet.create({
   bar: { width: 18, borderTopLeftRadius: 4, borderTopRightRadius: 4 },
   empty: { width: 6, height: 3, borderRadius: 1.5, backgroundColor: colors.tertiary, opacity: 0.6 },
   cross: { position: 'absolute', width: 18, height: 1.5, flexDirection: 'row', justifyContent: 'space-evenly' },
-  crossDash: { width: 5, height: 1.5, backgroundColor: colors.card },
+  crossDash: { width: 5, height: 1.5, backgroundColor: colors.bg },
   value: { position: 'absolute', width: 48, textAlign: 'center', fontSize: 15, fontFamily: fonts.display, color: colors.text },
   labels: { flexDirection: 'row', marginTop: 8 },
   label: { ...type.caption, flex: 1, textAlign: 'center' },

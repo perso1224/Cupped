@@ -5,7 +5,7 @@ import { FadeIn } from '../../components/motion';
 import { tr } from '../../i18n/tr';
 import { badgeProgress } from '../../lib/progress';
 import { useEntries } from '../../lib/useEntries';
-import { type, themed } from '../../theme';
+import { paper, type, themed } from '../../theme';
 
 /** Profil > Koleksiyon > Rozetler: kazanılanlar üstte, sıradakiler en yakın olandan başlayarak. */
 export default function Badges() {
@@ -22,18 +22,18 @@ export default function Badges() {
         </View>
       ) : null}
 
-      <Text accessibilityRole="header" style={styles.section}>{tr.collection.earned}</Text>
+      <View style={paper.rule}><Text accessibilityRole="header" style={styles.section}>{tr.collection.earned}</Text></View>
       {entries && earned.length === 0 ? <Text style={styles.empty}>{tr.collection.noBadges}</Text> : null}
       {earned.map((bp, i) => (
         <FadeIn key={bp.badge.id} index={i}>
-          <BadgeCard progress={bp} />
+          <BadgeCard progress={bp} first={i === 0} />
         </FadeIn>
       ))}
 
-      {next.length ? <Text accessibilityRole="header" style={styles.section}>{tr.collection.next}</Text> : null}
+      {next.length ? <View style={paper.rule}><Text accessibilityRole="header" style={styles.section}>{tr.collection.next}</Text></View> : null}
       {next.map((bp, i) => (
         <FadeIn key={bp.badge.id} index={earned.length + i}>
-          <BadgeCard progress={bp} />
+          <BadgeCard progress={bp} first={i === 0} />
         </FadeIn>
       ))}
     </CollectionScreen>
@@ -42,6 +42,6 @@ export default function Badges() {
 
 const styles = themed(() => StyleSheet.create({
   bar: { marginTop: 14 },
-  section: { ...type.title2, marginTop: 28, marginBottom: 12 },
-  empty: { ...type.subhead, marginBottom: 4 },
+  section: { ...type.title2 },
+  empty: { ...type.subhead, marginTop: 8 },
 }));

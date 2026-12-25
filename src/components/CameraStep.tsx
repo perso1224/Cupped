@@ -196,7 +196,7 @@ const styles = themed(() => StyleSheet.create({
   sideBtn: { width: 96, alignItems: 'center' },
   permSkip: { marginTop: 14, alignSelf: 'stretch', paddingVertical: 14, alignItems: 'center' },
   permSkipText: { color: colors.onColor, fontSize: 16, fontWeight: '600', textDecorationLine: 'underline' },
-  sideText: { color: colors.onColor, fontSize: 12, fontWeight: '600', textAlign: 'center', marginTop: 4 },
+  sideText: { color: colors.onColor, fontSize: 13, fontWeight: '600', textAlign: 'center', marginTop: 4 },
   shutter: { width: 78, height: 78, borderRadius: 39, borderWidth: 4, borderColor: colors.onColor, alignItems: 'center', justifyContent: 'center' },
   shutterInner: { width: 62, height: 62, borderRadius: 31, backgroundColor: colors.onColor },
 }));

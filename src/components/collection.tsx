@@ -8,7 +8,6 @@ import { METHODS, type Method } from '../lib/types';
 import { colors, layout, type, themed } from '../theme';
 import { BadgeArt } from './BadgeArt';
 import { BackSpacer, FloatingBack } from './NavButtons';
-import { Card } from './ui';
 
 export const ALL_METHODS: readonly Method[] = METHODS;
 
@@ -43,9 +42,9 @@ export function ProgressBar({ value, height = 6 }: { value: number; height?: num
 }
 
 /** Tek rozet kartı: kazanıldıysa açıklama, kilitliyse nasıl kazanılacağı ve ilerleme. */
-export function BadgeCard({ progress: { badge: b, current, target, earned } }: { progress: BadgeProgress }) {
+export function BadgeCard({ progress: { badge: b, current, target, earned }, first }: { progress: BadgeProgress; first?: boolean }) {
   return (
-    <Card style={styles.badge}>
+    <View style={first ? styles.badge : [styles.badge, styles.badgeLine]}>
       <View style={{ marginRight: 14 }}>
         <BadgeArt id={b.id} earned={earned} size={60} />
       </View>
@@ -63,7 +62,7 @@ export function BadgeCard({ progress: { badge: b, current, target, earned } }: {
           </View>
         ) : null}
       </View>
-    </Card>
+    </View>
   );
 }
 
@@ -73,7 +72,8 @@ const styles = themed(() => StyleSheet.create({
   summary: { ...type.headline, color: colors.accentText, marginTop: 4 },
   track: { backgroundColor: colors.line, overflow: 'hidden' },
   fill: { backgroundColor: colors.accent },
-  badge: { flexDirection: 'row', alignItems: 'center', padding: 14, marginBottom: 10 },
+  badge: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14 },
+  badgeLine: { borderTopWidth: 1, borderTopColor: colors.line },
   badgeName: { ...type.headline },
   badgeDesc: { ...type.footnote, marginTop: 2 },
   progressRow: { flexDirection: 'row', alignItems: 'center', marginTop: 8 },

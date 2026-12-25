@@ -676,7 +676,7 @@ export default function NewCup() {
 
 const styles = themed(() => StyleSheet.create({
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  previewText: { fontSize: 11, fontWeight: '700', color: colors.accentText },
+  previewText: { fontSize: 13, fontWeight: '700', color: colors.accentText },
   preview: { width: 72, height: 72, borderRadius: 16 },
   previewEmpty: { backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.accent, gap: 2 },
   q: { ...type.title2, marginTop: 24, marginBottom: 12 },

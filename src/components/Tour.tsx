@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
     elevation: 12,
   },
   headRow: { flexDirection: 'row', alignItems: 'center' },
-  count: { fontFamily: MONO, fontSize: 12, fontWeight: '700', color: AMBER, letterSpacing: 1 },
+  count: { fontFamily: MONO, fontSize: 13, fontWeight: '700', color: AMBER, letterSpacing: 1 },
   track: { flex: 1, height: 3, borderRadius: 2, backgroundColor: 'rgba(244,227,200,0.15)', marginLeft: 12, overflow: 'hidden' },
   trackFill: { height: 3, borderRadius: 2, backgroundColor: AMBER },
   title: { fontSize: 22, fontFamily: fonts.heavy, color: CREAM, marginTop: 12, minHeight: 28 },

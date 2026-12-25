@@ -70,30 +70,32 @@ applyNativeScheme();
  * onColor ise her temada beyazdır: renkli zemin, fotoğraf ve kamera üstündeki simge/yazı için.
  */
 const LIGHT = {
-  bg: '#FAF8F5',
-  card: '#FFFFFF',
-  surface: '#F1EEE9', // klavye çubuğu gibi ikincil yüzey
-  text: '#111111',
-  muted: '#706A62', // zemin üstünde ≥4.5:1 kontrast
-  tertiary: '#9E968C', // ok (chevron), boş simgeler; zeminde ~3:1
+  bg: '#F5EEE3', // sıcak kâğıt
+  card: '#FFFDF9',
+  edge: '#E6DBCA', // kart ve kutu kenarı
+  surface: '#EDE4D6', // klavye çubuğu gibi ikincil yüzey
+  text: '#1F1410', // tek mürekkep: espresso
+  muted: '#6B645B', // zemin üstünde ≥4.5:1 kontrast
+  tertiary: '#8F8578', // ok (chevron), boş simgeler; zeminde ~3:1
   mutedOnDark: '#CFC8BE', // "black" kart üstünde ikincil metin
   accentText: '#8A5212', // turuncu METİN (bağlantı, geri) — accent dolgu/simge içindir. Krem zeminde de ≥4.5:1
-  line: '#ECE7E0',
+  line: '#DDD0BE',
   accent: '#D98B2B',
-  accentSoft: '#F6E6D1',
-  black: '#111111',
+  accentSoft: '#F5E1C4',
+  black: '#2B1A12',
   white: '#FFFFFF',
   onColor: '#FFFFFF',
   onAccent: '#15110E', // kehribar (accent) zemin üstündeki yazı/simge: beyaz orada okunmuyor (2.7:1)
   onEspresso: '#FFFFFF', // tint.espresso zemin üstü (açık temada koyu kavrum)
-  danger: '#C0392B',
+  danger: '#B53426',
   success: '#4A6A46', // yeşil metin açık yeşil zeminde ≥4.5:1
-  successSoft: '#E8F0E6',
+  successSoft: '#E3EBDC',
 };
 
 const DARK: typeof LIGHT = {
   bg: '#0F0B09',
   card: '#241B15',
+  edge: '#35291F',
   surface: '#33271E',
   text: '#F4E9DA',
   muted: '#B8A998',
@@ -120,9 +122,9 @@ export let isDark = wantsDark();
 export let colors = isDark ? DARK : LIGHT;
 
 export const radius = {
-  card: 22,
-  tile: 18,
-  group: 14,
+  card: 20,
+  inner: 12, // kart içi öğe, liste, giriş alanı
+  page: 8, // pasaport sayfası
   pill: 999,
 };
 
@@ -152,10 +154,12 @@ function makeType(colors: typeof LIGHT) {
     body: { fontSize: 17, fontWeight: '400' as const, color: colors.text },
     subhead: { fontSize: 15, fontWeight: '400' as const, color: colors.muted },
     footnote: { fontSize: 13, fontWeight: '400' as const, color: colors.muted },
-    caption: { fontSize: 12, fontWeight: '500' as const, color: colors.muted },
+    caption: { fontSize: 13, fontWeight: '500' as const, color: colors.muted },
     sectionHeader: { fontSize: 13, fontWeight: '600' as const, color: colors.muted, letterSpacing: 0.4 },
     display: { fontSize: 48, fontFamily: fonts.heavy, color: colors.text },
-    stat: { fontSize: 28, fontFamily: fonts.display, color: colors.text },
+    // Öne çıkan değerlerin tek yazısı (Fraunces); yalnızca boyu değişir. Takvim ve grafik eksenleri sistem yazısında kalır.
+    number: { fontSize: 34, fontFamily: fonts.heavy, color: colors.text },
+    stat: { fontSize: 28, fontFamily: fonts.heavy, color: colors.text },
   };
 }
 export let type = makeType(colors);
@@ -195,6 +199,29 @@ export function themed<T extends object>(build: () => T): T {
   });
   return obj;
 }
+
+/**
+ * Kâğıt düzeni: ekranda TEK kabarık kart (`raised`) olur. Öbür bölümler kâğıdın üstünde durur ve üstlerindeki ince
+ * çizgiyle (`rule`) ayrılır. Kutusuz anlaşılmayan yerler (soru kartları, ayar grupları) gölgesiz kutu (`box`) kullanır.
+ */
+export const paper = themed(() => ({
+  raised: {
+    backgroundColor: colors.card,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: colors.edge,
+    shadowColor: '#2B1A12',
+    shadowOpacity: isDark ? 0 : 0.07,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: isDark ? 0 : 3, // Android gölgesi (iOS yok sayar)
+  },
+  box: { backgroundColor: colors.card, borderRadius: radius.card, borderWidth: 1, borderColor: colors.edge },
+  rule: { borderTopWidth: 1, borderTopColor: colors.line, marginTop: 28, paddingTop: 20 },
+  /** Satırların iç boşluğu (14) dışarı taşar: yazılar kâğıdın kenarıyla hizalı kalır, dokunma alanı geniş olur. */
+  rows: { marginHorizontal: -14, borderRadius: radius.inner, overflow: 'hidden' as const },
+  rowLine: { height: 1, backgroundColor: colors.line, marginRight: 14 },
+}));
 
 function applyScheme() {
   const dark = wantsDark();

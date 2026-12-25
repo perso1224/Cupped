@@ -21,7 +21,7 @@ import { useEntries } from '../../lib/useEntries';
 import { useNow } from '../../lib/useNow';
 import { useMetrics } from '../../lib/useMetrics';
 import { useProfile } from '../../lib/useProfile';
-import { colors, radius, tint, type, themed } from '../../theme';
+import { colors, radius, tint, type, themed, fonts, paper } from '../../theme';
 import { GlassIconButton } from '../../components/NavButtons';
 import { useTabBarSpace, useTabScrollRef } from '../../components/TabBar';
 import { LOCALE } from '../../i18n/lang';
@@ -104,16 +104,16 @@ function Profile() {
       </View>
 
       {/* 3'lü özet */}
-      <Card style={styles.statsCard}>
+      <View style={styles.statsCard}>
         <Stat value={entries.length} label={tr.profile.cups} />
         <View style={styles.vsep} />
         <Stat value={avg} label={tr.progress.avg} />
         <View style={styles.vsep} />
         <Stat value={streak} label={tr.profile.streakDays} />
-      </Card>
+      </View>
 
       {type_ ? (
-        <Card style={{ marginTop: 12 }}>
+        <Card raised style={{ marginTop: 4 }}>
           <Text style={styles.cardTitle}>{!palateTypeId ? tr.profile.starter : entries.length < PALATE_RULES.sureFrom ? tr.home.palateGuess(entries.length) : tr.home.palateType}</Text>
           <Text style={styles.typeName}>{type_.name}</Text>
           <Text style={styles.tagline}>{type_.tagline}</Text>
@@ -126,7 +126,7 @@ function Profile() {
 
       {entries.length ? <TasteCard entries={entries} /> : null}
 
-      <ListSection title={tr.profile.collection}>
+      <ListSection flat title={tr.profile.collection}>
         <ListRow icon="ribbon" tint={tint.amber} title={tr.profile.badges} value={`${earned}/${badges.length}`} chevron onPress={() => router.push('/collection/badges')} />
         <ListRow icon="location" tint={tint.cherry} title={tr.profile.placesPlural} value={String(places)} chevron onPress={() => router.push('/collection/places')} />
         <ListRow icon="cafe" tint={tint.espresso} title={tr.profile.methodsPlural} value={`${methods}/5`} chevron onPress={() => router.push('/collection/methods')} />
@@ -179,21 +179,21 @@ const styles = themed(() => StyleSheet.create({
   gear: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   identity: { alignItems: 'center', marginTop: 16 },
   avatar: { width: 84, height: 84, borderRadius: 42, backgroundColor: colors.black, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { color: colors.white, fontSize: 36, fontWeight: '800' },
+  avatarText: { color: colors.white, fontSize: 36, fontFamily: fonts.heavy },
   nick: { ...type.title3, marginTop: 10 },
   typeLine: { ...type.subhead, marginTop: 2 },
-  statsCard: { flexDirection: 'row', marginTop: 20, paddingVertical: 16 },
+  statsCard: { ...paper.rule, flexDirection: 'row', marginTop: 24, paddingTop: 14, paddingBottom: 14 },
   stat: { flex: 1, alignItems: 'center' },
   statValue: { ...type.stat },
   statLabel: { ...type.caption, marginTop: 2, textAlign: 'center' },
-  vsep: { width: StyleSheet.hairlineWidth, backgroundColor: colors.line, marginVertical: 4 },
+  vsep: { width: 1, backgroundColor: colors.line, marginVertical: 4 },
   cardTitle: { ...type.footnote, fontWeight: '600' },
   typeName: { ...type.title2, marginTop: 2 },
   tagline: { ...type.subhead, marginTop: 6, lineHeight: 21 },
   metaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 12 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   metaText: { ...type.footnote, fontWeight: '600' },
-  club: { marginTop: 24, backgroundColor: colors.black, borderRadius: radius.tile, padding: 16 },
+  club: { marginTop: 24, backgroundColor: colors.black, borderRadius: radius.card, padding: 16 },
   clubHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   clubIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   clubTitle: { color: colors.white, fontSize: 16, fontWeight: '700' },

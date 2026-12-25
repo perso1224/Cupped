@@ -7,7 +7,7 @@ import type { CupEntry } from '../lib/types';
 import { lastSugar } from '../lib/turkish';
 import { usualNow } from '../lib/usual';
 import { canUndo, hideUsual, loadUsualHidden, saveUsual, undoUsual, type UsualSaved } from '../lib/usualSave';
-import { colors, type, themed } from '../theme';
+import { colors, paper, type, themed } from '../theme';
 import { Icon } from './Icon';
 import { animateLayout, FadeIn, haptic, PressScale } from './motion';
 
@@ -123,7 +123,7 @@ export function UsualRow({ entries, nowMs, quiet = false }: { entries: CupEntry[
 }
 
 const styles = themed(() => StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12, minHeight: 64, paddingVertical: 10, paddingLeft: 16, paddingRight: 10, backgroundColor: colors.card, borderRadius: 18 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12, minHeight: 64, paddingVertical: 10, paddingLeft: 16, paddingRight: 10, ...paper.box },
   text: { flex: 1 },
   title: { ...type.subhead, fontWeight: '600', color: colors.text },
   sub: { ...type.footnote, color: colors.muted, marginTop: 1 },

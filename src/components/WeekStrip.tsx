@@ -42,7 +42,7 @@ export function WeekStrip({ days }: { days: StripDay[] }) {
 const styles = themed(() => StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between' },
   day: { alignItems: 'center' },
-  label: { fontSize: 12, fontWeight: '600', color: colors.muted, marginBottom: 6 },
+  label: { fontSize: 13, fontWeight: '600', color: colors.muted, marginBottom: 6 },
   labelToday: { color: colors.text, fontWeight: '800' },
   stamp: { width: SIZE, height: SIZE, borderRadius: SIZE / 2, alignItems: 'center', justifyContent: 'center' },
   done: isDark ? { backgroundColor: '#33271E', borderWidth: 1.5, borderColor: '#C9B092' } : { backgroundColor: tint.espresso },

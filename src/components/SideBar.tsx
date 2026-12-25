@@ -9,6 +9,7 @@ import { useProfile } from '../lib/useProfile';
 import { colors, isDark, tint, themed } from '../theme';
 import { GLASS, GlassSurface } from './Glass';
 import { Icon, type IconName } from './Icon';
+import { StampRings } from './TabBar';
 import { haptic, PressScale, reduceMotionNow } from './motion';
 import { LOCALE } from '../i18n/lang';
 
@@ -94,6 +95,7 @@ export function SideBar({ state, descriptors, emitter, navigateToTab }: BottomTa
       >
         {/* iPhone'daki gibi: şeffaf cam daire, içinde koyu + */}
         <GlassSurface style={styles.plus} fallback={styles.plusSolid} interactive>
+          <StampRings size={66} />
           <TabIcon ion="add" sf="plus" size={28} color={GLASS ? colors.text : colors.onEspresso} />
         </GlassSurface>
       </PressScale>

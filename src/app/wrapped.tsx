@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
   bars: { position: 'absolute', top: 12, left: 12, right: 12, flexDirection: 'row', gap: 4 },
   bar: { flex: 1, height: 3, borderRadius: 2, overflow: 'hidden' },
   close: { position: 'absolute', top: 22, right: 12 },
-  hint: { color: '#CFC8BE', fontSize: 12, textAlign: 'center', marginBottom: 10 },
+  hint: { color: '#CFC8BE', fontSize: 13, textAlign: 'center', marginBottom: 10 },
   floating: { position: 'absolute', left: 0, right: 0 },
   bottomRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 12, paddingHorizontal: 24 },
   closeBtn: {

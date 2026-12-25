@@ -3,7 +3,7 @@ import { Animated, StyleSheet, Text, View, type StyleProp, type ViewStyle } from
 import { GLASS, GlassSurface } from './Glass';
 import { Icon, type IconName } from './Icon';
 import { haptic, PressScale, reduceMotionNow } from './motion';
-import { colors, isDark, radius, themed } from '../theme';
+import { colors, paper, radius, themed } from '../theme';
 
 /**
  * Seçenek çipi. Ekran okuyucu: tek seçimli gruplarda "radyo düğmesi", çoklu seçimde (multi) "onay kutusu";
@@ -81,9 +81,9 @@ export function PillButton({
   // Pasif düğme soluklaştırılmaz (okunmuyordu): gri zemin, okunur gri yazı.
   // Turuncu zeminde yazı her temada koyu (açık renk yazı turuncu üstünde okunmaz).
   // onDark: her zaman koyu olan ekranlarda (kamera) temadan bağımsız açık düğme
-  const bg = disabled ? colors.line : variant === 'dark' ? colors.black : variant === 'accent' ? colors.accent : variant === 'onDark' ? '#FAF8F5' : colors.card;
+  const bg = disabled ? colors.surface : variant === 'dark' ? colors.black : variant === 'accent' ? colors.accent : variant === 'onDark' ? '#FAF8F5' : colors.card;
   const border = disabled ? colors.line : variant === 'light' ? colors.line : bg;
-  const fg = disabled ? colors.muted : variant === 'dark' ? colors.white : variant === 'accent' || variant === 'onDark' ? '#111111' : colors.text;
+  const fg = disabled ? colors.muted : variant === 'dark' ? colors.white : variant === 'accent' || variant === 'onDark' ? colors.onAccent : colors.text;
   return (
     <PressScale
       onPress={() => {
@@ -152,8 +152,9 @@ export function Segmented<T extends string>({
   );
 }
 
-export function Card({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
-  return <View style={[styles.card, style]}>{children}</View>;
+/** Kutu. `raised`: ekranın tek kabarık kartı (gölgeli); verilmezse gölgesiz, sakin kutu. */
+export function Card({ children, style, raised }: { children: React.ReactNode; style?: StyleProp<ViewStyle>; raised?: boolean }) {
+  return <View style={[raised ? paper.raised : paper.box, styles.card, style]}>{children}</View>;
 }
 
 const styles = themed(() => StyleSheet.create({
@@ -190,15 +191,5 @@ const styles = themed(() => StyleSheet.create({
   glassFill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: radius.pill },
   pillInner: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   pillText: { fontSize: 17, fontWeight: '700' },
-  card: {
-    borderWidth: isDark ? 1 : 0, borderColor: '#35291F', 
-    backgroundColor: colors.card,
-    borderRadius: radius.card,
-    padding: 20,
-    shadowColor: '#000',
-    shadowOpacity: 0.05,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2, // Android gölgesi (iOS yok sayar)
-  },
+  card: { padding: 20 },
 }));

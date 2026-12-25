@@ -23,7 +23,7 @@ export default function Methods() {
   return (
     <CollectionScreen title={tr.profile.methodsPlural} summary={entries ? tr.collection.methodsSummary(tried.length, ALL_METHODS.length) : undefined}>
       {tried.length ? (
-        <ListSection title={tr.collection.tried}>
+        <ListSection flat title={tr.collection.tried}>
           {tried.map((s) => (
             <ListRow
               key={s.method}
@@ -39,7 +39,7 @@ export default function Methods() {
       ) : null}
 
       {untried.length ? (
-        <ListSection title={tr.collection.untried}>
+        <ListSection flat title={tr.collection.untried}>
           {untried.map((s) => (
             <ListRow key={s.method} glyph={METHOD_GLYPH[s.method]} tint={colors.tertiary} title={tr.methods[s.method]} subtitle={tr.collection.untriedSub} />
           ))}

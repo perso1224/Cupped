@@ -147,14 +147,14 @@ export function TrendChart({ points, avg = null, weekly = false }: { points: Tre
             {/* Gerçek noktalar. Tek noktalık parçalar (öncesi ve sonrası uzun ara) her zaman görünür, çizgisiz kalmasın */}
             {segments.flatMap((seg) =>
               dotR || seg.length === 1
-                ? seg.map((p) => <Circle key={p.t} cx={x(p.t)} cy={y(p.avg)} r={dotR || 3} fill={ink.line} stroke={colors.card} strokeWidth={dotR >= 3 ? 1.5 : 0} />)
+                ? seg.map((p) => <Circle key={p.t} cx={x(p.t)} cy={y(p.avg)} r={dotR || 3} fill={ink.line} stroke={colors.bg} strokeWidth={dotR >= 3 ? 1.5 : 0} />)
                 : [],
             )}
             {sp ? (
               <>
                 {/* Balondan noktaya ince kılavuz: balon noktaya bağlı görünsün */}
                 <Line x1={x(sp.t)} x2={x(sp.t)} y1={BUBBLE_H} y2={y(sp.avg) - 9} stroke={ink.average} strokeWidth={1} />
-                <Circle cx={x(sp.t)} cy={y(sp.avg)} r={8} fill={colors.card} stroke={colors.accent} strokeWidth={2.5} />
+                <Circle cx={x(sp.t)} cy={y(sp.avg)} r={8} fill={colors.bg} stroke={colors.accent} strokeWidth={2.5} />
                 <Circle cx={x(sp.t)} cy={y(sp.avg)} r={4} fill={ink.line} />
               </>
             ) : null}

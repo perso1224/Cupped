@@ -164,7 +164,7 @@ export const formStyles = themed(() => StyleSheet.create({
   limitHint: { ...type.footnote, color: colors.accentText, marginTop: 2 },
   detailHint: { fontSize: 14, color: colors.muted, lineHeight: 20, marginTop: 8 },
   label: { fontFamily: fonts.display, fontSize: 18, color: colors.text, marginTop: 22, marginBottom: 10 },
-  unit: { fontSize: 12, fontWeight: '700', color: colors.muted, marginBottom: 6 },
+  unit: { fontSize: 13, fontWeight: '700', color: colors.muted, marginBottom: 6 },
   originBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.black, borderRadius: 14, paddingHorizontal: 12, height: 50 },
   originBtnText: { color: colors.white, fontSize: 14, fontWeight: '700' },
   input: {

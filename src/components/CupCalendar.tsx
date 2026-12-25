@@ -13,7 +13,7 @@ import { dayKey } from '../lib/progress';
 import { thumbUrl } from '../lib/storage';
 import type { CupEntry } from '../lib/types';
 import { useNow } from '../lib/useNow';
-import { colors, fonts, radius, type, themed } from '../theme';
+import { colors, fonts, type, themed, paper } from '../theme';
 
 const longDay = (key: string) => new Date(`${key}T12:00:00`).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' });
 
@@ -155,7 +155,7 @@ const styles = themed(() => StyleSheet.create({
   num: { color: '#FAF8F5', fontFamily: fonts.display, fontSize: 16 },
   dots: { position: 'absolute', bottom: 4, flexDirection: 'row', gap: 3 },
   dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: '#FAF8F5' },
-  dayTitle: { ...type.sectionHeader, marginTop: 22, marginBottom: 6, marginLeft: 4 },
-  group: { backgroundColor: colors.card, borderRadius: radius.group, overflow: 'hidden' },
-  separator: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line, marginLeft: 92 },
+  dayTitle: { ...type.sectionHeader, marginTop: 22, marginBottom: 2 },
+  group: { ...paper.rows },
+  separator: { ...paper.rowLine, marginLeft: 92 },
 }));

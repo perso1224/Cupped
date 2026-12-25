@@ -326,8 +326,8 @@ export function SlideView({
 const styles = StyleSheet.create({
   kicker: { fontWeight: '800', letterSpacing: 1.4, marginBottom: 8 },
   // Diğer kartlarla aynı yazı ailesi (Fraunces)
-  huge: { fontFamily: fonts.heavy, letterSpacing: -0.5 },
-  mega: { fontFamily: fonts.heavy, letterSpacing: -2 },
+  huge: { fontFamily: fonts.heavy },
+  mega: { fontFamily: fonts.heavy },
   sub: { fontWeight: '600', lineHeight: undefined },
   row: { flexDirection: 'row', alignItems: 'center' },
   statRow: { flexDirection: 'row' },

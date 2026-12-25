@@ -31,7 +31,7 @@ export default function Places() {
       ) : null}
 
       {places.length ? (
-        <ListSection title={tr.collection.allPlaces}>
+        <ListSection flat title={tr.collection.allPlaces}>
           {places.map((p, i) => (
             <ListRow
               key={p.key}

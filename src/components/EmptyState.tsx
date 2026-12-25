@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { tr } from '../i18n/tr';
 import { METHODS } from '../lib/types';
-import { colors, fonts, type, themed } from '../theme';
+import { colors, fonts, type, themed, paper } from '../theme';
 import { EmptyVessel } from './coffee';
 import { Icon, type IconName } from './Icon';
 import { PillButton } from './ui';
@@ -35,7 +35,7 @@ export function EmptyState({ icon = 'cafe-outline', title, body, cta = true, she
 }
 
 const styles = themed(() => StyleSheet.create({
-  box: { alignItems: 'center', backgroundColor: colors.card, borderRadius: 22, padding: 24, marginTop: 24 },
+  box: { alignItems: 'center', ...paper.box, padding: 24, marginTop: 24 },
   iconCircle: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
   // Dar ekranda kaplar birlikte küçülür; en fazla 72 pt
   shelf: { width: '100%', maxWidth: 364, marginTop: 4, marginBottom: 20 },

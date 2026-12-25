@@ -4,7 +4,6 @@ import { InfoSheet } from './ChoiceSheet';
 import { Icon } from './Icon';
 import { RateCup } from './RateCup';
 import { PressScale } from './motion';
-import { Card } from './ui';
 import { LOCALE } from '../i18n/lang';
 import { tr } from '../i18n/tr';
 import { cupDate } from '../lib/cupDay';
@@ -12,7 +11,7 @@ import { computeTaste, cupToRate, type Favorite } from '../lib/taste';
 import { favoriteName } from '../lib/tasteText';
 import type { CupEntry } from '../lib/types';
 import { useNow } from '../lib/useNow';
-import { colors, type, themed } from '../theme';
+import { colors, paper, type, themed } from '../theme';
 
 const one = (x: number) => x.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
@@ -42,7 +41,7 @@ export function TasteCard({ entries }: { entries: CupEntry[] }) {
   const ask = entries.find((e) => e.id === kept) ?? another;
   const f = t.favorite;
   return (
-    <Card style={{ marginTop: 12 }}>
+    <View style={paper.rule}>
       <Text accessibilityRole="header" style={styles.title}>{tr.taste.title}</Text>
       {'method' in f ? <Text style={styles.name}>{favoriteName(f.method, f.kind === 'tied' ? f.place : undefined)}</Text> : null}
       <Text style={styles.text}>{favoriteText(f)}</Text>
@@ -72,7 +71,7 @@ export function TasteCard({ entries }: { entries: CupEntry[] }) {
         <Text style={styles.helpText}>{tr.taste.help}</Text>
       </PressScale>
       <InfoSheet visible={help} title={tr.taste.title} body={tr.taste.helpBody} onClose={() => setHelp(false)} />
-    </Card>
+    </View>
   );
 }
 
@@ -90,7 +89,7 @@ const styles = themed(() => StyleSheet.create({
   title: { ...type.footnote, fontWeight: '600' },
   name: { ...type.title2, marginTop: 2 },
   text: { ...type.subhead, marginTop: 6, lineHeight: 21 },
-  row: { marginTop: 12, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  row: { marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.line },
   label: { ...type.footnote },
   value: { ...type.headline, marginVertical: 2 },
   accuracy: { ...type.footnote, marginTop: 14, lineHeight: 18 },

@@ -38,7 +38,7 @@ import { useNow } from '../../lib/useNow';
 import { useMetrics } from '../../lib/useMetrics';
 import { useProfile } from '../../lib/useProfile';
 import { useSettings } from '../../lib/useSettings';
-import { colors, isDark, tint, type, themed } from '../../theme';
+import { colors, isDark, tint, type, themed, paper, radius } from '../../theme';
 import { useTabBarSpace, useTabScrollRef } from '../../components/TabBar';
 import { boardPages } from '../../components/HomeBoard';
 import { LOCALE } from '../../i18n/lang';
@@ -247,7 +247,7 @@ function Home() {
           <Pop trigger={streak}>
             <Bean size={18} color={streak > 0 ? tint.espresso : colors.tertiary} />
           </Pop>
-          <Text style={styles.streakText}>{streak}</Text>
+          <Text style={styles.streakText} maxFontSizeMultiplier={1.3}>{streak}</Text>
         </View>
       </View>
       </FadeIn>
@@ -337,17 +337,17 @@ function Home() {
 
           {/* BU HAFTA */}
           <FadeIn index={3}>
-            <SectionHeader title={tr.home.thisWeek} />
-            <Card>
+            <View style={paper.rule}>
+              <SectionTitle title={tr.home.thisWeek} />
               <View style={styles.chartHeader}>
                 <View>
                   <Text style={styles.cardTitle}>{tr.home.weekCups}</Text>
-                  <Text style={styles.chartValue}>{weekEntries.length}</Text>
+                  <Text style={styles.chartValue} maxFontSizeMultiplier={1.3}>{weekEntries.length}</Text>
                 </View>
                 {weekEntries.length ? (
                   <View style={{ alignItems: 'flex-end' }}>
                     <Text style={styles.cardTitle}>{tr.progress.avg}</Text>
-                    <Text style={styles.chartValueSmall}>{Math.round(weekEntries.reduce((s, e) => s + e.score, 0) / weekEntries.length)}</Text>
+                    <Text style={styles.chartValue} maxFontSizeMultiplier={1.3}>{Math.round(weekEntries.reduce((s, e) => s + e.score, 0) / weekEntries.length)}</Text>
                   </View>
                 ) : null}
               </View>
@@ -361,7 +361,7 @@ function Home() {
                 </Text>
                 <GoalBeans done={discoveries} goal={WEEKLY.discoveryGoal} />
               </View>
-            </Card>
+            </View>
           </FadeIn>
 
           {type_ ? (
@@ -450,8 +450,9 @@ function Home() {
           {nudge || highlights.length ? (
             <>
               <FadeIn index={6}>
-              <SectionHeader title={tr.home.highlights} />
-                <View style={styles.group}>
+              <View style={paper.rule}>
+              <SectionTitle title={tr.home.highlights} />
+                <View style={paper.rows}>
                   {nudge ? (
                     <HighlightRow icon="bulb" color={colors.accent} title={tr.home.nudgeTitle} text={nudge.text} />
                   ) : null}
@@ -467,12 +468,14 @@ function Home() {
                     </Fragment>
                   ))}
                 </View>
+              </View>
               </FadeIn>
             </>
           ) : null}
 
           {/* SON FİNCANLAR */}
           <FadeIn index={7}>
+          <View style={paper.rule}>
           <View style={styles.sectionRow}>
             <Text accessibilityRole="header" style={styles.sectionTitle}>{tr.home.recent}</Text>
             {list.length > 5 ? (
@@ -481,7 +484,7 @@ function Home() {
               </PressScale>
             ) : null}
           </View>
-            <View style={styles.group}>
+            <View style={paper.rows}>
               {list.slice(0, 5).map((e, i) => (
                 <Fragment key={e.id}>
                   {i > 0 ? <View style={[styles.separator, { marginLeft: 92 }]} /> : null}
@@ -489,6 +492,7 @@ function Home() {
                 </Fragment>
               ))}
             </View>
+          </View>
           </FadeIn>
         </>
       )}
@@ -499,8 +503,8 @@ function Home() {
   );
 }
 
-function SectionHeader({ title }: { title: string }) {
-  return <Text accessibilityRole="header" style={[styles.sectionTitle, { marginTop: 28, marginBottom: 12 }]}>{title}</Text>;
+function SectionTitle({ title }: { title: string }) {
+  return <Text accessibilityRole="header" style={[styles.sectionTitle, { marginBottom: 12 }]}>{title}</Text>;
 }
 
 function HighlightRow({ icon, color, title, text }: { icon: Parameters<typeof Icon>[0]['name']; color: string; title: string; text: string }) {
@@ -525,50 +529,36 @@ const styles = themed(() => StyleSheet.create({
   streak: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.card,
-    borderRadius: 999,
-    paddingHorizontal: 12,
     paddingVertical: 7,
-    gap: 5,
+    gap: 6,
     marginBottom: 4,
   },
-  streakText: { ...type.headline, fontWeight: '700' },
+  streakText: { ...type.number, fontSize: 18 },
   sectionTitle: { ...type.title2 },
-  sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 28, marginBottom: 12 },
+  sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 },
   link: { ...type.body, color: colors.accentText },
   cardTitle: { ...type.footnote, fontWeight: '600' },
   cardSub: { ...type.footnote, marginTop: 4, lineHeight: 18 },
   chartHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 14 },
-  chartValue: { fontSize: 34, fontWeight: '800', color: colors.text, letterSpacing: -1 },
-  chartValueSmall: { fontSize: 22, fontWeight: '800', color: colors.text },
+  chartValue: { ...type.number },
   goalRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 18 },
   goalText: { ...type.subhead, color: colors.text, fontWeight: '600', flex: 1 },
   bar: { height: 6, borderRadius: 3, backgroundColor: colors.line, marginTop: 8, overflow: 'hidden' },
   barFill: { height: 6, borderRadius: 3, backgroundColor: colors.accent },
-  typeCard: { borderWidth: isDark ? 1 : 0, borderColor: '#35291F', 
-    marginTop: 12,
-    backgroundColor: colors.card,
-    borderRadius: 22,
-    padding: 18,
-    shadowColor: '#000',
-    shadowOpacity: 0.05,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
-  },
+  // Kâğıdın üstünde dokunulan satır: kutusu yok, üstte ince çizgi
+  typeCard: { ...paper.rule, paddingTop: 18 },
   typeIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.black, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
   typeName: { ...type.title3, marginTop: 1 },
-  banner: { marginTop: 12, borderWidth: isDark ? 1 : 0, borderColor: '#4A3324', backgroundColor: isDark ? '#2E1E15' : colors.black, borderRadius: 22, padding: 18, flexDirection: 'row', alignItems: 'center' },
+  banner: { marginTop: 12, borderWidth: isDark ? 1 : 0, borderColor: '#4A3324', backgroundColor: isDark ? '#2E1E15' : colors.black, borderRadius: radius.card, padding: 18, flexDirection: 'row', alignItems: 'center' },
   bannerTitle: { color: isDark ? colors.text : colors.white, fontSize: 17, fontWeight: '700' },
   bannerSub: { color: isDark ? colors.muted : colors.mutedOnDark, fontSize: 13, marginTop: 4 },
   bannerPlay: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', marginLeft: 12, paddingLeft: 3 },
-  group: { borderWidth: isDark ? 1 : 0, borderColor: '#35291F', backgroundColor: colors.card, borderRadius: 18, overflow: 'hidden' },
-  separator: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line, marginLeft: 56 },
+  separator: { ...paper.rowLine, marginLeft: 56 },
   hlRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 14, gap: 12 },
   hlIcon: { width: 30, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
   hlTitle: { ...type.footnote, fontWeight: '600' },
   hlText: { ...type.subhead, color: colors.text, marginTop: 1, lineHeight: 20 },
-  ctaCard: { backgroundColor: colors.black },
-  ctaTitle: { fontSize: 22, fontWeight: '800', color: colors.white },
+  ctaCard: { backgroundColor: colors.black, borderWidth: 0 },
+  ctaTitle: { ...type.title2, color: colors.white },
   ctaBody: { fontSize: 15, color: colors.mutedOnDark, marginTop: 6, lineHeight: 21 },
 }));

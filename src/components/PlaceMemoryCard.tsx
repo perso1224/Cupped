@@ -7,7 +7,7 @@ import { Card } from './ui';
 /** Mekanın fincan listesinin başında: yöntem başına yıldız (fincan sayısıyla) ve son not. */
 export function PlaceMemoryCard({ memory }: { memory: PlaceMemory }) {
   return (
-    <Card style={{ marginTop: 14 }}>
+    <Card raised style={{ marginTop: 14 }}>
       <Text style={styles.title} accessibilityRole="header">
         {memory.best ? tr.placeMemory.best(tr.methods[memory.best.method]) : tr.placeMemory.title}
       </Text>

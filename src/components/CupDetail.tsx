@@ -30,7 +30,7 @@ import { cupStory } from '../lib/cupStory';
 import { useEntries } from '../lib/useEntries';
 import { bumpCounter, deleteEntry, getEntry, photoUrl } from '../lib/storage';
 import type { CupEntry } from '../lib/types';
-import { colors, fonts, layout, type, isDark, themed } from '../theme';
+import { colors, fonts, layout, type, isDark, themed, paper } from '../theme';
 import { HOUR, LOCALE } from '../i18n/lang';
 
 /**
@@ -299,7 +299,7 @@ export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: { 
 
           {/* Tek, kocaman skor */}
           <FadeIn disabled={!isFresh} index={1}>
-            <Card style={styles.scoreCard}>
+            <Card raised style={styles.scoreCard}>
               {/* Ekran okuyucu: puan, başlığı ve dökümü tek cümle; sayım animasyonu ve gösterge ayrıca okunmaz */}
               <View
                 style={{ flex: 1 }}
@@ -338,7 +338,9 @@ export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: { 
 
           {isDetailed(entry) || sugarOf(entry) ? <Details entry={entry} all={allEntries} /> : null}
 
-          <Text accessibilityRole="header" style={styles.section}>{tr.result.shareCard}</Text>
+          <View style={paper.rule}>
+            <Text accessibilityRole="header" style={styles.section}>{tr.result.shareCard}</Text>
+          </View>
           <View style={{ alignItems: 'center' }}>
             <ShareCard
               ref={cardRef}
@@ -350,7 +352,7 @@ export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: { 
             />
           </View>
 
-          <ListSection footer={mode === 'detail' ? tr.result.editHint : undefined}>
+          <ListSection flat footer={mode === 'detail' ? tr.result.editHint : undefined}>
             {mode === 'detail' ? (
               <ListRow
                 icon="repeat"
@@ -473,11 +475,6 @@ const styles = themed(() => StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 20,
     marginTop: 18,
-    shadowColor: '#2B1A12',
-    shadowOpacity: 0.1,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 6,
   },
   scoreNumber: { fontSize: 60, fontFamily: fonts.heavy, color: colors.text },
   scoreLabel: { ...type.footnote, fontWeight: '600', color: colors.text },
@@ -487,7 +484,7 @@ const styles = themed(() => StyleSheet.create({
   helpLink: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'center', marginTop: 8, paddingVertical: 6 },
   helpText: { ...type.footnote, color: colors.accentText, fontWeight: '700' },
   extras: { ...type.caption, textAlign: 'center', marginTop: 10 },
-  section: { ...type.title2, marginTop: 28, marginBottom: 12 },
+  section: { ...type.title2, marginBottom: 12 },
   topButtons: { position: 'absolute', zIndex: 3, elevation: 3, left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between' },
   round: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.42)', alignItems: 'center', justifyContent: 'center' },
   newBadge: {
@@ -502,17 +499,17 @@ const styles = themed(() => StyleSheet.create({
   evoBtn: { alignSelf: 'flex-start', marginTop: 10, backgroundColor: colors.accent, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7 },
   evoBtnText: { color: colors.onAccent, fontWeight: '800', fontSize: 13 },
   // Kart koyu temada açık renkli (mürekkep çifti): turuncu yazı orada koyu tonla okunur
-  newBadgeKicker: { color: isDark ? '#8A5212' : colors.accent, fontSize: 12, fontWeight: '800', letterSpacing: 1 },
+  newBadgeKicker: { color: isDark ? '#8A5212' : colors.accent, fontSize: 13, fontWeight: '800', letterSpacing: 1 },
   newBadgeName: { color: colors.white, fontSize: 18, fontWeight: '900', marginTop: 2 },
   newBadgeDesc: { color: colors.mutedOnDark, fontSize: 13, marginTop: 2 },
   deleteText: { fontSize: 15, fontWeight: '700', color: colors.danger },
-  details: { backgroundColor: colors.card, borderRadius: 20, padding: 18, marginTop: 18 },
+  details: { ...paper.rule },
   detailsHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  detailsTitle: { fontSize: 18, fontWeight: '900', color: colors.text },
+  detailsTitle: { ...type.title2 },
   noteRow: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 10 },
   noteChip: { backgroundColor: colors.black, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, marginRight: 6, marginBottom: 6 },
   noteChipText: { color: colors.white, fontWeight: '700', fontSize: 13 },
-  detailLabel: { fontSize: 12, fontWeight: '700', color: colors.muted },
+  detailLabel: { fontSize: 13, fontWeight: '700', color: colors.muted },
   detailValue: { fontSize: 15, color: colors.text, marginTop: 2, lineHeight: 21 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg, padding: 24 },
   muted: { color: colors.muted, fontSize: 16 },

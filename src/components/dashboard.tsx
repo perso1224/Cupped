@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Animated, ScrollView, StyleSheet, Text, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 import Svg, { ClipPath, Defs, Ellipse, G, Path, Rect } from 'react-native-svg';
-import { colors, fonts, themed, type } from '../theme';
+import { colors, fonts, paper, themed, type } from '../theme';
 import { ink } from './dataInk';
 import { haptic } from './motion';
 import { tr } from '../i18n/tr';
@@ -181,18 +181,8 @@ export function Pager({ pages, width: inner, bleed = 20 }: { pages: ReactNode[];
 }
 
 const styles = themed(() => StyleSheet.create({
-  glassCard: {
-    flexDirection: 'row',
-    backgroundColor: colors.card,
-    borderRadius: 20,
-    padding: 16,
-    marginTop: 10,
-    shadowColor: '#000',
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 2, // Android gölgesi (iOS yok sayar)
-  },
+  // Kutusuz: kâğıdın üstünde, ince çizgiyle ayrılır (kabarık kart puanın kendisi)
+  glassCard: { ...paper.rule, flexDirection: 'row', marginTop: 20 },
   rows: { justifyContent: 'space-evenly', gap: 6 },
   total: { ...type.footnote },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 24 },

@@ -4,6 +4,7 @@ import { nickInitial } from '../lib/onboarding';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, StyleSheet, Text, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
+import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tr } from '../i18n/tr';
 import { useProfile } from '../lib/useProfile';
@@ -51,6 +52,20 @@ const TABS: Record<string, { icon: string; label: string }> = {
   profile: { icon: 'person', label: tr.tabs.profile },
 };
 
+/** Artı düğmesinin çift halkası: pasaporttaki yöntem damgalarıyla aynı çizgi. Yalnız kendi çizdiğimiz menüde (Android). */
+export function StampRings({ size }: { size: number }) {
+  if (Platform.OS === 'ios') return null;
+  const ink = isDark ? colors.onAccent : colors.accent;
+  return (
+    <Svg width={size} height={size} style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Circle cx={size / 2} cy={size / 2} r={size / 2 - 4} stroke={ink} strokeWidth={1.75} fill="none" />
+      <Circle cx={size / 2} cy={size / 2} r={size / 2 - 7.5} stroke={ink} strokeWidth={0.75} fill="none" />
+    </Svg>
+  );
+}
+
+const FADE = 96;
+
 /**
  * Yüzen alt menü: yuvarlak beyaz kapsül içinde sekmeler, seçili sekmenin arkasında krem vurgu.
  * "+" menünün dışında, sağda ayrı espresso rengi daire. Profil sekmesinde kullanıcının baş harfi.
@@ -75,6 +90,20 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
     Animated.timing(shown, { toValue: active >= 0 ? 1 : 0, duration: 150, useNativeDriver: true }).start();
   }, [active, itemW, x, shown]);
   return (
+    <>
+    {/* Yazılar menünün altında kesik durmasın: içerik kâğıt rengine doğru yumuşakça kaybolur */}
+    <View style={styles.fade} pointerEvents="none">
+      <Svg width="100%" height={FADE}>
+        <Defs>
+          <LinearGradient id="tabFade" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={colors.bg} stopOpacity={0} />
+            <Stop offset="0.75" stopColor={colors.bg} stopOpacity={0.95} />
+            <Stop offset="1" stopColor={colors.bg} stopOpacity={1} />
+          </LinearGradient>
+        </Defs>
+        <Rect width="100%" height={FADE} fill="url(#tabFade)" />
+      </Svg>
+    </View>
     <View style={[styles.wrap, { bottom: barBottom(insets.bottom) }]} pointerEvents="box-none">
       {/* iOS 26+: gerçek Liquid Glass; daha eskide beyaz kapsül + gölge */}
       <GlassSurface style={styles.pill} fallback={styles.pillSolid} interactive>
@@ -116,10 +145,12 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
         style={styles.plusWrap}
       >
         <GlassSurface style={styles.plus} fallback={styles.plusSolid} tint={tint.espresso} interactive>
-          <Icon name="add" size={32} color={colors.onEspresso} />
+          <StampRings size={BAR_HEIGHT} />
+          <Icon name="add" size={30} color={colors.onEspresso} />
         </GlassSurface>
       </PressScale>
     </View>
+    </>
   );
 }
 
@@ -180,6 +211,7 @@ const shadow = {
 };
 
 const styles = themed(() => StyleSheet.create({
+  fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: FADE },
   wrap: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', alignItems: 'center', gap: 12 },
   pill: { flex: 1, height: BAR_HEIGHT, borderRadius: BAR_HEIGHT / 2 },
   // Koyu temada kartlarla aynı renk olmasın: biraz daha açık zemin + ince çerçeve

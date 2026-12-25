@@ -18,7 +18,7 @@ import { dayKey, filterEntries } from '../lib/progress';
 import { placeMemory } from '../lib/placeMemory';
 import { searchCups } from '../lib/searchCups';
 import type { CupEntry, Method } from '../lib/types';
-import { colors, layout, radius, type, themed } from '../theme';
+import { colors, layout, radius, type, themed, paper } from '../theme';
 import { LOCALE } from '../i18n/lang';
 
 function groupByDay(list: CupEntry[]) {
@@ -154,10 +154,10 @@ export default function History() {
 const styles = themed(() => StyleSheet.create({
   title: { ...type.largeTitle },
   detail: { flex: 1, borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: colors.line },
-  search: { ...type.body, backgroundColor: colors.card, borderRadius: radius.group, paddingHorizontal: 14, minHeight: 46, marginTop: 14 },
-  day: { ...type.sectionHeader, marginTop: 22, marginBottom: 6, marginLeft: 4 },
-  group: { backgroundColor: colors.card, borderRadius: radius.group, overflow: 'hidden' },
-  separator: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line, marginLeft: 92 },
+  search: { ...type.body, ...paper.box, borderRadius: radius.inner, paddingHorizontal: 14, minHeight: 46, marginTop: 14 },
+  day: { ...type.sectionHeader, marginTop: 22, marginBottom: 2 },
+  group: { ...paper.rows },
+  separator: { ...paper.rowLine, marginLeft: 92 },
   empty: { ...type.subhead, marginTop: 24, textAlign: 'center' },
   summary: { ...type.headline, color: colors.accentText, marginTop: 10 },
 }));
