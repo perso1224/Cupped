@@ -53,9 +53,9 @@ describe('Ayarlar', () => {
     mockBackup = { lastAt: null, cups: 2, photos: 1 };
     await render(<Settings />);
     const row = await screen.findByText(tr.account.backupWaiting(2, 1));
-    mockBackup = { lastAt: new Date().setHours(9, 5), cups: 0, photos: 0 };
+    mockBackup = { lastAt: new Date().setHours(0, 0), cups: 0, photos: 0 };
     await fireEvent.press(row);
-    const done = await screen.findByText(tr.account.backupDone(tr.account.today('09:05')));
+    const done = await screen.findByText(tr.account.backupDone(tr.account.today('00:00')));
     mockSync.mockImplementation(async () => 'error');
     await fireEvent.press(done);
     expect(await screen.findByText(tr.account.backupFailed)).toBeTruthy();
