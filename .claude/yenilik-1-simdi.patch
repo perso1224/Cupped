@@ -1,0 +1,2063 @@
+diff --git a/docs/YAYIN_GUNU.md b/docs/YAYIN_GUNU.md
+index d2ab279..31fc6be 100644
+--- a/docs/YAYIN_GUNU.md
++++ b/docs/YAYIN_GUNU.md
+@@ -41,3 +41,4 @@ Sıra önemli. Her adımda sahibe kısa bilgi ver; derleme/gönderim sahibin "g
+ - Android Play aboneliği hazırsa `src/lib/purchases.ts` `ANDROID_API_KEY` (goog_...). Değilse Android herkese ücretsiz kalır.
+ - App Store Connect: yeni sürümle birlikte Cupped Premium grubu + Aylık + Yıllık gönderilir. Mağaza metnine abonelik paragrafı geri eklenir.
+ - Sandbox/gerçek satın alma testi (sahip).
++- Damak Uyumu web sayfası: mağaza bağlantılarını `src/web/matchPage.ts` içindeki `STORES`'a yaz, `node scripts/buildMatchPage.mjs` çalıştır, `docs/uyum.js` ile birlikte gönder.
+diff --git a/docs/en/match.html b/docs/en/match.html
+new file mode 100644
+index 0000000..fd0b860
+--- /dev/null
++++ b/docs/en/match.html
+@@ -0,0 +1,76 @@
++<!doctype html>
++<html lang="en">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
++<meta name="referrer" content="no-referrer">
++<meta name="color-scheme" content="light dark">
++<title>Cupped · Palate Match</title>
++<meta name="description" content="Answer three questions and see how well your coffee taste matches your friend's.">
++<meta property="og:title" content="Cupped · Palate Match">
++<meta property="og:description" content="Answer three questions and see how well your coffee taste matches your friend's.">
++<meta property="og:image" content="https://perso1224.github.io/Cupped/icon.png">
++<link rel="icon" href="../icon.png">
++<link rel="apple-touch-icon" href="../icon.png">
++<style>
++  :root { --bg: #FAF8F5; --text: #1C1410; --muted: #6E655E; --accent: #9A5A18; --brand: #D98B2B; --card: #FFFFFF; --line: #ECE6DF; }
++  @media (prefers-color-scheme: dark) {
++    :root { --bg: #17110D; --text: #F4EDE6; --muted: #B3A89F; --accent: #E0A15A; --card: #221A15; --line: #3A2E26; }
++  }
++  * { box-sizing: border-box; }
++  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
++  main { max-width: 520px; margin: 0 auto; padding: 24px 16px 48px; }
++  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font: 700 20px Georgia, "Times New Roman", serif; text-decoration: none; margin-bottom: 24px; }
++  .brand img { width: 36px; height: 36px; border-radius: 9px; }
++  h1 { font-family: Georgia, "Times New Roman", serif; font-size: 32px; line-height: 1.15; margin: 0 0 8px; }
++  h2 { font-size: 20px; line-height: 1.3; margin: 0 0 8px; }
++  h1:focus, h2:focus { outline: none; }
++  p { margin: 0; }
++  a { color: var(--accent); }
++  section { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; margin-top: 16px; }
++  .lead, .hint, .open { color: var(--muted); }
++  .hint { font-size: 15px; margin-top: 8px; }
++  .step { display: block; color: var(--accent); font: 700 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
++  button, .outline { font: inherit; color: var(--text); border-radius: 14px; min-height: 48px; cursor: pointer; }
++  button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
++  .option { display: block; width: 100%; text-align: left; padding: 12px 16px; margin-top: 10px; background: var(--bg); border: 1px solid var(--line); }
++  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
++  .chip { padding: 8px 14px; background: var(--bg); border: 2px solid var(--line); }
++  .chip[aria-pressed=true] { background: var(--brand); border-color: var(--brand); color: #1C1410; font-weight: 700; }
++  .chip[aria-disabled=true] { opacity: .55; cursor: default; }
++  .primary { display: block; width: 100%; margin-top: 16px; padding: 12px 16px; border: 0; background: var(--brand); color: #1C1410; font-weight: 700; }
++  .outline { display: inline-block; padding: 9px 16px; border: 1px solid var(--accent); background: none; color: var(--accent); font-weight: 700; text-decoration: none; }
++  .wide { width: 100%; margin-top: 10px; }
++  .plain { margin-top: 12px; padding: 8px 12px; border: 0; background: none; color: var(--accent); font-weight: 600; }
++  .open { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 16px; }
++  .pct { display: block; font-size: min(72px, 24vw); line-height: 1.05; }
++  .verdict { font: 700 22px/1.3 Georgia, "Times New Roman", serif; }
++  dl { margin: 16px 0 0; }
++  dl div + div { margin-top: 10px; }
++  dt { color: var(--muted); font-size: 14px; }
++  dd { margin: 0; font-weight: 600; }
++  .types { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
++  .types div + div { margin-top: 0; }
++  .code { margin-top: 10px; }
++  .code strong { letter-spacing: 1px; white-space: nowrap; }
++  .link { color: var(--text); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
++  .stores { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
++  .soon { margin-top: 12px; font-weight: 700; color: var(--accent); }
++  footer { color: var(--muted); font-size: 14px; margin-top: 32px; }
++  footer p + p { margin-top: 6px; }
++</style>
++</head>
++<body>
++<main>
++  <a class="brand" href="index.html"><img src="../icon.png" alt="">Cupped</a>
++  <div id="app"></div>
++  <noscript><p>This page needs JavaScript turned on in your browser.</p></noscript>
++  <footer>
++    <p>Your answers stay in your browser and are not stored. Your friend gets your palate code only if you send it.</p>
++    <p><a href="privacy.html">Privacy Policy</a> · <a id="lang" href="../uyum.html">Türkçe</a></p>
++  </footer>
++</main>
++<script src="../uyum.js"></script>
++</body>
++</html>
+diff --git a/docs/en/privacy.html b/docs/en/privacy.html
+index 657394b..c96634b 100644
+--- a/docs/en/privacy.html
++++ b/docs/en/privacy.html
+@@ -49,6 +49,10 @@
+     <h2>Usage counts</h2>
+     <p>We don’t use advertising or analytics tools. A few usage counts kept by the app (e.g. how many cards you shared) are stored in your account and only contribute to the aggregate statistics above.</p>
+   </section>
++  <section>
++    <h2>Our web pages and the Palate Match link</h2>
++    <p>A Palate Match link opens a web page. The palate code in the link and the answers you give stay in your browser; they are not sent to us or stored. Your friend gets your palate code only if you send it; the code is a short summary of your coffee taste and does not carry your name or your cups. Our web pages are hosted on GitHub; as with any website, your IP address reaches GitHub when you open them and is logged for security.</p>
++  </section>
+   <section>
+     <h2>App updates</h2>
+     <p>The app connects to our update server to download new versions. Only the app version, a random installation identifier and, as with any internet connection, your IP address are sent (to deliver the right update); your cups, photos or personal information are not sent.</p>
+diff --git a/docs/gizlilik.html b/docs/gizlilik.html
+index fae283c..21afcbf 100644
+--- a/docs/gizlilik.html
++++ b/docs/gizlilik.html
+@@ -54,6 +54,11 @@
+     <p>Reklam ya da analitik aracı kullanmıyoruz. Uygulamanın tuttuğu birkaç kullanım sayısı (ör. kaç kart paylaştığın) hesabında saklanır ve yalnızca yukarıdaki toplu istatistiklere katılır.</p>
+   </section>
+ 
++  <section>
++    <h2>Web sayfalarımız ve Damak Uyumu bağlantısı</h2>
++    <p>Damak Uyumu bağlantısı bir web sayfası açar. Bağlantıdaki damak kodu ve sayfada verdiğin cevaplar tarayıcında kalır, bize gönderilmez ve kaydedilmez. Damak kodun yalnızca sen gönderirsen arkadaşına gider; kod kahve zevkinin kısa bir özetidir, adını ya da fincanlarını taşımaz. Web sayfalarımız GitHub üzerinde durur; her sitede olduğu gibi, açtığında IP adresin GitHub'a ulaşır ve güvenlik için kaydedilir.</p>
++  </section>
++
+   <section>
+     <h2>Uygulama güncellemeleri</h2>
+     <p>Uygulama, yeni sürümleri indirmek için güncelleme sunucusuna bağlanır. Bu bağlantıda yalnızca uygulamanın sürüm bilgisi, rastgele bir kurulum kimliği ve her internet bağlantısında olduğu gibi IP adresin gider (güncellemeyi doğru sürüme ulaştırmak için); fincanların, fotoğrafların ya da kişisel bilgilerin gönderilmez.</p>
+diff --git a/docs/uyum.html b/docs/uyum.html
+new file mode 100644
+index 0000000..eee3efe
+--- /dev/null
++++ b/docs/uyum.html
+@@ -0,0 +1,76 @@
++<!doctype html>
++<html lang="tr">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
++<meta name="referrer" content="no-referrer">
++<meta name="color-scheme" content="light dark">
++<title>Cupped · Damak Uyumu</title>
++<meta name="description" content="Üç soruya cevap ver, arkadaşınla kahve damağınızın ne kadar uyuştuğunu gör.">
++<meta property="og:title" content="Cupped · Damak Uyumu">
++<meta property="og:description" content="Üç soruya cevap ver, arkadaşınla kahve damağınızın ne kadar uyuştuğunu gör.">
++<meta property="og:image" content="https://perso1224.github.io/Cupped/icon.png">
++<link rel="icon" href="icon.png">
++<link rel="apple-touch-icon" href="icon.png">
++<style>
++  :root { --bg: #FAF8F5; --text: #1C1410; --muted: #6E655E; --accent: #9A5A18; --brand: #D98B2B; --card: #FFFFFF; --line: #ECE6DF; }
++  @media (prefers-color-scheme: dark) {
++    :root { --bg: #17110D; --text: #F4EDE6; --muted: #B3A89F; --accent: #E0A15A; --card: #221A15; --line: #3A2E26; }
++  }
++  * { box-sizing: border-box; }
++  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
++  main { max-width: 520px; margin: 0 auto; padding: 24px 16px 48px; }
++  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font: 700 20px Georgia, "Times New Roman", serif; text-decoration: none; margin-bottom: 24px; }
++  .brand img { width: 36px; height: 36px; border-radius: 9px; }
++  h1 { font-family: Georgia, "Times New Roman", serif; font-size: 32px; line-height: 1.15; margin: 0 0 8px; }
++  h2 { font-size: 20px; line-height: 1.3; margin: 0 0 8px; }
++  h1:focus, h2:focus { outline: none; }
++  p { margin: 0; }
++  a { color: var(--accent); }
++  section { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; margin-top: 16px; }
++  .lead, .hint, .open { color: var(--muted); }
++  .hint { font-size: 15px; margin-top: 8px; }
++  .step { display: block; color: var(--accent); font: 700 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
++  button, .outline { font: inherit; color: var(--text); border-radius: 14px; min-height: 48px; cursor: pointer; }
++  button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
++  .option { display: block; width: 100%; text-align: left; padding: 12px 16px; margin-top: 10px; background: var(--bg); border: 1px solid var(--line); }
++  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
++  .chip { padding: 8px 14px; background: var(--bg); border: 2px solid var(--line); }
++  .chip[aria-pressed=true] { background: var(--brand); border-color: var(--brand); color: #1C1410; font-weight: 700; }
++  .chip[aria-disabled=true] { opacity: .55; cursor: default; }
++  .primary { display: block; width: 100%; margin-top: 16px; padding: 12px 16px; border: 0; background: var(--brand); color: #1C1410; font-weight: 700; }
++  .outline { display: inline-block; padding: 9px 16px; border: 1px solid var(--accent); background: none; color: var(--accent); font-weight: 700; text-decoration: none; }
++  .wide { width: 100%; margin-top: 10px; }
++  .plain { margin-top: 12px; padding: 8px 12px; border: 0; background: none; color: var(--accent); font-weight: 600; }
++  .open { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 16px; }
++  .pct { display: block; font-size: min(72px, 24vw); line-height: 1.05; }
++  .verdict { font: 700 22px/1.3 Georgia, "Times New Roman", serif; }
++  dl { margin: 16px 0 0; }
++  dl div + div { margin-top: 10px; }
++  dt { color: var(--muted); font-size: 14px; }
++  dd { margin: 0; font-weight: 600; }
++  .types { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
++  .types div + div { margin-top: 0; }
++  .code { margin-top: 10px; }
++  .code strong { letter-spacing: 1px; white-space: nowrap; }
++  .link { color: var(--text); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
++  .stores { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
++  .soon { margin-top: 12px; font-weight: 700; color: var(--accent); }
++  footer { color: var(--muted); font-size: 14px; margin-top: 32px; }
++  footer p + p { margin-top: 6px; }
++</style>
++</head>
++<body>
++<main>
++  <a class="brand" href="index.html"><img src="icon.png" alt="">Cupped</a>
++  <div id="app"></div>
++  <noscript><p>Bu sayfa için tarayıcında JavaScript açık olmalı.</p></noscript>
++  <footer>
++    <p>Cevapların tarayıcında kalır, kaydedilmez. Damak kodun yalnız sen gönderirsen arkadaşına gider.</p>
++    <p><a href="gizlilik.html">Gizlilik Politikası</a> · <a id="lang" href="en/match.html">English</a></p>
++  </footer>
++</main>
++<script src="uyum.js"></script>
++</body>
++</html>
+diff --git a/docs/uyum.js b/docs/uyum.js
+new file mode 100644
+index 0000000..df9e068
+--- /dev/null
++++ b/docs/uyum.js
+@@ -0,0 +1,2 @@
++// Üretilmiş dosya, elle değiştirme: node scripts/buildMatchPage.mjs
++(function(){let e=[{name:`Starbucks`,aliases:[`starbuck`]},{name:`Gloria Jean's`,aliases:[`gloria jeans`,`gloria jean`]},{name:`Kahve Dünyası`,aliases:[`kahvedunyasi`]},{name:`Caribou`,aliases:[`caribou coffee`]},{name:`Espressolab`,aliases:[`espresso lab`]},{name:`Tchibo`},{name:`Simit Sarayı`,aliases:[`simitsarayi`]},{name:`Costa`,aliases:[`costa coffee`],exclude:[`costa rica`]},{name:`Caffè Nero`,aliases:[`cafe nero`,`caffe nero`,`caffenero`,`cafenero`]},{name:`Dunkin`,aliases:[`dunkin donuts`,`dunkin coffee`]},{name:`Mado`},{name:`Big Chefs`,aliases:[`bigchefs`]},{name:`Coffy`},{name:`Arabica Coffee House`,aliases:[`arabica coffee`]},{name:`Tim Hortons`,aliases:[`tim horton`]},{name:`Peet's`,aliases:[`peets coffee`,`peet's coffee`]},{name:`Pret A Manger`}],t=[{id:`floral_explorer`,name:`Meyve Kaşifi`,tagline:`Fincanında meyve bahçesi ararsın ve bazen gerçekten bulursun.`},{id:`aroma_hunter`,name:`Çiçek Avcısı`,tagline:`Koklamadan tek yudum almazsın; fincanda yasemin arayan sensin.`},{id:`classic_master`,name:`Klasik Usta`,tagline:`Trendler gelip geçer, senin zevkin yerinden kıpırdamaz.`},{id:`sweet_balancer`,name:`Tatlı Dengeci`,tagline:`Hayat yeterince acı, fincanın en azından tatlı olsun.`},{id:`night_shift`,name:`Gece Vardiyası`,tagline:`Kahven gece kadar koyu, verimin de öyle (iddia).`},{id:`acid_romantic`,name:`Asit Romantiği`,tagline:`Herkes "ekşi" der, sen "canlı asidite" dersin.`},{id:`oat_milk_diplomat`,name:`Yulaf Sütü Diplomatı`,tagline:`Sert sözlerden de sert kahveden de kaçınırsın; her masada barışı sen korursun.`},{id:`pure_intensity`,name:`Saf Yoğunluk`,tagline:`Lafı uzatmazsın: tek shot, net karar.`},{id:`foam_guardian`,name:`Köpük Muhafızı`,tagline:`Köpüksüz Türk kahvesi senin için küçük bir skandal.`},{id:`cool_head`,name:`Soğuk Kafalı`,tagline:`Mevsim fark etmez, sen her koşulda serin kalırsın.`},{id:`pourover_philosopher`,name:`Demleme Filozofu`,tagline:`Su sıcaklığını derecesine kadar bilirsin; sormayan da öğrenir.`},{id:`third_wave_nomad`,name:`Üçüncü Dalga Gezgini`,tagline:`Menüde "single origin" görünce adımların kendiliğinden yavaşlar.`},{id:`cafe_nomad`,name:`Kafe Göçebesi`,tagline:`Aynı kafeye iki kez gitmek senin için neredeyse taahhüt.`}],n=[{notes:[`fruity`,`bright`],typeId:`floral_explorer`},{notes:[`floral`,`fruity`],typeId:`aroma_hunter`},{notes:[`chocolate`,`nutty`],typeId:`classic_master`},{notes:[`caramel`,`chocolate`],typeId:`sweet_balancer`},{notes:[`bold`,`chocolate`],typeId:`night_shift`},{notes:[`bright`,`floral`],typeId:`acid_romantic`}],r={fruity:`floral_explorer`,floral:`aroma_hunter`,chocolate:`classic_master`,nutty:`classic_master`,caramel:`sweet_balancer`,bright:`acid_romantic`,bold:`pure_intensity`},i={espresso:`pure_intensity`,milk:`oat_milk_diplomat`,turkish:`foam_guardian`,coldbrew:`cool_head`,filter:{home:`pourover_philosopher`,out:`third_wave_nomad`}},a={window:10,nomadWindow:6,nomadDistinctPlaces:4,notesShare:.4,minCupsToChange:4,sureFrom:5};function o(e){return e.toLocaleLowerCase(`tr-TR`).replace(/ı/g,`i`).replace(/ğ/g,`g`).replace(/ü/g,`u`).replace(/ş/g,`s`).replace(/ö/g,`o`).replace(/ç/g,`c`).normalize(`NFD`).replace(/[̀-ͯ]/g,``).replace(/[^a-z0-9]/g,``)}function s(e){return e.toLocaleLowerCase(`tr-TR`).replace(/ı/g,`i`).replace(/ğ/g,`g`).replace(/ü/g,`u`).replace(/ş/g,`s`).replace(/ö/g,`o`).replace(/ç/g,`c`).normalize(`NFD`).replace(/[\u0300-\u036f]/g,``).replace(/['’]/g,``).replace(/[^a-z0-9]+/g,` `).trim()}let c=e.map(e=>({name:e.name,keys:[e.name,...e.aliases??[]].map(s),exclude:(e.exclude??[]).map(s)}));function l(e){let t=u.get(e);return t===void 0&&(t=d(e),u.size>5e3&&u.clear(),u.set(e,t)),t}let u=/* @__PURE__ */ new Map;function d(e){let t=s(e);if(!t)return null;let n=` ${t} `,r=t.replace(/ /g,``);for(let e of c)if(!e.exclude.some(e=>n.includes(` ${e} `)||r.startsWith(e.replace(/ /g,``))))for(let t of e.keys){if(n.includes(` ${t} `))return e.name;let i=t.replace(/ /g,``);if(i.length>=6&&r.startsWith(i))return e.name}return null}function f(e){if(e.venueKind===`home`||e.venueKind===`office`||!e.placeName)return null;let t=p.get(e.placeName);if(t!==void 0)return t;let n=l(e.placeName),r=n?`chain:${n}`:o(e.placeName)||e.placeName.trim().toLocaleLowerCase(`tr-TR`);return p.size>5e3&&p.clear(),p.set(e.placeName,r),r}let p=/* @__PURE__ */ new Map;function m(e){let t=/* @__PURE__ */ new Map,n=/* @__PURE__ */ new Map;for(let r=0;r<e.length;r++)t.set(e[r],(t.get(e[r])??0)+1),n.set(e[r],r);return[...t.keys()].sort((e,r)=>t.get(r)-t.get(e)||n.get(r)-n.get(e))}function h(e,t){if(e.length===t.length){for(let n=0;n<e.length;n++){let r=e.charCodeAt(n),i=t.charCodeAt(n);if(r!==i){if(r>=48&&r<=57&&i>=48&&i<=57)return r-i;break}}if(e===t)return 0}return e.localeCompare(t)}function g(e){let t=!0,n=!0;for(let r=1;r<e.length&&(t||n);r++)h(e[r-1].createdAt,e[r].createdAt)>0?t=!1:n=!1;return t?e:n?[...e].reverse():[...e].sort((e,t)=>h(e.createdAt,t.createdAt))}function _(e,t={}){return t.wholePeriod?x(e,t):v(g(e))}function v(e){if(e.length===0)return i.filter.out;let t=y();for(let n=0;n<e.length;n++){let r=Math.max(0,n+1-a.window);b(t,S(e,r,n+1),n+1-r)}return t.stable}function y(){return{stable:null,prev:null}}function b(e,t,n){return(e.stable===null||t===e.prev&&n>=a.minCupsToChange)&&(e.stable=t),e.prev=t,e.stable}function x(e,t={}){let n=g(e);return S(n,t.wholePeriod?0:Math.max(0,n.length-a.window),n.length,!!t.wholePeriod)}function S(e,t,o,s=!1){let c=o-t;if(c<=0)return i.filter.out;let l=0,u=0;for(let n=t;n<o;n++){let t=e[n].notes.length;l+=t,t>0&&u++}if(l>0&&u/c>=a.notesShare){let i=[];for(let n=t;n<o;n++)for(let t of e[n].notes)i.push(t);let a=m(i);if(a.length>=2){let[e,t]=a,r=n.find(n=>n.notes[0]===e&&n.notes[1]===t||n.notes[0]===t&&n.notes[1]===e);if(r)return r.typeId}return r[a[0]]}let d=a.nomadWindow,p=0,h=0;for(let n=s?Math.min(o,t+d):o;n<=o;n++){let r=[];for(let i=Math.max(t,n-d);i<n;i++){let t=f(e[i]);t&&r.indexOf(t)<0&&r.push(t)}h++,r.length>=a.nomadDistinctPlaces&&p++}if(p*2>=h)return`cafe_nomad`;let g=[],_=[],v=[],y=0,b=0;for(let n=t;n<o;n++){let t=e[n].method,r=g.indexOf(t);r<0&&(r=g.length,g.push(t),_.push(0),v.push(0)),_[r]++,v[r]=n,t===`filter`&&(y++,e[n].venueKind===`home`&&b++)}let x=0;for(let e=1;e<g.length;e++)(_[e]>_[x]||_[e]===_[x]&&v[e]>v[x])&&(x=e);let S=g[x];return S===`filter`?b*2>=y?i.filter.home:i.filter.out:i[S]}let C=[`espresso`,`filter`,`coldbrew`,`milk`,`turkish`],w=[`fruity`,`floral`,`chocolate`,`nutty`,`caramel`,`bright`,`bold`],T=`0123456789ABCDEFGHJKMNPQRSTVWXYZ`;function E(e){let t=0;for(let n=0;n<26;n+=4)t=t+(e>>>n&15)*(n/4+3)&15;return t}function D(e){let n=Math.max(0,t.findIndex(t=>t.id===e.typeId)),r=e=>e?w.indexOf(e)+1:0,i=1;i=i<<4|n,i=i<<3|r(e.notes[0]),i=i<<3|r(e.notes[1]);for(let t of C)i=i<<2|e.methods[t]&3;i=i<<2|e.home&3,i=i<<2|e.cafe&3,i>>>=0;let a=i*16+E(i)>>>0,o=``;for(let e=5;e>=0;e--)o+=T[Math.floor(a/32**e)%32];return`${o.slice(0,3)}-${o.slice(3)}`}function O(e){let t=k(e).replace(/-/g,``);return t.length===6?A(t):null}function k(e){return e.replace(/[İı]/g,`1`).toUpperCase().replace(/\s/g,``).replace(/O/g,`0`).replace(/[IL]/g,`1`)}function A(e){let n=e.toUpperCase().replace(/[\s-]/g,``).replace(/O/g,`0`).replace(/[IL]/g,`1`);if(n.length!==6)return null;let r=0;for(let e of n){let t=T.indexOf(e);if(t<0)return null;r=r*32+t}let i=Math.floor(r/16);if((r&15)!==E(i))return null;let a=i,o=e=>{let t=a&(1<<e)-1;return a>>>=e,t},s=o(2),c=o(2),l=C.map(()=>o(2)).reverse(),u=o(3),d=o(3),f=o(4);if(o(2)!==1||f>=t.length||d>w.length||u>w.length)return null;let p=[d,u].filter(e=>e>0).map(e=>w[e-1]);return{typeId:t[f].id,notes:p,methods:Object.fromEntries(C.map((e,t)=>[e,l[t]])),home:c,cafe:s}}function j(e,t){let n=e.typeId===t.typeId,r=e.notes.filter(e=>t.notes.includes(e)),i=C.reduce((n,r)=>n+Math.abs(e.methods[r]-t.methods[r]),0),a=Math.abs(e.home-t.home)+Math.abs(e.cafe-t.cafe),o=e.notes.length&&t.notes.length?r.length/Math.max(e.notes.length,t.notes.length)*25:12,s=(n?20:0)+o+(1-i/10)*35+(1-a/6)*20,c=Math.round(Math.max(8,Math.min(99,s))),l=C.filter(n=>e.methods[n]>=2&&t.methods[n]>=2),u=r.length?{kind:`note`,note:r[0]}:l.length?{kind:`method`,method:l[0]}:n?{kind:`type`}:null,d=n=>Math.abs(e.methods[n]-t.methods[n]),f=d(`milk`)>=2?`milk`:Math.abs(e.methods.espresso-e.methods.filter-(t.methods.espresso-t.methods.filter))>=3?`espressoFilter`:Math.abs(e.home-t.home)>=2?`homeCafe`:d(`turkish`)>=2?`turkish`:null,p=n=>e.methods[n]+t.methods[n],m=[...C].sort((e,t)=>p(t)-p(e))[0];return{pct:c,common:u,clash:f,idea:m===`turkish`?`turkish`:m===`coldbrew`?`cold`:m===`espresso`?`espressoBar`:e.home+t.home>=e.cafe+t.cafe?`homeBrew`:`thirdWave`}}let M={home:`home`,cafe:`independent`,office:`office`,mixed:`independent`};function N(e){return _([{method:e.favMethod,venueKind:M[e.usualPlace],placeName:null,notes:e.notes.slice(0,2),createdAt:(/* @__PURE__ */ new Date(0)).toISOString()}])}function P(e){let t={espresso:0,filter:0,coldbrew:0,milk:0,turkish:0,[e.favMethod]:3},{home:n,cafe:r}={home:{home:3,cafe:0},cafe:{home:0,cafe:3},office:{home:0,cafe:0},mixed:{home:2,cafe:2}}[e.usualPlace];return{typeId:N(e),notes:e.notes.slice(0,2),methods:t,home:n,cafe:r}}let F={ios:``,android:``};function I(e){let t=/^#([0-9A-Za-z]{3})-?([0-9A-Za-z]{3})$/.exec(e);if(!t)return null;let n=O(t[1]+t[2]);return n&&D(n)}Object.assign(globalThis,{CuppedMatch:{codeFromHash:I,decodeCode:O,encodeProfile:D,compatibility:j,starterTasteProfile:P,STORES:F,strings:{tr:{title:`Kahve damağınız uyuşuyor mu?`,invite:`Arkadaşının damak tipi: {type}. Üç soruya cevap ver, uyumunuzu gör.`,step:`Soru`,back:`Geri`,see:`Uyumu gör`,seeNoNotes:`Bilmiyorum, uyumu gör`,notesHint:`En fazla 2 tat seçebilirsin.`,haveApp:`Cupped yüklüyse`,open:`Cupped'ta aç`,you:`Sen`,friend:`Arkadaşın`,guess:`Bu bir ilk tahmin: senin tarafın yalnız üç cevaba dayanıyor.`,sendTitle:`Sonucu arkadaşına gönder`,sendBody:`Bağlantıda damak kodun var; arkadaşın açıp "Cupped'ta aç"a dokununca uyumunuzu kendi telefonunda görür.`,send:`Gönder`,copy:`Bağlantıyı kopyala`,copied:`Kopyalandı`,copyFail:`Kopyalanamadı. Bağlantıyı elle seç:`,code:`Damak kodun`,message:`Kahve uyumumuz {pct}! Benim damak kodum burada: {link}`,appTitle:`Gerçek damak tipini bul`,appBody:`Cupped ücretsiz bir kahve günlüğü. Fincanlarını kaydettikçe tahminin yerini gerçek damak tipin alır.`,soon:`Yakında App Store ve Google Play'de`,after:`Kurunca bu sayfaya dön ve "Cupped'ta aç"a dokun; uyumunuz orada çıkar.`,again:`Yeniden cevapla`,badTitle:`Bu bağlantı okunamadı`,badBody:`Damak kodu eksik ya da hatalı. Arkadaşından bağlantıyı yeniden göndermesini iste.`,match:{common:`Ortak noktanız`,clash:`Kavga konusu`,idea:`Birlikte`,commonNone:`Zıt kutuplar birbirini çeker`,clashNone:`Yok gibi; ender bir uyum`,clashUnclear:`Belirgin bir kavga yok`,clashes:{milk:`Sütlü mü, sütsüz mü?`,espressoFilter:`Espresso mu, filtre mi?`,homeCafe:`Evde mi, kafede mi?`,turkish:`Türk kahvesi her şeye bedel mi?`},ideas:{thirdWave:`Yeni bir üçüncü dalga kafe keşfedin.`,homeBrew:`Birinizin evinde V60 demleyin.`,turkish:`Köpüklü bir Türk kahvesi sohbeti yapın.`,cold:`Soğuk demleme hazırlayıp sabahı bekleyin.`,espressoBar:`Ayakta bir espresso atıp yürüyün.`},sameType:`İkiniz de aynı damak tipindesiniz`,kicker:`Damak uyumu`},verdict:[[0,`Tam bir zıt kutup`],[40,`Tartışmalı ama keyifli`],[60,`Aynı masada mutlu`],[80,`Kahve ruh ikizi`]],placeQ:`Kahveni genelde nerede içersin?`,methodQ:`Favori yöntemin?`,notesQ:`Hangi tatlar seni çeker?`,place:{home:`Evde kendim yaparım`,cafe:`Kafelerde`,office:`Ofiste / okulda`,mixed:`Karışık`},methods:{espresso:`Espresso`,filter:`Filtre / V60`,coldbrew:`Soğuk demleme`,milk:`Sütlü`,turkish:`Türk kahvesi`},notes:{fruity:`Meyvemsi`,floral:`Çiçeksi`,chocolate:`Çikolatamsı`,nutty:`Fındıksı`,caramel:`Karamelli`,bright:`Parlak-ekşi`,bold:`Yoğun-koyu`},types:{floral_explorer:{name:`Meyve Kaşifi`,tagline:`Fincanında meyve bahçesi ararsın ve bazen gerçekten bulursun.`},aroma_hunter:{name:`Çiçek Avcısı`,tagline:`Koklamadan tek yudum almazsın; fincanda yasemin arayan sensin.`},classic_master:{name:`Klasik Usta`,tagline:`Trendler gelip geçer, senin zevkin yerinden kıpırdamaz.`},sweet_balancer:{name:`Tatlı Dengeci`,tagline:`Hayat yeterince acı, fincanın en azından tatlı olsun.`},night_shift:{name:`Gece Vardiyası`,tagline:`Kahven gece kadar koyu, verimin de öyle (iddia).`},acid_romantic:{name:`Asit Romantiği`,tagline:`Herkes "ekşi" der, sen "canlı asidite" dersin.`},oat_milk_diplomat:{name:`Yulaf Sütü Diplomatı`,tagline:`Sert sözlerden de sert kahveden de kaçınırsın; her masada barışı sen korursun.`},pure_intensity:{name:`Saf Yoğunluk`,tagline:`Lafı uzatmazsın: tek shot, net karar.`},foam_guardian:{name:`Köpük Muhafızı`,tagline:`Köpüksüz Türk kahvesi senin için küçük bir skandal.`},cool_head:{name:`Soğuk Kafalı`,tagline:`Mevsim fark etmez, sen her koşulda serin kalırsın.`},pourover_philosopher:{name:`Demleme Filozofu`,tagline:`Su sıcaklığını derecesine kadar bilirsin; sormayan da öğrenir.`},third_wave_nomad:{name:`Üçüncü Dalga Gezgini`,tagline:`Menüde "single origin" görünce adımların kendiliğinden yavaşlar.`},cafe_nomad:{name:`Kafe Göçebesi`,tagline:`Aynı kafeye iki kez gitmek senin için neredeyse taahhüt.`}}},en:{title:`Do your coffee tastes match?`,invite:`Your friend's palate type: {type}. Answer three questions to see your match.`,step:`Question`,back:`Back`,see:`See our match`,seeNoNotes:`Not sure, see our match`,notesHint:`You can pick up to 2 flavors.`,haveApp:`Already have Cupped?`,open:`Open in Cupped`,you:`You`,friend:`Your friend`,guess:`This is a first guess: your side is based on just three answers.`,sendTitle:`Send it to your friend`,sendBody:`The link holds your palate code; when your friend opens it and taps "Open in Cupped", they see the match on their own phone.`,send:`Send`,copy:`Copy link`,copied:`Copied`,copyFail:`Couldn't copy. Select the link yourself:`,code:`Your palate code`,message:`Our coffee match is {pct}! Here is my palate code: {link}`,appTitle:`Find your real palate type`,appBody:`Cupped is a free coffee diary. As you log cups, your real palate type replaces the guess.`,soon:`Coming soon to the App Store and Google Play`,after:`Once installed, come back to this page and tap "Open in Cupped" to see your match there.`,again:`Answer again`,badTitle:`This link couldn't be read`,badBody:`The palate code is missing or wrong. Ask your friend to send the link again.`,match:{common:`What you share`,clash:`Bone of contention`,idea:`Together`,commonNone:`Opposites attract`,clashNone:`Practically none; a rare match`,clashUnclear:`Nothing obvious`,clashes:{milk:`With milk or without?`,espressoFilter:`Espresso or filter?`,homeCafe:`At home or at a cafe?`,turkish:`Is Turkish coffee the best of all?`},ideas:{thirdWave:`Discover a new third-wave cafe together.`,homeBrew:`Brew a V60 at one of your places.`,turkish:`Have a chat over a frothy Turkish coffee.`,cold:`Make a cold brew and wait for the morning.`,espressoBar:`Knock back an espresso standing up and go for a walk.`},sameType:`You're both the same palate type`,kicker:`Palate match`},verdict:[[0,`Total opposites`],[40,`Debatable but fun`],[60,`Happy at the same table`],[80,`Coffee soulmates`]],placeQ:`Where do you usually drink your coffee?`,methodQ:`Your favorite method?`,notesQ:`Which flavors draw you in?`,place:{home:`I make it at home`,cafe:`At cafes`,office:`At the office / school`,mixed:`A mix`},methods:{espresso:`Espresso`,filter:`Filter / V60`,coldbrew:`Cold brew`,milk:`Milk coffee`,turkish:`Turkish coffee`},notes:{fruity:`Fruity`,floral:`Floral`,chocolate:`Chocolatey`,nutty:`Nutty`,caramel:`Caramel`,bright:`Bright-tart`,bold:`Bold-dark`},types:{floral_explorer:{name:`Fruit Explorer`,tagline:`You look for an orchard in your cup, and sometimes you actually find one.`},aroma_hunter:{name:`Flower Hunter`,tagline:`You never sip before you sniff; you're the one finding jasmine in the cup.`},classic_master:{name:`Classic Master`,tagline:`Trends come and go; your taste doesn't budge.`},sweet_balancer:{name:`Sweet Balancer`,tagline:`Life is bitter enough; your cup might as well be sweet.`},night_shift:{name:`Night Shift`,tagline:`Your coffee is as dark as the night, and so is your productivity (allegedly).`},acid_romantic:{name:`Acid Romantic`,tagline:`Everyone says "sour", you say "lively acidity".`},oat_milk_diplomat:{name:`Oat Milk Diplomat`,tagline:`You avoid harsh words and harsh coffee alike; you keep the peace at every table.`},pure_intensity:{name:`Pure Intensity`,tagline:`No small talk: one shot, clear decision.`},foam_guardian:{name:`Foam Guardian`,tagline:`Turkish coffee without foam is a small scandal to you.`},cool_head:{name:`Cool Head`,tagline:`Whatever the season, you stay cool.`},pourover_philosopher:{name:`Pour-over Philosopher`,tagline:`You know the water temperature to the degree, and people learn it whether they asked or not.`},third_wave_nomad:{name:`Third Wave Wanderer`,tagline:`When a menu says "single origin", your steps slow down on their own.`},cafe_nomad:{name:`Cafe Nomad`,tagline:`Going to the same cafe twice is practically a commitment for you.`}}}}}});function L(e,t={},...n){let r=document.createElement(e);for(let[e,n]of Object.entries(t))r.setAttribute(e,n);return r.append(...n),r}function R(e,t,n){let r=L(`button`,{type:`button`,class:t},e);return r.addEventListener(`click`,n),r}function z(e){let t=document.documentElement.lang===`en`?`en`:`tr`,n={tr:{title:`Kahve damağınız uyuşuyor mu?`,invite:`Arkadaşının damak tipi: {type}. Üç soruya cevap ver, uyumunuzu gör.`,step:`Soru`,back:`Geri`,see:`Uyumu gör`,seeNoNotes:`Bilmiyorum, uyumu gör`,notesHint:`En fazla 2 tat seçebilirsin.`,haveApp:`Cupped yüklüyse`,open:`Cupped'ta aç`,you:`Sen`,friend:`Arkadaşın`,guess:`Bu bir ilk tahmin: senin tarafın yalnız üç cevaba dayanıyor.`,sendTitle:`Sonucu arkadaşına gönder`,sendBody:`Bağlantıda damak kodun var; arkadaşın açıp "Cupped'ta aç"a dokununca uyumunuzu kendi telefonunda görür.`,send:`Gönder`,copy:`Bağlantıyı kopyala`,copied:`Kopyalandı`,copyFail:`Kopyalanamadı. Bağlantıyı elle seç:`,code:`Damak kodun`,message:`Kahve uyumumuz {pct}! Benim damak kodum burada: {link}`,appTitle:`Gerçek damak tipini bul`,appBody:`Cupped ücretsiz bir kahve günlüğü. Fincanlarını kaydettikçe tahminin yerini gerçek damak tipin alır.`,soon:`Yakında App Store ve Google Play'de`,after:`Kurunca bu sayfaya dön ve "Cupped'ta aç"a dokun; uyumunuz orada çıkar.`,again:`Yeniden cevapla`,badTitle:`Bu bağlantı okunamadı`,badBody:`Damak kodu eksik ya da hatalı. Arkadaşından bağlantıyı yeniden göndermesini iste.`,match:{common:`Ortak noktanız`,clash:`Kavga konusu`,idea:`Birlikte`,commonNone:`Zıt kutuplar birbirini çeker`,clashNone:`Yok gibi; ender bir uyum`,clashUnclear:`Belirgin bir kavga yok`,clashes:{milk:`Sütlü mü, sütsüz mü?`,espressoFilter:`Espresso mu, filtre mi?`,homeCafe:`Evde mi, kafede mi?`,turkish:`Türk kahvesi her şeye bedel mi?`},ideas:{thirdWave:`Yeni bir üçüncü dalga kafe keşfedin.`,homeBrew:`Birinizin evinde V60 demleyin.`,turkish:`Köpüklü bir Türk kahvesi sohbeti yapın.`,cold:`Soğuk demleme hazırlayıp sabahı bekleyin.`,espressoBar:`Ayakta bir espresso atıp yürüyün.`},sameType:`İkiniz de aynı damak tipindesiniz`,kicker:`Damak uyumu`},verdict:[[0,`Tam bir zıt kutup`],[40,`Tartışmalı ama keyifli`],[60,`Aynı masada mutlu`],[80,`Kahve ruh ikizi`]],placeQ:`Kahveni genelde nerede içersin?`,methodQ:`Favori yöntemin?`,notesQ:`Hangi tatlar seni çeker?`,place:{home:`Evde kendim yaparım`,cafe:`Kafelerde`,office:`Ofiste / okulda`,mixed:`Karışık`},methods:{espresso:`Espresso`,filter:`Filtre / V60`,coldbrew:`Soğuk demleme`,milk:`Sütlü`,turkish:`Türk kahvesi`},notes:{fruity:`Meyvemsi`,floral:`Çiçeksi`,chocolate:`Çikolatamsı`,nutty:`Fındıksı`,caramel:`Karamelli`,bright:`Parlak-ekşi`,bold:`Yoğun-koyu`},types:{floral_explorer:{name:`Meyve Kaşifi`,tagline:`Fincanında meyve bahçesi ararsın ve bazen gerçekten bulursun.`},aroma_hunter:{name:`Çiçek Avcısı`,tagline:`Koklamadan tek yudum almazsın; fincanda yasemin arayan sensin.`},classic_master:{name:`Klasik Usta`,tagline:`Trendler gelip geçer, senin zevkin yerinden kıpırdamaz.`},sweet_balancer:{name:`Tatlı Dengeci`,tagline:`Hayat yeterince acı, fincanın en azından tatlı olsun.`},night_shift:{name:`Gece Vardiyası`,tagline:`Kahven gece kadar koyu, verimin de öyle (iddia).`},acid_romantic:{name:`Asit Romantiği`,tagline:`Herkes "ekşi" der, sen "canlı asidite" dersin.`},oat_milk_diplomat:{name:`Yulaf Sütü Diplomatı`,tagline:`Sert sözlerden de sert kahveden de kaçınırsın; her masada barışı sen korursun.`},pure_intensity:{name:`Saf Yoğunluk`,tagline:`Lafı uzatmazsın: tek shot, net karar.`},foam_guardian:{name:`Köpük Muhafızı`,tagline:`Köpüksüz Türk kahvesi senin için küçük bir skandal.`},cool_head:{name:`Soğuk Kafalı`,tagline:`Mevsim fark etmez, sen her koşulda serin kalırsın.`},pourover_philosopher:{name:`Demleme Filozofu`,tagline:`Su sıcaklığını derecesine kadar bilirsin; sormayan da öğrenir.`},third_wave_nomad:{name:`Üçüncü Dalga Gezgini`,tagline:`Menüde "single origin" görünce adımların kendiliğinden yavaşlar.`},cafe_nomad:{name:`Kafe Göçebesi`,tagline:`Aynı kafeye iki kez gitmek senin için neredeyse taahhüt.`}}},en:{title:`Do your coffee tastes match?`,invite:`Your friend's palate type: {type}. Answer three questions to see your match.`,step:`Question`,back:`Back`,see:`See our match`,seeNoNotes:`Not sure, see our match`,notesHint:`You can pick up to 2 flavors.`,haveApp:`Already have Cupped?`,open:`Open in Cupped`,you:`You`,friend:`Your friend`,guess:`This is a first guess: your side is based on just three answers.`,sendTitle:`Send it to your friend`,sendBody:`The link holds your palate code; when your friend opens it and taps "Open in Cupped", they see the match on their own phone.`,send:`Send`,copy:`Copy link`,copied:`Copied`,copyFail:`Couldn't copy. Select the link yourself:`,code:`Your palate code`,message:`Our coffee match is {pct}! Here is my palate code: {link}`,appTitle:`Find your real palate type`,appBody:`Cupped is a free coffee diary. As you log cups, your real palate type replaces the guess.`,soon:`Coming soon to the App Store and Google Play`,after:`Once installed, come back to this page and tap "Open in Cupped" to see your match there.`,again:`Answer again`,badTitle:`This link couldn't be read`,badBody:`The palate code is missing or wrong. Ask your friend to send the link again.`,match:{common:`What you share`,clash:`Bone of contention`,idea:`Together`,commonNone:`Opposites attract`,clashNone:`Practically none; a rare match`,clashUnclear:`Nothing obvious`,clashes:{milk:`With milk or without?`,espressoFilter:`Espresso or filter?`,homeCafe:`At home or at a cafe?`,turkish:`Is Turkish coffee the best of all?`},ideas:{thirdWave:`Discover a new third-wave cafe together.`,homeBrew:`Brew a V60 at one of your places.`,turkish:`Have a chat over a frothy Turkish coffee.`,cold:`Make a cold brew and wait for the morning.`,espressoBar:`Knock back an espresso standing up and go for a walk.`},sameType:`You're both the same palate type`,kicker:`Palate match`},verdict:[[0,`Total opposites`],[40,`Debatable but fun`],[60,`Happy at the same table`],[80,`Coffee soulmates`]],placeQ:`Where do you usually drink your coffee?`,methodQ:`Your favorite method?`,notesQ:`Which flavors draw you in?`,place:{home:`I make it at home`,cafe:`At cafes`,office:`At the office / school`,mixed:`A mix`},methods:{espresso:`Espresso`,filter:`Filter / V60`,coldbrew:`Cold brew`,milk:`Milk coffee`,turkish:`Turkish coffee`},notes:{fruity:`Fruity`,floral:`Floral`,chocolate:`Chocolatey`,nutty:`Nutty`,caramel:`Caramel`,bright:`Bright-tart`,bold:`Bold-dark`},types:{floral_explorer:{name:`Fruit Explorer`,tagline:`You look for an orchard in your cup, and sometimes you actually find one.`},aroma_hunter:{name:`Flower Hunter`,tagline:`You never sip before you sniff; you're the one finding jasmine in the cup.`},classic_master:{name:`Classic Master`,tagline:`Trends come and go; your taste doesn't budge.`},sweet_balancer:{name:`Sweet Balancer`,tagline:`Life is bitter enough; your cup might as well be sweet.`},night_shift:{name:`Night Shift`,tagline:`Your coffee is as dark as the night, and so is your productivity (allegedly).`},acid_romantic:{name:`Acid Romantic`,tagline:`Everyone says "sour", you say "lively acidity".`},oat_milk_diplomat:{name:`Oat Milk Diplomat`,tagline:`You avoid harsh words and harsh coffee alike; you keep the peace at every table.`},pure_intensity:{name:`Pure Intensity`,tagline:`No small talk: one shot, clear decision.`},foam_guardian:{name:`Foam Guardian`,tagline:`Turkish coffee without foam is a small scandal to you.`},cool_head:{name:`Cool Head`,tagline:`Whatever the season, you stay cool.`},pourover_philosopher:{name:`Pour-over Philosopher`,tagline:`You know the water temperature to the degree, and people learn it whether they asked or not.`},third_wave_nomad:{name:`Third Wave Wanderer`,tagline:`When a menu says "single origin", your steps slow down on their own.`},cafe_nomad:{name:`Cafe Nomad`,tagline:`Going to the same cafe twice is practically a commitment for you.`}}}}[t],r=e=>t===`tr`?`%${e}`:`${e}%`,i=null,a=null,o=null,s=null,c=[];function l(t,...n){e.replaceChildren(...n),t||(window.scrollTo(0,0),e.querySelector(`[data-focus]`)?.focus({preventScroll:!0}))}let u=e=>L(`a`,{class:e,href:`cupped://match?code=${i}`},n.open);function d(e){i=I(window.location.hash),a=i?O(i):null,o=s=null,c=[];let t=document.getElementById(`lang`);t&&(t.hash=i??``),a?f(0,e):l(e,L(`h1`,{tabindex:`-1`,"data-focus":``},n.badTitle),L(`p`,{class:`lead`,role:`alert`},n.badBody))}function f(e,t=!1){let r=e===0?[L(`h1`,{},n.title),L(`p`,{class:`lead`},n.invite.replace(`{type}`,n.types[a.typeId].name))]:[],i=[n.placeQ,n.methodQ,n.notesQ][e],d=L(`section`,{"aria-labelledby":`q`},L(`p`,{class:`step`},`${n.step} ${e+1}/3`),L(`h2`,{id:`q`,tabindex:`-1`,"data-focus":``},i));if(e===0)for(let[e,t]of Object.entries(n.place))d.append(R(t,`option`,()=>(o=e,f(1))));else if(e===1)for(let e of C)d.append(R(n.methods[e],`option`,()=>(s=e,f(2))));else{let e=R(n.seeNoNotes,`primary`,p),t=w.map(e=>({n:e,b:R(n.notes[e],`chip`,()=>{c.includes(e)?c=c.filter(t=>t!==e):c.length<2&&(c=[...c,e]),r()})})),r=()=>{for(let{n:e,b:n}of t)n.setAttribute(`aria-pressed`,String(c.includes(e))),n.setAttribute(`aria-disabled`,String(c.length>=2&&!c.includes(e)));e.textContent=c.length?n.see:n.seeNoNotes};r(),d.append(L(`p`,{class:`hint`},n.notesHint),L(`div`,{class:`chips`},...t.map(e=>e.b)),e)}let m=e===0?L(`p`,{class:`open`},n.haveApp,` `,u(`outline`)):R(n.back,`plain`,()=>f(e-1));l(t,...r,d,m)}function p(){let e=P({usualPlace:o,favMethod:s,notes:c}),t=j(e,a),i=r(t.pct),f=n.match,p=t.common?.kind===`note`?n.notes[t.common.note]:t.common?.kind===`method`?n.methods[t.common.method]:t.common?f.sameType:f.commonNone,m=t.clash?f.clashes[t.clash]:t.pct>=60?f.clashNone:f.clashUnclear,h=(e,t)=>L(`div`,{},L(`dt`,{},e),L(`dd`,{},n.types[t].name)),g=(e,t)=>L(`div`,{},L(`dt`,{},e),L(`dd`,{},t)),_=D(e),v=`${window.location.origin}${window.location.pathname}#${_}`,y=n.message.replace(`{pct}`,i).replace(`{link}`,v),b=L(`p`,{class:`hint`,role:`status`}),x=async()=>{try{await navigator.clipboard.writeText(v),b.textContent=n.copied}catch{b.replaceChildren(n.copyFail,` `,L(`span`,{class:`link`},v))}},S=async()=>{try{await navigator.share({text:y})}catch(e){e?.name!==`AbortError`&&await x()}},C=typeof navigator.share==`function`,w=[[`App Store`,F.ios],[`Google Play`,F.android]].filter(([,e])=>e);l(!1,L(`section`,{class:`result`},L(`h1`,{tabindex:`-1`,"data-focus":``},L(`span`,{class:`step`},f.kicker),` `,L(`span`,{class:`pct`},i)),L(`p`,{class:`verdict`},[...n.verdict].reverse().find(([e])=>t.pct>=e)[1]),L(`dl`,{class:`types`},h(n.you,e.typeId),h(n.friend,a.typeId)),L(`p`,{class:`hint`},n.types[e.typeId].tagline),L(`dl`,{},g(f.common,p),g(f.clash,m),g(f.idea,f.ideas[t.idea])),L(`p`,{class:`hint`},n.guess)),L(`section`,{},L(`h2`,{},n.sendTitle),L(`p`,{},n.sendBody),L(`p`,{class:`code`},`${n.code}: `,L(`strong`,{},_)),...C?[R(n.send,`primary`,S)]:[],R(n.copy,C?`outline wide`:`primary`,x),b),L(`section`,{},L(`h2`,{},n.appTitle),L(`p`,{},n.appBody),...w.length?[L(`p`,{class:`stores`},...w.map(([e,t])=>L(`a`,{class:`outline`,href:t},e))),L(`p`,{class:`hint`},n.after)]:[L(`p`,{class:`soon`},n.soon)],L(`p`,{class:`open`},n.haveApp,` `,u(`outline`))),R(n.again,`plain`,()=>d(!1)))}window.addEventListener(`hashchange`,()=>d(!1)),d(!0)}if(typeof document<`u`){let e=document.getElementById(`app`);e&&z(e)}})();
+diff --git a/scripts/buildMatchPage.mjs b/scripts/buildMatchPage.mjs
+new file mode 100644
+index 0000000..0c28ed0
+--- /dev/null
++++ b/scripts/buildMatchPage.mjs
+@@ -0,0 +1,43 @@
++// Web uyum sayfasının betiğini (docs/uyum.js) uygulamanın kendi kaynağından üretir.
++//   node scripts/buildMatchPage.mjs          üretir
++//   node scripts/buildMatchPage.mjs --check  yazmaz; dosya eskiyse hata verir (matchPage.test.ts kullanır)
++// rolldown, vitest ile birlikte zaten kurulu (ek paket yok).
++import { readFileSync, writeFileSync } from 'node:fs';
++import { fileURLToPath } from 'node:url';
++import { rolldown } from 'rolldown';
++
++process.env.NODE_ENV = 'test'; // lang.ts: metinler Türkçe okunur (İngilizcesi ayrıca en.ts'ten)
++const at = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url));
++
++async function bundle(input, options, output) {
++  const b = await rolldown({ input: at(input), platform: 'browser', ...options });
++  const { output: out } = await b.generate(output);
++  await b.close();
++  return out[0].code;
++}
++
++const stringsCode = await bundle('src/web/matchStrings.ts', { platform: 'node' }, { format: 'esm' });
++const { MATCH_PAGE_STRINGS } = await import(`data:text/javascript,${encodeURIComponent(stringsCode)}`);
++
++// Sayfada uygulamanın dil seçimi kullanılmaz (dili sayfa belirler): sabitlenir, İngilizce veri dosyası pakete girmez
++const fixedLang = {
++  name: 'fixed-lang',
++  load(id) {
++    if (id.endsWith('/src/i18n/lang.ts')) return "export const LANG = 'tr'; export const LOCALE = 'tr-TR'; export const HOUR = '2-digit';";
++  },
++};
++const page = await bundle(
++  'src/web/matchPage.ts',
++  { plugins: [fixedLang], transform: { target: 'es2020', define: { __STRINGS__: JSON.stringify(MATCH_PAGE_STRINGS) } } },
++  { format: 'iife', minify: true },
++);
++const text = `// Üretilmiş dosya, elle değiştirme: node scripts/buildMatchPage.mjs\n${page.trimEnd()}\n`;
++if (process.argv.includes('--check')) {
++  if (readFileSync(at('docs/uyum.js'), 'utf8') !== text) {
++    console.error('docs/uyum.js eski: node scripts/buildMatchPage.mjs');
++    process.exit(1);
++  }
++} else {
++  writeFileSync(at('docs/uyum.js'), text);
++  console.log(`docs/uyum.js ${(page.length / 1024).toFixed(1)} KB`);
++}
+diff --git a/src/__screens__/Match.screen.tsx b/src/__screens__/Match.screen.tsx
+index 93ed434..7ec63ae 100644
+--- a/src/__screens__/Match.screen.tsx
++++ b/src/__screens__/Match.screen.tsx
+@@ -2,7 +2,10 @@
+ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+ import { fireEvent, render, screen } from '@testing-library/react-native';
+ import { tr } from '../i18n/tr';
+-import { encodeProfile, type TasteProfile } from '../lib/match';
++import { compatibility, encodeProfile, tasteProfile, type TasteProfile } from '../lib/match';
++import { starterTasteProfile } from '../lib/onboarding';
++import { computePalateTypeId } from '../lib/palate';
++import { pctText } from '../lib/progress';
+ import type { CupEntry } from '../lib/types';
+ 
+ // Damak Uyumu: kayıtlar sahte, kamera sahte; arkadaş kodu match.ts ile üretilir.
+@@ -19,7 +22,9 @@ jest.mock('expo-camera', () => {
+   return { CameraView: View, useCameraPermissions: () => [mockPermission, mockRequest] };
+ });
+ jest.mock('../lib/useEntries', () => ({ useEntries: () => mockEntries }));
+-jest.mock('../lib/useProfile', () => ({ useProfile: () => ({ starterTypeId: 'classic_master' }) }));
++jest.mock('../lib/useProfile', () => ({
++  useProfile: () => ({ starterTypeId: 'classic_master', usualPlace: 'home', favMethod: 'filter', notes: ['chocolate', 'nutty'] }),
++}));
+ 
+ const Match = require('../app/match').default as () => React.JSX.Element;
+ 
+@@ -89,6 +94,48 @@ describe('Damak Uyumu', () => {
+     expect(screen.queryByText(tr.match.invalid)).toBeNull();
+   });
+ 
++  it('fincan yokken davetle gelen, anketinden ilk tahminle uyumunu görür', async () => {
++    mockEntries = [];
++    mockParams = { code: encodeProfile(friend) };
++    await render(<Match />);
++    expect(await screen.findByText(tr.match.shareResult)).toBeTruthy();
++    expect(screen.getAllByText(tr.match.guessNote)).toHaveLength(2);
++  });
++
++  it('fincanlar okunurken ilk tahminle uyum hesaplanmaz; okununca gerçek zevkle hesaplanır', async () => {
++    mockEntries = null;
++    mockParams = { code: encodeProfile(friend) };
++    const r = await render(<Match />);
++    expect(screen.queryByText(tr.match.shareResult)).toBeNull();
++    mockEntries = [cup('a')];
++    await r.rerender(<Match />);
++    expect(await screen.findByText(tr.match.shareResult)).toBeTruthy();
++    expect(screen.queryByText(tr.match.guessNote)).toBeNull();
++    expect(screen.getAllByText(/hâlâ bir tahmin/).length).toBeGreaterThan(0); // 5 fincandan önce Profil de "tahmin" der
++  });
++
++  it('ekran açıkken fincanlar gelirse (eşitleme) kart ilk tahminin yüzdesinde kalmaz', async () => {
++    mockEntries = [];
++    mockParams = { code: encodeProfile(friend) };
++    const r = await render(<Match />);
++    const guess = compatibility({ ...starterTasteProfile({ usualPlace: 'home', favMethod: 'filter', notes: ['chocolate', 'nutty'] }), typeId: 'classic_master' }, friend).pct;
++    expect(await screen.findByText(pctText(guess))).toBeTruthy();
++    mockEntries = [cup('a')];
++    await r.rerender(<Match />);
++    const real = compatibility(tasteProfile(mockEntries, computePalateTypeId(mockEntries))!, friend).pct;
++    expect(real).not.toBe(guess);
++    expect(screen.getByText(pctText(real))).toBeTruthy();
++    expect(screen.queryByText(pctText(guess))).toBeNull();
++  });
++
++  it('fincanlar okunurken "önce fincan ekle" denmez', async () => {
++    mockEntries = null;
++    mockParams = { code: encodeProfile(friend) };
++    await render(<Match />);
++    expect(screen.queryByText(tr.match.noCodeInvited)).toBeNull();
++    expect(screen.queryByText(tr.match.noCode)).toBeNull();
++  });
++
+   it('kamera izni reddedilirse tarayıcı açılmaz', async () => {
+     mockRequest.mockResolvedValue({ granted: false });
+     await render(<Match />);
+diff --git a/src/__screens__/NewCup.screen.tsx b/src/__screens__/NewCup.screen.tsx
+index 3c0b723..5630825 100644
+--- a/src/__screens__/NewCup.screen.tsx
++++ b/src/__screens__/NewCup.screen.tsx
+@@ -23,9 +23,11 @@ jest.mock('../lib/cupSave', () => ({
+   editCup: (o: unknown, f: unknown) => mockEditCup(o, f),
+ }));
+ let mockExisting: CupEntry | null = null;
++let mockHistory: CupEntry[] = [];
+ jest.mock('../lib/storage', () => ({
+   ...jest.requireActual<object>('../lib/storage'),
+   getEntry: async () => mockExisting,
++  loadEntries: async () => mockHistory,
+ }));
+ jest.mock('../lib/useAccess', () => ({ useAccess: () => null }));
+ jest.mock('../lib/coffeeCheckRunner', () => ({ coffeeCheckAvailable: async () => false, checkCoffeePhoto: async () => null }));
+@@ -54,6 +56,7 @@ describe('Yeni fincan', () => {
+   beforeEach(() => {
+     mockParams = {};
+     mockExisting = null;
++    mockHistory = [];
+     mockReplace.mockClear();
+     mockBack.mockClear();
+     mockCreateCup.mockReset();
+@@ -62,6 +65,44 @@ describe('Yeni fincan', () => {
+     jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+   });
+ 
++  describe('hazır seçim', () => {
++    const past = (id: string, back: number, extra: Partial<CupEntry>): CupEntry => {
++      const d = new Date();
++      d.setDate(d.getDate() - back);
++      return { id, createdAt: d.toISOString(), photoUri: null, method: 'filter', placeName: null, venueKind: 'home', notes: ['fruity'], origin: 'Kenya', note: 'özel', rating: 5, score: 60, parts: { base: 60, effort: 0, depth: 0, discovery: 0, selectivity: 0 }, palateTypeId: 'x', ...extra };
++    };
++    const usual = Array.from({ length: 14 }, (_, i) => past(`h${i}`, i + 2, {}));
++    const odd = past('odd', 1, { method: 'milk', placeName: 'Moc', venueKind: 'independent', createdAt: new Date(Date.now() - 36 * 3_600_000).toISOString() });
++    const save = async () => {
++      await fireEvent.press(await screen.findByText(tr.capture.save));
++      await waitFor(() => expect(mockCreateCup).toHaveBeenCalled());
++      return mockCreateCup.mock.calls[0][0];
++    };
++
++    it('bu saatin alışkanlığı seçili gelir; önceki fincanın yıldızı, notu, menşei gelmez', async () => {
++      mockHistory = [odd, ...usual];
++      await toDetails();
++      expect(await save()).toMatchObject({ method: 'filter', where: { kind: 'home' }, rating: null, note: '', notes: [], origin: '', when: 'now' });
++    });
++    it('alışkanlık belli değilse ve "dün" eklenirken son fincan seçili gelir', async () => {
++      mockHistory = [odd, ...usual];
++      mockParams = { when: 'yesterday' };
++      await toDetails();
++      expect(await save()).toMatchObject({ method: 'milk', where: { kind: 'place', name: 'Moc' } });
++    });
++    it('düzenlemede fincanın kendi bilgileri kalır', async () => {
++      mockHistory = [odd, ...usual];
++      mockExisting = odd;
++      mockParams = { edit: 'odd' };
++      await render(<NewCup />);
++      expect(await screen.findByDisplayValue('özel')).toBeTruthy();
++      mockEditCup.mockResolvedValue(true);
++      await fireEvent.press(screen.getByText(tr.capture.saveChanges));
++      await waitFor(() => expect(mockEditCup).toHaveBeenCalled());
++      expect(mockEditCup.mock.calls[0][1]).toMatchObject({ method: 'milk', where: { kind: 'place', name: 'Moc' } });
++    });
++  });
++
+   it('yöntem ve mekan seçilene kadar kaydet pasif', async () => {
+     await toDetails();
+     expect(screen.getByText(tr.capture.chooseMethod)).toBeTruthy();
+diff --git a/src/__screens__/Turkish.screen.tsx b/src/__screens__/Turkish.screen.tsx
+new file mode 100644
+index 0000000..f00089e
+--- /dev/null
++++ b/src/__screens__/Turkish.screen.tsx
+@@ -0,0 +1,145 @@
++/* eslint-disable @typescript-eslint/no-require-imports -- jest.mock fabrikaları require ister */
++import { beforeEach, describe, expect, it, jest } from '@jest/globals';
++import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
++import { Alert } from 'react-native';
++import { tr } from '../i18n/tr';
++import type { CupEntry } from '../lib/types';
++
++// Türk kahvesinin şekeri ve "geçen sefer" satırı: form ve fincan sayfası gerçek, depolama sahte.
++let mockParams: Record<string, string> = {};
++let mockList: CupEntry[] = [];
++const mockBack = jest.fn();
++const mockCreate = jest.fn<(f: unknown) => Promise<unknown>>();
++const mockEdit = jest.fn<(o: unknown, f: unknown) => Promise<unknown>>();
++jest.mock('../lib/reminders', () => ({ refreshReminder: () => {} }));
++jest.mock('expo-router', () => {
++  const { useEffect } = require('react');
++  return {
++    router: { replace: jest.fn(), back: () => mockBack(), push: jest.fn(), canGoBack: () => true },
++    useLocalSearchParams: () => mockParams,
++    useFocusEffect: (cb: () => void) => useEffect(cb, [cb]),
++  };
++});
++jest.mock('../lib/cupSave', () => ({
++  ...jest.requireActual<object>('../lib/cupSave'),
++  createCup: (f: unknown) => mockCreate(f),
++  editCup: (o: unknown, f: unknown) => mockEdit(o, f),
++}));
++jest.mock('../lib/storage', () => ({
++  ...jest.requireActual<object>('../lib/storage'),
++  loadEntries: async () => mockList,
++  getEntry: async (id: string) => mockList.find((e) => e.id === id) ?? null,
++}));
++jest.mock('../lib/useEntries', () => ({ useEntries: () => mockList }));
++jest.mock('../lib/useAccess', () => ({ useAccess: () => null }));
++jest.mock('../lib/coffeeCheckRunner', () => ({ coffeeCheckAvailable: async () => false, checkCoffeePhoto: async () => null }));
++jest.mock('../components/CameraStep', () => {
++  const { Pressable, Text } = require('react-native');
++  return { CameraStep: ({ onSkip }: { onSkip: () => void }) => <Pressable onPress={onSkip}><Text>SKIP</Text></Pressable> };
++});
++
++const NewCup = require('../app/new').default as () => React.JSX.Element;
++const Detail = require('../app/cup/[id]').default as () => React.JSX.Element;
++const t = tr.turkish;
++const cup = (id: string, o: Partial<CupEntry> = {}) =>
++  ({
++    id, createdAt: new Date(2026, 10, 12, 12).toISOString(), photoUri: null, method: 'turkish', placeName: null, venueKind: 'home', notes: [], origin: null, brew: null, note: null, rating: null,
++    score: 60, parts: { base: 40, effort: 20, depth: 0, discovery: 0, selectivity: 0 }, palateTypeId: 'classic_master', ...o,
++  }) as CupEntry;
++
++async function form() {
++  await render(<NewCup />);
++  await fireEvent.press(await screen.findByText('SKIP'));
++  await screen.findByText(tr.capture.how);
++}
++const chosen = (label: string) => screen.getByRole('radio', { name: label }).props.accessibilityState?.selected;
++
++describe('Türk kahvesi formu', () => {
++  beforeEach(() => {
++    mockParams = {};
++    mockList = [];
++    mockBack.mockClear();
++    mockCreate.mockReset();
++    mockEdit.mockReset();
++    mockCreate.mockResolvedValue({ ok: true, id: 'x', badges: '' });
++    mockEdit.mockResolvedValue('ok');
++    jest.spyOn(Alert, 'alert').mockImplementation(() => {});
++  });
++
++  it('yalnız Türk kahvesinde görünür; hiç dokunmadan kaydedilir', async () => {
++    await form();
++    await fireEvent.press(screen.getByText(tr.methods.espresso));
++    expect(screen.queryByText(t.sugarLabel)).toBeNull();
++    await fireEvent.press(screen.getByText(tr.methods.turkish));
++    expect(screen.getByText(t.sugarLabel)).toBeTruthy();
++    await fireEvent.press(screen.getByText(tr.capture.home));
++    await fireEvent.press(screen.getByText(tr.capture.save));
++    await waitFor(() => expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ method: 'turkish', sugar: null })));
++  });
++
++  it('şeker seçilir; yeniden dokununca kalkar', async () => {
++    await form();
++    await fireEvent.press(screen.getByText(tr.methods.turkish));
++    await fireEvent.press(screen.getByText(tr.capture.home));
++    await fireEvent.press(screen.getByText(t.sugar.none));
++    await fireEvent.press(screen.getByText(tr.capture.save));
++    await waitFor(() => expect(mockCreate).toHaveBeenLastCalledWith(expect.objectContaining({ sugar: 'none' })));
++    await fireEvent.press(screen.getByText(t.sugar.none));
++    await fireEvent.press(screen.getByText(tr.capture.save));
++    await waitFor(() => expect(mockCreate).toHaveBeenLastCalledWith(expect.objectContaining({ sugar: null })));
++  });
++
++  it('önceki seçim hazır gelir, kapatırken "vazgeç?" sormaz', async () => {
++    mockList = [cup('a', { sugar: 'medium' })];
++    await form();
++    await waitFor(() => expect(chosen(t.sugar.medium)).toBe(true));
++    await fireEvent.press(screen.getByLabelText(tr.a11y.close));
++    expect(Alert.alert).not.toHaveBeenCalled();
++    expect(mockBack).toHaveBeenCalled();
++  });
++
++  it('düzenleme kendi seçimini gösterir ve değiştirir', async () => {
++    mockList = [cup('b', { sugar: 'sweet' }), cup('a', { sugar: 'none', note: 'eski' })];
++    mockParams = { edit: 'a' };
++    await render(<NewCup />);
++    await waitFor(() => expect(chosen(t.sugar.none)).toBe(true));
++    await fireEvent.press(screen.getByText(t.sugar.little));
++    await fireEvent.press(screen.getByText(tr.capture.saveChanges));
++    await waitFor(() => expect(mockEdit).toHaveBeenCalledWith(mockList[1], expect.objectContaining({ sugar: 'little' })));
++  });
++
++  it('"aynısından" o fincanın şekerini alır', async () => {
++    mockList = [cup('b', { sugar: 'sweet' }), cup('a', { sugar: 'none' })];
++    mockParams = { again: 'a' };
++    await form();
++    await waitFor(() => expect(chosen(t.sugar.none)).toBe(true));
++    await fireEvent.press(screen.getByText(tr.capture.save));
++    await waitFor(() => expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ sugar: 'none' })));
++  });
++
++  it('geçen seferki not görünür ama not alanını doldurmaz; ofiste görünmez', async () => {
++    mockList = [cup('a', { method: 'filter', rating: 3, note: 'daha ince öğüt', brew: { doseG: 18, waterMl: null, grind: null } })];
++    await form();
++    expect(await screen.findByText(t.lastTime('18 g, ★3, daha ince öğüt'))).toBeTruthy();
++    expect(screen.getByLabelText(t.lastTime(`18 g, ${t.stars(3)}, daha ince öğüt`))).toBeTruthy();
++    await fireEvent.press(screen.getByText(tr.capture.save));
++    await waitFor(() => expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ note: '', sugar: null })));
++    await fireEvent.press(screen.getByText(tr.capture.office));
++    expect(screen.queryByText(t.lastTime('18 g, ★3, daha ince öğüt'))).toBeNull();
++  });
++});
++
++describe('Türk kahvesi fincan sayfası', () => {
++  it('ayrıntıyı ve yeterli yıldız varsa ortalamayı söyler', async () => {
++    mockParams = { id: 'c0' };
++    mockList = [5, 4, 4, 5, 4].map((rating, i) => cup(`c${i}`, { rating, sugar: 'none' }));
++    const v = await render(<Detail />);
++    expect(await screen.findByText(t.value('none'))).toBeTruthy();
++    expect(screen.getByText(t.average({ sugar: 'none', cups: 5, avg: 4.4 }))).toBeTruthy();
++    await v.unmount();
++    mockList = mockList.slice(0, 4);
++    await render(<Detail />);
++    expect(await screen.findByText(t.value('none'))).toBeTruthy();
++    expect(screen.queryByText(/yıldız verdiğin|cups you rated/)).toBeNull();
++  });
++});
+diff --git a/src/app/match.tsx b/src/app/match.tsx
+index 54f7f06..f97efb2 100644
+--- a/src/app/match.tsx
++++ b/src/app/match.tsx
+@@ -10,10 +10,12 @@ import { Bean } from '../components/coffee';
+ import { BackSpacer, FloatingBack } from '../components/NavButtons';
+ import type { CardHandle } from '../components/ShareCard';
+ import { PillButton } from '../components/ui';
+-import { BRAND } from '../config/brand';
++import { BRAND, matchLink } from '../config/brand';
+ import { cardTheme, type CardTheme } from '../config/palateThemes';
+ import { tr, upper } from '../i18n/tr';
+ import { canonicalCode, compatibility, decodeCode, extractCode, encodeProfile, tasteProfile, type Match, type TasteProfile } from '../lib/match';
++import { PALATE_RULES } from '../config/scoring.config';
++import { starterTasteProfile } from '../lib/onboarding';
+ import { computePalateTypeId, getPalateType } from '../lib/palate';
+ import { shareViewSafely } from '../lib/share';
+ import { useEntries } from '../lib/useEntries';
+@@ -26,17 +28,20 @@ export default function MatchScreen() {
+   const insets = useSafeAreaInsets();
+   const pagePad = usePagePad(); // tablette içerik ortada, kaydırma her yerden
+   const { width } = useContentSize();
+-  const entries = useEntries() ?? [];
++  const entries = useEntries(); // null: henüz okunuyor (bu sırada ilk tahmin gösterilip yanlış uyum hesaplanmasın)
+   const profile = useProfile();
+-  const myType = entries.length ? computePalateTypeId(entries) : (profile?.starterTypeId ?? 'classic_master');
+-  const mine = tasteProfile(entries, myType);
++  // Henüz fincan yoksa anket cevaplarından ilk tahmin (tip, ana sayfa ve profilde görünenin aynısı)
++  const isGuess = !!entries && !entries.length && !!profile;
++  // İlk 5 fincana kadar Profil de "Damak tahmini" der: aynı söz burada da geçer
++  const guessNote = isGuess ? tr.match.guessNote : entries?.length && entries.length < PALATE_RULES.sureFrom ? tr.match.guessNoteFew(entries.length) : null;
++  const mine = entries?.length ? tasteProfile(entries, computePalateTypeId(entries)) : isGuess ? { ...starterTasteProfile(profile), typeId: profile.starterTypeId } : null;
+   const myCode = mine ? encodeProfile(mine) : null;
+   // Arkadaşın paylaştığı bağlantıdan (cupped://match?code=…) gelindiyse kod hazır yazılı ve karşılaştırma kendiliğinden yapılır
+   const { code: linkCode } = useLocalSearchParams<{ code?: string }>();
+   const [input, setInput] = useState(() => (linkCode ? extractCode(String(linkCode)) ?? String(linkCode) : ''));
+   // Hata yazının altında görünür (uyarı penceresi yerine)
+   const [err, setErr] = useState<string | null>(null);
+-  const [result, setResult] = useState<{ friend: TasteProfile; match: Match; code: string } | null>(null);
++  const [result, setResult] = useState<{ friend: TasteProfile; code: string } | null>(null);
+   const cardRef = useRef<CardHandle>(null);
+   const [sharing, setSharing] = useState(false);
+   // QR okutma: tam ekran kamera; ilk okunan geçerli kod alınır
+@@ -86,11 +91,11 @@ export default function MatchScreen() {
+     if (myCode && canonicalCode(raw) === canonicalCode(myCode)) {
+       // Kod yalnız damak özetidir: aynı alışkanlıktaki iki arkadaşın kodu aynı olabilir. Uyum yine gösterilir, not düşülür.
+       setErr(tr.match.ownCode);
+-      setResult({ friend, match: compatibility(mine, friend), code: raw.toUpperCase() });
++      setResult({ friend, code: raw.toUpperCase() });
+       return;
+     }
+     setErr(null);
+-    setResult({ friend, match: compatibility(mine, friend), code: raw.toUpperCase() });
++    setResult({ friend, code: raw.toUpperCase() });
+   }
+ 
+   // Bağlantıyla gelince: kayıtlar yüklenip kendi profilin hazır olduğunda bir kez karşılaştır
+@@ -143,25 +148,25 @@ export default function MatchScreen() {
+         <Text style={styles.label}>{tr.match.myCode}</Text>
+         {myCode ? (
+           <>
+-            {/* QR: telefonun kendi kamerasıyla okutulunca Cupped açılır ve uyum hemen hesaplanır */}
++            {/* QR: telefonun kendi kamerası uyum sayfasını açar (Cupped gerekmez; varsa oradaki düğmeyle açılır) */}
+             <View style={styles.qrWrap}>
+-              <QRCode value={`cupped://match?code=${myCode}`} size={176} logo />
++              <QRCode value={matchLink(myCode)} size={176} logo />
+             </View>
+             <Text style={styles.code} selectable>
+               {myCode}
+             </Text>
+             <Text style={styles.codeNote}>{tr.match.qrHint}</Text>
+-            <Text style={styles.codeNote}>{tr.match.codeNote}</Text>
++            <Text style={styles.codeNote}>{guessNote ?? tr.match.codeNote}</Text>
+             <PillButton
+               label={tr.match.shareCode}
+               glass
+               variant="light"
+               icon="share-outline"
+-              onPress={() => Share.share({ message: tr.match.shareMessage(myCode, BRAND.storeUrl) }).catch(() => {})}
++              onPress={() => Share.share({ message: tr.match.shareMessage(myCode, matchLink(myCode)) }).catch(() => {})}
+               style={{ marginTop: 12, height: 46 }}
+             />
+           </>
+-        ) : (
++        ) : !entries || profile === undefined ? null : (
+           <>
+             {/* Davetle gelen ama henüz fincanı olmayan: arkadaşının kodu beklesin, çıkmaz sokak olmasın */}
+             <Text style={styles.muted}>{linkCode && decodeCode(extractCode(String(linkCode)) ?? String(linkCode)) ? tr.match.noCodeInvited : tr.match.noCode}</Text>
+@@ -207,9 +212,10 @@ export default function MatchScreen() {
+         <>
+           <View style={{ marginTop: 24, alignItems: 'center' }}>
+             <View style={{ borderRadius: 24, overflow: 'hidden' }}>
+-              <ResultCard ref={cardRef} width={cardW} height={cardH} mine={mine} friend={result.friend} match={result.match} myCode={myCode!} />
++              <ResultCard ref={cardRef} width={cardW} height={cardH} mine={mine} friend={result.friend} match={compatibility(mine, result.friend)} myCode={myCode!} />
+             </View>
+           </View>
++          {guessNote ? <Text style={[styles.codeNote, { marginTop: 12, textAlign: 'center' }]}>{guessNote}</Text> : null}
+           <PillButton glass label={tr.match.shareResult} onPress={shareResult} disabled={sharing} style={{ marginTop: 16 }} />
+         </>
+       ) : null}
+diff --git a/src/app/new.tsx b/src/app/new.tsx
+index 695f6ad..fc874cf 100644
+--- a/src/app/new.tsx
++++ b/src/app/new.tsx
+@@ -23,11 +23,13 @@ import { CameraStep } from '../components/CameraStep';
+ import { Icon } from '../components/Icon';
+ import { CLOSE_SIZE, FloatingClose, goBack } from '../components/NavButtons';
+ import { DetailFields, KB_DONE, formStyles } from '../components/CupDetailFields';
++import { LastNote, SugarField } from '../components/TurkishFields';
+ import { StarInput } from '../components/Stars';
+ import { FadeIn, Pop, PressScale, animateLayout, haptic } from '../components/motion';
+ import { Chip, PillButton } from '../components/ui';
+ import { tr } from '../i18n/tr';
+ import { placeNameKey } from '../lib/scoring';
++import { clearUsual, USUAL_RULES } from '../lib/usual';
+ import { getEntry, knownPlaces, loadEntries, loadProfile, photoUrl, prepareShrink, preparedPhoto, updateMetrics } from '../lib/storage';
+ import { dayKey } from '../lib/progress';
+ import { canAddCups } from '../lib/access';
+@@ -36,6 +38,7 @@ import { BACKFILL_DAYS, whenToDate, type When } from '../lib/when';
+ import { createCup, editCup, saveStage, type Where } from '../lib/cupSave';
+ import { checkCoffeePhoto, coffeeCheckAvailable } from '../lib/coffeeCheckRunner';
+ import { useProfile } from '../lib/useProfile';
++import { useSugar } from '../lib/useSugar';
+ import { METHODS, type CupEntry, type Grind, type Method, type TasteNote } from '../lib/types';
+ import { colors, type, themed } from '../theme';
+ import { LOCALE } from '../i18n/lang';
+@@ -95,6 +98,7 @@ export default function NewCup() {
+   const [water, setWater] = useState('');
+   const [grind, setGrind] = useState<Grind | null>(null);
+   const [note, setNote] = useState('');
++  const sugar = useSugar({ history, original, againId, method });
+ 
+   // En fazla 2 tat: 3.'ye dokununca ilk seçim sessizce düşmesin, kısa bir uyarı çıksın
+   const [noteLimit, setNoteLimit] = useState(false);
+@@ -159,17 +163,21 @@ export default function NewCup() {
+         });
+         return;
+       }
++      // Bu saatte açık bir alışkanlık varsa o, yoksa son fincan ("dün" eklemede saat bilinmez: son fincan)
++      const usual = startWhen === 'now' ? clearUsual(list, new Date(), USUAL_RULES.formShare) : null;
++      const m0 = usual?.method ?? last.method;
+       const w: Where | null =
+-        last.venueKind === 'home'
++        usual?.where ??
++        (last.venueKind === 'home'
+           ? { kind: 'home' }
+           : last.venueKind === 'office'
+             ? { kind: 'office' }
+           : last.placeName
+             ? { kind: 'place', name: last.placeName }
+-            : null;
++            : null);
+       // Önceden seçilenler "değişiklik" sayılmasın (Kapat'ta boşuna "vazgeçilsin mi?" sorulmasın)
+-      prefill.current = { method: last.method, where: JSON.stringify(w), typed: '' };
+-      setMethod((m) => m ?? last.method);
++      prefill.current = { method: m0, where: JSON.stringify(w), typed: '' };
++      setMethod((m) => m ?? m0);
+       setWhere((cur) => cur ?? w);
+     });
+     if (editId) {
+@@ -214,7 +222,7 @@ export default function NewCup() {
+     updateMetrics((m) => {
+       m.newOpened += 1;
+     }).catch(() => {});
+-  }, [editId, againId]);
++  }, [editId, againId, startWhen]);
+ 
+   // Seçili mekan her zaman bir çip olarak görünür (yazı kutusunda tekrar edilmez)
+   const topPlaces = knownPlaces(history).slice(0, 6);
+@@ -271,6 +279,7 @@ export default function NewCup() {
+         water !== (original.brew?.waterMl ? String(original.brew.waterMl) : '') ||
+         grind !== (original.brew?.grind ?? null) ||
+         rating !== (original.rating ?? null) ||
++        sugar.dirty ||
+         when !== 'keep'
+       : !!(photo ||
+           (method && method !== prefill.current.method) ||
+@@ -281,7 +290,7 @@ export default function NewCup() {
+           dose !== (prefill.current.dose ?? '') ||
+           water !== (prefill.current.water ?? '') ||
+           grind !== (prefill.current.grind ?? null) ||
+-          note.trim() || rating || when !== startWhen);
++          note.trim() || rating || sugar.dirty || when !== startWhen);
+     if (!dirty) return goBack();
+     if (Platform.OS === 'web') {
+       if (globalThis.confirm?.(original ? tr.capture.discardEditTitle : tr.capture.discardTitle)) goBack();
+@@ -315,6 +324,7 @@ export default function NewCup() {
+       water,
+       grind,
+       note,
++      sugar: sugar.value,
+       rating,
+       when: when === 'keep' ? ('now' as const) : when,
+       photo,
+@@ -502,6 +512,8 @@ export default function NewCup() {
+             <Chip key={m} label={tr.methods[m]} selected={method === m} onPress={() => setMethod(m)} />
+           ))}
+         </View>
++        {method === 'turkish' ? <SugarField value={sugar.value} onToggle={sugar.toggle} /> : null}
++        {original ? null : <LastNote history={history} method={method} home={where?.kind === 'home'} />}
+ 
+         <Text accessibilityRole="header" style={styles.q}>{tr.capture.where}</Text>
+         <View style={formStyles.chips}>
+diff --git a/src/components/CupDetail.tsx b/src/components/CupDetail.tsx
+index d29a2d4..37cf97c 100644
+--- a/src/components/CupDetail.tsx
++++ b/src/components/CupDetail.tsx
+@@ -25,6 +25,7 @@ import { refreshReminder } from '../lib/reminders';
+ import { shareViewSafely } from '../lib/share';
+ import { computePalateTypeId, getPalateType, palateReason } from '../lib/palate';
+ import { newPlaceCapped, partsSummary } from '../lib/scoring';
++import { sugarAverage, sugarOf } from '../lib/turkish';
+ import { cupStory } from '../lib/cupStory';
+ import { useEntries } from '../lib/useEntries';
+ import { bumpCounter, deleteEntry, getEntry, photoUrl } from '../lib/storage';
+@@ -346,7 +347,7 @@ export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: {
+             </PressScale>
+           </FadeIn>
+ 
+-          {isDetailed(entry) ? <Details entry={entry} /> : null}
++          {isDetailed(entry) || sugarOf(entry) ? <Details entry={entry} all={allEntries} /> : null}
+ 
+           <Text accessibilityRole="header" style={styles.section}>{tr.result.shareCard}</Text>
+           <View style={{ alignItems: 'center' }}>
+@@ -409,7 +410,9 @@ function RoundButton({ icon, label, onPress, disabled }: { icon: IconName; label
+   );
+ }
+ 
+-function Details({ entry }: { entry: CupEntry }) {
++function Details({ entry, all }: { entry: CupEntry; all: CupEntry[] | null }) {
++  const sugar = sugarOf(entry);
++  const average = all ? sugarAverage(entry, all) : null;
+   const b = entry.brew;
+   const recipe = b
+     ? [
+@@ -436,6 +439,8 @@ function Details({ entry }: { entry: CupEntry }) {
+           ))}
+         </View>
+       ) : null}
++      {sugar ? <DetailLine label={tr.turkish.detail} value={tr.turkish.value(sugar)} /> : null}
++      {average ? <Text style={styles.sugarLine}>{tr.turkish.average(average)}</Text> : null}
+       {entry.origin ? <DetailLine label={tr.result.origin} value={entry.origin} /> : null}
+       {recipe ? <DetailLine label={tr.result.recipe} value={recipe} /> : null}
+       {entry.note ? <DetailLine label={tr.result.note} value={entry.note} /> : null}
+@@ -453,6 +458,7 @@ function DetailLine({ label, value }: { label: string; value: string }) {
+ }
+ 
+ const styles = themed(() => StyleSheet.create({
++  sugarLine: { ...type.footnote, color: colors.muted, marginTop: 4 },
+   hero: { width: '100%', backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+   sheet: {
+     marginTop: -28,
+diff --git a/src/components/CupRow.tsx b/src/components/CupRow.tsx
+index 36f3ef3..7288143 100644
+--- a/src/components/CupRow.tsx
++++ b/src/components/CupRow.tsx
+@@ -1,4 +1,5 @@
+ import { router } from 'expo-router';
++import { sugarOf } from '../lib/turkish';
+ import { cupDate } from '../lib/cupDay';
+ import { useContentSize } from '../lib/contentWidth';
+ import { Image } from 'expo-image';
+@@ -32,6 +33,8 @@ export function CupRow({ entry, timeOnly, plain, onOpen, selected }: { entry: Cu
+   const narrow = width < 360; // küçük ekranda daha küçük görsel, satır uzamasın
+   const size = narrow ? 48 : 64;
+   const bigText = useWindowDimensions().fontScale >= 1.3;
++  // Şeker, yalnız satır rahatça sığdığında (küçük ekran ve büyük yazıda yöntem adı kesilmesin)
++  const sugar = narrow || bigText ? null : sugarOf(entry);
+   return (
+     <PressScale
+       onPress={() => (onOpen ? onOpen(entry.id) : router.push(`/cup/${entry.id}`))}
+@@ -51,6 +54,7 @@ export function CupRow({ entry, timeOnly, plain, onOpen, selected }: { entry: Cu
+         <View style={{ flex: 1, marginLeft: narrow ? 10 : 14 }}>
+           <Text style={styles.rowTitle} numberOfLines={1}>
+             {tr.methods[entry.method]}
++            {sugar ? <Text style={styles.rowSugar}>{` · ${tr.turkish.sugar[sugar]}`}</Text> : null}
+           </Text>
+           {/* Büyük yazıda mekan adı (fincanın asıl ayırt edicisi) kesilmesin: iki satıra kadar */}
+           <Text style={styles.rowSub} numberOfLines={bigText ? 2 : 1}>
+@@ -79,6 +83,7 @@ const styles = themed(() => StyleSheet.create({
+   thumb: { width: 64, height: 64, borderRadius: 14 },
+   thumbEmpty: { alignItems: 'center', justifyContent: 'center' },
+   rowTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
++  rowSugar: { fontSize: 14, fontWeight: '400', color: colors.muted },
+   rowSub: { fontSize: 14, color: colors.muted, marginTop: 2 },
+   // 360 px'te "Dec 30 · 10:00 AM" ve yıldızlar yan yana sığmaz: saat kesilmesin, yıldızlar alta iner
+   timeRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, rowGap: 3, marginTop: 4 },
+diff --git a/src/components/TurkishFields.tsx b/src/components/TurkishFields.tsx
+new file mode 100644
+index 0000000..4152574
+--- /dev/null
++++ b/src/components/TurkishFields.tsx
+@@ -0,0 +1,41 @@
++import { StyleSheet, Text, View } from 'react-native';
++import { tr } from '../i18n/tr';
++import { trNum } from '../lib/progress';
++import { lastHomeNote } from '../lib/turkish';
++import { SUGARS, type CupEntry, type Method, type Sugar } from '../lib/types';
++import { colors, themed, type } from '../theme';
++import { formStyles } from './CupDetailFields';
++import { Chip } from './ui';
++
++/** Türk kahvesi seçilince yöntemin altında: şeker, tek dokunuş, isteğe bağlı. */
++export function SugarField({ value, onToggle }: { value: Sugar | null; onToggle: (s: Sugar) => void }) {
++  return (
++    <View style={styles.box}>
++      <Text accessibilityRole="header" style={styles.label}>{tr.turkish.sugarLabel}</Text>
++      <View style={formStyles.chips}>
++        {SUGARS.map((s) => (
++          <Chip key={s} label={tr.turkish.sugar[s]} selected={value === s} onPress={() => onToggle(s)} />
++        ))}
++      </View>
++    </View>
++  );
++}
++
++/** Evde aynı yöntemle yapılan son fincanın notu, tek sakin satır. Yalnız gösterir, not alanını doldurmaz. */
++export function LastNote({ history, method, home }: { history: CupEntry[]; method: Method | null; home: boolean }) {
++  const last = home ? lastHomeNote(history, method) : null;
++  if (!last) return null;
++  const dose = last.doseG ? `${trNum(last.doseG)} g` : null;
++  const line = (stars: string | null) => tr.turkish.lastTime([dose, stars, last.note].filter(Boolean).join(', '));
++  return (
++    <Text style={styles.last} numberOfLines={2} accessibilityLabel={line(last.rating ? tr.turkish.stars(last.rating) : null)}>
++      {line(last.rating ? `★${last.rating}` : null)}
++    </Text>
++  );
++}
++
++const styles = themed(() => StyleSheet.create({
++  box: { marginTop: 4 },
++  label: { ...type.footnote, fontWeight: '700', color: colors.muted, marginBottom: 8 },
++  last: { ...type.footnote, color: colors.muted, marginTop: 8 },
++}));
+diff --git a/src/config/brand.ts b/src/config/brand.ts
+index 626b8b5..9e8d0a0 100644
+--- a/src/config/brand.ts
++++ b/src/config/brand.ts
+@@ -5,6 +5,12 @@ export const PRIVACY_URL = LANG === 'en' ? 'https://perso1224.github.io/Cupped/e
+ /** Kullanım koşulları (Android ödeme ekranı; iOS'ta Apple'ın standart sözleşmesi). */
+ export const TERMS_URL = LANG === 'en' ? 'https://perso1224.github.io/Cupped/en/terms.html' : 'https://perso1224.github.io/Cupped/kosullar.html';
+ 
++/**
++ * Damak Uyumu bağlantısı (docs/uyum.html, docs/en/match.html): Cupped'ı olmayan da tarayıcıda uyumu görür, olan
++ * sayfadaki düğmeyle uygulamayı açar. Kod '#' sonrasında: sunucuya gönderilmez.
++ */
++export const matchLink = (code: string) => `https://perso1224.github.io/Cupped/${LANG === 'en' ? 'en/match.html' : 'uyum.html'}#${code}`;
++
+ export const BRAND = {
+   name: 'Cupped',
+   // Paylaşımlardaki indirme linki: tanıtım sayfası (docs/index.html). Mağaza linkleri yayından sonra oraya konur;
+diff --git a/src/i18n/en.ts b/src/i18n/en.ts
+index 603606a..a7477d4 100644
+--- a/src/i18n/en.ts
++++ b/src/i18n/en.ts
+@@ -1,9 +1,12 @@
+ import type { CupStory } from '../lib/cupStory';
++import type { Sugar } from '../lib/types';
+ import type { PeriodWord, Strings } from './tr';
+ 
+ // English UI strings. Same shape as Turkish (trTR in tr.ts); TypeScript checks every key.
+ const pl = (n: number, one: string, many: string = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+ 
++const SUGAR: Record<Sugar, string> = { none: 'No sugar', little: 'A little sugar', medium: 'Medium sugar', sweet: 'Sweet' };
++
+ export const en: Strings = {
+   imageShareMessage: (link: string) => `Logged with Cupped ☕ ${link}`,
+   nudge: {
+@@ -236,6 +239,16 @@ export const en: Strings = {
+     ctaBodyWithType: (t: string) => `Our guess: ${t}. Add your first cup and your palate type starts to take shape.`,
+     ctaButton: 'Add a cup',
+   },
++  turkish: {
++    sugarLabel: 'Sugar (optional)',
++    sugar: SUGAR,
++    detail: 'Sugar',
++    // Kahveciden isterken işe yarayan Türkçe adı da görünür
++    value: (s) => `${SUGAR[s]} (${{ none: 'sade', little: 'az şekerli', medium: 'orta şekerli', sweet: 'şekerli' }[s]})`,
++    average: (a) => `${SUGAR[a.sugar]}: ${a.cups} cups you rated, average ${a.avg}`,
++    lastTime: (s) => `Last time: ${s}`,
++    stars: (n) => (n === 1 ? '1 star' : `${n} stars`),
++  },
+   capture: {
+     permissionTitle: "Let's take a photo of your cup",
+     permissionBody: 'The photo is optional. The camera is used for cup photos and for scanning a friend\'s palate code; if you sign in, photos are backed up to your account, visible only to you.',
+@@ -536,13 +549,13 @@ export const en: Strings = {
+   },
+   match: {
+     title: 'Palate Match',
+-    sub: "Send your code to a friend and enter theirs here to see your match. A code only carries a summary of your taste, not your name or your cups.",
++    sub: "Send your code to a friend; they can see your match even without Cupped. A code only carries a summary of your taste, not your name or your cups.",
+     myCode: 'Your palate code',
+     noCode: 'Your palate code appears after your first cup.',
+     noCodeInvited: "Your friend's code is ready. Add your first cup and your match will show up here.",
+     shareCode: 'Send my code',
+-    shareMessage: (code: string, link: string) => `My Cupped palate code: ${code}\nEnter this code in Cupped under Profile > Palate Match and let's see how compatible we are.\nCupped: ${link}`,
+-    qrHint: 'If your friend has Cupped, have them scan this QR code with their phone camera or with "Scan QR" in Cupped; your match shows up right away.',
++    shareMessage: (code: string, link: string) => `Do our coffee tastes match? Answer three questions and let's find out: ${link}\nMy Cupped palate code: ${code}`,
++    qrHint: 'Have your friend scan this QR code with their phone camera; they can see your match even without Cupped. With "Scan QR" in Cupped, the match opens right in the app.',
+     scan: 'Scan QR',
+     scanTitle: "Point the camera at your friend's Palate Match QR code",
+     scanClose: 'Close',
+@@ -552,6 +565,8 @@ export const en: Strings = {
+     placeholder: 'e.g. 975-2NQ',
+     ownCode: 'Your codes are identical: either you are taste twins or this is your own code.',
+     codeNote: 'Your code changes along with your taste; send your friend the latest one.',
++    guessNote: 'This is a first guess based on your survey answers. It gets sharper as you add cups.',
++    guessNoteFew: (n: number) => `Still a guess (${n}/5 cups). It gets clearer as you add cups.`,
+     find: 'Find match',
+     invalid: "Couldn't read the code. Mind checking the letters and numbers?",
+     kicker: 'Palate match',
+diff --git a/src/i18n/tr.ts b/src/i18n/tr.ts
+index 3cc4f76..e8a6e5c 100644
+--- a/src/i18n/tr.ts
++++ b/src/i18n/tr.ts
+@@ -1,6 +1,6 @@
+ import type { CupStory } from '../lib/cupStory';
+ import type { DayPart } from '../lib/progress';
+-import type { Method, TasteNote } from '../lib/types';
++import type { Method, Sugar, TasteNote } from '../lib/types';
+ import { en } from './en';
+ import { LANG } from './lang';
+ 
+@@ -38,6 +38,8 @@ export function periodWord(kind: 'week' | 'month' | 'year', offset: number): Per
+     : { this: 'Bu ay', thisLower: 'bu ay', best: 'Ayın fincanı' };
+ }
+ 
++const SUGAR: Record<Sugar, string> = { none: 'Sade', little: 'Az şekerli', medium: 'Orta şekerli', sweet: 'Şekerli' };
++
+ /** Arayüzdeki tüm Türkçe metinler. */
+ const trTR = {
+   /** Görsel paylaşımına eklenen kısa metin (iPhone; Android görselle metin göndermez). */
+@@ -279,6 +281,16 @@ const trTR = {
+     ctaBodyWithType: (t: string) => `Tahminimiz: ${t}. İlk fincanını ekle, damak tipin şekillenmeye başlasın.`,
+     ctaButton: 'Fincan ekle',
+   },
++  turkish: {
++    sugarLabel: 'Şekeri nasıl? (isteğe bağlı)',
++    sugar: SUGAR,
++    detail: 'Şeker',
++    value: (s: Sugar) => SUGAR[s],
++    average: (a: { sugar: Sugar; cups: number; avg: number }) =>
++      `${SUGAR[a.sugar]}: yıldız verdiğin ${a.cups} fincan, ortalama ${String(a.avg).replace('.', ',')}`,
++    lastTime: (s: string) => `Geçen sefer: ${s}`,
++    stars: (n: number) => `${n} yıldız`,
++  },
+   capture: {
+     permissionTitle: 'Fincanının fotoğrafını çekelim',
+     permissionBody: 'Fotoğraf isteğe bağlı. Kamera, fincan fotoğrafı çekmek ve arkadaşının damak kodunu okutmak için kullanılır; giriş yaparsan fotoğraflar yalnızca senin görebildiğin hesabına yedeklenir.',
+@@ -580,13 +592,13 @@ const trTR = {
+   },
+   match: {
+     title: 'Damak Uyumu',
+-    sub: 'Kodunu arkadaşına gönder, onun kodunu buraya yaz; uyumunuzu görürsünüz. Kod yalnızca zevk özetini taşır, adını ya da fincanlarını değil.',
++    sub: 'Kodunu arkadaşına gönder; onda Cupped olmasa da uyumunuzu görür. Kod yalnızca zevk özetini taşır, adını ya da fincanlarını değil.',
+     myCode: 'Senin damak kodun',
+     noCode: 'İlk fincanından sonra damak kodun oluşur.',
+     noCodeInvited: 'Arkadaşının kodu hazır. İlk fincanını ekleyince uyumunuz burada çıkacak.',
+     shareCode: 'Kodumu gönder',
+-    shareMessage: (code: string, link: string) => `Cupped damak kodum: ${code}\nCupped'ta Profil > Damak Uyumu'na bu kodu gir, ne kadar uyumluyuz görelim.\nCupped: ${link}`,
+-    qrHint: 'Arkadaşında Cupped varsa bu QR kodu telefonunun kamerasıyla ya da Cupped\'taki "QR okut" ile okutsun; uyumunuz hemen çıkar.',
++    shareMessage: (code: string, link: string) => `Kahve damağımız uyuşuyor mu? Üç soruya cevap ver, hemen görelim: ${link}\nCupped damak kodum: ${code}`,
++    qrHint: 'Arkadaşın bu QR kodu telefonunun kamerasıyla okutsun; Cupped yüklü olmasa da uyumunuzu görür. Cupped\'taki "QR okut" ile uyum doğrudan uygulamada çıkar.',
+     scan: 'QR okut',
+     scanTitle: "Arkadaşının Damak Uyumu QR kodunu çerçeveye getir",
+     scanClose: 'Kapat',
+@@ -596,6 +608,8 @@ const trTR = {
+     placeholder: 'ör. 975-2NQ',
+     ownCode: 'Kodlarınız aynı: ya damak ikizisiniz ya da bu senin kendi kodun.',
+     codeNote: 'Kodun zevkinle birlikte değişir; arkadaşına en güncel halini gönder.',
++    guessNote: 'Bu bir ilk tahmin: anket cevaplarına dayanıyor. Fincan ekledikçe netleşir.',
++    guessNoteFew: (n: number) => `Bu hâlâ bir tahmin (${n}/5 fincan). Fincan ekledikçe netleşir.`,
+     find: 'Uyumu bul',
+     invalid: 'Kod okunamadı. Harf ve rakamları kontrol eder misin?',
+     kicker: 'Damak uyumu',
+diff --git a/src/lib/cupSave.ts b/src/lib/cupSave.ts
+index 2aa55e1..386486e 100644
+--- a/src/lib/cupSave.ts
++++ b/src/lib/cupSave.ts
+@@ -5,7 +5,8 @@ import { earnedBadges } from './progress';
+ import { refreshReminder } from './reminders';
+ import { classifyPlace, scoreCup } from './scoring';
+ import { discardPhoto, loadEntries, loadMetrics, newId, persistPhoto, saveEntry, updateEntry, updateMetrics } from './storage';
+-import type { CupEntry, CupInput, Grind, Method, PhotoCheck, TasteNote, VenueKind } from './types';
++import { sugarOf, withSugar } from './turkish';
++import type { CupEntry, CupInput, Grind, Method, PhotoCheck, Sugar, TasteNote, VenueKind } from './types';
+ import { whenToDate, type When } from './when';
+ 
+ /**
+@@ -24,6 +25,8 @@ export type CupForm = {
+   water: string;
+   grind: Grind | null;
+   note: string;
++  /** Türk kahvesinin şekeri; verilmezse düzenlenen fincanınki olduğu gibi kalır. */
++  sugar?: Sugar | null;
+   rating: number | null;
+   when: When;
+   /** Geçici fotoğraf adresi (kamera/galeri) ya da null. */
+@@ -103,7 +106,7 @@ export async function createCup(f: CupForm): Promise<CreateResult> {
+         photoLost = true; // fincan yine kaydedilir; kullanıcıya fotoğrafın kaydedilemediği söylenir
+       }
+     }
+-    const newEntry: CupEntry = {
++    const newEntry: CupEntry = withSugar({
+       id,
+       createdAt,
+       utcOffset: utcOffsetAt(createdAt),
+@@ -117,7 +120,7 @@ export async function createCup(f: CupForm): Promise<CreateResult> {
+       score: total,
+       parts,
+       palateTypeId,
+-    };
++    }, f.sugar ?? null);
+     // Deneme başlangıcı fincandan ÖNCE yazılır: fincan listesi güncellenince deneme hesabı kayıtlı anı görsün
+     // (yoksa geçmiş tarihli ilk fincanın tarihi deneme başlangıcı sanılabilir)
+     // Kayıtsız ama fincanı olan eski kurulum: o ana kadar gösterilen başlangıç (en eski fincan) yazılır,
+@@ -206,7 +209,8 @@ export async function editCup(orig: CupEntry, f: CupForm & { photoChanged: boole
+         photoUri = kept.photoUri;
+       }
+     }
+-    await updateEntry({ ...orig, ...input, createdAt, ...(f.dateChanged ? { utcOffset: utcOffsetAt(createdAt) } : {}), photoUri, photoCheck, brew: brewOf(f), note: f.note.trim() || null, rating: f.rating, score: total, parts, palateTypeId });
++    const edited: CupEntry = { ...orig, ...input, createdAt, ...(f.dateChanged ? { utcOffset: utcOffsetAt(createdAt) } : {}), photoUri, photoCheck, brew: brewOf(f), note: f.note.trim() || null, rating: f.rating, score: total, parts, palateTypeId };
++    await updateEntry(withSugar(edited, f.sugar === undefined ? sugarOf(edited) : f.sugar));
+     refreshReminder();
+     return photoLost ? 'photoLost' : 'ok';
+   } catch {
+diff --git a/src/lib/onboarding.ts b/src/lib/onboarding.ts
+index e5d606a..aceb346 100644
+--- a/src/lib/onboarding.ts
++++ b/src/lib/onboarding.ts
+@@ -1,3 +1,4 @@
++import type { TasteProfile } from './match';
+ import { computePalateTypeId } from './palate';
+ import { METHODS, NOTES, type Method, type TasteNote, type VenueKind } from './types';
+ 
+@@ -39,6 +40,13 @@ export function starterPalateTypeId(a: Pick<OnboardingAnswers, 'usualPlace' | 'f
+   ]);
+ }
+ 
++/** Henüz fincan yokken anket cevaplarından zevk özeti (Damak Uyumu'nda ve web sayfasında "ilk tahmin"). */
++export function starterTasteProfile(a: Pick<OnboardingAnswers, 'usualPlace' | 'favMethod' | 'notes'>): TasteProfile {
++  const methods = { espresso: 0, filter: 0, coldbrew: 0, milk: 0, turkish: 0, [a.favMethod]: 3 };
++  const { home, cafe } = { home: { home: 3, cafe: 0 }, cafe: { home: 0, cafe: 3 }, office: { home: 0, cafe: 0 }, mixed: { home: 2, cafe: 2 } }[a.usualPlace];
++  return { typeId: starterPalateTypeId(a), notes: a.notes.slice(0, 2), methods, home, cafe };
++}
++
+ const CUPS: CupsPerDay[] = ['one', 'few', 'many'];
+ const PLACES: UsualPlace[] = ['home', 'cafe', 'office', 'mixed'];
+ const GOALS: PalateGoal[] = ['explore', 'brew', 'taste', 'log'];
+diff --git a/src/lib/turkish.test.ts b/src/lib/turkish.test.ts
+new file mode 100644
+index 0000000..9be49f8
+--- /dev/null
++++ b/src/lib/turkish.test.ts
+@@ -0,0 +1,118 @@
++import { describe, expect, it, vi } from 'vitest';
++import { tr } from '../i18n/tr';
++import { normalizeEntry, parseEntries } from './entries';
++import { entryHash, planMerge } from './syncMerge';
++import { lastHomeNote, lastSugar, sugarAverage, sugarOf, withSugar } from './turkish';
++import type { CupEntry } from './types';
++
++let store: CupEntry[] = [];
++vi.mock('./reminders', () => ({ refreshReminder: () => {} }));
++vi.mock('./storage', () => ({
++  loadEntries: async () => store,
++  loadMetrics: async () => ({ trialStartedAt: 'x', celebratedBadges: [] }),
++  updateMetrics: async () => {},
++  newId: () => 'yeni',
++  saveEntry: async (e: CupEntry) => void (store = [e, ...store]),
++  updateEntry: async (e: CupEntry) => void (store = store.map((x) => (x.id === e.id ? e : x))),
++}));
++const { createCup, editCup } = await import('./cupSave');
++
++let n = 0;
++const cup = (o: Partial<CupEntry> = {}): CupEntry =>
++  normalizeEntry({ id: `c${n++}`, createdAt: '2026-12-01T09:00:00.000Z', method: 'turkish', venueKind: 'home', notes: [], score: 60, parts: { base: 40, effort: 20 }, palateTypeId: 'classic_master', ...o })!;
++const form = (o: object = {}) => ({ method: 'turkish' as const, where: { kind: 'home' as const }, notes: [], origin: '', dose: '', water: '', grind: null, note: '', rating: null, when: 'now' as const, photo: null, photoWidth: undefined, photoCheck: null, openedAt: Date.now(), ...o });
++const editForm = (o: object = {}) => ({ ...form(o), photoChanged: false, dateChanged: false });
++const raw = (e: CupEntry) => (e as { sugar?: unknown }).sugar;
++
++describe('Türk kahvesinin şekeri', () => {
++  it('eski fincana alan eklenmez, özeti değişmez', () => {
++    const old = { id: 'eski', createdAt: '2026-11-03T06:00:00.000Z', method: 'turkish', venueKind: 'home', notes: [], score: 60, palateTypeId: 'classic_master' };
++    const [e] = parseEntries(JSON.stringify([old]));
++    expect('sugar' in e).toBe(false);
++    expect(entryHash(e)).toBe('1tkssub.9a');
++    expect(entryHash(withSugar(e, null))).toBe(entryHash(e));
++  });
++
++  it('yedek ve hesaptan olduğu gibi döner; iki taraf aynıysa yazma olmaz', () => {
++    const e = cup({ sugar: 'none' });
++    const [back] = parseEntries(JSON.stringify([e]));
++    expect(sugarOf(back)).toBe('none');
++    const plan = planMerge([e], [{ id: e.id, data: back, deleted: false }], {});
++    expect([plan.upload, plan.download]).toEqual([[], []]);
++  });
++
++  it('bozuk değer ekranı bozmaz; yöntem değiştiyse gösterilmez', () => {
++    for (const sugar of [null, 3, 'çok', [], {}]) expect(sugarOf({ method: 'turkish', sugar })).toBeNull();
++    expect(sugarOf({ method: 'espresso', sugar: 'none' })).toBeNull();
++  });
++
++  it('daha yeni sürümün tanınmayan değeri düzenlemede korunur', () => {
++    const e = cup({ sugar: 'balli' as never });
++    expect(raw(withSugar(e, null))).toBe('balli');
++    expect(raw(withSugar(e, 'none'))).toBe('none');
++  });
++
++  it('kayıt: seçim yazılır, puan değişmez; seçim yoksa ya da yöntem başkaysa alan yok', async () => {
++    store = [];
++    await createCup(form({ sugar: 'none' }));
++    const a = store[0];
++    store = [];
++    await createCup(form());
++    const b = store[0];
++    expect(raw(a)).toBe('none');
++    expect('sugar' in b).toBe(false);
++    expect([a.score, a.parts]).toEqual([b.score, b.parts]);
++    store = [];
++    await createCup(form({ method: 'espresso', sugar: 'none' }));
++    expect('sugar' in store[0]).toBe(false);
++  });
++
++  it('düzenleme: değişir, kaldırılır, yöntem değişince silinir', async () => {
++    const e = cup({ sugar: 'none' });
++    store = [e];
++    await editCup(e, editForm({ sugar: 'medium' }));
++    expect(raw(store[0])).toBe('medium');
++    expect(store[0].score).toBe(e.score);
++    await editCup(store[0], editForm({ rating: 4 }));
++    expect(raw(store[0])).toBe('medium');
++    await editCup(store[0], editForm({ sugar: null }));
++    expect('sugar' in store[0]).toBe(false);
++    store = [e];
++    await editCup(e, editForm({ method: 'filter', sugar: null }));
++    expect('sugar' in store[0]).toBe(false);
++  });
++
++  it('hatırlama: şeker son Türk kahvesinden', () => {
++    expect(lastSugar([cup({ method: 'filter' }), cup({ sugar: 'medium' }), cup({ sugar: 'none' })])).toBe('medium');
++    expect(lastSugar([cup(), cup({ sugar: 'none' })])).toBeNull();
++    expect(lastSugar([])).toBeNull();
++  });
++
++  it('ortalama: yalnız aynı şekerdeki yıldızlı fincanlar, en az 5', () => {
++    const none = [5, 4, 4, 5].map((rating) => cup({ rating, sugar: 'none' }));
++    const noise = [cup({ rating: 1, sugar: 'sweet' }), cup({ rating: 1 }), cup({ sugar: 'none' }), cup({ rating: 1, method: 'filter', sugar: 'none' })];
++    expect(sugarAverage(none[0], [...none, ...noise])).toBeNull();
++    const five = [...none, cup({ rating: 4, sugar: 'none' }), ...noise];
++    expect(sugarAverage(none[0], five)).toEqual({ sugar: 'none', cups: 5, avg: 4.4 });
++    expect(sugarAverage(noise[1], five)).toBeNull();
++  });
++
++  it('son not: evde aynı yöntemle yapılan son fincandan; notu yoksa daha eskiye bakılmaz', () => {
++    const h = [cup({ venueKind: 'office', note: 'ofis' }), cup({ method: 'filter', note: ' daha ince\nöğüt ', rating: 3, brew: { doseG: 18, waterMl: null, grind: null } }), cup(), cup({ note: 'eski' })];
++    expect(lastHomeNote(h, 'filter')).toEqual({ doseG: 18, rating: 3, note: 'daha ince öğüt' });
++    expect(lastHomeNote(h, 'turkish')).toBeNull();
++    expect(lastHomeNote(h, null)).toBeNull();
++  });
++
++  it('eski sürümde yöntemi değiştirilen fincanda kalan şeker, yöntem geri alınınca kendiliğinden dönmez', async () => {
++    const e = { ...cup({ sugar: 'sweet' }), method: 'espresso' as const };
++    store = [e];
++    await editCup(e, editForm({ sugar: null }));
++    expect(store[0].method).toBe('turkish');
++    expect('sugar' in store[0]).toBe(false);
++  });
++
++  it('öğütme "Orta" kalır; şeker adı başka alana karışmaz', () => {
++    expect(tr.capture.grind).toEqual({ fine: 'İnce', medium: 'Orta', coarse: 'İri' });
++  });
++});
+diff --git a/src/lib/turkish.ts b/src/lib/turkish.ts
+new file mode 100644
+index 0000000..dbd3e08
+--- /dev/null
++++ b/src/lib/turkish.ts
+@@ -0,0 +1,52 @@
++import { SUGARS, type CupEntry, type Sugar } from './types';
++
++/**
++ * Türk kahvesinin isteğe bağlı şekeri. Saf fonksiyonlar, testli.
++ * `sugar` alanı utcOffset gibi entries.ts'te "bilinen alan" DEĞİLDİR: olduğu gibi taşınır. Böylece bu alanı bilmeyen
++ * eski sürüm onu silmez ve aynı özeti (entryHash) üretir. Geçerli olup olmadığına burada, okurken bakılır.
++ */
++
++type Cup = Pick<CupEntry, 'method' | 'venueKind' | 'sugar' | 'rating' | 'note' | 'brew'>;
++
++const known = (v: unknown): v is Sugar => SUGARS.includes(v as Sugar);
++
++/** Fincanın geçerli şekeri; Türk kahvesi değilse (ör. eski sürümde yöntemi değiştirildiyse) ya da seçilmediyse null. */
++export function sugarOf(e: Pick<CupEntry, 'method'> & { sugar?: unknown }): Sugar | null {
++  return e.method === 'turkish' && known(e.sugar) ? e.sugar : null;
++}
++
++/**
++ * Kayda formdaki seçimi yazar. Seçim yoksa alan hiç eklenmez (eski fincanların özeti değişmesin).
++ * Daha yeni bir sürümün yazdığı, burada tanınmayan değer yeni seçim yapılmadıkça korunur.
++ */
++export function withSugar(entry: CupEntry, chosen: Sugar | null): CupEntry {
++  const { sugar: raw, ...rest } = entry;
++  if (entry.method !== 'turkish') return rest;
++  if (chosen) return { ...rest, sugar: chosen };
++  return raw == null || known(raw) ? rest : entry;
++}
++
++/** Yeni Türk kahvesinde hazır gelen şeker: son Türk kahvesininki. `history` en yeni önce. */
++export function lastSugar(history: readonly Cup[]): Sugar | null {
++  const last = history.find((e) => e.method === 'turkish');
++  return last ? sugarOf(last) : null;
++}
++
++/** Ortalama söylemek için aynı şekerde en az bu kadar yıldızlı fincan gerekir. */
++export const SUGAR_MIN_RATED = 5;
++
++/** Bu fincanın şekeriyle içilen yıldızlı Türk kahveleri: sayı ve ortalama. Yeterli değilse null. */
++export function sugarAverage(entry: Cup, all: readonly Cup[]): { sugar: Sugar; cups: number; avg: number } | null {
++  const sugar = sugarOf(entry);
++  if (!sugar) return null;
++  const stars = all.flatMap((e) => (e.rating && sugarOf(e) === sugar ? [e.rating] : []));
++  if (stars.length < SUGAR_MIN_RATED) return null;
++  return { sugar, cups: stars.length, avg: Math.round((stars.reduce((a, b) => a + b, 0) / stars.length) * 10) / 10 };
++}
++
++/** Aynı yöntemle evde yapılan son fincanın kendine bıraktığı not; o fincanda not yoksa null (daha eskisine bakılmaz). */
++export function lastHomeNote(history: readonly Cup[], method: string | null): { doseG: number | null; rating: number | null; note: string } | null {
++  const last = history.find((e) => e.venueKind === 'home' && e.method === method);
++  const note = last?.note?.trim().replace(/\s+/g, ' ');
++  return last && note ? { doseG: last.brew?.doseG ?? null, rating: last.rating ?? null, note } : null;
++}
+diff --git a/src/lib/types.ts b/src/lib/types.ts
+index 574439b..25401c7 100644
+--- a/src/lib/types.ts
++++ b/src/lib/types.ts
+@@ -28,6 +28,10 @@ export type Brew = {
+   grind: Grind | null;
+ };
+ 
++/** Türk kahvesinin şekeri, isteğe bağlı (turkish.ts). */
++export const SUGARS = ['none', 'little', 'medium', 'sweet'] as const;
++export type Sugar = (typeof SUGARS)[number];
++
+ export type ScoreParts = {
+   base: number;
+   effort: number;
+@@ -59,6 +63,8 @@ export type CupEntry = {
+   /** Detay modu (eski kayıtlarda yok). */
+   brew?: Brew | null;
+   note?: string | null;
++  /** Türk kahvesinin şekeri. utcOffset gibi "bilinen alan" değildir; doğrudan değil sugarOf() ile okunur. */
++  sugar?: Sugar;
+   /** Kişisel beğeni, 1-5 yıldız (uygulamanın skorundan ayrı). Verilmediyse yok/null. */
+   rating?: number | null;
+   /** H3 ölçümü: ekleme ekranının açılışından kayda kadar geçen süre (ms). */
+diff --git a/src/lib/useSugar.ts b/src/lib/useSugar.ts
+new file mode 100644
+index 0000000..fcb9c40
+--- /dev/null
++++ b/src/lib/useSugar.ts
+@@ -0,0 +1,22 @@
++import { useState } from 'react';
++import { lastSugar, sugarOf } from './turkish';
++import type { CupEntry, Method, Sugar } from './types';
++
++/**
++ * Fincan formunda Türk kahvesinin şekeri. Hazır gelen değer her çizimde hesaplanır (düzenleme: fincanın kendisi;
++ * "aynısından": o fincan; yeni: son Türk kahvesi); kullanıcı dokunduysa onun seçimi geçerlidir.
++ */
++export function useSugar(o: { history: CupEntry[]; original: CupEntry | null; againId: string | null; method: Method | null }) {
++  /** undefined = dokunulmadı, null = seçimi kaldırdı */
++  const [picked, setPicked] = useState<Sugar | null | undefined>(undefined);
++  const again = o.againId ? o.history.find((e) => e.id === o.againId) : undefined;
++  const base = o.original ? sugarOf(o.original) : again?.method === 'turkish' ? sugarOf(again) : lastSugar(o.history);
++  const on = o.method === 'turkish';
++  const value = on ? (picked === undefined ? base : picked) : null;
++  return {
++    value,
++    dirty: on && value !== base,
++    /** Seçili olana yeniden dokunmak kaldırır. */
++    toggle: (s: Sugar) => setPicked(s === value ? null : s),
++  };
++}
+diff --git a/src/lib/usual.replay.test.ts b/src/lib/usual.replay.test.ts
+new file mode 100644
+index 0000000..32ff73a
+--- /dev/null
++++ b/src/lib/usual.replay.test.ts
+@@ -0,0 +1,121 @@
++import { describe, expect, it } from 'vitest';
++import { utcOffsetAt } from './cupDay';
++import type { CupEntry, Method, VenueKind } from './types';
++import { clearUsual, USUAL_RULES, type UsualRules } from './usual';
++
++/**
++ * SANAL içicilerle geriye oynatma: gerçek kullanıcı verisi DEĞİL, yalnızca "son fincan" kuralıyla kıyas.
++ * Kurallar 1-30 tohumlarıyla ayarlandı; aşağıdaki sonuçlar hiç bakılmamış 1001-1040 tohumlarından.
++ * Tablo için: REPLAY=1 npx vitest run src/lib/usual.replay.test.ts
++ */
++type Kind = [Method, VenueKind, string | null];
++type Slot = { hour: number; sd: number; p: [number, number]; picks: [Kind, number][] }; // p: hafta içi, hafta sonu olasılığı
++const HOME: Kind = ['filter', 'home', null];
++const OFFICE: Kind = ['espresso', 'office', null];
++const CAFE: Kind = ['milk', 'independent', 'Köşe Kahve'];
++const CHAIN: Kind = ['milk', 'chain', 'Starbucks'];
++const TURKISH: Kind = ['turkish', 'home', null];
++const COLD: Kind = ['coldbrew', 'independent', 'Moc'];
++const random = (p: number): Slot => ({ hour: 14, sd: 3.5, p: [p, p], picks: [HOME, OFFICE, CAFE, CHAIN, TURKISH, COLD].map((k) => [k, 1]) });
++
++export const TYPES: Record<string, (day: number) => Slot[]> = {
++  'tek kahve': () => [{ hour: 8.5, sd: 0.7, p: [0.95, 0.9], picks: [[HOME, 0.93], [CAFE, 0.07]] }],
++  'sabah ev, öğleden sonra kafe': () => [
++    { hour: 8, sd: 0.7, p: [0.95, 0.9], picks: [[HOME, 0.9], [TURKISH, 0.1]] },
++    { hour: 15, sd: 1.2, p: [0.8, 0.6], picks: [[CAFE, 0.8], [CHAIN, 0.2]] },
++  ],
++  'ofis hafta içi, ev hafta sonu': () => [
++    { hour: 9, sd: 0.6, p: [0.95, 0], picks: [[OFFICE, 0.9], [CHAIN, 0.1]] },
++    { hour: 10, sd: 1, p: [0, 0.9], picks: [[HOME, 0.85], [CAFE, 0.15]] },
++    { hour: 14, sd: 1, p: [0.6, 0.3], picks: [[CAFE, 0.6], [TURKISH, 0.4]] },
++  ],
++  'günde üç kahve': () => [
++    { hour: 8, sd: 0.8, p: [1, 0.9], picks: [[HOME, 0.9], [CHAIN, 0.1]] },
++    { hour: 13, sd: 1, p: [0.9, 0.6], picks: [[OFFICE, 0.8], [CAFE, 0.2]] },
++    { hour: 20, sd: 1, p: [0.7, 0.7], picks: [[TURKISH, 0.9], [HOME, 0.1]] },
++  ],
++  '45. gün düzen değişir': (day) =>
++    day < 45
++      ? [{ hour: 8.5, sd: 0.8, p: [0.95, 0.9], picks: [[HOME, 0.9], [CAFE, 0.1]] }]
++      : [{ hour: 9, sd: 0.8, p: [0.95, 0.9], picks: [[CHAIN, 0.85], [HOME, 0.15]] }],
++  'düzensiz kâşif': () => [random(0.9)],
++};
++
++function rng(seed: number) {
++  let a = seed * 0x9e3779b1;
++  return () => {
++    a = (a + 0x6d2b79f5) | 0;
++    let t = Math.imul(a ^ (a >>> 15), 1 | a);
++    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
++    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
++  };
++}
++
++function drinker(slots: (day: number) => Slot[], seed: number, days = 90): CupEntry[] {
++  const rnd = rng(seed);
++  const gauss = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
++  const out: CupEntry[] = [];
++  for (let day = 0; day < days; day++) {
++    const weekday = new Date(2026, 5, 1 + day).getDay();
++    for (const s of slots(day)) {
++      if (rnd() >= s.p[weekday === 0 || weekday === 6 ? 1 : 0]) continue;
++      const hour = Math.min(23.5, Math.max(5, s.hour + gauss() * s.sd));
++      let x = rnd() * s.picks.reduce((t, [, w]) => t + w, 0);
++      const [method, venueKind, placeName] = (s.picks.find(([, w]) => (x -= w) < 0) ?? s.picks[0])[0];
++      const createdAt = new Date(2026, 5, 1 + day, Math.floor(hour), Math.floor((hour % 1) * 60)).toISOString();
++      out.push({ id: `${day}-${out.length}`, createdAt, utcOffset: utcOffsetAt(createdAt), photoUri: null, method, placeName, venueKind, notes: [], origin: null, score: 60, parts: { base: 60, effort: 0, depth: 0, discovery: 0, selectivity: 0 }, palateTypeId: 'x' });
++    }
++  }
++  return out.sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1));
++}
++
++const same = (e: CupEntry, m: Method, key: string) => e.method === m && (e.placeName ?? e.venueKind) === key;
++
++export function replay(type: string, seedList: number[], r: UsualRules = USUAL_RULES) {
++  const n = { cups: 0, last: 0, prefill: 0, shown: 0, right: 0 };
++  for (const seed of seedList) {
++    const all = drinker(TYPES[type], seed);
++    for (let i = r.minCups; i < all.length; i++) {
++      const e = all[i];
++      const last = all[i - 1];
++      const u = clearUsual(all.slice(0, i), new Date(e.createdAt), r.formShare, r);
++      const lastHit = same(e, last.method, last.placeName ?? last.venueKind);
++      const hit = !!u && same(e, u.method, u.where.kind === 'place' ? u.where.name : u.where.kind);
++      n.cups++;
++      if (lastHit) n.last++;
++      if (u ? hit : lastHit) n.prefill++;
++      if (u && u.share >= r.rowShare) {
++        n.shown++;
++        if (hit) n.right++;
++      }
++    }
++  }
++  return { last: n.last / n.cups, prefill: n.prefill / n.cups, shown: n.shown / n.cups, right: n.shown ? n.right / n.shown : 1 };
++}
++
++const seeds = (from: number, n: number) => Array.from({ length: n }, (_, i) => from + i);
++const REPORT = seeds(1001, 40);
++const pct = (x: number) => `${Math.round(x * 100)}%`;
++
++describe('her zamanki: sanal içicilerde geriye oynatma', () => {
++  if (process.env.TUNE) {
++    it('ayar (yalnız 1-30 tohumları)', () => {
++      const out: { rule: string; prefill: number; shown: number; right: number; worst: number }[] = [];
++      for (const halfLifeDays of [7, 10, 14, 21]) for (const hourSd of [1, 1.5, 2]) for (const otherDayType of [0.1, 0.3]) for (const formShare of [0.55, 0.7]) for (const rowShare of [0.75]) {
++        const s = Object.keys(TYPES).map((t) => replay(t, seeds(1, 30), { ...USUAL_RULES, halfLifeDays, hourSd, otherDayType, formShare, rowShare }));
++        const avg = (k: 'prefill' | 'shown' | 'right') => s.reduce((a, x) => a + x[k], 0) / s.length;
++        out.push({ rule: [halfLifeDays, hourSd, otherDayType, formShare].join('/'), prefill: avg('prefill'), shown: avg('shown'), right: avg('right'), worst: Math.min(...s.map((x) => x.prefill - x.last)) });
++      }
++      out.sort((a, b) => b.prefill - a.prefill);
++      console.log(out.map((x) => `${x.rule} form ${pct(x.prefill)} satır ${pct(x.shown)} doğru ${pct(x.right)} en kötü fark ${x.worst.toFixed(3)}`).join('\n'));
++    }, 600_000);
++  }
++
++  it('form için hiçbir türde "son fincan"dan kötü değil; düzenlilerde satır çoğunlukla doğru', () => {
++    const rows = Object.keys(TYPES).map((t) => ({ t, ...replay(t, REPORT) }));
++    if (process.env.REPLAY) console.log(rows.map((x) => `${x.t}: son fincan ${pct(x.last)}, form ${pct(x.prefill)}, satır çıkar ${pct(x.shown)}, çıkınca doğru ${pct(x.right)}`).join('\n'));
++    for (const x of rows) expect(x.prefill, x.t).toBeGreaterThanOrEqual(x.last - 0.01);
++    for (const x of rows.filter((y) => y.t !== 'düzensiz kâşif')) expect(x.right, x.t).toBeGreaterThan(0.75);
++    expect(rows.find((x) => x.t === 'düzensiz kâşif')!.shown).toBeLessThan(0.1);
++  }, 60_000);
++});
+diff --git a/src/lib/usual.test.ts b/src/lib/usual.test.ts
+new file mode 100644
+index 0000000..d53ef78
+--- /dev/null
++++ b/src/lib/usual.test.ts
+@@ -0,0 +1,75 @@
++import { describe, expect, it } from 'vitest';
++import type { CupEntry, Method, VenueKind } from './types';
++import { clearUsual, rankUsual, USUAL_RULES, usualNow } from './usual';
++
++let n = 0;
++const cup = (at: Date, method: Method = 'filter', venueKind: VenueKind = 'home', placeName: string | null = null, extra: Partial<CupEntry> = {}): CupEntry => ({
++  id: `c${n++}`, createdAt: at.toISOString(), photoUri: null, method, placeName, venueKind, notes: [], origin: null,
++  score: 60, parts: { base: 60, effort: 0, depth: 0, discovery: 0, selectivity: 0 }, palateTypeId: 'x', ...extra,
++});
++// 2026-06-19 Cuma
++const day = (back: number, h: number, m = 0) => new Date(2026, 5, 19 - back, h, m);
++const mornings = (k = 12) => Array.from({ length: k }, (_, i) => cup(day(i + 1, 8, 15)));
++
++describe('her zamanki', () => {
++  it('alışılmış saatte o kahveyi önerir', () => {
++    const u = usualNow(mornings(), day(0, 8, 30));
++    expect(u).toMatchObject({ method: 'filter', where: { kind: 'home' } });
++    expect(u!.share).toBe(1);
++  });
++  it('sabah ve öğleden sonra ayrı alışkanlıktır; son fincana bakmaz', () => {
++    const list = [...mornings(), ...Array.from({ length: 12 }, (_, i) => cup(day(i + 1, 15), 'milk', 'independent', 'Moc'))];
++    expect(usualNow(list, day(0, 8, 30))!.method).toBe('filter');
++    expect(usualNow(list, day(0, 15, 10))!.where).toEqual({ kind: 'place', name: 'Moc' });
++  });
++  it('hafta içi ofis, hafta sonu ev', () => {
++    const list = Array.from({ length: 28 }, (_, i) => {
++      const d = day(i + 1, 9);
++      return d.getDay() % 6 === 0 ? cup(d) : cup(d, 'espresso', 'office');
++    });
++    expect(clearUsual(list, day(0, 9), USUAL_RULES.rowShare)!.where.kind).toBe('office'); // Cuma
++    expect(clearUsual(list, new Date(2026, 5, 20, 9), USUAL_RULES.rowShare)!.where.kind).toBe('home'); // Cumartesi
++  });
++  it('az fincan, bölünmüş alışkanlık ve alışılmadık saatte susar', () => {
++    expect(usualNow([], day(0, 8))).toBeNull();
++    expect(usualNow(mornings(7), day(0, 8))).toBeNull();
++    const split = Array.from({ length: 16 }, (_, i) => cup(day(i + 1, 8), i % 2 ? 'filter' : 'espresso'));
++    expect(usualNow(split, day(0, 8))).toBeNull();
++    expect(usualNow(mornings(30), day(0, 3))).toBeNull();
++    expect(usualNow(mornings(30), day(0, 20))).toBeNull();
++  });
++  it('günün bu bölümünde eklendiyse ya da az önce fincan yazıldıysa susar', () => {
++    const list = mornings();
++    expect(usualNow([...list, cup(day(0, 7))], day(0, 10))).toBeNull();
++    expect(usualNow([...list, cup(day(0, 8), 'espresso', 'office')], day(0, 8, 30))).toBeNull();
++    expect(usualNow([...list, cup(day(0, 6), 'espresso', 'office')], day(0, 8, 30))?.method).toBe('filter');
++  });
++  it('içilen kahve günün sonraki bölümünde ve gece yarısından sonra yeniden sorulmaz; aynı kahve öğleden sonra da içiliyorsa sorulur', () => {
++    const list = [...mornings(30), cup(day(0, 8, 30))];
++    for (const h of [10, 11, 12, 13]) expect(usualNow(list, day(0, h, 5))).toBeNull();
++    expect(usualNow(mornings(30), day(0, 11, 5))?.method).toBe('filter'); // henüz içilmediyse sorulur
++    const late = [...Array.from({ length: 20 }, (_, i) => cup(day(i + 1, 23, 40), 'turkish')), cup(day(0, 22, 50), 'turkish')];
++    expect(usualNow(late, day(-1, 0, 10))).toBeNull();
++    const twice = [...list, ...Array.from({ length: 20 }, (_, i) => cup(day(i + 1, 16)))];
++    expect(usualNow(twice, day(0, 16))?.method).toBe('filter');
++  });
++  it('ekranın "şimdi"si az önceki fincandan eskiyse de susar', () => {
++    expect(usualNow([...mornings(), cup(day(0, 8, 31), 'espresso', 'office')], day(0, 8, 30))).toBeNull();
++  });
++  it('gece yarısının iki yanı yakındır', () => {
++    const list = Array.from({ length: 12 }, (_, i) => cup(day(i + 1, 23, 40), 'turkish'));
++    expect(rankUsual(list, day(0, 0, 10))[0].weight).toBeGreaterThan(3);
++  });
++  it('başka saat dilimindeki sabah kahvesi içildiği yerin saatiyle sayılır', () => {
++    const here = -day(0, 8).getTimezoneOffset();
++    // 8 saat batıda yerel 08:15: bu telefonun saatiyle 16:15
++    const list = Array.from({ length: 12 }, (_, i) => cup(day(i + 1, 16, 15), 'filter', 'home', null, { utcOffset: here - 480 }));
++    expect(clearUsual(list, day(0, 8, 30), USUAL_RULES.rowShare)?.method).toBe('filter');
++    expect(clearUsual(list, day(0, 16, 15), USUAL_RULES.rowShare)).toBeNull();
++  });
++  it('zincirin şubeleri tek mekan; ad en son yazılan. Eski ve ileri tarihli fincan sayılmaz', () => {
++    const list = Array.from({ length: 10 }, (_, i) => cup(day(i + 1, 9), 'milk', 'chain', i === 0 ? 'Starbucks Moda' : 'Starbucks'));
++    expect(clearUsual(list, day(0, 9), USUAL_RULES.rowShare)!.where).toEqual({ kind: 'place', name: 'Starbucks Moda' });
++    expect(rankUsual([cup(day(-3, 9)), cup(day(200, 9))], day(0, 9))).toEqual([]);
++  });
++});
+diff --git a/src/lib/usual.ts b/src/lib/usual.ts
+new file mode 100644
+index 0000000..a3a512d
+--- /dev/null
++++ b/src/lib/usual.ts
+@@ -0,0 +1,105 @@
++import { cupDate } from './cupDay';
++import type { Where } from './cupSave';
++import { DAY_PARTS, dayKey } from './progress';
++import { placeKey } from './scoring';
++import type { CupEntry, Method } from './types';
++
++/**
++ * "Her zamanki mi?": bu saatte hangi yöntem + mekan içiliyor? Saf hesap, telefonda, testli.
++ * Her geçmiş fincan kendi grubuna (yöntem + mekan) bir oy verir; oy, ne kadar yeni, ne kadar yakın saatte ve aynı tür
++ * günde (hafta içi / sonu) içildiyse o kadar ağırdır. Sayılar usual.replay.test.ts'teki SANAL içicilerde ayarlandı.
++ */
++export const USUAL_RULES = {
++  /** Oy bu kadar günde yarıya iner: tatil ya da yeni iş birkaç haftada eski alışkanlığın yerini alsın */
++  halfLifeDays: 10,
++  /** Saat farkının standart sapması: 1 saat sapan fincan hâlâ "aynı kahve", 4 saat sonraki değil */
++  hourSd: 1.5,
++  /** Hafta içi fincanın hafta sonu tahminindeki ağırlığı (ve tersi). 0 değil: her gün aynısını içende iki düzen yok */
++  otherDayType: 0.1,
++  /** Bundan eski fincan hesaba girmez (oyu zaten binde birkaç) */
++  maxAgeDays: 90,
++  /** Az fincanda alışkanlık denmez */
++  minCups: 8,
++  /** Önerilen gruptan en az bu kadar fincan */
++  minGroup: 3,
++  /** Bu saate yakın toplam oy: gece 3'te açana uzak saatlerin kırıntısından öneri çıkmasın */
++  minWeight: 1,
++  /** Form: oyların yarıdan fazlası tek gruptaysa hazır seçilir (yanlışsa zaten tek dokunuşla değişir) */
++  formShare: 0.55,
++  /** Ana sayfadaki satır daha emin olmalı: dokununca doğrudan kaydeder, sık yanılırsa göz ardı edilir */
++  rowShare: 0.75,
++  /** Az önce fincan eklendiyse (saat) yenisi önerilmez: ikinci dokunuş aynı kahveyi iki kez yazmasın */
++  quietHours: 1,
++  /** Aynı kahve bu kadar saat içinde içildiyse yeniden sorulmaz (saat 08:30'daki kahve 11:30'da "her zamanki mi?" olmasın) */
++  repeatHours: 5,
++};
++export type UsualRules = typeof USUAL_RULES;
++
++export type UsualGroup = { key: string; method: Method; where: Where; cups: number; weight: number; share: number };
++
++const HOUR = 3_600_000;
++const DAY = 24 * HOUR;
++
++function groupOf(e: CupEntry): { key: string; where: Where } | null {
++  if (e.venueKind === 'home' || e.venueKind === 'office') return { key: `${e.method}|${e.venueKind}`, where: { kind: e.venueKind } };
++  const place = placeKey(e);
++  return place && e.placeName ? { key: `${e.method}|place:${place}`, where: { kind: 'place', name: e.placeName } } : null;
++}
++
++const hourOf = (d: Date) => d.getHours() + d.getMinutes() / 60;
++const isWeekend = (d: Date) => d.getDay() === 0 || d.getDay() === 6;
++const partOf = (d: Date) => DAY_PARTS.find((p) => d.getHours() >= p.from && d.getHours() < p.to)?.key;
++
++/** Bu ana göre gruplar, en ağır önce. Zincirin şubeleri tek mekandır; adı en son yazılan hali. */
++export function rankUsual(entries: readonly CupEntry[], now: Date, r: UsualRules = USUAL_RULES): UsualGroup[] {
++  const groups = new Map<string, UsualGroup & { last: string }>();
++  let total = 0;
++  for (const e of entries) {
++    const age = (now.getTime() - Date.parse(e.createdAt)) / DAY;
++    if (!(age >= 0 && age <= r.maxAgeDays)) continue;
++    const g = groupOf(e);
++    if (!g) continue;
++    const at = cupDate(e); // içildiği yerin saati: seyahatteki sabah kahvesi de sabah sayılır
++    const apart = Math.abs(hourOf(at) - hourOf(now));
++    const gap = Math.min(apart, 24 - apart); // 23:30 ile 00:30 bir saat aralı
++    const w = 0.5 ** (age / r.halfLifeDays) * Math.exp(-(gap * gap) / (2 * r.hourSd * r.hourSd)) * (isWeekend(at) === isWeekend(now) ? 1 : r.otherDayType);
++    total += w;
++    const cur = groups.get(g.key);
++    if (!cur) groups.set(g.key, { ...g, method: e.method, cups: 1, weight: w, share: 0, last: e.createdAt });
++    else {
++      cur.cups++;
++      cur.weight += w;
++      if (e.createdAt > cur.last) {
++        cur.last = e.createdAt;
++        cur.where = g.where;
++      }
++    }
++  }
++  return [...groups.values()]
++    .sort((a, b) => b.weight - a.weight || (a.last < b.last ? 1 : -1))
++    .map(({ last: _last, ...g }) => ({ ...g, share: total > 0 ? g.weight / total : 0 }));
++}
++
++/** Tek grup açıkça öndeyse o; değilse null (tahmin yerine susulur). */
++export function clearUsual(entries: readonly CupEntry[], now: Date, minShare: number, r: UsualRules = USUAL_RULES): UsualGroup | null {
++  if (entries.length < r.minCups) return null;
++  const top = rankUsual(entries, now, r)[0];
++  return top && top.cups >= r.minGroup && top.weight >= r.minWeight && top.share >= minShare ? top : null;
++}
++
++/** Ana sayfadaki satır: açık bir alışkanlık var, günün bu bölümünde henüz eklenmedi ve az önce başka fincan yazılmadı. */
++export function usualNow(entries: readonly CupEntry[], now: Date, r: UsualRules = USUAL_RULES): UsualGroup | null {
++  const today = dayKey(now);
++  const part = partOf(now);
++  const top = clearUsual(entries, now, r.rowShare, r);
++  if (!top) return null;
++  for (const e of entries) {
++    // Eksi olabilir: ekranın "şimdi"si az önceki fincandan eski kalmış ya da telefonun saati geri alınmış
++    const since = now.getTime() - Date.parse(e.createdAt);
++    if (since < r.quietHours * HOUR) return null;
++    const at = cupDate(e);
++    if (since >= r.repeatHours * HOUR && !(dayKey(at) === today && partOf(at) === part)) continue;
++    if (groupOf(e)?.key === top.key) return null;
++  }
++  return top;
++}
+diff --git a/src/web/matchPage.test.ts b/src/web/matchPage.test.ts
+new file mode 100644
+index 0000000..81e1a66
+--- /dev/null
++++ b/src/web/matchPage.test.ts
+@@ -0,0 +1,89 @@
++// @ts-expect-error node türleri projede yok
++import { execFileSync } from 'node:child_process';
++// @ts-expect-error node türleri projede yok (test yalnız Node'da çalışır)
++import { readFileSync } from 'node:fs';
++// @ts-expect-error node türleri projede yok
++import vm from 'node:vm';
++import { describe, expect, it } from 'vitest';
++import { PALATE_TYPES } from '../config/scoring.config';
++import { matchLink } from '../config/brand';
++import { compatibility, decodeCode, encodeProfile, extractCode, METHODS_ORDER, NOTES_ORDER, type TasteProfile } from '../lib/match';
++import { starterTasteProfile, type UsualPlace } from '../lib/onboarding';
++import { tr } from '../i18n/tr';
++import { en } from '../i18n/en';
++import { MATCH_PAGE_STRINGS } from './matchStrings';
++
++// Yayındaki betik (docs/uyum.js) uygulamanın koduyla aynı sonucu vermeli. Kırılırsa: node scripts/buildMatchPage.mjs
++type Web = {
++  codeFromHash: (h: string) => string | null;
++  decodeCode: typeof decodeCode;
++  encodeProfile: typeof encodeProfile;
++  compatibility: typeof compatibility;
++  starterTasteProfile: typeof starterTasteProfile;
++  strings: typeof MATCH_PAGE_STRINGS;
++};
++const ctx = vm.createContext({}) as { CuppedMatch: Web };
++vm.runInContext(readFileSync('docs/uyum.js', 'utf8'), ctx);
++const web = ctx.CuppedMatch;
++const plain = <T,>(v: T): T => JSON.parse(JSON.stringify(v)); // vm nesneleri başka bağlamdan gelir
++
++let seed = 7;
++const rnd = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
++function randomProfile(typeId: string): TasteProfile {
++  const first = rnd(8);
++  const second = rnd(8);
++  const notes = [first, second].filter((i, k, a) => i < 7 && a.indexOf(i) === k).map((i) => NOTES_ORDER[i]);
++  return { typeId, notes, methods: Object.fromEntries(METHODS_ORDER.map((m) => [m, rnd(4)])) as TasteProfile['methods'], home: rnd(4), cafe: rnd(4) };
++}
++
++describe('web uyum sayfası = uygulama', () => {
++  it('bütün damak tipleri ve rastgele kodlarda aynı kod, aynı uyum', () => {
++    for (const a of PALATE_TYPES)
++      for (const b of PALATE_TYPES)
++        for (let i = 0; i < 20; i++) {
++          const pa = randomProfile(a.id);
++          const pb = randomProfile(b.id);
++          const code = encodeProfile(pa);
++          expect(web.encodeProfile(pa)).toBe(code);
++          expect(web.codeFromHash(`#${code}`)).toBe(code);
++          expect(plain(web.decodeCode(code))).toEqual(decodeCode(code));
++          expect(plain(web.compatibility(pa, pb))).toEqual(compatibility(pa, pb));
++        }
++  });
++  it('anket cevaplarının hepsinde aynı ilk tahmin', () => {
++    const notePicks = [[], ...NOTES_ORDER.map((n) => [n]), ...NOTES_ORDER.flatMap((n) => NOTES_ORDER.filter((x) => x !== n).map((x) => [n, x]))];
++    for (const usualPlace of ['home', 'cafe', 'office', 'mixed'] as UsualPlace[])
++      for (const favMethod of METHODS_ORDER)
++        for (const notes of notePicks) {
++          const p = starterTasteProfile({ usualPlace, favMethod, notes });
++          expect(plain(web.starterTasteProfile({ usualPlace, favMethod, notes }))).toEqual(p);
++          expect(decodeCode(encodeProfile(p))).toEqual(p);
++        }
++  });
++  it('docs/uyum.js kaynakla aynı (sayfa kodu ve mağaza bağlantıları dahil)', () => {
++    execFileSync('node', ['scripts/buildMatchPage.mjs', '--check'], { stdio: 'pipe' });
++  }, 30000);
++  it('metinler güncel', () => {
++    expect(plain(web.strings)).toEqual(plain(MATCH_PAGE_STRINGS));
++    expect(web.strings.en.types.classic_master.name).not.toBe(web.strings.tr.types.classic_master.name);
++  });
++  it('kod dışındaki her şey reddedilir', () => {
++    const code = encodeProfile(randomProfile('night_shift'));
++    for (const bad of ['', '#', code, `#${code}x`, `#x${code}`, `#${code}&a=1`, `# ${code}`, '#ABC-DEF', '#<img src=x onerror=alert(1)>', '#%3Cb%3E', `#${code}\n`])
++      expect(web.codeFromHash(bad)).toBeNull();
++    expect(web.codeFromHash(`#${code.toLowerCase().replace('-', '')}`)).toBe(code);
++  });
++});
++
++describe('uyum bağlantısı', () => {
++  it('QR, tek başına bağlantı ve mesajın tamamından aynı kod okunur; eski bağlantı da okunur', () => {
++    for (const t of PALATE_TYPES)
++      for (let i = 0; i < 200; i++) {
++        const code = encodeProfile(randomProfile(t.id));
++        const link = matchLink(code);
++        const texts = [link, link.replace('uyum.html', 'en/match.html'), tr.match.shareMessage(code, link), en.match.shareMessage(code, link), `cupped://match?code=${code}`];
++        for (const s of ['tr', 'en'] as const) texts.push(MATCH_PAGE_STRINGS[s].message.replace('{pct}', '72%').replace('{link}', link));
++        for (const s of texts) expect(extractCode(s)).toBe(code);
++      }
++  });
++});
+diff --git a/src/web/matchPage.ts b/src/web/matchPage.ts
+new file mode 100644
+index 0000000..216eaa7
+--- /dev/null
++++ b/src/web/matchPage.ts
+@@ -0,0 +1,196 @@
++import { compatibility, decodeCode, encodeProfile, METHODS_ORDER, NOTES_ORDER, type TasteProfile } from '../lib/match';
++import { starterTasteProfile, type UsualPlace } from '../lib/onboarding';
++import type { Method, TasteNote } from '../lib/types';
++import type { MatchPageStrings } from './matchStrings';
++
++/**
++ * Tarayıcıda Damak Uyumu (docs/uyum.html ve docs/en/match.html). Hesap uygulamanın kendi kodudur; bu dosya
++ * `node scripts/buildMatchPage.mjs` ile docs/uyum.js'e derlenir. Bu dosyayı, match.ts'i, palate.ts'i ya da kullanılan
++ * metinleri değiştirince betiği yeniden çalıştır (matchPage.test.ts unutulursa kırılır).
++ * Ağ isteği, çerez, depolama ve ölçüm yok. Koddan gelen hiçbir şey HTML olarak yazılmaz.
++ */
++
++/** Mağaza bağlantıları: yayından sonra doldurulur. İkisi de boşken sayfa "yakında" der. */
++const STORES = { ios: '', android: '' };
++
++declare const __STRINGS__: Record<'tr' | 'en', MatchPageStrings>;
++
++/** '#' sonrasını okur: tam olarak bir damak kodu değilse null. */
++function codeFromHash(hash: string): string | null {
++  const m = /^#([0-9A-Za-z]{3})-?([0-9A-Za-z]{3})$/.exec(hash);
++  if (!m) return null;
++  const friend = decodeCode(m[1] + m[2]);
++  return friend && encodeProfile(friend);
++}
++
++/** Testler derlenmiş sayfayı uygulamanın koduyla karşılaştırır. */
++Object.assign(globalThis, { CuppedMatch: { codeFromHash, decodeCode, encodeProfile, compatibility, starterTasteProfile, STORES, strings: __STRINGS__ } });
++
++type Child = Node | string;
++function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, ...children: Child[]): HTMLElementTagNameMap[K] {
++  const n = document.createElement(tag);
++  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
++  n.append(...children); // metinler metin düğümü olur, HTML olarak yorumlanmaz
++  return n;
++}
++function button(label: string, cls: string, onClick: () => void) {
++  const b = el('button', { type: 'button', class: cls }, label);
++  b.addEventListener('click', onClick);
++  return b;
++}
++
++function start(root: HTMLElement) {
++  const lang = document.documentElement.lang === 'en' ? 'en' : 'tr';
++  const t = __STRINGS__[lang];
++  const pctText = (n: number) => (lang === 'tr' ? `%${n}` : `${n}%`);
++
++  let code: string | null = null;
++  let friend: TasteProfile | null = null;
++  let place: UsualPlace | null = null;
++  let method: Method | null = null;
++  let notes: TasteNote[] = [];
++
++  /** Ekranı değiştirir; klavye ve ekran okuyucu yeni başlıktan sürer. */
++  function show(first: boolean, ...nodes: Node[]) {
++    root.replaceChildren(...nodes);
++    if (first) return;
++    window.scrollTo(0, 0);
++    root.querySelector<HTMLElement>('[data-focus]')?.focus({ preventScroll: true });
++  }
++  const openInApp = (cls: string) => el('a', { class: cls, href: `cupped://match?code=${code}` }, t.open);
++
++  function load(first: boolean) {
++    code = codeFromHash(window.location.hash);
++    friend = code ? decodeCode(code) : null;
++    place = method = null;
++    notes = [];
++    const other = document.getElementById('lang') as HTMLAnchorElement | null;
++    if (other) other.hash = code ?? '';
++    if (friend) question(0, first);
++    else show(first, el('h1', { tabindex: '-1', 'data-focus': '' }, t.badTitle), el('p', { class: 'lead', role: 'alert' }, t.badBody));
++  }
++
++  function question(step: 0 | 1 | 2, first = false) {
++    const head =
++      step === 0
++        ? [el('h1', {}, t.title), el('p', { class: 'lead' }, t.invite.replace('{type}', t.types[friend!.typeId].name))]
++        : [];
++    const title = [t.placeQ, t.methodQ, t.notesQ][step];
++    const box = el(
++      'section',
++      { 'aria-labelledby': 'q' },
++      el('p', { class: 'step' }, `${t.step} ${step + 1}/3`),
++      el('h2', { id: 'q', tabindex: '-1', 'data-focus': '' }, title),
++    );
++    if (step === 0) {
++      for (const [k, label] of Object.entries(t.place)) box.append(button(label, 'option', () => ((place = k as UsualPlace), question(1))));
++    } else if (step === 1) {
++      for (const m of METHODS_ORDER) box.append(button(t.methods[m], 'option', () => ((method = m), question(2))));
++    } else {
++      const go = button(t.seeNoNotes, 'primary', result);
++      const chips = NOTES_ORDER.map((n) => {
++        const b = button(t.notes[n], 'chip', () => {
++          if (notes.includes(n)) notes = notes.filter((x) => x !== n);
++          else if (notes.length < 2) notes = [...notes, n];
++          paint();
++        });
++        return { n, b };
++      });
++      const paint = () => {
++        for (const { n, b } of chips) {
++          b.setAttribute('aria-pressed', String(notes.includes(n)));
++          b.setAttribute('aria-disabled', String(notes.length >= 2 && !notes.includes(n)));
++        }
++        go.textContent = notes.length ? t.see : t.seeNoNotes;
++      };
++      paint();
++      box.append(el('p', { class: 'hint' }, t.notesHint), el('div', { class: 'chips' }, ...chips.map((c) => c.b)), go);
++    }
++    const foot =
++      step === 0
++        ? el('p', { class: 'open' }, t.haveApp, ' ', openInApp('outline'))
++        : button(t.back, 'plain', () => question((step - 1) as 0 | 1));
++    show(first, ...head, box, foot);
++  }
++
++  function result() {
++    const mine = starterTasteProfile({ usualPlace: place!, favMethod: method!, notes });
++    const m = compatibility(mine, friend!);
++    const pct = pctText(m.pct);
++    const x = t.match;
++    const common =
++      m.common?.kind === 'note' ? t.notes[m.common.note] : m.common?.kind === 'method' ? t.methods[m.common.method] : m.common ? x.sameType : x.commonNone;
++    const clash = m.clash ? x.clashes[m.clash] : m.pct >= 60 ? x.clashNone : x.clashUnclear;
++    const type = (who: string, id: string) => el('div', {}, el('dt', {}, who), el('dd', {}, t.types[id].name));
++    const row = (k: string, v: string) => el('div', {}, el('dt', {}, k), el('dd', {}, v));
++
++    const myCode = encodeProfile(mine);
++    const link = `${window.location.origin}${window.location.pathname}#${myCode}`;
++    const message = t.message.replace('{pct}', pct).replace('{link}', link);
++    const status = el('p', { class: 'hint', role: 'status' });
++    const copy = async () => {
++      try {
++        await navigator.clipboard.writeText(link);
++        status.textContent = t.copied;
++      } catch {
++        status.replaceChildren(t.copyFail, ' ', el('span', { class: 'link' }, link));
++      }
++    };
++    const send = async () => {
++      try {
++        await navigator.share({ text: message });
++      } catch (e) {
++        if ((e as Error)?.name !== 'AbortError') await copy(); // vazgeçmek hata değil
++      }
++    };
++    const canShare = typeof navigator.share === 'function';
++
++    const stores = [
++      ['App Store', STORES.ios],
++      ['Google Play', STORES.android],
++    ].filter(([, url]) => url);
++
++    show(
++      false,
++      el(
++        'section',
++        { class: 'result' },
++        el('h1', { tabindex: '-1', 'data-focus': '' }, el('span', { class: 'step' }, x.kicker), ' ', el('span', { class: 'pct' }, pct)),
++        el('p', { class: 'verdict' }, [...t.verdict].reverse().find(([min]) => m.pct >= min)![1]),
++        el('dl', { class: 'types' }, type(t.you, mine.typeId), type(t.friend, friend!.typeId)),
++        el('p', { class: 'hint' }, t.types[mine.typeId].tagline),
++        el('dl', {}, row(x.common, common), row(x.clash, clash), row(x.idea, x.ideas[m.idea])),
++        el('p', { class: 'hint' }, t.guess),
++      ),
++      el(
++        'section',
++        {},
++        el('h2', {}, t.sendTitle),
++        el('p', {}, t.sendBody),
++        el('p', { class: 'code' }, `${t.code}: `, el('strong', {}, myCode)),
++        ...(canShare ? [button(t.send, 'primary', send)] : []),
++        button(t.copy, canShare ? 'outline wide' : 'primary', copy),
++        status,
++      ),
++      el(
++        'section',
++        {},
++        el('h2', {}, t.appTitle),
++        el('p', {}, t.appBody),
++        ...(stores.length
++          ? [el('p', { class: 'stores' }, ...stores.map(([name, url]) => el('a', { class: 'outline', href: url }, name))), el('p', { class: 'hint' }, t.after)]
++          : [el('p', { class: 'soon' }, t.soon)]),
++        el('p', { class: 'open' }, t.haveApp, ' ', openInApp('outline')),
++      ),
++      button(t.again, 'plain', () => load(false)),
++    );
++  }
++
++  window.addEventListener('hashchange', () => load(false));
++  load(true);
++}
++
++if (typeof document !== 'undefined') {
++  const root = document.getElementById('app');
++  if (root) start(root);
++}
+diff --git a/src/web/matchStrings.ts b/src/web/matchStrings.ts
+new file mode 100644
+index 0000000..5b97937
+--- /dev/null
++++ b/src/web/matchStrings.ts
+@@ -0,0 +1,101 @@
++import { EN_PALATE_TYPES } from '../i18n/enData';
++import { en } from '../i18n/en';
++import { tr, type Strings } from '../i18n/tr';
++import { PALATE_TYPES } from '../config/scoring.config';
++
++/**
++ * Web uyum sayfasının metinleri. Uygulamada zaten olanlar oradan alınır (iki kopya olmasın); yalnız sayfaya özgü
++ * olanlar burada. scripts/buildMatchPage.mjs bunları üretim anında (Türkçe ortamda) okuyup docs/uyum.js'e gömer.
++ */
++const PAGE = {
++  tr: {
++    title: 'Kahve damağınız uyuşuyor mu?',
++    invite: (type: string) => `Arkadaşının damak tipi: ${type}. Üç soruya cevap ver, uyumunuzu gör.`,
++    step: 'Soru',
++    back: 'Geri',
++    see: 'Uyumu gör',
++    seeNoNotes: 'Bilmiyorum, uyumu gör',
++    notesHint: 'En fazla 2 tat seçebilirsin.',
++    haveApp: 'Cupped yüklüyse',
++    open: "Cupped'ta aç",
++    you: 'Sen',
++    friend: 'Arkadaşın',
++    guess: 'Bu bir ilk tahmin: senin tarafın yalnız üç cevaba dayanıyor.',
++    sendTitle: 'Sonucu arkadaşına gönder',
++    sendBody: 'Bağlantıda damak kodun var; arkadaşın açıp "Cupped\'ta aç"a dokununca uyumunuzu kendi telefonunda görür.',
++    send: 'Gönder',
++    copy: 'Bağlantıyı kopyala',
++    copied: 'Kopyalandı',
++    copyFail: 'Kopyalanamadı. Bağlantıyı elle seç:',
++    code: 'Damak kodun',
++    message: (pct: string, link: string) => `Kahve uyumumuz ${pct}! Benim damak kodum burada: ${link}`,
++    appTitle: 'Gerçek damak tipini bul',
++    appBody: 'Cupped ücretsiz bir kahve günlüğü. Fincanlarını kaydettikçe tahminin yerini gerçek damak tipin alır.',
++    soon: "Yakında App Store ve Google Play'de",
++    after: "Kurunca bu sayfaya dön ve \"Cupped'ta aç\"a dokun; uyumunuz orada çıkar.",
++    again: 'Yeniden cevapla',
++    badTitle: 'Bu bağlantı okunamadı',
++    badBody: 'Damak kodu eksik ya da hatalı. Arkadaşından bağlantıyı yeniden göndermesini iste.',
++  },
++  en: {
++    title: 'Do your coffee tastes match?',
++    invite: (type: string) => `Your friend's palate type: ${type}. Answer three questions to see your match.`,
++    step: 'Question',
++    back: 'Back',
++    see: 'See our match',
++    seeNoNotes: 'Not sure, see our match',
++    notesHint: 'You can pick up to 2 flavors.',
++    haveApp: 'Already have Cupped?',
++    open: 'Open in Cupped',
++    you: 'You',
++    friend: 'Your friend',
++    guess: 'This is a first guess: your side is based on just three answers.',
++    sendTitle: 'Send it to your friend',
++    sendBody: 'The link holds your palate code; when your friend opens it and taps "Open in Cupped", they see the match on their own phone.',
++    send: 'Send',
++    copy: 'Copy link',
++    copied: 'Copied',
++    copyFail: "Couldn't copy. Select the link yourself:",
++    code: 'Your palate code',
++    message: (pct: string, link: string) => `Our coffee match is ${pct}! Here is my palate code: ${link}`,
++    appTitle: 'Find your real palate type',
++    appBody: 'Cupped is a free coffee diary. As you log cups, your real palate type replaces the guess.',
++    soon: 'Coming soon to the App Store and Google Play',
++    after: 'Once installed, come back to this page and tap "Open in Cupped" to see your match there.',
++    again: 'Answer again',
++    badTitle: "This link couldn't be read",
++    badBody: 'The palate code is missing or wrong. Ask your friend to send the link again.',
++  },
++};
++
++/** Yüzdeye göre değişen cümle, [en az yüzde, cümle] basamaklarına çevrilir (eşikler uygulamadan okunur). */
++function verdictSteps(verdict: (p: number) => string): [number, string][] {
++  const out: [number, string][] = [];
++  for (let p = 0; p <= 100; p++) if (!out.length || out[out.length - 1][1] !== verdict(p)) out.push([p, verdict(p)]);
++  return out;
++}
++
++function build(s: Strings, page: (typeof PAGE)['tr'], types: Record<string, { name: string; tagline: string }>) {
++  const { common, clash, idea, commonNone, clashNone, clashUnclear, clashes, ideas, sameType, kicker } = s.match;
++  const { placeQ, methodQ, notesQ, place } = s.onboarding;
++  return {
++    ...page,
++    invite: page.invite('{type}'),
++    message: page.message('{pct}', '{link}'),
++    match: { common, clash, idea, commonNone, clashNone, clashUnclear, clashes, ideas, sameType, kicker },
++    verdict: verdictSteps(s.match.verdict),
++    placeQ,
++    methodQ,
++    notesQ,
++    place,
++    methods: s.methods,
++    notes: s.notes,
++    types,
++  };
++}
++
++const typesTr = Object.fromEntries(PALATE_TYPES.map((t) => [t.id, { name: t.name, tagline: t.tagline }]));
++
++/** Yalnız Türkçe ortamda (test / üretim betiği) doğru: `tr` ve PALATE_TYPES orada Türkçedir. */
++export const MATCH_PAGE_STRINGS = { tr: build(tr, PAGE.tr, typesTr), en: build(en, PAGE.en, EN_PALATE_TYPES) };
++export type MatchPageStrings = (typeof MATCH_PAGE_STRINGS)['tr'];

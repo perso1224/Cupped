@@ -1,0 +1,1035 @@
+diff --git a/src/__screens__/History.screen.tsx b/src/__screens__/History.screen.tsx
+index 5241add..b918f33 100644
+--- a/src/__screens__/History.screen.tsx
++++ b/src/__screens__/History.screen.tsx
+@@ -2,13 +2,15 @@
+ import { describe, expect, it, jest, beforeEach } from '@jest/globals';
+ import { fireEvent, render, screen } from '@testing-library/react-native';
+ import { tr, upper } from '../i18n/tr';
++import { placeKey } from '../lib/scoring';
+ import type { CupEntry } from '../lib/types';
+ 
+ let mockEntries: CupEntry[] | null = [];
++let mockParams: Record<string, string> = {};
+ const mockPush = jest.fn();
+ jest.mock('expo-router', () => ({
+   router: { push: (p: string) => mockPush(p), back: jest.fn(), canGoBack: () => true, replace: jest.fn() },
+-  useLocalSearchParams: () => ({}),
++  useLocalSearchParams: () => mockParams,
+   useFocusEffect: () => {},
+ }));
+ jest.mock('../lib/useEntries', () => ({ useEntries: () => mockEntries }));
+@@ -29,6 +31,22 @@ describe('Geçmiş ekranı', () => {
+   beforeEach(() => {
+     mockPush.mockClear();
+     mockEntries = [];
++    mockParams = {};
++  });
++
++  it('mekan listesinin başında yıldızlar ve son not; yıldız yoksa hiçbir şey', async () => {
++    mockParams = { place: placeKey({ placeName: 'Moc', venueKind: 'independent' })!, title: 'Moc' };
++    const at = (id: string, method: CupEntry['method'], rating: number | null, note: string | null = null) => ({ ...cup(id, new Date(2025, 2, 12, 12, id.charCodeAt(0) % 60), method, 70), placeName: 'Moc', venueKind: 'independent' as const, rating, note });
++    mockEntries = [at('a', 'filter', 5, 'şeftali'), at('b', 'filter', 4), at('c', 'milk', 2)];
++    const v = await render(<History />);
++    expect(await screen.findByText(tr.placeMemory.best(tr.methods.filter))).toBeTruthy();
++    expect(screen.getByText(tr.placeMemory.stars(4.5, 2))).toBeTruthy();
++    expect(screen.getByText(tr.placeMemory.stars(2, 1))).toBeTruthy();
++    expect(screen.getByText(tr.placeMemory.note('şeftali'))).toBeTruthy();
++    await v.unmount();
++    mockEntries = [at('a', 'filter', null, 'şeftali')];
++    await render(<History />);
++    expect(screen.queryByText(tr.placeMemory.title)).toBeNull();
+   });
+ 
+   it('fincan yokken boş durum görünür', async () => {
+diff --git a/src/__screens__/Home.screen.tsx b/src/__screens__/Home.screen.tsx
+index bf63930..f1303f9 100644
+--- a/src/__screens__/Home.screen.tsx
++++ b/src/__screens__/Home.screen.tsx
+@@ -3,17 +3,19 @@ import { describe, expect, it, jest, beforeEach } from '@jest/globals';
+ import { act, fireEvent, render, screen } from '@testing-library/react-native';
+ import { AppState, type AppStateStatus } from 'react-native';
+ import { tr } from '../i18n/tr';
++import { EMPTY_METRICS, type Metrics } from '../lib/metrics';
+ import type { CupEntry } from '../lib/types';
+ 
+ // Ana sayfa: fincan listesi kancası sahte; yerel saklama (ayar/profil) gerçek kalır.
+ let mockEntries: CupEntry[] | null = [];
++let mockMetrics: Metrics | null = null;
+ const mockPush = jest.fn();
+ jest.mock('expo-router', () => {
+   const { useEffect } = require('react');
+   return { router: { push: (p: string) => mockPush(p) }, useScrollToTop: () => {}, useFocusEffect: (cb: () => void) => useEffect(cb, [cb]) };
+ });
+ jest.mock('../lib/useEntries', () => ({ useEntries: () => mockEntries }));
+-jest.mock('../lib/useMetrics', () => ({ useMetrics: () => [null, () => {}] }));
++jest.mock('../lib/useMetrics', () => ({ useMetrics: () => [mockMetrics, () => {}] }));
+ jest.mock('../lib/useAccess', () => ({ useAccess: () => null }));
+ jest.mock('../lib/auth', () => ({ useSession: () => null, currentSession: () => null }));
+ jest.mock('../lib/reminders', () => ({ setReminderEnabled: async () => true, notificationPermission: async () => 'ok' }));
+@@ -45,6 +47,7 @@ describe('Ana sayfa', () => {
+   beforeEach(() => {
+     mockPush.mockClear();
+     mockEntries = [];
++    mockMetrics = null;
+   });
+ 
+   it('fincan yokken ilk fincan çağrısı görünür ve /new açar', async () => {
+@@ -78,6 +81,24 @@ describe('Ana sayfa', () => {
+     expect(screen.queryByText(tr.streakRescue.title)).toBeNull();
+   });
+ 
++  it('her zamanki kahve yalnız başka soru kartı yokken sorulur', async () => {
++    const daily = (from: number) => Array.from({ length: 14 }, (_, i) => ({ ...cup(`u${i}`, 0), createdAt: new Date(Date.now() - (i + from) * 86_400_000).toISOString() }));
++    const quiet = { ...EMPTY_METRICS, reminderEnabled: false, backupNudgeAt: new Date().toISOString(), widgetPromoDone: true };
++    const show = async (m: Metrics | null, list: CupEntry[]) => {
++      mockMetrics = m;
++      mockEntries = list;
++      const v = await render(<Home />);
++      await act(async () => void (await new Promise((r) => setTimeout(r, 50))));
++      const shown = !!screen.queryByText(tr.usual.title);
++      await v.unmount();
++      return shown;
++    };
++    expect(await show(quiet, daily(1))).toBe(true);
++    expect(await show(null, daily(1))).toBe(false); // ölçümler okunmadı: kart çıkacak mı bilinmiyor
++    expect(await show({ ...quiet, reminderEnabled: null }, daily(1))).toBe(false); // hatırlatma sorusu
++    expect(await show(quiet, daily(2))).toBe(false); // seri kurtarma
++  });
++
+   it('uygulama kapatılmadan ertesi gün açılınca yeni günü gösterir (React Compiler eski günü saklamaz)', async () => {
+     const handlers: ((s: AppStateStatus) => void)[] = [];
+     const spy = jest.spyOn(AppState, 'addEventListener').mockImplementation(((type: string, h: (s: AppStateStatus) => void) => {
+diff --git a/src/__screens__/NewCup.screen.tsx b/src/__screens__/NewCup.screen.tsx
+index 5630825..6332365 100644
+--- a/src/__screens__/NewCup.screen.tsx
++++ b/src/__screens__/NewCup.screen.tsx
+@@ -65,7 +65,7 @@ describe('Yeni fincan', () => {
+     jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+   });
+ 
+-  describe('hazır seçim', () => {
++  describe('hazır seçim ve mekan hafızası', () => {
+     const past = (id: string, back: number, extra: Partial<CupEntry>): CupEntry => {
+       const d = new Date();
+       d.setDate(d.getDate() - back);
+@@ -90,12 +90,20 @@ describe('Yeni fincan', () => {
+       await toDetails();
+       expect(await save()).toMatchObject({ method: 'milk', where: { kind: 'place', name: 'Moc' } });
+     });
++    it('seçilen mekanın yıldızlarını sayısıyla gösterir; düzenlemede göstermez', async () => {
++      mockHistory = [odd];
++      await toDetails();
++      expect(await screen.findByText(`${tr.placeMemory.title}: ${tr.methods.milk} ${tr.placeMemory.short(5, 1)}`)).toBeTruthy();
++      await fireEvent.press(screen.getByText(tr.capture.home));
++      expect(screen.queryByText(new RegExp(tr.placeMemory.title))).toBeNull();
++    });
+     it('düzenlemede fincanın kendi bilgileri kalır', async () => {
+       mockHistory = [odd, ...usual];
+       mockExisting = odd;
+       mockParams = { edit: 'odd' };
+       await render(<NewCup />);
+       expect(await screen.findByDisplayValue('özel')).toBeTruthy();
++      expect(screen.queryByText(new RegExp(tr.placeMemory.title))).toBeNull();
+       mockEditCup.mockResolvedValue(true);
+       await fireEvent.press(screen.getByText(tr.capture.saveChanges));
+       await waitFor(() => expect(mockEditCup).toHaveBeenCalled());
+diff --git a/src/__screens__/UsualRow.screen.tsx b/src/__screens__/UsualRow.screen.tsx
+new file mode 100644
+index 0000000..0fd251f
+--- /dev/null
++++ b/src/__screens__/UsualRow.screen.tsx
+@@ -0,0 +1,122 @@
++/* eslint-disable @typescript-eslint/no-require-imports -- jest.mock fabrikaları require ister */
++import { beforeEach, describe, expect, it, jest } from '@jest/globals';
++import AsyncStorage from '@react-native-async-storage/async-storage';
++import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
++import { tr } from '../i18n/tr';
++import { entryHash } from '../lib/syncMerge';
++import type { CupEntry } from '../lib/types';
++
++const mockPush = jest.fn();
++jest.mock('expo-router', () => ({ router: { push: (p: unknown) => mockPush(p) } }));
++const mockSave = jest.fn<(u: unknown, sugar?: unknown) => Promise<unknown>>();
++const mockUndo = jest.fn<(s: unknown) => Promise<boolean>>();
++jest.mock('../lib/reminders', () => ({ refreshReminder: async () => {} }));
++jest.mock('../lib/usualSave', () => ({ ...jest.requireActual<object>('../lib/usualSave'), saveUsual: (u: unknown, sugar: unknown) => mockSave(u, sugar), undoUsual: (s: unknown) => mockUndo(s) }));
++const { UsualRow } = require('../components/UsualRow') as typeof import('../components/UsualRow');
++
++const cup = (id: string, back: number, extra: Partial<CupEntry> = {}): CupEntry => {
++  const d = new Date();
++  d.setDate(d.getDate() - back);
++  return { id, createdAt: d.toISOString(), photoUri: null, method: 'filter', placeName: null, venueKind: 'home', notes: [], origin: null, score: 64, parts: { base: 64, effort: 0, depth: 0, discovery: 0, selectivity: 0 }, palateTypeId: 'x', ...extra };
++};
++const history = Array.from({ length: 21 }, (_, i) => cup(`h${i}`, i + 1));
++const fresh = cup('new', 0);
++const saved = (badges = '') => ({ result: { ok: true, id: 'new', badges }, score: 64, hash: entryHash(fresh), count: history.length + 1, at: Date.now(), before: {}, after: {} });
++const addLabel = tr.usual.addLabel(`${tr.methods.filter} · ${tr.capture.home}`);
++
++async function add() {
++  const v = await render(<UsualRow entries={history} nowMs={Date.now()} />);
++  const button = await screen.findByLabelText(addLabel);
++  await fireEvent.press(button);
++  await waitFor(() => expect(mockSave).toHaveBeenCalled());
++  await v.rerender(<UsualRow entries={[fresh, ...history]} nowMs={Date.now()} />);
++  return v;
++}
++
++describe('Her zamanki satırı', () => {
++  beforeEach(async () => {
++    await AsyncStorage.clear();
++    mockPush.mockClear();
++    mockSave.mockReset();
++    mockUndo.mockReset();
++    mockSave.mockImplementation(async () => saved());
++    mockUndo.mockResolvedValue(true);
++  });
++
++  it('az fincanda çıkmaz', async () => {
++    await render(<UsualRow entries={history.slice(0, 5)} nowMs={Date.now()} />);
++    expect(screen.queryByText(tr.usual.title)).toBeNull();
++  });
++
++  it('çift dokunuş tek fincan kaydeder; "Geri al" hemen basılırsa sayılmaz, sonra çalışır', async () => {
++    let done: (v: unknown) => void = () => {};
++    mockSave.mockImplementation(() => new Promise((r) => (done = r)));
++    const v = await render(<UsualRow entries={history} nowMs={Date.now()} />);
++    const button = await screen.findByLabelText(addLabel);
++    await fireEvent.press(button);
++    await fireEvent.press(button);
++    expect(mockSave).toHaveBeenCalledTimes(1);
++    expect(mockSave).toHaveBeenCalledWith(expect.objectContaining({ method: 'filter', where: { kind: 'home' } }), null);
++    await act(async () => done(saved()));
++    await v.rerender(<UsualRow entries={[fresh, ...history]} nowMs={Date.now()} />);
++    await fireEvent.press(await screen.findByText(tr.usual.undo));
++    expect(mockUndo).not.toHaveBeenCalled();
++    await new Promise((r) => setTimeout(r, 750));
++    await fireEvent.press(screen.getByText(tr.usual.undo));
++    await waitFor(() => expect(mockUndo).toHaveBeenCalledTimes(1));
++    await v.rerender(<UsualRow entries={history} nowMs={Date.now()} />);
++    expect(screen.queryByText(tr.usual.title)).toBeNull(); // bugün yeniden önerilmez
++  });
++
++  it('kayıttan sonra foto/yıldız düzenlemeyi açar; fincan değişince satır kalkar', async () => {
++    const v = await add();
++    expect(await screen.findByText(tr.usual.saved(64))).toBeTruthy();
++    await fireEvent.press(screen.getByText(tr.usual.addMore));
++    expect(mockPush).toHaveBeenCalledWith({ pathname: '/new', params: { edit: 'new' } });
++    await v.rerender(<UsualRow entries={[{ ...fresh, rating: 5 }, ...history]} nowMs={Date.now()} />);
++    expect(screen.queryByText(tr.usual.undo)).toBeNull();
++  });
++
++  it('Türk kahvesinde son şeker satırda yazar ve kayda geçer', async () => {
++    await render(<UsualRow entries={history.map((e) => ({ ...e, method: 'turkish', sugar: 'medium' }))} nowMs={Date.now()} />);
++    const label = tr.usual.addLabel(`${tr.methods.turkish} · ${tr.turkish.sugar.medium} · ${tr.capture.home}`);
++    await fireEvent.press(await screen.findByLabelText(label));
++    await waitFor(() => expect(mockSave).toHaveBeenCalledWith(expect.objectContaining({ method: 'turkish' }), 'medium'));
++  });
++
++  it('ardından başka fincan eklenince "Geri al" kalkar', async () => {
++    const v = await add();
++    expect(await screen.findByText(tr.usual.undo)).toBeTruthy();
++    await v.rerender(<UsualRow entries={[cup('sonra', 0), fresh, ...history]} nowMs={Date.now()} />);
++    expect(screen.queryByText(tr.usual.undo)).toBeNull();
++  });
++
++  it('başka soru kartı varken öneri susar, az önceki kayıt ve "Geri al" kalır', async () => {
++    const v = await add();
++    await v.rerender(<UsualRow entries={[fresh, ...history]} nowMs={Date.now()} quiet />);
++    expect(await screen.findByText(tr.usual.undo)).toBeTruthy();
++    await v.unmount();
++    await render(<UsualRow entries={history} nowMs={Date.now()} quiet />);
++    await new Promise((r) => setTimeout(r, 50));
++    expect(screen.queryByText(tr.usual.title)).toBeNull();
++  });
++
++  it('yeni rozette formdaki kutlama ekranını açar', async () => {
++    mockSave.mockImplementation(async () => saved('routine'));
++    await add();
++    await fireEvent.press(await screen.findByText(tr.usual.celebrate));
++    expect(mockPush).toHaveBeenCalledWith({ pathname: '/result/[id]', params: { id: 'new', fresh: '1', badges: 'routine' } });
++  });
++
++  it('kapatınca o gün çıkmaz, ertesi gün çıkar', async () => {
++    const v = await render(<UsualRow entries={history} nowMs={Date.now()} />);
++    await fireEvent.press(await screen.findByLabelText(tr.usual.hide));
++    expect(screen.queryByText(tr.usual.title)).toBeNull();
++    await v.unmount();
++    const w = await render(<UsualRow entries={history} nowMs={Date.now()} />);
++    await new Promise((r) => setTimeout(r, 50));
++    expect(screen.queryByText(tr.usual.title)).toBeNull();
++    await w.rerender(<UsualRow entries={history} nowMs={Date.now() + 7 * 86_400_000} />);
++    expect(screen.getByText(tr.usual.title)).toBeTruthy();
++  });
++});
+diff --git a/src/app/(tabs)/index.tsx b/src/app/(tabs)/index.tsx
+index 4ac14a7..2be034e 100644
+--- a/src/app/(tabs)/index.tsx
++++ b/src/app/(tabs)/index.tsx
+@@ -17,6 +17,7 @@ import { WeekChart } from '../../components/WeekChart';
+ import { WeekStrip } from '../../components/WeekStrip';
+ import { Bean } from '../../components/coffee';
+ import { Pager } from '../../components/dashboard';
++import { UsualRow } from '../../components/UsualRow';
+ import { PromptCard } from '../../components/PromptCard';
+ import { FadeIn, GrowBar, Pop, PressScale, animateLayout, haptic, useAnimatedRemovals, useIntroDone } from '../../components/motion';
+ import { Card, PillButton } from '../../components/ui';
+@@ -160,6 +161,9 @@ function Home() {
+   const askBackup = session === null && !!metrics && !askReminder && needsBackupNudge(metrics, list.length, now);
+   // Widget tanıtımı: yalnızca widget'ı olan derlemelerde, 3. fincandan sonra, bir kez (diğer sorularla aynı anda çıkmaz)
+   const showWidgetPromo = !!CuppedWidget && !!metrics && !askReminder && !askBackup && !metrics.widgetPromoDone && list.length >= 3;
++  const showTrial = !!access && (access.kind === 'expired' || (access.kind === 'trial' && !!access.until && access.daysLeft <= TRIAL_WARN_DAYS));
++  // Aynı anda tek soru: aşağıdaki kartlardan biri varken "Her zamanki kahven mi?" sorulmaz (ölçümler okunmadan bilinmez)
++  const hasPrompt = !metrics || showTrial || rescue > 0 || askBackup || askReminder || showWidgetPromo;
+   async function closeWidgetPromo() {
+     animateLayout();
+     await updateMetrics((m) => {
+@@ -270,6 +274,9 @@ function Home() {
+             <Pager key={`${pages.length}-${pageW}`} width={pageW} pages={pages} />
+           </FadeIn>
+ 
++          {/* Bu saatteki alışılmış kahve: tek dokunuşla eklenir (soru kartı varsa önce o) */}
++          <UsualRow entries={list} nowMs={nowMs} quiet={hasPrompt} />
++
+           {memory ? (
+             <FadeIn index={2}>
+               <MemoryCard entry={memory.entry} ago={memory.ago} />
+@@ -277,7 +284,7 @@ function Home() {
+           ) : null}
+ 
+           {/* Abonelik: deneme bitmek üzere ya da bitti (abonelik açıkken) */}
+-          {access && (access.kind === 'expired' || (access.kind === 'trial' && access.until && access.daysLeft <= TRIAL_WARN_DAYS)) ? (
++          {access && showTrial ? (
+             <PromptCard
+               icon={<Icon name="sparkles" size={18} color={tint.amber} />}
+               title={access.kind === 'trial' ? tr.premium.trialTitle(access.daysLeft) : tr.premium.expiredTitle}
+diff --git a/src/app/history.tsx b/src/app/history.tsx
+index f9111c6..a6ee0d0 100644
+--- a/src/app/history.tsx
++++ b/src/app/history.tsx
+@@ -7,6 +7,7 @@ import { AccessibilityInfo, FlatList, Platform, StyleSheet, Text, TextInput, Vie
+ import { useSafeAreaInsets } from 'react-native-safe-area-context';
+ import { CupCalendar } from '../components/CupCalendar';
+ import { CupScreen } from '../components/CupDetail';
++import { PlaceMemoryCard } from '../components/PlaceMemoryCard';
+ import { CupRow } from '../components/CupRow';
+ import { FadeIn, useAnimatedRemovals } from '../components/motion';
+ import { Segmented } from '../components/ui';
+@@ -14,6 +15,7 @@ import { EmptyState } from '../components/EmptyState';
+ import { tr, upper } from '../i18n/tr';
+ import { useEntries } from '../lib/useEntries';
+ import { dayKey, filterEntries } from '../lib/progress';
++import { placeMemory } from '../lib/placeMemory';
+ import { searchCups } from '../lib/searchCups';
+ import type { CupEntry, Method } from '../lib/types';
+ import { colors, layout, radius, type, themed } from '../theme';
+@@ -49,6 +51,7 @@ export default function History() {
+   const [query, setQuery] = useState('');
+   const [wantCalendar, setCalendar] = useState(false);
+   const scoped = useMemo(() => (all && filtered ? filterEntries(all, { place, method }) : all), [all, filtered, place, method]);
++  const memory = useMemo(() => (place && scoped ? placeMemory(scoped, place) : null), [place, scoped]);
+   const calendar = wantCalendar && (scoped?.length ?? 0) >= CALENDAR_FROM;
+   const entries = useMemo(() => (scoped ? searchCups(scoped, query) : scoped), [scoped, query]);
+   const searching = !!query.trim();
+@@ -88,6 +91,7 @@ export default function History() {
+         <>
+           <BackSpacer />
+           <Text accessibilityRole="header" style={styles.title}>{heading}</Text>
++          {memory && !searching ? <PlaceMemoryCard memory={memory} /> : null}
+           {searching || (scoped?.length ?? 0) >= SEARCH_FROM ? (
+             <TextInput
+               value={query}
+diff --git a/src/app/new.tsx b/src/app/new.tsx
+index fc874cf..6a6c24c 100644
+--- a/src/app/new.tsx
++++ b/src/app/new.tsx
+@@ -28,7 +28,8 @@ import { StarInput } from '../components/Stars';
+ import { FadeIn, Pop, PressScale, animateLayout, haptic } from '../components/motion';
+ import { Chip, PillButton } from '../components/ui';
+ import { tr } from '../i18n/tr';
+-import { placeNameKey } from '../lib/scoring';
++import { classifyPlace, placeKey, placeNameKey } from '../lib/scoring';
++import { placeMemory } from '../lib/placeMemory';
+ import { clearUsual, USUAL_RULES } from '../lib/usual';
+ import { getEntry, knownPlaces, loadEntries, loadProfile, photoUrl, prepareShrink, preparedPhoto, updateMetrics } from '../lib/storage';
+ import { dayKey } from '../lib/progress';
+@@ -454,6 +455,8 @@ export default function NewCup() {
+ 
+   // --- 2. adım: Nasıl? + Nerede? ---
+   const typedKey = placeNameKey(typed);
++  const memory =
++    !original && where?.kind === 'place' ? placeMemory(history, placeKey({ placeName: where.name, venueKind: classifyPlace(where.name) })) : null;
+   return (
+     // Android'de klavye formun altındaki alanları örtmesin (iOS'ta ScrollView kendisi ayarlıyor)
+     <KeyboardAvoidingView behavior={Platform.OS === 'android' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.bg }}>
+@@ -555,6 +558,13 @@ export default function NewCup() {
+             returnKeyType="done"
+             style={formStyles.input}
+           />
++          {memory ? (
++            <Text style={styles.memory}>
++              {memory.best
++                ? `${tr.placeMemory.best(tr.methods[memory.best.method])} ${tr.placeMemory.short(memory.best.avg, memory.best.rated)}`
++                : `${tr.placeMemory.title}: ${memory.methods.slice(0, 2).map((m) => `${tr.methods[m.method]} ${tr.placeMemory.short(m.avg, m.rated)}`).join(', ')}`}
++            </Text>
++          ) : null}
+           {typed.length >= 60 ? <Text style={formStyles.limitHint}>{tr.capture.placeLimit(typed.length, 80)}</Text> : null}
+         </View>
+ 
+@@ -672,6 +682,7 @@ const styles = themed(() => StyleSheet.create({
+   notCoffeeBody: { ...type.footnote, color: colors.muted, marginTop: 2 },
+   notCoffeeAction: { ...type.body, fontWeight: '700', color: colors.accentText },
+   inputRow: { marginTop: 4 },
++  memory: { ...type.footnote, color: colors.muted, marginTop: 8, lineHeight: 18 },
+   detailToggle: { marginTop: 24, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6 },
+   detailToggleText: { fontSize: 16, fontWeight: '800', color: colors.accentText },
+   // Tüm soru başlıkları aynı ailede (Fraunces); ana sorular (Nasıl?, Nerede?) biraz daha büyük
+diff --git a/src/components/PlaceMemoryCard.tsx b/src/components/PlaceMemoryCard.tsx
+new file mode 100644
+index 0000000..dc0ee84
+--- /dev/null
++++ b/src/components/PlaceMemoryCard.tsx
+@@ -0,0 +1,35 @@
++import { StyleSheet, Text, View } from 'react-native';
++import { tr } from '../i18n/tr';
++import type { PlaceMemory } from '../lib/placeMemory';
++import { colors, type, themed } from '../theme';
++import { Card } from './ui';
++
++/** Mekanın fincan listesinin başında: yöntem başına yıldız (fincan sayısıyla) ve son not. */
++export function PlaceMemoryCard({ memory }: { memory: PlaceMemory }) {
++  return (
++    <Card style={{ marginTop: 14 }}>
++      <Text style={styles.title} accessibilityRole="header">
++        {memory.best ? tr.placeMemory.best(tr.methods[memory.best.method]) : tr.placeMemory.title}
++      </Text>
++      {memory.methods.map((m) => (
++        <View key={m.method} style={styles.row} accessible accessibilityLabel={`${tr.methods[m.method]}, ${tr.placeMemory.stars(m.avg, m.rated)}`}>
++          <Text style={styles.method}>{tr.methods[m.method]}</Text>
++          <Text style={styles.stars}>{tr.placeMemory.stars(m.avg, m.rated)}</Text>
++        </View>
++      ))}
++      {memory.note ? (
++        <Text style={styles.note} numberOfLines={3}>
++          {tr.placeMemory.note(memory.note)}
++        </Text>
++      ) : null}
++    </Card>
++  );
++}
++
++const styles = themed(() => StyleSheet.create({
++  title: { ...type.headline, color: colors.text, marginBottom: 4 },
++  row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 12, marginTop: 6 },
++  method: { ...type.subhead, color: colors.text },
++  stars: { ...type.subhead, color: colors.muted },
++  note: { ...type.footnote, color: colors.muted, marginTop: 12, lineHeight: 18 },
++}));
+diff --git a/src/components/UsualRow.tsx b/src/components/UsualRow.tsx
+new file mode 100644
+index 0000000..9d49f4c
+--- /dev/null
++++ b/src/components/UsualRow.tsx
+@@ -0,0 +1,135 @@
++import { router } from 'expo-router';
++import { useEffect, useRef, useState } from 'react';
++import { AccessibilityInfo, Alert, StyleSheet, Text, View } from 'react-native';
++import { tr } from '../i18n/tr';
++import { dayKey } from '../lib/progress';
++import type { CupEntry } from '../lib/types';
++import { lastSugar } from '../lib/turkish';
++import { usualNow } from '../lib/usual';
++import { canUndo, hideUsual, loadUsualHidden, saveUsual, undoUsual, type UsualSaved } from '../lib/usualSave';
++import { colors, type, themed } from '../theme';
++import { Icon } from './Icon';
++import { animateLayout, FadeIn, haptic, PressScale } from './motion';
++
++/** "Kaydedildi" satırı bu kadar durur; sonra düzeltme fincanın kendi sayfasından yapılır. */
++const SAVED_MS = 10 * 60_000;
++/** Çift dokunuşun ikincisi, düğmenin yerine gelen "Geri al"a denk gelmesin. */
++const UNDO_GUARD_MS = 700;
++
++/** Ana sayfada tek satır: bu saatteki alışılmış kahve tek dokunuşla eklenir, hemen geri alınabilir. */
++/** `quiet`: ana sayfada başka bir soru kartı var; öneri susar, az önceki kayıt ve "Geri al" kalır. */
++export function UsualRow({ entries, nowMs, quiet = false }: { entries: CupEntry[]; nowMs: number; quiet?: boolean }) {
++  const today = dayKey(new Date(nowMs));
++  // undefined: henüz okunmadı (kapatılmış satır bir an görünmesin)
++  const [hiddenDay, setHiddenDay] = useState<string | null | undefined>(undefined);
++  const [saved, setSaved] = useState<UsualSaved | null>(null);
++  const [working, setWorking] = useState(false);
++  const busy = useRef(false);
++  useEffect(() => {
++    let alive = true;
++    void loadUsualHidden().then((d) => alive && setHiddenDay((cur) => cur ?? d ?? null));
++    return () => {
++      alive = false;
++    };
++  }, []);
++
++  function hide() {
++    animateLayout();
++    setHiddenDay(today);
++    setSaved(null);
++    void hideUsual(today);
++  }
++
++  // Fincan düzenlendiyse, silindiyse, ardından başkası eklendiyse ya da üstünden zaman geçtiyse satır kalkar
++  if (saved && canUndo(saved, entries) && nowMs - saved.at < SAVED_MS) {
++    const { result } = saved;
++    const celebrate = !!(result.badges || result.evolvedTo);
++    const open = () => {
++      if (busy.current) return;
++      if (!celebrate) return router.push({ pathname: '/new', params: { edit: result.id } });
++      // Yeni rozet ya da damak evrimi: formdan eklenen fincandaki kutlama ekranı açılır
++      setSaved(null);
++      const extra = {
++        ...(result.badges ? { badges: result.badges } : {}),
++        ...(result.evolvedFrom && result.evolvedTo ? { evolvedFrom: result.evolvedFrom, evolvedTo: result.evolvedTo } : {}),
++      };
++      router.push({ pathname: '/result/[id]', params: { id: result.id, fresh: '1', ...extra } });
++    };
++    const undo = async () => {
++      if (busy.current || Date.now() - saved.at < UNDO_GUARD_MS) return;
++      busy.current = true;
++      setWorking(true);
++      const ok = await undoUsual(saved);
++      busy.current = false;
++      setWorking(false);
++      if (!ok) return Alert.alert(tr.usual.undoError);
++      haptic.light();
++      AccessibilityInfo.announceForAccessibility(tr.usual.undone);
++      hide(); // yanlış dokunan kişiye aynı öneri hemen geri gelmesin
++    };
++    return (
++      <FadeIn>
++        <View style={styles.row}>
++          <Icon name="checkmark-circle" size={22} color={colors.accentText} />
++          <View style={styles.text}>
++            <Text style={styles.title}>{tr.usual.saved(saved.score)}</Text>
++            <PressScale onPress={open} disabled={working} hitSlop={12} accessibilityRole="button" style={styles.linkBox}>
++              <Text style={styles.link}>{celebrate ? tr.usual.celebrate : tr.usual.addMore}</Text>
++            </PressScale>
++          </View>
++          <PressScale onPress={() => void undo()} disabled={working} accessibilityRole="button" style={styles.button}>
++            <Text style={styles.buttonText}>{tr.usual.undo}</Text>
++          </PressScale>
++        </View>
++      </FadeIn>
++    );
++  }
++
++  const usual = quiet || hiddenDay === undefined || hiddenDay === today ? null : usualNow(entries, new Date(nowMs));
++  if (!usual) return null;
++  const where = usual.where.kind === 'home' ? tr.capture.home : usual.where.kind === 'office' ? tr.capture.office : usual.where.name;
++  const sugar = usual.method === 'turkish' ? lastSugar(entries) : null;
++  const label = [tr.methods[usual.method], ...(sugar ? [tr.turkish.sugar[sugar]] : []), where].join(' · ');
++  const add = async () => {
++    if (busy.current) return;
++    busy.current = true;
++    setWorking(true);
++    const s = await saveUsual(usual, sugar);
++    busy.current = false;
++    setWorking(false);
++    if (!s) return Alert.alert(tr.capture.saveError);
++    haptic.success();
++    AccessibilityInfo.announceForAccessibility(tr.usual.saved(s.score));
++    animateLayout();
++    // Koruma süresi düğmenin göründüğü andan sayılır (yavaş telefonda kayıt uzun sürebilir)
++    setSaved({ ...s, at: Date.now() });
++  };
++  return (
++    <FadeIn>
++      <View style={styles.row}>
++        <View style={styles.text}>
++          <Text style={styles.title}>{tr.usual.title}</Text>
++          <Text style={styles.sub}>{label}</Text>
++        </View>
++        <PressScale onPress={() => void add()} disabled={working} accessibilityRole="button" accessibilityLabel={tr.usual.addLabel(label)} style={styles.button}>
++          <Text style={styles.buttonText}>{tr.usual.add}</Text>
++        </PressScale>
++        <PressScale onPress={hide} disabled={working} hitSlop={6} accessibilityRole="button" accessibilityLabel={tr.usual.hide} style={styles.close}>
++          <Icon name="close" size={18} color={colors.muted} />
++        </PressScale>
++      </View>
++    </FadeIn>
++  );
++}
++
++const styles = themed(() => StyleSheet.create({
++  row: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12, minHeight: 64, paddingVertical: 10, paddingLeft: 16, paddingRight: 10, backgroundColor: colors.card, borderRadius: 18 },
++  text: { flex: 1 },
++  title: { ...type.subhead, fontWeight: '600', color: colors.text },
++  sub: { ...type.footnote, color: colors.muted, marginTop: 1 },
++  linkBox: { alignSelf: 'flex-start', marginTop: 2 },
++  link: { ...type.footnote, fontWeight: '700', color: colors.accentText },
++  button: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
++  buttonText: { ...type.subhead, fontWeight: '700', color: colors.text },
++  close: { width: 36, height: 44, alignItems: 'center', justifyContent: 'center' },
++}));
+diff --git a/src/i18n/en.ts b/src/i18n/en.ts
+index a7477d4..9980390 100644
+--- a/src/i18n/en.ts
++++ b/src/i18n/en.ts
+@@ -853,6 +853,26 @@ export const en: Strings = {
+     title: "Cup records couldn't be read",
+     body: "Your cup records on this phone seem to be corrupted; the app is continuing with an empty list. The corrupted records weren't deleted, they were stored separately. If you have a backup, you can bring them back with Settings > Restore from backup.",
+   },
++  usual: {
++    title: 'Your usual coffee?',
++    add: 'Add',
++    addLabel: (cup) => `${cup}. Add without a photo`,
++    hide: 'Hide for today',
++    saved: (score) => `Saved: ${score} points`,
++    addMore: 'Add a photo or stars',
++    celebrate: 'You earned something new, take a look',
++    undo: 'Undo',
++    undone: 'Cup removed',
++    undoError: 'Could not undo this cup. Try again.',
++  },
++  placeMemory: {
++    title: 'Your stars here',
++    best: (method) => `Your favorite here: ${method}`,
++    stars: (avg, n) =>
++      `★ ${avg.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} · ${n === 1 ? '1 cup' : `average of ${n} cups`}`,
++    short: (avg, n) => `★ ${avg.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} (${n} ${n === 1 ? 'cup' : 'cups'})`,
++    note: (text) => `Your last note: “${text}”`,
++  },
+   homePrompt: {
+     reminderTitle: "Don't miss your streak",
+     reminderBody: "Should we remind you on days you haven't added a cup? You can pick the time and which reminders you want in Settings.",
+diff --git a/src/i18n/tr.ts b/src/i18n/tr.ts
+index e8a6e5c..a7349d3 100644
+--- a/src/i18n/tr.ts
++++ b/src/i18n/tr.ts
+@@ -896,6 +896,27 @@ const trTR = {
+     title: 'Fincan kayıtları okunamadı',
+     body: 'Telefondaki fincan kayıtların bozulmuş görünüyor; uygulama boş bir listeyle devam ediyor. Bozuk kayıtlar silinmedi, ayrıca saklandı. Bir yedeğin varsa Ayarlar > Yedekten geri yükle ile geri getirebilirsin.',
+   },
++  usual: {
++    title: 'Her zamanki kahven mi?',
++    add: 'Ekle',
++    addLabel: (cup: string) => `${cup}. Fotoğrafsız ekle`,
++    hide: 'Bugün gösterme',
++    saved: (score: number) => `Kaydedildi: ${score} puan`,
++    addMore: 'Foto ya da yıldız ekle',
++    celebrate: 'Yeni bir şey kazandın, bak',
++    undo: 'Geri al',
++    undone: 'Fincan geri alındı',
++    undoError: 'Fincan geri alınamadı. Yeniden dene.',
++  },
++  placeMemory: {
++    title: 'Buradaki yıldızların',
++    best: (method: string) => `Burada en sevdiğin: ${method}`,
++    stars: (avg: number, n: number) =>
++      `★ ${avg.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} · ${n === 1 ? '1 fincan' : `${n} fincanın ortalaması`}`,
++    /** Formdaki tek satır */
++    short: (avg: number, n: number) => `★ ${avg.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} (${n} fincan)`,
++    note: (text: string) => `Son notun: “${text}”`,
++  },
+   homePrompt: {
+     reminderTitle: 'Seriyi kaçırma',
+     reminderBody: 'Fincan eklemediğin günlerde hatırlatalım mı? Saatini ve hangilerini istediğini Ayarlar\'dan seçebilirsin.',
+diff --git a/src/lib/placeMemory.test.ts b/src/lib/placeMemory.test.ts
+new file mode 100644
+index 0000000..85b98ce
+--- /dev/null
++++ b/src/lib/placeMemory.test.ts
+@@ -0,0 +1,36 @@
++import { describe, expect, it } from 'vitest';
++import { placeMemory } from './placeMemory';
++import { placeKey } from './scoring';
++import type { CupEntry, Method } from './types';
++
++let n = 0;
++const cup = (method: Method, rating: number | null, extra: Partial<CupEntry> = {}): CupEntry => ({
++  id: `c${n}`, createdAt: new Date(2026, 5, 1, 9, n++).toISOString(), photoUri: null, method, placeName: 'Moc', venueKind: 'independent', notes: [], origin: null,
++  rating, score: 60, parts: { base: 60, effort: 0, depth: 0, discovery: 0, selectivity: 0 }, palateTypeId: 'x', ...extra,
++});
++const key = placeKey({ placeName: 'Moc', venueKind: 'independent' });
++
++describe('mekan hafızası', () => {
++  it('yıldızlı fincan yoksa hiçbir şey demez (not olsa bile)', () => {
++    expect(placeMemory([], key)).toBeNull();
++    expect(placeMemory([cup('filter', null, { note: 'güzel' })], key)).toBeNull();
++    expect(placeMemory([cup('filter', 5)], null)).toBeNull();
++  });
++  it('yöntem başına ortalama ve yalnız yıldızlı fincan sayısı; başka mekan karışmaz', () => {
++    const m = placeMemory([cup('milk', 2), cup('filter', 5), cup('filter', 4), cup('filter', null), cup('filter', 1, { placeName: 'Başka' })], key)!;
++    expect(m.methods).toEqual([{ method: 'filter', rated: 2, avg: 4.5 }, { method: 'milk', rated: 1, avg: 2 }]);
++    expect(m.best?.method).toBe('filter');
++  });
++  it('tek fincana, az farka, tek yönteme ya da düşük ortalamaya "en sevdiğin" demez', () => {
++    expect(placeMemory([cup('filter', 5), cup('milk', 2), cup('milk', 2)], key)!.best).toBeNull();
++    expect(placeMemory([cup('filter', 4), cup('filter', 4), cup('milk', 4), cup('milk', 3), cup('milk', 4)], key)!.best).toBeNull();
++    expect(placeMemory([cup('filter', 5), cup('filter', 5)], key)!.best).toBeNull();
++    expect(placeMemory([cup('filter', 3), cup('filter', 3), cup('milk', 1)], key)!.best).toBeNull();
++  });
++  it('son yazılan not, liste sırasından bağımsız', () => {
++    const a = cup('filter', 4, { note: 'eski' });
++    const b = cup('filter', null, { note: ' yeni ' });
++    expect(placeMemory([b, a], key)!.note).toBe('yeni');
++    expect(placeMemory([a, b], key)!.note).toBe('yeni');
++  });
++});
+diff --git a/src/lib/placeMemory.ts b/src/lib/placeMemory.ts
+new file mode 100644
+index 0000000..a2c873b
+--- /dev/null
++++ b/src/lib/placeMemory.ts
+@@ -0,0 +1,39 @@
++import { placeKey } from './scoring';
++import { METHODS, type CupEntry, type Method } from './types';
++
++/** Mekan hafızası: burada yöntem başına yıldız ortalaması, varsa açık favori ve son yazılan not. Saf, testli. */
++export const PLACE_MEMORY_RULES = {
++  /** "En sevdiğin" demek için o yöntemden yıldızlı fincan sayısı: tek fincan şans olabilir */
++  bestMin: 2,
++  /** İkinciyle ortalama farkı (yıldız): altı yuvarlama gürültüsü */
++  bestLead: 0.5,
++  /** Ortalaması bunun altındaki "en iyi"ye sevilen denmez */
++  bestAvg: 3.5,
++};
++
++export type PlaceMethod = { method: Method; rated: number; avg: number };
++export type PlaceMemory = { methods: PlaceMethod[]; best: PlaceMethod | null; note: string | null };
++
++/** `key`: scoring.placeKey (zincirin şubeleri tek mekan). Burada yıldızlı fincan yoksa null. */
++export function placeMemory(entries: readonly CupEntry[], key: string | null): PlaceMemory | null {
++  if (!key) return null;
++  const sums = new Map<Method, { n: number; sum: number }>();
++  let note: { at: string; text: string } | null = null;
++  for (const e of entries) {
++    if (placeKey(e) !== key) continue;
++    const text = e.note?.trim();
++    if (text && (!note || e.createdAt > note.at)) note = { at: e.createdAt, text };
++    if (!e.rating) continue;
++    const s = sums.get(e.method) ?? { n: 0, sum: 0 };
++    sums.set(e.method, { n: s.n + 1, sum: s.sum + e.rating });
++  }
++  if (!sums.size) return null;
++  const methods = [...sums]
++    .map(([method, s]) => ({ method, rated: s.n, avg: s.sum / s.n }))
++    .sort((a, b) => b.avg - a.avg || b.rated - a.rated || METHODS.indexOf(a.method) - METHODS.indexOf(b.method));
++  const [first, second] = methods;
++  const R = PLACE_MEMORY_RULES;
++  // Kıyaslanacak ikinci yöntem yoksa "en sevdiğin" denmez
++  const best = second && first.rated >= R.bestMin && first.avg >= R.bestAvg && first.avg - second.avg >= R.bestLead ? first : null;
++  return { methods, best, note: note?.text ?? null };
++}
+diff --git a/src/lib/syncScenarios.test.ts b/src/lib/syncScenarios.test.ts
+index 150d84b..5bf53b4 100644
+--- a/src/lib/syncScenarios.test.ts
++++ b/src/lib/syncScenarios.test.ts
+@@ -259,6 +259,21 @@ describe('eşitleme: belirli kayıp senaryoları', () => {
+     await list(a); await a.m.s.deleteEntry('c1'); await go(a);
+     expect((await list(a)).map((e) => e.id)).toEqual(['c0']);
+   });
++  it('"Her zamanki" geri alınınca hesaptan ve öbür telefondan da silinir (eşitleme önce çalıştıysa da, tam o anda da)', async () => {
++    for (const during of [false, true]) {
++      reset(); const b = await newPhone(); const a = await newPhone(); await add(a, 'c0', false); await go(a);
++      const { saveUsual, undoUsual } = await import('./usualSave');
++      cur = a;
++      const saved = (await saveUsual({ method: 'filter', where: { kind: 'home' } }))!;
++      if (during) beforeUpsert = async () => { cur = a; await undoUsual(saved); };
++      await go(a);
++      if (!during) { expect(rows.find((r) => r.id === saved.result.id)?.deleted).toBe(false); await go(b); expect(await list(b)).toHaveLength(2); cur = a; await undoUsual(saved); }
++      for (let i = 0; i < 2; i++) { later(); await go(a); await go(b); }
++      expect((await list(a)).map((e) => e.id)).toEqual(['c0']);
++      expect((await list(b)).map((e) => e.id)).toEqual(['c0']);
++      expect(rows.filter((r) => !r.deleted).map((r) => r.id)).toEqual(['c0']);
++    }
++  });
+   it('D5 çevrimdışı sil + yedekten geri yükle: hesaptaki fotoğraf kalmalı', async () => {
+     reset(); const a = await newPhone(); await add(a, 'c0'); await go(a); later(); await go(a); later();
+     const bk = await list(a); await a.m.s.deleteEntry('c0');
+diff --git a/src/lib/usualSave.test.ts b/src/lib/usualSave.test.ts
+new file mode 100644
+index 0000000..7e2a5c4
+--- /dev/null
++++ b/src/lib/usualSave.test.ts
+@@ -0,0 +1,180 @@
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
++
++// Gerçek depolama + createCup; yalnız telefon modülleri sahte (storage.test.ts gibi)
++const mem = new Map<string, string>();
++let failWrites = false;
++vi.mock('react-native', () => ({ Platform: { OS: 'web' }, Appearance: { setColorScheme: () => {}, getColorScheme: () => 'light' } }));
++vi.mock('@react-native-async-storage/async-storage', () => ({
++  default: {
++    getItem: async (k: string) => mem.get(k) ?? null,
++    setItem: async (k: string, v: string) => {
++      if (failWrites) throw new Error('disk');
++      mem.set(k, v);
++    },
++    removeItem: async (k: string) => void mem.delete(k),
++    getAllKeys: async () => [...mem.keys()],
++    multiRemove: async (ks: string[]) => ks.forEach((k) => mem.delete(k)),
++  },
++}));
++vi.mock('expo-file-system', () => ({ Directory: class {}, File: class {}, Paths: {} }));
++vi.mock('expo-image-manipulator', () => ({ ImageManipulator: {}, SaveFormat: {} }));
++const refresh = vi.fn(async () => {});
++vi.mock('./reminders', () => ({ refreshReminder: () => refresh() }));
++
++const s = await import('./storage');
++const { createCup, editCup } = await import('./cupSave');
++const { canUndo, saveUsual, undoUsual } = await import('./usualSave');
++const { lastSugar } = await import('./turkish');
++const { earnedBadges } = await import('./progress');
++
++const form = { method: 'filter' as const, where: { kind: 'home' as const }, notes: ['fruity' as const], origin: 'Kenya', dose: '18', water: '250', grind: null, note: 'özel', rating: 5, when: 'now' as const, photo: null, photoWidth: undefined, photoCheck: null, openedAt: 0 };
++async function seed(days: number) {
++  vi.useFakeTimers({ toFake: ['Date'] });
++  for (let i = days; i > 0; i--) {
++    vi.setSystemTime(new Date(2026, 5, 19 - i, 8, 15));
++    await createCup(form);
++  }
++  vi.setSystemTime(new Date(2026, 5, 19, 8, 30));
++  await s.updateMetrics(() => {}); // sayaç kuyruğu boşalsın
++}
++const usual = { method: 'filter' as const, where: { kind: 'home' as const } };
++
++beforeEach(async () => {
++  failWrites = false;
++  await s.deleteAllData();
++  mem.clear();
++});
++afterEach(() => vi.useRealTimers());
++
++describe('her zamanki: kayıt ve geri alma', () => {
++  it('normal fincan gibi puanlanır; önceki fincanın yıldızı, notları, menşei ve tarifi kopyalanmaz', async () => {
++    await seed(9);
++    const r = (await saveUsual(usual))!;
++    const e = (await s.getEntry(r.result.id))!;
++    expect(e).toMatchObject({ method: 'filter', venueKind: 'home', photoUri: null, photoCheck: 'skipped', rating: null, note: null, notes: [], origin: null, brew: null });
++    expect(e.createdAt).toBe(new Date(2026, 5, 19, 8, 30).toISOString());
++    const byForm = await createCup({ ...form, notes: [], origin: '', dose: '', water: '', note: '', rating: null });
++    expect(byForm.ok && (await s.getEntry(byForm.id))!.score).toBe(e.score);
++  });
++
++  it('Türk kahvesinde satırdaki şeker kaydedilir, form sonraki sefer onu hatırlar', async () => {
++    await seed(3);
++    const r = (await saveUsual({ method: 'turkish', where: { kind: 'home' } }, 'medium'))!;
++    expect((await s.getEntry(r.result.id))!.sugar).toBe('medium');
++    expect(lastSugar(await s.loadEntries())).toBe('medium');
++  });
++
++  // 1..30 gün: rozet kazandıran ve damak tipini evrimleştiren günler de bunların içinde
++  it('geri alınca fincanlar ve ölçümler birebir eski haline döner', async () => {
++    let badges = 0;
++    for (const days of [1, 2, 6, 9, 13, 29]) {
++      await s.deleteAllData();
++      await seed(days);
++      const entries = mem.get('cupped.entries.v1');
++      const metrics = mem.get('cupped.metrics.v1');
++      const earned = earnedBadges(await s.loadEntries()).length;
++      const r = (await saveUsual(days === 9 ? { method: 'espresso', where: { kind: 'place', name: 'Moc' } } : usual))!;
++      if (r.result.badges) badges++;
++      expect(mem.get('cupped.metrics.v1')).not.toBe(metrics);
++      expect(await undoUsual(r)).toBe(true);
++      await s.updateMetrics(() => {});
++      expect(JSON.parse(mem.get('cupped.entries.v1')!)).toEqual(JSON.parse(entries!)); // alan sırası önemsiz
++      expect(mem.get('cupped.metrics.v1')).toBe(metrics);
++      expect(earnedBadges(await s.loadEntries()).length).toBe(earned);
++    }
++    expect(badges).toBeGreaterThan(0);
++  });
++
++  it('damak evrimi zamanı ve deneme başlangıcı da geri döner; arada değişen ölçüm korunur', async () => {
++    await seed(9);
++    await s.updateMetrics((m) => {
++      m.trialStartedAt = null;
++      m.lastEvolutionAt = null;
++    });
++    const r = (await saveUsual(usual))!;
++    expect(r.after.trialStartedAt).not.toBeNull();
++    // evrim olmuş gibi
++    await s.updateMetrics((m) => {
++      m.lastEvolutionAt = '2026-06-19T05:30:00.000Z';
++      m.clubViews = 4;
++    });
++    await undoUsual({ ...r, after: { ...r.after, lastEvolutionAt: '2026-06-19T05:30:00.000Z' } });
++    expect(await s.loadMetrics()).toMatchObject({ trialStartedAt: null, lastEvolutionAt: null, clubViews: 4 });
++  });
++
++  it('kayıt yazılamazsa null; geri alma yazılamazsa false ve sayaçlar değişmez', async () => {
++    await seed(9);
++    failWrites = true;
++    expect(await saveUsual(usual)).toBeNull();
++    failWrites = false;
++    const r = (await saveUsual(usual))!;
++    const metrics = mem.get('cupped.metrics.v1');
++    failWrites = true;
++    expect(await undoUsual(r)).toBe(false);
++    failWrites = false;
++    expect(mem.get('cupped.metrics.v1')).toBe(metrics);
++    expect(await s.getEntry(r.result.id)).toBeTruthy();
++  });
++
++  // Aynı rastgele geçmiş iki kez oynatılır: biri "Her zamanki" + geri al ile, biri hiç olmamış gibi
++  it('rastgele işlemlerle: geri alma öneriliyorsa sonuç, kayıt hiç olmamış geçmişle aynıdır', async () => {
++    const rng = (seed: number) => () => (seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff) / 0x7fffffff;
++    const clean = async () => ({
++      entries: (await s.loadEntries()).map(({ id: _id, ...e }) => e),
++      metrics: await s.loadMetrics(),
++    });
++    let undone = 0;
++    let refused = 0;
++    const play = async (seed: number, withUsual: boolean) => {
++      await s.deleteAllData();
++      const r = rng(seed * 7919);
++      const pick = <T,>(xs: readonly T[]) => xs[Math.floor(r() * xs.length)];
++      const cup = () => ({ ...form, method: pick(['filter', 'espresso', 'turkish', 'milk'] as const), where: pick([{ kind: 'home' }, { kind: 'office' }, { kind: 'place', name: 'Moc' }, { kind: 'place', name: 'Petra' }] as const), notes: [pick(['fruity', 'nutty', 'chocolate'] as const)], rating: null });
++      vi.useFakeTimers({ toFake: ['Date'] });
++      const days = 1 + Math.floor(r() * 12);
++      const step = async (first: boolean) => {
++        const list = await s.loadEntries();
++        // İlk sırada "her zamanki" olabilir: iki oynatmada da aynı eski fincan seçilsin
++        const old = pick(list.slice(-days));
++        const op = r();
++        if (op < 0.25) await createCup(cup());
++        else if (op < 0.4) await createCup({ ...cup(), when: 'yesterday' });
++        else if (op < 0.7) await editCup(old, { ...cup(), when: pick(['now', 'yesterday'] as const), photoChanged: false, dateChanged: r() < 0.5 });
++        else if (op < 0.85) await s.rateEntry(old.id, 1 + Math.floor(r() * 5));
++        else if (first) await s.updateMetrics((m) => void (m.clubViews += 1));
++        await s.updateMetrics(() => {});
++        vi.setSystemTime(Date.now() + 60_000 * (1 + Math.floor(r() * 300))); // gece yarısını da geçebilir
++      };
++      for (let i = days; i > 0; i--) {
++        vi.setSystemTime(new Date(2026, 5, 19 - i, 8 + Math.floor(r() * 8), 15));
++        await createCup(cup());
++      }
++      vi.setSystemTime(new Date(2026, 5, 19, 20, 30));
++      await s.updateMetrics(() => {});
++      const u = { method: pick(['filter', 'turkish', 'coldbrew'] as const), where: pick([{ kind: 'home' }, { kind: 'place', name: 'Yeni Yer' }] as const) };
++      const saved = withUsual ? (await saveUsual(u))! : null;
++      vi.setSystemTime(Date.now() + 60_000);
++      const steps = Math.floor(r() * 3);
++      for (let i = 0; i < steps; i++) await step(true);
++      if (saved) {
++        if (!canUndo(saved, await s.loadEntries())) return null;
++        expect(await undoUsual(saved)).toBe(true);
++        await s.updateMetrics(() => {});
++      }
++      await step(true);
++      return clean();
++    };
++    for (let seed = 1; seed <= 150; seed++) {
++      const a = await play(seed, true);
++      if (!a) {
++        refused++;
++        continue;
++      }
++      undone++;
++      // JSON: -0 / 0 farkı gibi yalnız bellekte olan ayrıntılar sayılmasın
++      expect(JSON.parse(JSON.stringify(a)), `tohum ${seed}`).toEqual(JSON.parse(JSON.stringify(await play(seed, false))));
++    }
++    expect(undone).toBeGreaterThan(40);
++    expect(refused).toBeGreaterThan(20);
++  }, 60_000);
++});
+diff --git a/src/lib/usualSave.ts b/src/lib/usualSave.ts
+new file mode 100644
+index 0000000..a39aeae
+--- /dev/null
++++ b/src/lib/usualSave.ts
+@@ -0,0 +1,99 @@
++import AsyncStorage from '@react-native-async-storage/async-storage';
++import { createCup, type CreateResult } from './cupSave';
++import { refreshReminder } from './reminders';
++import { deleteEntry, loadEntries, loadMetrics, updateMetrics } from './storage';
++import { entryHash } from './syncMerge';
++import type { CupEntry, Sugar } from './types';
++import type { UsualGroup } from './usual';
++
++/**
++ * "Her zamanki" satırının kaydı ve geri alması. Kayıt formdaki createCup ile aynıdır (puan, damak tipi, rozet, seri,
++ * hatırlatma, eşitleme); fotoğrafsız, yıldızsız ve notsuz. Ekrandan ayrı: try/catch bileşende olmasın (React Compiler).
++ */
++
++type Before = { lastEvolutionAt: string | null; trialStartedAt: string | null };
++export type UsualSaved = {
++  result: Extract<CreateResult, { ok: true }>;
++  score: number;
++  /** Kaydedilen fincanın özeti: sonradan değiştiyse (foto, yıldız) "Geri al" kalkar, o fincan artık kullanıcının emeği */
++  hash: string;
++  /** Kayıttan hemen sonraki fincan sayısı (bkz. canUndo) */
++  count: number;
++  at: number;
++  before: Before;
++  after: Before;
++};
++
++const marks = (m: Before): Before => ({ lastEvolutionAt: m.lastEvolutionAt, trialStartedAt: m.trialStartedAt });
++
++/** `sugar`: satırda yazan şeker (formdaki gibi son Türk kahvesininki); boş kaydedilseydi form da sonraki sefer unuturdu. */
++export async function saveUsual(u: Pick<UsualGroup, 'method' | 'where'>, sugar: Sugar | null = null): Promise<UsualSaved | null> {
++  try {
++    const at = Date.now();
++    const before = marks(await loadMetrics());
++    const result = await createCup({
++      method: u.method,
++      where: u.where,
++      notes: [],
++      origin: '',
++      dose: '',
++      water: '',
++      grind: null,
++      sugar,
++      note: '',
++      rating: null,
++      when: 'now',
++      photo: null,
++      photoWidth: undefined,
++      photoCheck: null,
++      openedAt: at,
++    });
++    if (!result.ok) return null;
++    // createCup sayaçları beklemeden kuyruğa koyar; bu yazma onlardan sonra çalışır, `after` son halidir.
++    // Açılan form sayısı da artar: yoksa "yarıda bırakma" oranı olduğundan düşük görünürdü.
++    const after = marks(
++      await updateMetrics((m) => {
++        m.newOpened += 1;
++      }).catch(() => loadMetrics()),
++    );
++    const list = await loadEntries();
++    const entry = list.find((e) => e.id === result.id);
++    return entry ? { result, score: entry.score, hash: entryHash(entry), count: list.length, at, before, after } : null;
++  } catch {
++    return null;
++  }
++}
++
++/**
++ * "Geri al" yalnız kayıttan önceki hale tam dönülebiliyorsa önerilir: fincan değişmediyse ve ardından başka fincan
++ * gelmediyse. Sonraki fincanın kutlanan rozetleri ve evrimi bu fincanı saymıştır; o durumda fincan sayfasından silinir.
++ */
++export function canUndo(s: UsualSaved, entries: readonly CupEntry[]): boolean {
++  const cup = entries.length === s.count ? entries.find((e) => e.id === s.result.id) : undefined;
++  return !!cup && entryHash(cup) === s.hash;
++}
++
++/** Fincanı siler (hesaba gittiyse eşitleme oradan da siler) ve kaydın değiştirdiği sayaçları eski haline getirir. */
++export async function undoUsual(s: UsualSaved): Promise<boolean> {
++  try {
++    await deleteEntry(s.result.id);
++  } catch {
++    return false;
++  }
++  const badges = new Set(s.result.badges.split(','));
++  await updateMetrics((m) => {
++    m.newSaved = Math.max(0, m.newSaved - 1);
++    m.newOpened = Math.max(0, m.newOpened - 1);
++    m.celebratedBadges = m.celebratedBadges.filter((b) => !badges.has(b));
++    // Arada eşitleme başka değer yazdıysa ona dokunulmaz
++    if (m.lastEvolutionAt === s.after.lastEvolutionAt) m.lastEvolutionAt = s.before.lastEvolutionAt;
++    if (m.trialStartedAt === s.after.trialStartedAt) m.trialStartedAt = s.before.trialStartedAt;
++  }).catch(() => {});
++  void refreshReminder();
++  return true;
++}
++
++const HIDDEN_KEY = 'cupped.usualHidden';
++/** Satırın kapatıldığı gün (YYYY-MM-DD) ya da null. */
++export const loadUsualHidden = (): Promise<string | null> => AsyncStorage.getItem(HIDDEN_KEY).catch(() => null);
++export const hideUsual = (day: string): Promise<void> => AsyncStorage.setItem(HIDDEN_KEY, day).catch(() => {});
