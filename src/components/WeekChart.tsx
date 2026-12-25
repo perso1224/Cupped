@@ -1,18 +1,23 @@
 import { useEffect, useState } from 'react';
-import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
 import { tr } from '../i18n/tr';
 import type { StripDay } from '../lib/progress';
-import { colors, isDark, type, themed } from '../theme';
+import { colors, fonts, type, themed } from '../theme';
+import { ink } from './dataInk';
 import { reduceMotionNow } from './motion';
 
-const H = 120;
+const H = 120; // 100 puanın yüksekliği
+const TOP = 28; // bugünün puanı için üst boşluk
+const VALUE_SCALE = 1.3; // bugünün puanı en fazla bu kadar büyür
 
 /**
  * Haftalık çubuk grafik: her günün ortalama skoru, kesikli çizgi = haftalık ortalama (ikisi aynı ölçü).
+ * Bugün kehribar ve puanı üstünde. Ortalama çizgisi çubukların üstünde kart rengiyle sürer ki kaybolmasın.
  * avg verilirse (haftanın tüm fincanlarının ortalaması) çizgi, kartın üstündeki "Ortalama" ile aynı değeri gösterir.
  */
 export function WeekChart({ days, avg: avgProp }: { days: StripDay[]; avg?: number | null }) {
+  const { fontScale } = useWindowDimensions();
   const scores = days.map((d) => d.avg).filter((x): x is number => x !== null);
   const avg = avgProp !== undefined ? avgProp : scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : null;
   const scoresKey = scores.join(',');
@@ -26,16 +31,26 @@ export function WeekChart({ days, avg: avgProp }: { days: StripDay[]; avg?: numb
     Animated.timing(grow, { toValue: 1, duration: 600, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
   }, [grow, scoresKey]); // yalnızca değerler değişince yeniden büyüsün (her çizimde değil)
 
+  const px = (v: number) => (v / 100) * H;
+  const barH = (v: number) => Math.max(6, px(v));
+  const valueH = Math.ceil(18 * Math.min(VALUE_SCALE, Math.max(1, fontScale)));
+  // Bugünün puanı çubuğun hemen üstünde; ortalama çizgisi yazının içinden geçecekse çizginin üstüne çıkar
+  const valueBottom = (v: number) => {
+    const at = barH(v) + 2;
+    return avg !== null && px(avg) > at - 3 && px(avg) < at + valueH ? px(avg) + 3 : at;
+  };
+  const avgY = avg === null ? 0 : TOP + H - px(avg);
+
   // Ekran okuyucu: grafik tek cümleyle özetlenir
   const cupDays = days.filter((d) => d.avg !== null).length;
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={tr.a11y.weekChart(cupDays, avg === null ? null : Math.round(avg))}>
-      <View style={{ height: H }}>
-        <Svg width="100%" height={H} style={StyleSheet.absoluteFill}>
+      <View style={{ height: TOP + H }}>
+        <Svg width="100%" height={TOP + H} style={StyleSheet.absoluteFill} pointerEvents="none">
           {/* Taban çizgisi */}
-          <Line x1="0" x2="100%" y1={H - 0.5} y2={H - 0.5} stroke={colors.line} strokeWidth={1} />
+          <Line x1="0" x2="100%" y1={TOP + H - 0.5} y2={TOP + H - 0.5} stroke={colors.line} strokeWidth={1} />
           {avg !== null ? (
-            <Line x1="0" x2="100%" y1={H - (avg / 100) * H} y2={H - (avg / 100) * H} stroke={isDark ? colors.muted : colors.accent} strokeDasharray="3 4" strokeWidth={1.25} />
+            <Line x1="0" x2="100%" y1={avgY} y2={avgY} stroke={ink.average} strokeDasharray="5 4" strokeWidth={1.5} />
           ) : null}
         </Svg>
         <View style={styles.bars}>
@@ -46,9 +61,8 @@ export function WeekChart({ days, avg: avgProp }: { days: StripDay[]; avg?: numb
                   style={[
                     styles.bar,
                     {
-                      height: grow.interpolate({ inputRange: [0, 1], outputRange: [4, Math.max(6, (d.avg / 100) * H)] }),
-                      backgroundColor: d.isToday ? colors.accent : isDark ? '#7D6653' : colors.text,
-                      opacity: d.isToday || isDark ? 1 : 0.82,
+                      height: grow.interpolate({ inputRange: [0, 1], outputRange: [4, barH(d.avg)] }),
+                      backgroundColor: d.isToday ? ink.today : ink.bar,
                     },
                   ]}
                 />
@@ -59,23 +73,62 @@ export function WeekChart({ days, avg: avgProp }: { days: StripDay[]; avg?: numb
             </View>
           ))}
         </View>
+        <View style={[styles.bars, StyleSheet.absoluteFill]} pointerEvents="none">
+          {days.map((d) => (
+            <View key={d.key} style={styles.col}>
+              {/* Ortalama çizgisi çubuğun üstünde kart rengiyle sürer: orada gri çizgi seçilmiyor */}
+              {avg !== null && d.avg !== null && barH(d.avg) > px(avg) + 1 ? (
+                <Animated.View style={[styles.cross, { bottom: px(avg) - 0.75, opacity: grow }]}>
+                  <View style={styles.crossDash} />
+                  <View style={styles.crossDash} />
+                </Animated.View>
+              ) : null}
+              {d.isToday && d.avg !== null ? (
+                <Animated.Text maxFontSizeMultiplier={VALUE_SCALE} numberOfLines={1} style={[styles.value, { bottom: valueBottom(d.avg), height: valueH, lineHeight: 18, opacity: grow }]}>
+                  {Math.round(d.avg)}
+                </Animated.Text>
+              ) : null}
+            </View>
+          ))}
+        </View>
       </View>
       <View style={styles.labels}>
         {days.map((d, i) => (
-          <Text key={d.key} style={[styles.label, d.isToday && { color: colors.text, fontWeight: '700' }]}>
+          <Text key={d.key} maxFontSizeMultiplier={1.4} numberOfLines={1} style={[styles.label, d.isToday && { color: colors.text, fontWeight: '700' }]}>
             {tr.weekdaysShort[i]}
           </Text>
         ))}
       </View>
+      {avg !== null ? (
+        <View style={styles.legend}>
+          <DashMark />
+          <Text style={styles.legendText}>{tr.progress.trendAvg(Math.round(avg))}</Text>
+        </View>
+      ) : null}
     </View>
   );
 }
 
+/** Ortalama çizgisinin küçük örneği: yazının yanında çizginin ne olduğunu gösterir. */
+export function DashMark() {
+  return (
+    <Svg width={18} height={4}>
+      <Line x1={0} x2={18} y1={2} y2={2} stroke={ink.average} strokeWidth={1.75} strokeDasharray="5 4" />
+    </Svg>
+  );
+}
+
 const styles = themed(() => StyleSheet.create({
-  bars: { flexDirection: 'row', alignItems: 'flex-end', height: H, gap: 10 },
-  col: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: H },
-  bar: { width: '100%', maxWidth: 18, borderTopLeftRadius: 4, borderTopRightRadius: 4 },
+  // Sütunlar bitişik (aralıksız): dar telefonda büyük yazıyla gün adları da sığar, çubuklarla aynı hizada kalır
+  bars: { flexDirection: 'row', alignItems: 'flex-end', height: TOP + H },
+  col: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: TOP + H },
+  bar: { width: 18, borderTopLeftRadius: 4, borderTopRightRadius: 4 },
   empty: { width: 6, height: 3, borderRadius: 1.5, backgroundColor: colors.tertiary, opacity: 0.6 },
-  labels: { flexDirection: 'row', gap: 10, marginTop: 8 },
+  cross: { position: 'absolute', width: 18, height: 1.5, flexDirection: 'row', justifyContent: 'space-evenly' },
+  crossDash: { width: 5, height: 1.5, backgroundColor: colors.card },
+  value: { position: 'absolute', width: 48, textAlign: 'center', fontSize: 15, fontFamily: fonts.display, color: colors.text },
+  labels: { flexDirection: 'row', marginTop: 8 },
   label: { ...type.caption, flex: 1, textAlign: 'center' },
+  legend: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 10 },
+  legendText: { ...type.caption },
 }));

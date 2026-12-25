@@ -17,7 +17,7 @@ import { Icon } from '../../components/Icon';
 import { WeekChart } from '../../components/WeekChart';
 import { WeekStrip } from '../../components/WeekStrip';
 import { Bean } from '../../components/coffee';
-import { Pager } from '../../components/dashboard';
+import { GoalBeans, Pager } from '../../components/dashboard';
 import { UsualRow } from '../../components/UsualRow';
 import { PromptCard } from '../../components/PromptCard';
 import { FadeIn, GrowBar, Pop, PressScale, animateLayout, haptic, useAnimatedRemovals, useIntroDone } from '../../components/motion';
@@ -356,13 +356,10 @@ function Home() {
                 avg={weekEntries.length ? weekEntries.reduce((s, e) => s + e.score, 0) / weekEntries.length : null}
               />
               <View style={styles.goalRow}>
-                <Icon name={discoveries >= WEEKLY.discoveryGoal ? 'checkmark-circle' : 'compass-outline'} size={18} color={tint.amber} />
                 <Text style={styles.goalText}>
                   {discoveries >= WEEKLY.discoveryGoal ? tr.home.goalDone : tr.home.goal(discoveries, WEEKLY.discoveryGoal)}
                 </Text>
-              </View>
-              <View style={styles.bar}>
-                <GrowBar style={styles.barFill} fraction={discoveries / WEEKLY.discoveryGoal} label={tr.a11y.discoveryBar} />
+                <GoalBeans done={discoveries} goal={WEEKLY.discoveryGoal} />
               </View>
             </Card>
           </FadeIn>
@@ -545,7 +542,7 @@ const styles = themed(() => StyleSheet.create({
   chartValue: { fontSize: 34, fontWeight: '800', color: colors.text, letterSpacing: -1 },
   chartValueSmall: { fontSize: 22, fontWeight: '800', color: colors.text },
   goalRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 18 },
-  goalText: { ...type.subhead, color: colors.text, fontWeight: '600' },
+  goalText: { ...type.subhead, color: colors.text, fontWeight: '600', flex: 1 },
   bar: { height: 6, borderRadius: 3, backgroundColor: colors.line, marginTop: 8, overflow: 'hidden' },
   barFill: { height: 6, borderRadius: 3, backgroundColor: colors.accent },
   typeCard: { borderWidth: isDark ? 1 : 0, borderColor: '#35291F', 

@@ -1,41 +1,111 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { Animated, ScrollView, StyleSheet, Text, View, type ColorValue, type ScrollViewInstance } from 'react-native';
-import { colors, fonts, themed } from '../theme';
-import { Glyph, type GlyphName } from './Glyph';
-import { GrowBar, haptic } from './motion';
+import { Animated, ScrollView, StyleSheet, Text, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
+import Svg, { ClipPath, Defs, Ellipse, G, Path, Rect } from 'react-native-svg';
+import { colors, fonts, themed, type } from '../theme';
+import { ink } from './dataInk';
+import { haptic } from './motion';
 import { tr } from '../i18n/tr';
+import { scoreLayers, type LayerKey, type ScoreRow } from '../lib/scoreLayers';
+import type { ScoreParts } from '../lib/types';
 
+/** 1 puan bardakta kaç birim: her katman aynı ölçüde, boyları karşılaştırılabilir. */
+const PT = 1.7;
+const GLASS_W = 56;
+const GLASS_H = 100 * PT;
+const LINK_W = 28; // katmandan adına giden ince çizgi
 
-/** Ölçü kartı: değer, etiket ve altta dolum çubuğu. */
-export function MetricTile({
-  value,
-  label,
-  fraction,
-  color,
-  icon,
-}: {
-  value: string;
-  label: string;
-  fraction: number;
-  color: ColorValue;
-  icon: GlyphName;
-}) {
-  const f = Math.max(0, Math.min(1, fraction));
+const layerColor = (k: LayerKey) => (k === 'base' ? ink.base : k === 'effort' ? ink.effort : k === 'discovery' ? ink.discovery : k === 'depth' ? ink.depth : ink.other);
+
+/**
+ * Puan dökümü: başlangıç, emek, keşif ve derinlik tek bardakta üst üste; dolu bardak 100 puan.
+ * (Eskiden her parçanın kendi en yükseği vardı: +10 dolu, +15 yarım görünüyordu.)
+ * Yazı çok büyükse bardak üstte, liste altta durur.
+ */
+export function ScoreGlass({ score, parts }: { score: number; parts: ScoreParts }) {
+  const { fontScale } = useWindowDimensions();
+  const stacked = fontScale > 1.5;
+  const { rows, layers, lost } = scoreLayers(score, parts);
+  // Satırların ortası (yazı boyu ve satır kırılması değişince çizgiler satırı izler)
+  const [mids, setMids] = useState<Partial<Record<LayerKey, number>>>({});
+  const name = (k: LayerKey) => (k === 'cap' ? (score > 0 ? tr.result.capTop : tr.result.capBottom) : k === 'old' ? tr.result.oldRow : tr.result.breakdown[k]);
+  const signed = (r: ScoreRow) => (r.key === 'base' ? `${r.value}` : `${r.value > 0 ? '+' : ''}${r.value}`);
+  const y = (v: number) => 2 + GLASS_H - v * PT;
+  const W = GLASS_W;
+  const B = GLASS_H + 2;
+  const spoken = rows.length ? rows.map((r) => `${name(r.key)} ${signed(r)}`).join(', ') : tr.result.noParts;
   return (
-    <View style={styles.tile}>
-      <View style={styles.tileTop}>
-        <Text style={styles.tileValue} numberOfLines={1} adjustsFontSizeToFit>
-          {value}
-        </Text>
-        <Glyph name={icon} size={18} color={colors.muted} />
+    <View
+      style={[styles.glassCard, stacked && { flexDirection: 'column', gap: 14 }]}
+      accessible
+      accessibilityLabel={`${tr.result.total(score)}: ${spoken}`}
+    >
+      <Svg width={stacked ? W + 2 : W + LINK_W + 2} height={stacked ? B + 2 : Math.max(B + 2, ...Object.values(mids).map((m) => m + 2))}>
+        <Defs>
+          <ClipPath id="scoreGlass">
+            <Path d={`M4,0 V${B - 11} Q4,${B - 2} 13,${B - 2} H${W - 11} Q${W - 2},${B - 2} ${W - 2},${B - 11} V0 Z`} />
+          </ClipPath>
+        </Defs>
+        <G clipPath="url(#scoreGlass)">
+          {layers.map((l, i) => (
+            // Katmanların arası 1,5 birim açık: komşu renkler birbirine değmesin
+            <Rect key={l.key} x={4} width={W - 6} y={y(l.to)} height={(l.to - l.from) * PT - (i ? 1.5 : 0)} fill={layerColor(l.key)} />
+          ))}
+        </G>
+        {lost ? <Rect x={6} width={W - 10} y={y(lost.to) + 1} height={Math.max(1, (lost.to - lost.from) * PT - 3)} fill="none" stroke={ink.glass} strokeWidth={1.25} strokeDasharray="3 3" /> : null}
+        <Path d={`M1,1 V${B - 11} Q1,${B + 1} 13,${B + 1} H${W - 11} Q${W + 1},${B + 1} ${W + 1},${B - 11} V1`} stroke={ink.glass} strokeWidth={1.5} fill="none" strokeLinecap="round" />
+        {stacked
+          ? null
+          : layers.map((l) => {
+              const to = mids[l.key];
+              if (to === undefined || !rows.length) return null;
+              const from = y((l.from + l.to) / 2);
+              return <Path key={l.key} d={`M${W + 4},${from} H${W + 8} L${W + 22},${to} H${W + LINK_W}`} stroke={ink.glass} strokeWidth={1} fill="none" />;
+            })}
+      </Svg>
+      <View style={[styles.rows, !stacked && { flex: 1, minHeight: B + 2 }]}>
+        <Text style={styles.total}>{tr.result.total(score)}</Text>
+        {rows.length ? (
+          [...rows].reverse().map((r) => (
+            <View
+              key={r.key}
+              style={styles.row}
+              onLayout={(e) => {
+                const mid = Math.round(e.nativeEvent.layout.y + e.nativeEvent.layout.height / 2);
+                setMids((m) => (m[r.key] === mid ? m : { ...m, [r.key]: mid }));
+              }}
+            >
+              <View style={[styles.dot8, { backgroundColor: r.value > 0 ? layerColor(r.key) : 'transparent', borderColor: r.value > 0 ? layerColor(r.key) : ink.glass }]} />
+              <Text style={[styles.rowName, r.value === 0 && { color: colors.muted, fontWeight: '400' }]}>{name(r.key)}</Text>
+              <Text style={[styles.rowValue, r.value === 0 && { color: colors.muted }]}>{signed(r)}</Text>
+            </View>
+          ))
+        ) : (
+          <Text style={styles.rowName}>{tr.result.noParts}</Text>
+        )}
       </View>
-      <Text style={styles.tileLabel} numberOfLines={2}>
-        {label}
-      </Text>
-      {/* Dolum çubuğu: bardağın dolması gibi soldan sağa */}
-      <View style={styles.tileTrack}>
-        <GrowBar style={[styles.tileFill, { backgroundColor: color }]} fraction={f > 0 ? Math.max(0.06, f) : 0} value={f} label={`${label} ${value}`} />
-      </View>
+    </View>
+  );
+}
+
+/** Haftalık keşif hedefi: her keşif bir dolu çekirdek, kalanlar boş çizgi. */
+export function GoalBeans({ done, goal }: { done: number; goal: number }) {
+  const n = Math.max(0, Math.min(goal, done));
+  return (
+    <View
+      style={{ flexDirection: 'row', gap: 4 }}
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={tr.a11y.discoveryBar}
+      accessibilityValue={{ min: 0, max: goal, now: n }}
+    >
+      {Array.from({ length: goal }, (_, i) => (
+        <Svg key={i} width={24} height={24} viewBox="0 0 24 24">
+          <G transform="rotate(35 12 12)">
+            <Ellipse cx={12} cy={12} rx={6.5} ry={9.5} fill={i < n ? ink.bean : 'none'} stroke={i < n ? ink.bean : ink.glass} strokeWidth={1.5} />
+            <Path d="M12.6 4.6 C9.6 8.4 14.6 11.6 11.8 15.4 C10.9 16.8 11 18.2 11.6 19.4" stroke={i < n ? colors.card : ink.glass} strokeWidth={1.6} fill="none" strokeLinecap="round" />
+          </G>
+        </Svg>
+      ))}
     </View>
   );
 }
@@ -111,23 +181,24 @@ export function Pager({ pages, width: inner, bleed = 20 }: { pages: ReactNode[];
 }
 
 const styles = themed(() => StyleSheet.create({
-  tile: {
-    flex: 1,
+  glassCard: {
+    flexDirection: 'row',
     backgroundColor: colors.card,
     borderRadius: 20,
-    paddingVertical: 14,
-    paddingHorizontal: 12,
+    padding: 16,
+    marginTop: 10,
     shadowColor: '#000',
     shadowOpacity: 0.05,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 3 },
     elevation: 2, // Android gölgesi (iOS yok sayar)
   },
-  tileTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 4 },
-  tileValue: { fontSize: 22, fontFamily: fonts.display, color: colors.text, flexShrink: 1 },
-  tileTrack: { height: 8, borderRadius: 4, backgroundColor: colors.line, overflow: 'hidden', marginTop: 12 },
-  tileFill: { height: 8, borderRadius: 4 },
-  tileLabel: { fontSize: 12, fontWeight: '600', color: colors.muted, marginTop: 1 },
+  rows: { justifyContent: 'space-evenly', gap: 6 },
+  total: { ...type.footnote },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 24 },
+  dot8: { width: 8, height: 8, borderRadius: 4, borderWidth: 1.25 },
+  rowName: { fontSize: 14, fontWeight: '600', color: colors.text, flex: 1 },
+  rowValue: { fontSize: 17, fontFamily: fonts.display, color: colors.text },
   dots: { flexDirection: 'row', justifyContent: 'center', marginTop: -8, gap: 6 },
   dot: { height: 6, borderRadius: 3, backgroundColor: colors.text },
 }));

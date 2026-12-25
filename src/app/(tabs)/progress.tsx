@@ -6,9 +6,9 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CupRow } from '../../components/CupRow';
 import { ListRow, ListSection } from '../../components/List';
-import { Icon } from '../../components/Icon';
 import { CountUp, FadeIn, GrowBar } from '../../components/motion';
 import { TrendChart } from '../../components/TrendChart';
+import { DashMark } from '../../components/WeekChart';
 import { Bean } from '../../components/coffee';
 import { Card, PillButton, Segmented } from '../../components/ui';
 import { tr } from '../../i18n/tr';
@@ -120,14 +120,14 @@ function Progress() {
           <Text style={styles.cardTitle}>{tr.progress.trendTitle}</Text>
           {trend.points.length ? (
             <View style={styles.chip}>
-              <Icon name="flag-outline" size={12} color={colors.text} />
+              <DashMark />
               <Text style={styles.chipText}>{tr.progress.trendAvg(trendAvg)}</Text>
             </View>
           ) : null}
         </View>
         {trend.points.length >= 2 ? (
           <View style={{ marginTop: 12 }}>
-            <TrendChart key={range} points={trend.points} weekly={range !== '1m'} />
+            <TrendChart key={range} points={trend.points} avg={trend.avg} weekly={range !== '1m'} />
           </View>
         ) : (
           <Text style={[styles.small, { marginVertical: 28, textAlign: 'center' }]}>{tr.progress.trendNeedMore}</Text>

@@ -9,7 +9,7 @@ import { RateCup } from './RateCup';
 import { PhotoViewer } from './PhotoViewer';
 import { placeLabel, ShareCard, type CardHandle } from './ShareCard';
 import { CupGauge } from './coffee';
-import { MetricTile } from './dashboard';
+import { ScoreGlass } from './dashboard';
 import { BadgeArt, CelebratedBadge } from './BadgeArt';
 import { InfoSheet } from './ChoiceSheet';
 import { Stars } from './Stars';
@@ -18,7 +18,7 @@ import { ListRow, ListSection } from './List';
 import { GlassIconButton, goBack } from './NavButtons';
 import { Card, PillButton } from './ui';
 import { Confetti, CountUp, FadeIn, Pop, PressScale, haptic } from './motion';
-import { BADGES, PALATE_RULES, PART_MAX } from '../config/scoring.config';
+import { BADGES, PALATE_RULES } from '../config/scoring.config';
 import { tr } from '../i18n/tr';
 import { brewRatio, isDetailed, trNum } from '../lib/progress';
 import { refreshReminder } from '../lib/reminders';
@@ -30,7 +30,7 @@ import { cupStory } from '../lib/cupStory';
 import { useEntries } from '../lib/useEntries';
 import { bumpCounter, deleteEntry, getEntry, photoUrl } from '../lib/storage';
 import type { CupEntry } from '../lib/types';
-import { colors, fonts, layout, tint, type, isDark, themed } from '../theme';
+import { colors, fonts, layout, type, isDark, themed } from '../theme';
 import { HOUR, LOCALE } from '../i18n/lang';
 
 /**
@@ -189,7 +189,7 @@ export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: { 
   const shareReady = !sharing && animDone && imageDone;
   const when = cupDate(entry).toLocaleString(LOCALE, { day: 'numeric', month: 'short', hour: HOUR, minute: '2-digit' });
   const place = placeLabel(entry);
-  // Puanın altında fincanın kendi cümlesi; söylenecek özel bir şey yoksa puan dökümü (döküm zaten alttaki kutularda)
+  // Puanın altında fincanın kendi cümlesi; söylenecek özel bir şey yoksa puan dökümü (döküm zaten alttaki bardakta)
   // Geçmiş güne eklenen yeni fincan sıralamada en başa düşebilir: 8. kayıtta "İlk fincanın" denmesin
   const told = allEntries ? cupStory(entry, allEntries) : null;
   const story = isFresh && told?.kind === 'first' && (allEntries?.length ?? 0) > 1 ? null : told;
@@ -197,12 +197,6 @@ export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: { 
   const settledType = isFresh && allEntries?.length === PALATE_RULES.sureFrom && palateReason(allEntries)?.kind !== 'settling' ? getPalateType(computePalateTypeId(allEntries)) : null;
   // Geçmiş güne eklenen fincan o günkü tipi taşır; yeni kayıtta kart bugünkü tipi (ve kodu) gösterir, kutlamayla çelişmez
   const cardEntry = isFresh && allEntries?.length ? { ...entry, palateTypeId: computePalateTypeId(allEntries) } : entry;
-  const extras = [
-    `${tr.result.breakdown.base} ${entry.parts.base}`,
-    entry.parts.selectivity ? `${tr.result.breakdown.selectivity} ${entry.parts.selectivity > 0 ? '+' : ''}${entry.parts.selectivity}` : null,
-  ]
-    .filter(Boolean)
-    .join(' · ');
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg, overflow: 'hidden' }} onLayout={measure}>
@@ -326,14 +320,9 @@ export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: { 
             </Card>
           </FadeIn>
 
-          {/* Skor nereden geldi: üç küçük kutu (ana sayfadakiyle aynı renkler) */}
+          {/* Skor nereden geldi: tek bardakta üst üste katmanlar, hepsi aynı ölçüde */}
           <FadeIn disabled={!isFresh} index={2}>
-            <View style={styles.tiles}>
-              <MetricTile value={signed(entry.parts.effort)} label={tr.result.breakdown.effort} fraction={entry.parts.effort / PART_MAX.effort} color={tint.amber} icon="effort" />
-              <MetricTile value={signed(entry.parts.discovery)} label={tr.result.breakdown.discovery} fraction={entry.parts.discovery / PART_MAX.discovery} color={tint.cherry} icon="discovery" />
-              <MetricTile value={signed(entry.parts.depth)} label={tr.result.breakdown.depth} fraction={entry.parts.depth / PART_MAX.depth} color={tint.sage} icon="depth" />
-            </View>
-            <Text style={styles.extras}>{extras}</Text>
+            <ScoreGlass score={entry.score} parts={entry.parts} />
             {allEntries && newPlaceCapped(entry, allEntries) ? <Text style={styles.extras}>{tr.discoveryCapped}</Text> : null}
             <PressScale
               onPress={() => setHelpOpen(true)}
@@ -391,8 +380,6 @@ export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: { 
   );
 
 }
-
-const signed = (n: number) => `${n > 0 ? '+' : ''}${n}`;
 
 /** Fotoğraf üstünde daire düğme: iOS 26+'da koyu Liquid Glass, diğerlerinde yarı saydam koyu daire. */
 function RoundButton({ icon, label, onPress, disabled }: { icon: IconName; label: string; onPress: () => void; disabled?: boolean }) {
@@ -497,7 +484,6 @@ const styles = themed(() => StyleSheet.create({
   scoreHint: { ...type.caption, marginTop: 6 },
   scoreStory: { fontSize: 18, lineHeight: 23, fontFamily: fonts.heavy, color: colors.text, marginTop: 6 },
   scoreSub: { ...type.footnote, marginTop: 2 },
-  tiles: { flexDirection: 'row', gap: 10, marginTop: 10 },
   helpLink: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'center', marginTop: 8, paddingVertical: 6 },
   helpText: { ...type.footnote, color: colors.accentText, fontWeight: '700' },
   extras: { ...type.caption, textAlign: 'center', marginTop: 10 },

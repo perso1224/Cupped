@@ -54,6 +54,21 @@ describe('Fincan detayı', () => {
     expect(screen.getByText('Çok güzel bir fincan')).toBeTruthy();
   });
 
+  it('puan dökümü kayıtlı sayıları okur; tutmayan eski kayıtta fark ayrı satırdır', async () => {
+    await render(<Detail />);
+    const b = tr.result.breakdown;
+    expect(
+      await screen.findByLabelText(`${tr.result.total(77)}: ${b.base} 50, ${b.effort} +5, ${b.discovery} +5, ${b.depth} +5, ${b.selectivity} +5, ${tr.result.oldRow} +7`),
+    ).toBeTruthy();
+  });
+
+  it('dökümü olmayan eski fincanda uydurma parça göstermez', async () => {
+    mockEntry = { ...base, score: 72, parts: { base: 0, effort: 0, depth: 0, discovery: 0, selectivity: 0 } };
+    await render(<Detail />);
+    expect(await screen.findByLabelText(`${tr.result.total(72)}: ${tr.result.noParts}`)).toBeTruthy();
+    expect(screen.queryByText(tr.result.breakdown.effort)).toBeNull();
+  });
+
   it('silme onay ister, onaylanınca deleteEntry çağrılır', async () => {
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     await render(<Detail />);
