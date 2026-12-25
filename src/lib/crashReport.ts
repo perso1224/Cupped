@@ -14,6 +14,15 @@ const SENTRY_DSN = 'https://e6012c6ea363b1120272b0a3cd8514f7@o4512537141641216.i
 
 const enabled = !!SENTRY_DSN && Platform.OS !== 'web' && !__DEV__;
 
+/**
+ * Rapora eklenmeyen izler: ağ istekleri (adreste hesap kimliği) ve dokunmalar
+ * (dokunulan düğmenin yazısını taşırlar: mekan adı, fincan notu).
+ */
+const PRIVATE_TRAILS = ['fetch', 'xhr', 'http', 'touch', 'ui.multiClick'];
+export function keepBreadcrumb<T extends { category?: string }>(b: T): T | null {
+  return PRIVATE_TRAILS.includes(b.category ?? '') ? null : b;
+}
+
 export function initCrashReport() {
   if (!enabled) return;
   try {
@@ -23,7 +32,7 @@ export function initCrashReport() {
       attachScreenshot: false,
       // Ağ istekleri rapora eklenmez: adreslerde hesap kimliği geçiyor, raporlar hesaba bağlanmasın
       enableNetworkBreadcrumbs: false,
-      beforeBreadcrumb: (b) => (['fetch', 'xhr', 'http'].includes(b.category ?? '') ? null : b),
+      beforeBreadcrumb: keepBreadcrumb,
       environment: 'production',
     });
   } catch {
