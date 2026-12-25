@@ -1,7 +1,10 @@
 // @ts-expect-error node türleri projede yok (test yalnız Node'da çalışır)
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { en } from '../i18n/en';
+import { tr } from '../i18n/tr';
 import { extractCode } from '../lib/match';
+import { MATCH_PAGE_STRINGS } from './matchStrings';
 
 // WhatsApp, Instagram, iMessage önizlemesi: sayfa başındaki etiketler ve resimler
 const BASE = 'https://perso1224.github.io/Cupped/';
@@ -10,6 +13,8 @@ const PAGES = [
   { file: 'en/index.html', locale: 'en_US', match: false },
   { file: 'uyum.html', locale: 'tr_TR', match: true },
   { file: 'en/match.html', locale: 'en_US', match: true },
+  { file: 'test.html', locale: 'tr_TR', match: false },
+  { file: 'en/quiz.html', locale: 'en_US', match: false },
 ];
 
 describe('bağlantı önizlemesi', () => {
@@ -35,5 +40,17 @@ describe('bağlantı önizlemesi', () => {
       expect(head).not.toMatch(/rel="canonical"/);
     }
     for (const m of head.matchAll(/content="([^"]*)"/g)) expect(extractCode(m[1])).toBeNull();
+  });
+});
+
+describe('gizlilik metni', () => {
+  it.each([
+    ['gizlilik.html', MATCH_PAGE_STRINGS.tr.quizTitle, 'kahvenin rengi de telefonda okunur', tr.privacy.items],
+    ['en/privacy.html', MATCH_PAGE_STRINGS.en.quizTitle, 'the color of the coffee is also read on your phone', en.privacy.items],
+  ] as const)('%s: test sayfası ve renk okuma anlatılır, uygulamadaki metinle aynı', (file, quiz, color, items) => {
+    const html: string = readFileSync(`docs/${file}`, 'utf8').replace(/’/g, "'");
+    expect(html).toContain(quiz);
+    expect(html).toContain(color);
+    expect(items.some(([, body]) => body.includes(color))).toBe(true);
   });
 });
