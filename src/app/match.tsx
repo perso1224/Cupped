@@ -10,10 +10,12 @@ import { Bean } from '../components/coffee';
 import { BackSpacer, FloatingBack } from '../components/NavButtons';
 import type { CardHandle } from '../components/ShareCard';
 import { PillButton } from '../components/ui';
-import { BRAND } from '../config/brand';
+import { BRAND, matchLink } from '../config/brand';
 import { cardTheme, type CardTheme } from '../config/palateThemes';
 import { tr, upper } from '../i18n/tr';
 import { canonicalCode, compatibility, decodeCode, extractCode, encodeProfile, tasteProfile, type Match, type TasteProfile } from '../lib/match';
+import { PALATE_RULES } from '../config/scoring.config';
+import { starterTasteProfile } from '../lib/onboarding';
 import { computePalateTypeId, getPalateType } from '../lib/palate';
 import { shareViewSafely } from '../lib/share';
 import { useEntries } from '../lib/useEntries';
@@ -26,17 +28,20 @@ export default function MatchScreen() {
   const insets = useSafeAreaInsets();
   const pagePad = usePagePad(); // tablette içerik ortada, kaydırma her yerden
   const { width } = useContentSize();
-  const entries = useEntries() ?? [];
+  const entries = useEntries(); // null: henüz okunuyor (bu sırada ilk tahmin gösterilip yanlış uyum hesaplanmasın)
   const profile = useProfile();
-  const myType = entries.length ? computePalateTypeId(entries) : (profile?.starterTypeId ?? 'classic_master');
-  const mine = tasteProfile(entries, myType);
+  // Henüz fincan yoksa anket cevaplarından ilk tahmin (tip, ana sayfa ve profilde görünenin aynısı)
+  const isGuess = !!entries && !entries.length && !!profile;
+  // İlk 5 fincana kadar Profil de "Damak tahmini" der: aynı söz burada da geçer
+  const guessNote = isGuess ? tr.match.guessNote : entries?.length && entries.length < PALATE_RULES.sureFrom ? tr.match.guessNoteFew(entries.length) : null;
+  const mine = entries?.length ? tasteProfile(entries, computePalateTypeId(entries)) : isGuess ? { ...starterTasteProfile(profile), typeId: profile.starterTypeId } : null;
   const myCode = mine ? encodeProfile(mine) : null;
   // Arkadaşın paylaştığı bağlantıdan (cupped://match?code=…) gelindiyse kod hazır yazılı ve karşılaştırma kendiliğinden yapılır
   const { code: linkCode } = useLocalSearchParams<{ code?: string }>();
   const [input, setInput] = useState(() => (linkCode ? extractCode(String(linkCode)) ?? String(linkCode) : ''));
   // Hata yazının altında görünür (uyarı penceresi yerine)
   const [err, setErr] = useState<string | null>(null);
-  const [result, setResult] = useState<{ friend: TasteProfile; match: Match; code: string } | null>(null);
+  const [result, setResult] = useState<{ friend: TasteProfile; code: string } | null>(null);
   const cardRef = useRef<CardHandle>(null);
   const [sharing, setSharing] = useState(false);
   // QR okutma: tam ekran kamera; ilk okunan geçerli kod alınır
@@ -86,11 +91,11 @@ export default function MatchScreen() {
     if (myCode && canonicalCode(raw) === canonicalCode(myCode)) {
       // Kod yalnız damak özetidir: aynı alışkanlıktaki iki arkadaşın kodu aynı olabilir. Uyum yine gösterilir, not düşülür.
       setErr(tr.match.ownCode);
-      setResult({ friend, match: compatibility(mine, friend), code: raw.toUpperCase() });
+      setResult({ friend, code: raw.toUpperCase() });
       return;
     }
     setErr(null);
-    setResult({ friend, match: compatibility(mine, friend), code: raw.toUpperCase() });
+    setResult({ friend, code: raw.toUpperCase() });
   }
 
   // Bağlantıyla gelince: kayıtlar yüklenip kendi profilin hazır olduğunda bir kez karşılaştır
@@ -143,25 +148,25 @@ export default function MatchScreen() {
         <Text style={styles.label}>{tr.match.myCode}</Text>
         {myCode ? (
           <>
-            {/* QR: telefonun kendi kamerasıyla okutulunca Cupped açılır ve uyum hemen hesaplanır */}
+            {/* QR: telefonun kendi kamerası uyum sayfasını açar (Cupped gerekmez; varsa oradaki düğmeyle açılır) */}
             <View style={styles.qrWrap}>
-              <QRCode value={`cupped://match?code=${myCode}`} size={176} logo />
+              <QRCode value={matchLink(myCode)} size={176} logo />
             </View>
             <Text style={styles.code} selectable>
               {myCode}
             </Text>
             <Text style={styles.codeNote}>{tr.match.qrHint}</Text>
-            <Text style={styles.codeNote}>{tr.match.codeNote}</Text>
+            <Text style={styles.codeNote}>{guessNote ?? tr.match.codeNote}</Text>
             <PillButton
               label={tr.match.shareCode}
               glass
               variant="light"
               icon="share-outline"
-              onPress={() => Share.share({ message: tr.match.shareMessage(myCode, BRAND.storeUrl) }).catch(() => {})}
+              onPress={() => Share.share({ message: tr.match.shareMessage(myCode, matchLink(myCode)) }).catch(() => {})}
               style={{ marginTop: 12, height: 46 }}
             />
           </>
-        ) : (
+        ) : !entries || profile === undefined ? null : (
           <>
             {/* Davetle gelen ama henüz fincanı olmayan: arkadaşının kodu beklesin, çıkmaz sokak olmasın */}
             <Text style={styles.muted}>{linkCode && decodeCode(extractCode(String(linkCode)) ?? String(linkCode)) ? tr.match.noCodeInvited : tr.match.noCode}</Text>
@@ -207,9 +212,10 @@ export default function MatchScreen() {
         <>
           <View style={{ marginTop: 24, alignItems: 'center' }}>
             <View style={{ borderRadius: 24, overflow: 'hidden' }}>
-              <ResultCard ref={cardRef} width={cardW} height={cardH} mine={mine} friend={result.friend} match={result.match} myCode={myCode!} />
+              <ResultCard ref={cardRef} width={cardW} height={cardH} mine={mine} friend={result.friend} match={compatibility(mine, result.friend)} myCode={myCode!} />
             </View>
           </View>
+          {guessNote ? <Text style={[styles.codeNote, { marginTop: 12, textAlign: 'center' }]}>{guessNote}</Text> : null}
           <PillButton glass label={tr.match.shareResult} onPress={shareResult} disabled={sharing} style={{ marginTop: 16 }} />
         </>
       ) : null}

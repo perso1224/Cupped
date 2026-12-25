@@ -23,9 +23,11 @@ jest.mock('../lib/cupSave', () => ({
   editCup: (o: unknown, f: unknown) => mockEditCup(o, f),
 }));
 let mockExisting: CupEntry | null = null;
+let mockHistory: CupEntry[] = [];
 jest.mock('../lib/storage', () => ({
   ...jest.requireActual<object>('../lib/storage'),
   getEntry: async () => mockExisting,
+  loadEntries: async () => mockHistory,
 }));
 jest.mock('../lib/useAccess', () => ({ useAccess: () => null }));
 jest.mock('../lib/coffeeCheckRunner', () => ({ coffeeCheckAvailable: async () => false, checkCoffeePhoto: async () => null }));
@@ -54,12 +56,51 @@ describe('Yeni fincan', () => {
   beforeEach(() => {
     mockParams = {};
     mockExisting = null;
+    mockHistory = [];
     mockReplace.mockClear();
     mockBack.mockClear();
     mockCreateCup.mockReset();
     mockEditCup.mockReset();
     mockCreateCup.mockResolvedValue({ ok: true, id: 'abc', badges: '' });
     jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  });
+
+  describe('hazır seçim', () => {
+    const past = (id: string, back: number, extra: Partial<CupEntry>): CupEntry => {
+      const d = new Date();
+      d.setDate(d.getDate() - back);
+      return { id, createdAt: d.toISOString(), photoUri: null, method: 'filter', placeName: null, venueKind: 'home', notes: ['fruity'], origin: 'Kenya', note: 'özel', rating: 5, score: 60, parts: { base: 60, effort: 0, depth: 0, discovery: 0, selectivity: 0 }, palateTypeId: 'x', ...extra };
+    };
+    const usual = Array.from({ length: 14 }, (_, i) => past(`h${i}`, i + 2, {}));
+    const odd = past('odd', 1, { method: 'milk', placeName: 'Moc', venueKind: 'independent', createdAt: new Date(Date.now() - 36 * 3_600_000).toISOString() });
+    const save = async () => {
+      await fireEvent.press(await screen.findByText(tr.capture.save));
+      await waitFor(() => expect(mockCreateCup).toHaveBeenCalled());
+      return mockCreateCup.mock.calls[0][0];
+    };
+
+    it('bu saatin alışkanlığı seçili gelir; önceki fincanın yıldızı, notu, menşei gelmez', async () => {
+      mockHistory = [odd, ...usual];
+      await toDetails();
+      expect(await save()).toMatchObject({ method: 'filter', where: { kind: 'home' }, rating: null, note: '', notes: [], origin: '', when: 'now' });
+    });
+    it('alışkanlık belli değilse ve "dün" eklenirken son fincan seçili gelir', async () => {
+      mockHistory = [odd, ...usual];
+      mockParams = { when: 'yesterday' };
+      await toDetails();
+      expect(await save()).toMatchObject({ method: 'milk', where: { kind: 'place', name: 'Moc' } });
+    });
+    it('düzenlemede fincanın kendi bilgileri kalır', async () => {
+      mockHistory = [odd, ...usual];
+      mockExisting = odd;
+      mockParams = { edit: 'odd' };
+      await render(<NewCup />);
+      expect(await screen.findByDisplayValue('özel')).toBeTruthy();
+      mockEditCup.mockResolvedValue(true);
+      await fireEvent.press(screen.getByText(tr.capture.saveChanges));
+      await waitFor(() => expect(mockEditCup).toHaveBeenCalled());
+      expect(mockEditCup.mock.calls[0][1]).toMatchObject({ method: 'milk', where: { kind: 'place', name: 'Moc' } });
+    });
   });
 
   it('yöntem ve mekan seçilene kadar kaydet pasif', async () => {

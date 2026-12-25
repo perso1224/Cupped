@@ -2,7 +2,10 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { tr } from '../i18n/tr';
-import { encodeProfile, type TasteProfile } from '../lib/match';
+import { compatibility, encodeProfile, tasteProfile, type TasteProfile } from '../lib/match';
+import { starterTasteProfile } from '../lib/onboarding';
+import { computePalateTypeId } from '../lib/palate';
+import { pctText } from '../lib/progress';
 import type { CupEntry } from '../lib/types';
 
 // Damak Uyumu: kayıtlar sahte, kamera sahte; arkadaş kodu match.ts ile üretilir.
@@ -19,7 +22,9 @@ jest.mock('expo-camera', () => {
   return { CameraView: View, useCameraPermissions: () => [mockPermission, mockRequest] };
 });
 jest.mock('../lib/useEntries', () => ({ useEntries: () => mockEntries }));
-jest.mock('../lib/useProfile', () => ({ useProfile: () => ({ starterTypeId: 'classic_master' }) }));
+jest.mock('../lib/useProfile', () => ({
+  useProfile: () => ({ starterTypeId: 'classic_master', usualPlace: 'home', favMethod: 'filter', notes: ['chocolate', 'nutty'] }),
+}));
 
 const Match = require('../app/match').default as () => React.JSX.Element;
 
@@ -87,6 +92,48 @@ describe('Damak Uyumu', () => {
     await r.rerender(<Match />);
     expect(await screen.findByText(tr.match.shareResult)).toBeTruthy();
     expect(screen.queryByText(tr.match.invalid)).toBeNull();
+  });
+
+  it('fincan yokken davetle gelen, anketinden ilk tahminle uyumunu görür', async () => {
+    mockEntries = [];
+    mockParams = { code: encodeProfile(friend) };
+    await render(<Match />);
+    expect(await screen.findByText(tr.match.shareResult)).toBeTruthy();
+    expect(screen.getAllByText(tr.match.guessNote)).toHaveLength(2);
+  });
+
+  it('fincanlar okunurken ilk tahminle uyum hesaplanmaz; okununca gerçek zevkle hesaplanır', async () => {
+    mockEntries = null;
+    mockParams = { code: encodeProfile(friend) };
+    const r = await render(<Match />);
+    expect(screen.queryByText(tr.match.shareResult)).toBeNull();
+    mockEntries = [cup('a')];
+    await r.rerender(<Match />);
+    expect(await screen.findByText(tr.match.shareResult)).toBeTruthy();
+    expect(screen.queryByText(tr.match.guessNote)).toBeNull();
+    expect(screen.getAllByText(/hâlâ bir tahmin/).length).toBeGreaterThan(0); // 5 fincandan önce Profil de "tahmin" der
+  });
+
+  it('ekran açıkken fincanlar gelirse (eşitleme) kart ilk tahminin yüzdesinde kalmaz', async () => {
+    mockEntries = [];
+    mockParams = { code: encodeProfile(friend) };
+    const r = await render(<Match />);
+    const guess = compatibility({ ...starterTasteProfile({ usualPlace: 'home', favMethod: 'filter', notes: ['chocolate', 'nutty'] }), typeId: 'classic_master' }, friend).pct;
+    expect(await screen.findByText(pctText(guess))).toBeTruthy();
+    mockEntries = [cup('a')];
+    await r.rerender(<Match />);
+    const real = compatibility(tasteProfile(mockEntries, computePalateTypeId(mockEntries))!, friend).pct;
+    expect(real).not.toBe(guess);
+    expect(screen.getByText(pctText(real))).toBeTruthy();
+    expect(screen.queryByText(pctText(guess))).toBeNull();
+  });
+
+  it('fincanlar okunurken "önce fincan ekle" denmez', async () => {
+    mockEntries = null;
+    mockParams = { code: encodeProfile(friend) };
+    await render(<Match />);
+    expect(screen.queryByText(tr.match.noCodeInvited)).toBeNull();
+    expect(screen.queryByText(tr.match.noCode)).toBeNull();
   });
 
   it('kamera izni reddedilirse tarayıcı açılmaz', async () => {

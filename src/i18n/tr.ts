@@ -1,6 +1,6 @@
 import type { CupStory } from '../lib/cupStory';
 import type { DayPart } from '../lib/progress';
-import type { Method, TasteNote } from '../lib/types';
+import type { Method, Sugar, TasteNote } from '../lib/types';
 import { en } from './en';
 import { LANG } from './lang';
 
@@ -37,6 +37,8 @@ export function periodWord(kind: 'week' | 'month' | 'year', offset: number): Per
     ? { this: 'Geçen ay', thisLower: 'geçen ay', best: 'Geçen ayın fincanı' }
     : { this: 'Bu ay', thisLower: 'bu ay', best: 'Ayın fincanı' };
 }
+
+const SUGAR: Record<Sugar, string> = { none: 'Sade', little: 'Az şekerli', medium: 'Orta şekerli', sweet: 'Şekerli' };
 
 /** Arayüzdeki tüm Türkçe metinler. */
 const trTR = {
@@ -278,6 +280,16 @@ const trTR = {
     ctaBody: 'Fotoğrafını çek, birkaç dokunuşta kaydet; tadım puanın ve damak tipin ortaya çıksın.',
     ctaBodyWithType: (t: string) => `Tahminimiz: ${t}. İlk fincanını ekle, damak tipin şekillenmeye başlasın.`,
     ctaButton: 'Fincan ekle',
+  },
+  turkish: {
+    sugarLabel: 'Şekeri nasıl? (isteğe bağlı)',
+    sugar: SUGAR,
+    detail: 'Şeker',
+    value: (s: Sugar) => SUGAR[s],
+    average: (a: { sugar: Sugar; cups: number; avg: number }) =>
+      `${SUGAR[a.sugar]}: yıldız verdiğin ${a.cups} fincan, ortalama ${String(a.avg).replace('.', ',')}`,
+    lastTime: (s: string) => `Geçen sefer: ${s}`,
+    stars: (n: number) => `${n} yıldız`,
   },
   capture: {
     permissionTitle: 'Fincanının fotoğrafını çekelim',
@@ -580,13 +592,13 @@ const trTR = {
   },
   match: {
     title: 'Damak Uyumu',
-    sub: 'Kodunu arkadaşına gönder, onun kodunu buraya yaz; uyumunuzu görürsünüz. Kod yalnızca zevk özetini taşır, adını ya da fincanlarını değil.',
+    sub: 'Kodunu arkadaşına gönder; onda Cupped olmasa da uyumunuzu görür. Kod yalnızca zevk özetini taşır, adını ya da fincanlarını değil.',
     myCode: 'Senin damak kodun',
     noCode: 'İlk fincanından sonra damak kodun oluşur.',
     noCodeInvited: 'Arkadaşının kodu hazır. İlk fincanını ekleyince uyumunuz burada çıkacak.',
     shareCode: 'Kodumu gönder',
-    shareMessage: (code: string, link: string) => `Cupped damak kodum: ${code}\nCupped'ta Profil > Damak Uyumu'na bu kodu gir, ne kadar uyumluyuz görelim.\nCupped: ${link}`,
-    qrHint: 'Arkadaşında Cupped varsa bu QR kodu telefonunun kamerasıyla ya da Cupped\'taki "QR okut" ile okutsun; uyumunuz hemen çıkar.',
+    shareMessage: (code: string, link: string) => `Kahve damağımız uyuşuyor mu? Üç soruya cevap ver, hemen görelim: ${link}\nCupped damak kodum: ${code}`,
+    qrHint: 'Arkadaşın bu QR kodu telefonunun kamerasıyla okutsun; Cupped yüklü olmasa da uyumunuzu görür. Cupped\'taki "QR okut" ile uyum doğrudan uygulamada çıkar.',
     scan: 'QR okut',
     scanTitle: "Arkadaşının Damak Uyumu QR kodunu çerçeveye getir",
     scanClose: 'Kapat',
@@ -596,6 +608,8 @@ const trTR = {
     placeholder: 'ör. 975-2NQ',
     ownCode: 'Kodlarınız aynı: ya damak ikizisiniz ya da bu senin kendi kodun.',
     codeNote: 'Kodun zevkinle birlikte değişir; arkadaşına en güncel halini gönder.',
+    guessNote: 'Bu bir ilk tahmin: anket cevaplarına dayanıyor. Fincan ekledikçe netleşir.',
+    guessNoteFew: (n: number) => `Bu hâlâ bir tahmin (${n}/5 fincan). Fincan ekledikçe netleşir.`,
     find: 'Uyumu bul',
     invalid: 'Kod okunamadı. Harf ve rakamları kontrol eder misin?',
     kicker: 'Damak uyumu',

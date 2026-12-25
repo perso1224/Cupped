@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { sugarOf } from '../lib/turkish';
 import { cupDate } from '../lib/cupDay';
 import { useContentSize } from '../lib/contentWidth';
 import { Image } from 'expo-image';
@@ -32,6 +33,8 @@ export function CupRow({ entry, timeOnly, plain, onOpen, selected }: { entry: Cu
   const narrow = width < 360; // küçük ekranda daha küçük görsel, satır uzamasın
   const size = narrow ? 48 : 64;
   const bigText = useWindowDimensions().fontScale >= 1.3;
+  // Şeker, yalnız satır rahatça sığdığında (küçük ekran ve büyük yazıda yöntem adı kesilmesin)
+  const sugar = narrow || bigText ? null : sugarOf(entry);
   return (
     <PressScale
       onPress={() => (onOpen ? onOpen(entry.id) : router.push(`/cup/${entry.id}`))}
@@ -51,6 +54,7 @@ export function CupRow({ entry, timeOnly, plain, onOpen, selected }: { entry: Cu
         <View style={{ flex: 1, marginLeft: narrow ? 10 : 14 }}>
           <Text style={styles.rowTitle} numberOfLines={1}>
             {tr.methods[entry.method]}
+            {sugar ? <Text style={styles.rowSugar}>{` · ${tr.turkish.sugar[sugar]}`}</Text> : null}
           </Text>
           {/* Büyük yazıda mekan adı (fincanın asıl ayırt edicisi) kesilmesin: iki satıra kadar */}
           <Text style={styles.rowSub} numberOfLines={bigText ? 2 : 1}>
@@ -79,6 +83,7 @@ const styles = themed(() => StyleSheet.create({
   thumb: { width: 64, height: 64, borderRadius: 14 },
   thumbEmpty: { alignItems: 'center', justifyContent: 'center' },
   rowTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
+  rowSugar: { fontSize: 14, fontWeight: '400', color: colors.muted },
   rowSub: { fontSize: 14, color: colors.muted, marginTop: 2 },
   // 360 px'te "Dec 30 · 10:00 AM" ve yıldızlar yan yana sığmaz: saat kesilmesin, yıldızlar alta iner
   timeRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, rowGap: 3, marginTop: 4 },

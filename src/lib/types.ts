@@ -28,6 +28,10 @@ export type Brew = {
   grind: Grind | null;
 };
 
+/** Türk kahvesinin şekeri, isteğe bağlı (turkish.ts). */
+export const SUGARS = ['none', 'little', 'medium', 'sweet'] as const;
+export type Sugar = (typeof SUGARS)[number];
+
 export type ScoreParts = {
   base: number;
   effort: number;
@@ -59,6 +63,8 @@ export type CupEntry = {
   /** Detay modu (eski kayıtlarda yok). */
   brew?: Brew | null;
   note?: string | null;
+  /** Türk kahvesinin şekeri. utcOffset gibi "bilinen alan" değildir; doğrudan değil sugarOf() ile okunur. */
+  sugar?: Sugar;
   /** Kişisel beğeni, 1-5 yıldız (uygulamanın skorundan ayrı). Verilmediyse yok/null. */
   rating?: number | null;
   /** H3 ölçümü: ekleme ekranının açılışından kayda kadar geçen süre (ms). */

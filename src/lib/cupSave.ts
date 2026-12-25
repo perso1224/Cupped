@@ -5,7 +5,8 @@ import { earnedBadges } from './progress';
 import { refreshReminder } from './reminders';
 import { classifyPlace, scoreCup } from './scoring';
 import { discardPhoto, loadEntries, loadMetrics, newId, persistPhoto, saveEntry, updateEntry, updateMetrics } from './storage';
-import type { CupEntry, CupInput, Grind, Method, PhotoCheck, TasteNote, VenueKind } from './types';
+import { sugarOf, withSugar } from './turkish';
+import type { CupEntry, CupInput, Grind, Method, PhotoCheck, Sugar, TasteNote, VenueKind } from './types';
 import { whenToDate, type When } from './when';
 
 /**
@@ -24,6 +25,8 @@ export type CupForm = {
   water: string;
   grind: Grind | null;
   note: string;
+  /** Türk kahvesinin şekeri; verilmezse düzenlenen fincanınki olduğu gibi kalır. */
+  sugar?: Sugar | null;
   rating: number | null;
   when: When;
   /** Geçici fotoğraf adresi (kamera/galeri) ya da null. */
@@ -103,7 +106,7 @@ export async function createCup(f: CupForm): Promise<CreateResult> {
         photoLost = true; // fincan yine kaydedilir; kullanıcıya fotoğrafın kaydedilemediği söylenir
       }
     }
-    const newEntry: CupEntry = {
+    const newEntry: CupEntry = withSugar({
       id,
       createdAt,
       utcOffset: utcOffsetAt(createdAt),
@@ -117,7 +120,7 @@ export async function createCup(f: CupForm): Promise<CreateResult> {
       score: total,
       parts,
       palateTypeId,
-    };
+    }, f.sugar ?? null);
     // Deneme başlangıcı fincandan ÖNCE yazılır: fincan listesi güncellenince deneme hesabı kayıtlı anı görsün
     // (yoksa geçmiş tarihli ilk fincanın tarihi deneme başlangıcı sanılabilir)
     // Kayıtsız ama fincanı olan eski kurulum: o ana kadar gösterilen başlangıç (en eski fincan) yazılır,
@@ -206,7 +209,8 @@ export async function editCup(orig: CupEntry, f: CupForm & { photoChanged: boole
         photoUri = kept.photoUri;
       }
     }
-    await updateEntry({ ...orig, ...input, createdAt, ...(f.dateChanged ? { utcOffset: utcOffsetAt(createdAt) } : {}), photoUri, photoCheck, brew: brewOf(f), note: f.note.trim() || null, rating: f.rating, score: total, parts, palateTypeId });
+    const edited: CupEntry = { ...orig, ...input, createdAt, ...(f.dateChanged ? { utcOffset: utcOffsetAt(createdAt) } : {}), photoUri, photoCheck, brew: brewOf(f), note: f.note.trim() || null, rating: f.rating, score: total, parts, palateTypeId };
+    await updateEntry(withSugar(edited, f.sugar === undefined ? sugarOf(edited) : f.sugar));
     refreshReminder();
     return photoLost ? 'photoLost' : 'ok';
   } catch {

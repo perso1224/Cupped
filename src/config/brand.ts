@@ -5,6 +5,12 @@ export const PRIVACY_URL = LANG === 'en' ? 'https://perso1224.github.io/Cupped/e
 /** Kullanım koşulları (Android ödeme ekranı; iOS'ta Apple'ın standart sözleşmesi). */
 export const TERMS_URL = LANG === 'en' ? 'https://perso1224.github.io/Cupped/en/terms.html' : 'https://perso1224.github.io/Cupped/kosullar.html';
 
+/**
+ * Damak Uyumu bağlantısı (docs/uyum.html, docs/en/match.html): Cupped'ı olmayan da tarayıcıda uyumu görür, olan
+ * sayfadaki düğmeyle uygulamayı açar. Kod '#' sonrasında: sunucuya gönderilmez.
+ */
+export const matchLink = (code: string) => `https://perso1224.github.io/Cupped/${LANG === 'en' ? 'en/match.html' : 'uyum.html'}#${code}`;
+
 export const BRAND = {
   name: 'Cupped',
   // Paylaşımlardaki indirme linki: tanıtım sayfası (docs/index.html). Mağaza linkleri yayından sonra oraya konur;

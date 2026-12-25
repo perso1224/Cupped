@@ -1,3 +1,4 @@
+import type { TasteProfile } from './match';
 import { computePalateTypeId } from './palate';
 import { METHODS, NOTES, type Method, type TasteNote, type VenueKind } from './types';
 
@@ -37,6 +38,13 @@ export function starterPalateTypeId(a: Pick<OnboardingAnswers, 'usualPlace' | 'f
       createdAt: new Date(0).toISOString(),
     },
   ]);
+}
+
+/** Henüz fincan yokken anket cevaplarından zevk özeti (Damak Uyumu'nda ve web sayfasında "ilk tahmin"). */
+export function starterTasteProfile(a: Pick<OnboardingAnswers, 'usualPlace' | 'favMethod' | 'notes'>): TasteProfile {
+  const methods = { espresso: 0, filter: 0, coldbrew: 0, milk: 0, turkish: 0, [a.favMethod]: 3 };
+  const { home, cafe } = { home: { home: 3, cafe: 0 }, cafe: { home: 0, cafe: 3 }, office: { home: 0, cafe: 0 }, mixed: { home: 2, cafe: 2 } }[a.usualPlace];
+  return { typeId: starterPalateTypeId(a), notes: a.notes.slice(0, 2), methods, home, cafe };
 }
 
 const CUPS: CupsPerDay[] = ['one', 'few', 'many'];

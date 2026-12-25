@@ -23,11 +23,13 @@ import { CameraStep } from '../components/CameraStep';
 import { Icon } from '../components/Icon';
 import { CLOSE_SIZE, FloatingClose, goBack } from '../components/NavButtons';
 import { DetailFields, KB_DONE, formStyles } from '../components/CupDetailFields';
+import { LastNote, SugarField } from '../components/TurkishFields';
 import { StarInput } from '../components/Stars';
 import { FadeIn, Pop, PressScale, animateLayout, haptic } from '../components/motion';
 import { Chip, PillButton } from '../components/ui';
 import { tr } from '../i18n/tr';
 import { placeNameKey } from '../lib/scoring';
+import { clearUsual, USUAL_RULES } from '../lib/usual';
 import { getEntry, knownPlaces, loadEntries, loadProfile, photoUrl, prepareShrink, preparedPhoto, updateMetrics } from '../lib/storage';
 import { dayKey } from '../lib/progress';
 import { canAddCups } from '../lib/access';
@@ -36,6 +38,7 @@ import { BACKFILL_DAYS, whenToDate, type When } from '../lib/when';
 import { createCup, editCup, saveStage, type Where } from '../lib/cupSave';
 import { checkCoffeePhoto, coffeeCheckAvailable } from '../lib/coffeeCheckRunner';
 import { useProfile } from '../lib/useProfile';
+import { useSugar } from '../lib/useSugar';
 import { METHODS, type CupEntry, type Grind, type Method, type TasteNote } from '../lib/types';
 import { colors, type, themed } from '../theme';
 import { LOCALE } from '../i18n/lang';
@@ -95,6 +98,7 @@ export default function NewCup() {
   const [water, setWater] = useState('');
   const [grind, setGrind] = useState<Grind | null>(null);
   const [note, setNote] = useState('');
+  const sugar = useSugar({ history, original, againId, method });
 
   // En fazla 2 tat: 3.'ye dokununca ilk seçim sessizce düşmesin, kısa bir uyarı çıksın
   const [noteLimit, setNoteLimit] = useState(false);
@@ -159,17 +163,21 @@ export default function NewCup() {
         });
         return;
       }
+      // Bu saatte açık bir alışkanlık varsa o, yoksa son fincan ("dün" eklemede saat bilinmez: son fincan)
+      const usual = startWhen === 'now' ? clearUsual(list, new Date(), USUAL_RULES.formShare) : null;
+      const m0 = usual?.method ?? last.method;
       const w: Where | null =
-        last.venueKind === 'home'
+        usual?.where ??
+        (last.venueKind === 'home'
           ? { kind: 'home' }
           : last.venueKind === 'office'
             ? { kind: 'office' }
           : last.placeName
             ? { kind: 'place', name: last.placeName }
-            : null;
+            : null);
       // Önceden seçilenler "değişiklik" sayılmasın (Kapat'ta boşuna "vazgeçilsin mi?" sorulmasın)
-      prefill.current = { method: last.method, where: JSON.stringify(w), typed: '' };
-      setMethod((m) => m ?? last.method);
+      prefill.current = { method: m0, where: JSON.stringify(w), typed: '' };
+      setMethod((m) => m ?? m0);
       setWhere((cur) => cur ?? w);
     });
     if (editId) {
@@ -214,7 +222,7 @@ export default function NewCup() {
     updateMetrics((m) => {
       m.newOpened += 1;
     }).catch(() => {});
-  }, [editId, againId]);
+  }, [editId, againId, startWhen]);
 
   // Seçili mekan her zaman bir çip olarak görünür (yazı kutusunda tekrar edilmez)
   const topPlaces = knownPlaces(history).slice(0, 6);
@@ -271,6 +279,7 @@ export default function NewCup() {
         water !== (original.brew?.waterMl ? String(original.brew.waterMl) : '') ||
         grind !== (original.brew?.grind ?? null) ||
         rating !== (original.rating ?? null) ||
+        sugar.dirty ||
         when !== 'keep'
       : !!(photo ||
           (method && method !== prefill.current.method) ||
@@ -281,7 +290,7 @@ export default function NewCup() {
           dose !== (prefill.current.dose ?? '') ||
           water !== (prefill.current.water ?? '') ||
           grind !== (prefill.current.grind ?? null) ||
-          note.trim() || rating || when !== startWhen);
+          note.trim() || rating || sugar.dirty || when !== startWhen);
     if (!dirty) return goBack();
     if (Platform.OS === 'web') {
       if (globalThis.confirm?.(original ? tr.capture.discardEditTitle : tr.capture.discardTitle)) goBack();
@@ -315,6 +324,7 @@ export default function NewCup() {
       water,
       grind,
       note,
+      sugar: sugar.value,
       rating,
       when: when === 'keep' ? ('now' as const) : when,
       photo,
@@ -502,6 +512,8 @@ export default function NewCup() {
             <Chip key={m} label={tr.methods[m]} selected={method === m} onPress={() => setMethod(m)} />
           ))}
         </View>
+        {method === 'turkish' ? <SugarField value={sugar.value} onToggle={sugar.toggle} /> : null}
+        {original ? null : <LastNote history={history} method={method} home={where?.kind === 'home'} />}
 
         <Text accessibilityRole="header" style={styles.q}>{tr.capture.where}</Text>
         <View style={formStyles.chips}>

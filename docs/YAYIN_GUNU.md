@@ -41,3 +41,4 @@ Sıra önemli. Her adımda sahibe kısa bilgi ver; derleme/gönderim sahibin "g�
 - Android Play aboneliği hazırsa `src/lib/purchases.ts` `ANDROID_API_KEY` (goog_...). Değilse Android herkese ücretsiz kalır.
 - App Store Connect: yeni sürümle birlikte Cupped Premium grubu + Aylık + Yıllık gönderilir. Mağaza metnine abonelik paragrafı geri eklenir.
 - Sandbox/gerçek satın alma testi (sahip).
+- Damak Uyumu web sayfası: mağaza bağlantılarını `src/web/matchPage.ts` içindeki `STORES`'a yaz, `node scripts/buildMatchPage.mjs` çalıştır, `docs/uyum.js` ile birlikte gönder.

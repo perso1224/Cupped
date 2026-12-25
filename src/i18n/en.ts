@@ -1,8 +1,11 @@
 import type { CupStory } from '../lib/cupStory';
+import type { Sugar } from '../lib/types';
 import type { PeriodWord, Strings } from './tr';
 
 // English UI strings. Same shape as Turkish (trTR in tr.ts); TypeScript checks every key.
 const pl = (n: number, one: string, many: string = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+const SUGAR: Record<Sugar, string> = { none: 'No sugar', little: 'A little sugar', medium: 'Medium sugar', sweet: 'Sweet' };
 
 export const en: Strings = {
   imageShareMessage: (link: string) => `Logged with Cupped ☕ ${link}`,
@@ -235,6 +238,16 @@ export const en: Strings = {
     ctaBody: 'Snap a photo, save it in a few taps, and your Tasting Score and palate type appear.',
     ctaBodyWithType: (t: string) => `Our guess: ${t}. Add your first cup and your palate type starts to take shape.`,
     ctaButton: 'Add a cup',
+  },
+  turkish: {
+    sugarLabel: 'Sugar (optional)',
+    sugar: SUGAR,
+    detail: 'Sugar',
+    // Kahveciden isterken işe yarayan Türkçe adı da görünür
+    value: (s) => `${SUGAR[s]} (${{ none: 'sade', little: 'az şekerli', medium: 'orta şekerli', sweet: 'şekerli' }[s]})`,
+    average: (a) => `${SUGAR[a.sugar]}: ${a.cups} cups you rated, average ${a.avg}`,
+    lastTime: (s) => `Last time: ${s}`,
+    stars: (n) => (n === 1 ? '1 star' : `${n} stars`),
   },
   capture: {
     permissionTitle: "Let's take a photo of your cup",
@@ -536,13 +549,13 @@ export const en: Strings = {
   },
   match: {
     title: 'Palate Match',
-    sub: "Send your code to a friend and enter theirs here to see your match. A code only carries a summary of your taste, not your name or your cups.",
+    sub: "Send your code to a friend; they can see your match even without Cupped. A code only carries a summary of your taste, not your name or your cups.",
     myCode: 'Your palate code',
     noCode: 'Your palate code appears after your first cup.',
     noCodeInvited: "Your friend's code is ready. Add your first cup and your match will show up here.",
     shareCode: 'Send my code',
-    shareMessage: (code: string, link: string) => `My Cupped palate code: ${code}\nEnter this code in Cupped under Profile > Palate Match and let's see how compatible we are.\nCupped: ${link}`,
-    qrHint: 'If your friend has Cupped, have them scan this QR code with their phone camera or with "Scan QR" in Cupped; your match shows up right away.',
+    shareMessage: (code: string, link: string) => `Do our coffee tastes match? Answer three questions and let's find out: ${link}\nMy Cupped palate code: ${code}`,
+    qrHint: 'Have your friend scan this QR code with their phone camera; they can see your match even without Cupped. With "Scan QR" in Cupped, the match opens right in the app.',
     scan: 'Scan QR',
     scanTitle: "Point the camera at your friend's Palate Match QR code",
     scanClose: 'Close',
@@ -552,6 +565,8 @@ export const en: Strings = {
     placeholder: 'e.g. 975-2NQ',
     ownCode: 'Your codes are identical: either you are taste twins or this is your own code.',
     codeNote: 'Your code changes along with your taste; send your friend the latest one.',
+    guessNote: 'This is a first guess based on your survey answers. It gets sharper as you add cups.',
+    guessNoteFew: (n: number) => `Still a guess (${n}/5 cups). It gets clearer as you add cups.`,
     find: 'Find match',
     invalid: "Couldn't read the code. Mind checking the letters and numbers?",
     kicker: 'Palate match',

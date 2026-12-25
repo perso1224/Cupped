@@ -25,6 +25,7 @@ import { refreshReminder } from '../lib/reminders';
 import { shareViewSafely } from '../lib/share';
 import { computePalateTypeId, getPalateType, palateReason } from '../lib/palate';
 import { newPlaceCapped, partsSummary } from '../lib/scoring';
+import { sugarAverage, sugarOf } from '../lib/turkish';
 import { cupStory } from '../lib/cupStory';
 import { useEntries } from '../lib/useEntries';
 import { bumpCounter, deleteEntry, getEntry, photoUrl } from '../lib/storage';
@@ -346,7 +347,7 @@ export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: { 
             </PressScale>
           </FadeIn>
 
-          {isDetailed(entry) ? <Details entry={entry} /> : null}
+          {isDetailed(entry) || sugarOf(entry) ? <Details entry={entry} all={allEntries} /> : null}
 
           <Text accessibilityRole="header" style={styles.section}>{tr.result.shareCard}</Text>
           <View style={{ alignItems: 'center' }}>
@@ -409,7 +410,9 @@ function RoundButton({ icon, label, onPress, disabled }: { icon: IconName; label
   );
 }
 
-function Details({ entry }: { entry: CupEntry }) {
+function Details({ entry, all }: { entry: CupEntry; all: CupEntry[] | null }) {
+  const sugar = sugarOf(entry);
+  const average = all ? sugarAverage(entry, all) : null;
   const b = entry.brew;
   const recipe = b
     ? [
@@ -436,6 +439,8 @@ function Details({ entry }: { entry: CupEntry }) {
           ))}
         </View>
       ) : null}
+      {sugar ? <DetailLine label={tr.turkish.detail} value={tr.turkish.value(sugar)} /> : null}
+      {average ? <Text style={styles.sugarLine}>{tr.turkish.average(average)}</Text> : null}
       {entry.origin ? <DetailLine label={tr.result.origin} value={entry.origin} /> : null}
       {recipe ? <DetailLine label={tr.result.recipe} value={recipe} /> : null}
       {entry.note ? <DetailLine label={tr.result.note} value={entry.note} /> : null}
@@ -453,6 +458,7 @@ function DetailLine({ label, value }: { label: string; value: string }) {
 }
 
 const styles = themed(() => StyleSheet.create({
+  sugarLine: { ...type.footnote, color: colors.muted, marginTop: 4 },
   hero: { width: '100%', backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   sheet: {
     marginTop: -28,
