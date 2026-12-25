@@ -3,7 +3,7 @@ import { Animated, StyleSheet, Text, View, type StyleProp, type ViewStyle } from
 import { GLASS, GlassSurface } from './Glass';
 import { Icon, type IconName } from './Icon';
 import { haptic, PressScale, reduceMotionNow } from './motion';
-import { colors, radius, themed } from '../theme';
+import { colors, isDark, radius, themed } from '../theme';
 
 /**
  * Seçenek çipi. Ekran okuyucu: tek seçimli gruplarda "radyo düğmesi", çoklu seçimde (multi) "onay kutusu";
@@ -191,6 +191,7 @@ const styles = themed(() => StyleSheet.create({
   pillInner: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   pillText: { fontSize: 17, fontWeight: '700' },
   card: {
+    borderWidth: isDark ? 1 : 0, borderColor: '#35291F', 
     backgroundColor: colors.card,
     borderRadius: radius.card,
     padding: 20,

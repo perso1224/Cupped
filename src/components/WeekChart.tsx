@@ -3,7 +3,7 @@ import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
 import { tr } from '../i18n/tr';
 import type { StripDay } from '../lib/progress';
-import { colors, type, themed } from '../theme';
+import { colors, isDark, type, themed } from '../theme';
 import { reduceMotionNow } from './motion';
 
 const H = 120;
@@ -35,7 +35,7 @@ export function WeekChart({ days, avg: avgProp }: { days: StripDay[]; avg?: numb
           {/* Taban çizgisi */}
           <Line x1="0" x2="100%" y1={H - 0.5} y2={H - 0.5} stroke={colors.line} strokeWidth={1} />
           {avg !== null ? (
-            <Line x1="0" x2="100%" y1={H - (avg / 100) * H} y2={H - (avg / 100) * H} stroke={colors.accent} strokeDasharray="3 4" strokeWidth={1.25} />
+            <Line x1="0" x2="100%" y1={H - (avg / 100) * H} y2={H - (avg / 100) * H} stroke={isDark ? colors.muted : colors.accent} strokeDasharray="3 4" strokeWidth={1.25} />
           ) : null}
         </Svg>
         <View style={styles.bars}>
@@ -47,8 +47,8 @@ export function WeekChart({ days, avg: avgProp }: { days: StripDay[]; avg?: numb
                     styles.bar,
                     {
                       height: grow.interpolate({ inputRange: [0, 1], outputRange: [4, Math.max(6, (d.avg / 100) * H)] }),
-                      backgroundColor: d.isToday ? colors.accent : colors.text,
-                      opacity: d.isToday ? 1 : 0.82,
+                      backgroundColor: d.isToday ? colors.accent : isDark ? '#7D6653' : colors.text,
+                      opacity: d.isToday || isDark ? 1 : 0.82,
                     },
                   ]}
                 />

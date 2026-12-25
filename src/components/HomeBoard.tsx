@@ -19,7 +19,7 @@ import { colors, fonts, isDark, tint, themed } from '../theme';
  * koyu temada koyu kahve zemin + krem yazı.
  */
 const BOARD = themed(() => isDark
-  ? { bg: '#2B1A12', text: '#F6EBDD', muted: '#CDBBA6', rule: 'rgba(246,235,221,0.18)', track: 'rgba(246,235,221,0.14)', faint: 'rgba(246,235,221,0.25)', bean: '#7A4A2A' }
+  ? { bg: '#2E1E15', text: '#F4E9DA', muted: '#CDBBA6', rule: 'rgba(246,235,221,0.18)', track: 'rgba(246,235,221,0.14)', faint: 'rgba(246,235,221,0.25)', bean: '#7A4A2A' }
   : { bg: colors.card, text: colors.text, muted: colors.muted, rule: colors.line, track: colors.line, faint: colors.line, bean: tint.espresso });
 const sageOnDark = () => (isDark ? '#8FB08A' : tint.sage);
 const STAR_COLOR = '#E3A43A';
@@ -76,7 +76,7 @@ export function boardPages({ list, todays, todayScore, bestToday, parts, caffein
       </View>
       <View style={boardStyles.boardRule} />
       <MenuLine color={tint.amber} label={tr.home.effortWeek} value={parts.cups ? `+${parts.effort.avg}` : '–'} />
-      <MenuLine color={tint.cherry} label={tr.home.discoveryWeek} value={parts.cups ? `+${parts.discovery.avg}` : '–'} />
+      <MenuLine color={isDark ? '#E9725F' : tint.cherry} label={tr.home.discoveryWeek} value={parts.cups ? `+${parts.discovery.avg}` : '–'} />
       <MenuLine color={sageOnDark()} label={tr.home.depthWeek} value={parts.cups ? `+${parts.depth.avg}` : '–'} />
     </View>
   );
@@ -188,7 +188,7 @@ export function boardPages({ list, todays, todayScore, bestToday, parts, caffein
 export const boardStyles = themed(() => StyleSheet.create({
   board: {
     backgroundColor: BOARD.bg,
-    borderRadius: 24,
+    borderRadius: 24, borderWidth: isDark ? 1 : 0, borderColor: '#4A3324',
     padding: 18,
     flex: 1, // kaydırmalı sayfalar aynı yükseklikte
     minHeight: 300,

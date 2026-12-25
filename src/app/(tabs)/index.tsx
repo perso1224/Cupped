@@ -428,19 +428,19 @@ function Home() {
                   router.push({ pathname: '/wall', params: { year: String(wall.year) } }); // Ocak'ta geçen yılın duvarı
                 }}
                 scaleTo={0.97}
-                style={[styles.banner, { backgroundColor: tint.espresso }]}
+                style={[styles.banner, { backgroundColor: isDark ? '#2E1E15' : tint.espresso }]}
               >
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.bannerTitle, { color: colors.onEspresso }]}>
+                  <Text style={[styles.bannerTitle, { color: isDark ? colors.text : colors.onEspresso }]}>
                     {wall.kind === 'building' ? tr.wall.bannerBuilding(wall.year) : tr.wall.bannerDone(wall.year)}
                   </Text>
-                  <Text style={[styles.bannerSub, { color: colors.onEspresso, opacity: 0.78 }]}>
+                  <Text style={[styles.bannerSub, { color: isDark ? colors.muted : colors.onEspresso, opacity: isDark ? 1 : 0.78 }]}>
                     {wall.kind === 'building' ? tr.wall.bannerBuildingSub(wall.daysLeft) : tr.wall.bannerDoneSub}
                   </Text>
                 </View>
                 {/* Koyu temada afişin kendisi kehribar: daire koyu, simge kehribar olur */}
-                <View style={[styles.bannerPlay, { paddingLeft: 0 }, isDark && { backgroundColor: colors.onAccent }]}>
-                  <Icon name="grid" size={18} color={isDark ? colors.accent : colors.onAccent} />
+                <View style={[styles.bannerPlay, { paddingLeft: 0 }, isDark && { backgroundColor: colors.black }]}>
+                  <Icon name="grid" size={18} color={isDark ? colors.white : colors.onAccent} />
                 </View>
               </PressScale>
             </FadeIn>
@@ -545,7 +545,7 @@ const styles = themed(() => StyleSheet.create({
   goalText: { ...type.subhead, color: colors.text, fontWeight: '600' },
   bar: { height: 6, borderRadius: 3, backgroundColor: colors.line, marginTop: 8, overflow: 'hidden' },
   barFill: { height: 6, borderRadius: 3, backgroundColor: colors.accent },
-  typeCard: {
+  typeCard: { borderWidth: isDark ? 1 : 0, borderColor: '#35291F', 
     marginTop: 12,
     backgroundColor: colors.card,
     borderRadius: 22,
@@ -558,11 +558,11 @@ const styles = themed(() => StyleSheet.create({
   },
   typeIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.black, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
   typeName: { ...type.title3, marginTop: 1 },
-  banner: { marginTop: 12, backgroundColor: colors.black, borderRadius: 22, padding: 18, flexDirection: 'row', alignItems: 'center' },
-  bannerTitle: { color: colors.white, fontSize: 17, fontWeight: '700' },
-  bannerSub: { color: colors.mutedOnDark, fontSize: 13, marginTop: 4 },
+  banner: { marginTop: 12, borderWidth: isDark ? 1 : 0, borderColor: '#4A3324', backgroundColor: isDark ? '#2E1E15' : colors.black, borderRadius: 22, padding: 18, flexDirection: 'row', alignItems: 'center' },
+  bannerTitle: { color: isDark ? colors.text : colors.white, fontSize: 17, fontWeight: '700' },
+  bannerSub: { color: isDark ? colors.muted : colors.mutedOnDark, fontSize: 13, marginTop: 4 },
   bannerPlay: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', marginLeft: 12, paddingLeft: 3 },
-  group: { backgroundColor: colors.card, borderRadius: 18, overflow: 'hidden' },
+  group: { borderWidth: isDark ? 1 : 0, borderColor: '#35291F', backgroundColor: colors.card, borderRadius: 18, overflow: 'hidden' },
   separator: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line, marginLeft: 56 },
   hlRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 14, gap: 12 },
   hlIcon: { width: 30, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },

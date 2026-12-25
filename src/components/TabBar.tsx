@@ -183,7 +183,7 @@ const styles = themed(() => StyleSheet.create({
   wrap: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', alignItems: 'center', gap: 12 },
   pill: { flex: 1, height: BAR_HEIGHT, borderRadius: BAR_HEIGHT / 2 },
   // Koyu temada kartlarla aynı renk olmasın: biraz daha açık zemin + ince çerçeve
-  pillSolid: { backgroundColor: isDark ? '#2E241E' : colors.card, borderWidth: StyleSheet.hairlineWidth, borderColor: isDark ? 'rgba(255,255,255,0.12)' : colors.line, ...shadow },
+  pillSolid: { backgroundColor: isDark ? '#33271E' : colors.card, borderWidth: StyleSheet.hairlineWidth, borderColor: isDark ? '#4F3F33' : colors.line, ...shadow },
   pillRow: { flex: 1, flexDirection: 'row', alignItems: 'center', paddingHorizontal: ROW_PAD },
   item: { flex: 1, height: BAR_HEIGHT - 12, alignItems: 'center', justifyContent: 'center', gap: 2 },
   highlight: { position: 'absolute', top: 6, left: 0, height: BAR_HEIGHT - 12, borderRadius: (BAR_HEIGHT - 12) / 2, backgroundColor: GLASS ? (isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.07)') : colors.accentSoft },

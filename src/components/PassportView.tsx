@@ -112,7 +112,7 @@ const RING_MAX = 58;
 /** Her damganın hafif farklı eğikliği (elle basılmış gibi; her açılışta aynı; en fazla ±3°). */
 const STAMP_TILT = [-3, 2, -2, 3, -1];
 // Vize mürekkebi yazıdır: koyu temada açık tonlar, turuncu için okunur metin rengi (≥4.5:1)
-const VISA_INK = themed(() => [isDark ? '#E0604F' : tint.cherry, colors.text, isDark ? '#8FB08A' : tint.sage, colors.accentText]);
+const VISA_INK = themed(() => [isDark ? '#E87461' : tint.cherry, isDark ? colors.black : colors.text, isDark ? '#8FB08A' : tint.sage, colors.accentText]);
 
 /** Yöntem damgası: yuvarlak çift çizgili damga; içinde simge ve fincan sayısı. Kazanılmadıysa ince çizgili boş yer. */
 function MethodStamp({ method, cups, index, top }: { method: Method; cups: number; index: number; top: boolean }) {
@@ -123,7 +123,7 @@ function MethodStamp({ method, cups, index, top }: { method: Method; cups: numbe
   const ring = [styles.methodRing, { width: RING, height: RING, borderRadius: RING / 2 }];
   const narrow = RING < RING_MAX && { fontSize: 10, paddingHorizontal: 0 };
   const earned = cups > 0;
-  const ink = top ? colors.accentText : colors.text;
+  const ink = top ? colors.accentText : isDark ? colors.black : colors.text;
   const label = tr.methods[method];
   if (!earned) {
     return (
@@ -146,7 +146,7 @@ function MethodStamp({ method, cups, index, top }: { method: Method; cups: numbe
         {/* Çerçeve SVG ile çizilir: iPhone'da eğik/kenarlı kutular tırtıklı görünür, SVG çizgisi pürüzsüz kalır */}
         <View style={ring}>
           <Svg width={RING} height={RING} style={StyleSheet.absoluteFill}>
-            <Circle cx={RING / 2} cy={RING / 2} r={RING / 2 - 1.5} stroke={ink} strokeWidth={1.75} fill="none" />
+            <Circle cx={RING / 2} cy={RING / 2} r={RING / 2 - 1.5} stroke={ink} strokeWidth={1.75} fill={ink} fillOpacity={isDark ? 0.12 : 0} />
             <Circle cx={RING / 2} cy={RING / 2} r={RING / 2 - 5} stroke={ink} strokeWidth={0.75} fill="none" opacity={0.6} />
           </Svg>
           <View style={{ alignItems: 'center', transform: [{ rotate: `${STAMP_TILT[index % STAMP_TILT.length]}deg` }] }}>
@@ -191,7 +191,7 @@ function EarnedVisa({ label, ink, tilt, index }: { label: string; ink: string; t
         {w ? (
           <Svg width={w} height={h} style={StyleSheet.absoluteFill}>
             <G rotation={tilt} origin={`${w / 2}, ${h / 2}`}>
-              <Rect x={5} y={5} width={w - 10} height={h - 10} rx={8} stroke={ink} strokeWidth={1.75} fill="none" />
+              <Rect x={5} y={5} width={w - 10} height={h - 10} rx={8} stroke={ink} strokeWidth={1.75} fill={ink} fillOpacity={isDark ? 0.12 : 0} />
               <Rect x={9} y={9} width={w - 18} height={h - 18} rx={5} stroke={ink} strokeWidth={0.75} fill="none" opacity={0.6} />
             </G>
           </Svg>
@@ -212,7 +212,7 @@ const styles = themed(() => StyleSheet.create({
   section: { ...type.title2, marginTop: 28, marginBottom: 12 },
   stamps: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   // Pasaport sayfası: kâğıt gibi sade kart
-  page: { backgroundColor: colors.card, borderRadius: 20, paddingVertical: 18, paddingHorizontal: 10 },
+  page: { borderWidth: isDark ? 1 : 0, borderColor: '#35291F', backgroundColor: colors.card, borderRadius: 20, paddingVertical: 18, paddingHorizontal: 10 },
   stampRow: { flexDirection: 'row', justifyContent: 'space-between' },
   methodCell: { width: '20%', alignItems: 'center' },
   methodRing: { alignItems: 'center', justifyContent: 'center' },

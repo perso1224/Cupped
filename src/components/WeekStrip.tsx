@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { tr } from '../i18n/tr';
 import type { StripDay } from '../lib/progress';
-import { colors, tint, themed } from '../theme';
+import { colors, isDark, tint, themed } from '../theme';
 
 const SIZE = 36;
 
@@ -30,7 +30,7 @@ export function WeekStrip({ days }: { days: StripDay[] }) {
                 d.isToday && (done ? styles.todayDone : styles.today),
               ]}
             >
-              <Text maxFontSizeMultiplier={1.2} style={[styles.num, done && { color: colors.onEspresso }, d.isFuture && { color: colors.muted }]}>{d.date.getDate()}</Text>
+              <Text maxFontSizeMultiplier={1.2} style={[styles.num, done && { color: isDark && !d.isToday ? colors.text : colors.onEspresso }, d.isFuture && { color: colors.muted }]}>{d.date.getDate()}</Text>
             </View>
           </View>
         );
@@ -45,10 +45,10 @@ const styles = themed(() => StyleSheet.create({
   label: { fontSize: 12, fontWeight: '600', color: colors.muted, marginBottom: 6 },
   labelToday: { color: colors.text, fontWeight: '800' },
   stamp: { width: SIZE, height: SIZE, borderRadius: SIZE / 2, alignItems: 'center', justifyContent: 'center' },
-  done: { backgroundColor: tint.espresso },
+  done: isDark ? { backgroundColor: '#33271E', borderWidth: 1.5, borderColor: '#C9B092' } : { backgroundColor: tint.espresso },
   empty: { borderWidth: 1.5, borderColor: colors.line },
   future: { borderWidth: 1.5, borderColor: colors.line, borderStyle: 'dashed' },
   today: { borderWidth: 2, borderColor: colors.accent, borderStyle: 'dashed' },
-  todayDone: { borderWidth: 2.5, borderColor: colors.accent },
+  todayDone: { borderWidth: 2.5, borderColor: colors.accent, ...(isDark ? { backgroundColor: colors.accent } : null) },
   num: { fontSize: 13, fontWeight: '700', color: colors.text },
 }));

@@ -10,7 +10,7 @@ import { PressScale } from './motion';
 import { tr } from '../i18n/tr';
 import { thumbUrl } from '../lib/storage';
 import type { CupEntry } from '../lib/types';
-import { colors, type, themed } from '../theme';
+import { colors, isDark, type, themed } from '../theme';
 import { placeLabel } from './ShareCard';
 import { Card } from './ui';
 import { HOUR, LOCALE } from '../i18n/lang';
@@ -80,8 +80,8 @@ const styles = themed(() => StyleSheet.create({
   selected: { backgroundColor: colors.surface },
   selectedBar: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, backgroundColor: colors.accent },
   row: { flexDirection: 'row', alignItems: 'center', padding: 12, marginBottom: 12 },
-  thumb: { width: 64, height: 64, borderRadius: 14 },
-  thumbEmpty: { alignItems: 'center', justifyContent: 'center' },
+  thumb: { width: 64, height: 64, borderRadius: 14, ...(isDark ? { borderWidth: 1, borderColor: 'rgba(244,233,218,0.18)', opacity: 0.88 } : null) },
+  thumbEmpty: { alignItems: 'center', justifyContent: 'center', opacity: 1 },
   rowTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
   rowSugar: { fontSize: 14, fontWeight: '400', color: colors.muted },
   rowSub: { fontSize: 14, color: colors.muted, marginTop: 2 },
