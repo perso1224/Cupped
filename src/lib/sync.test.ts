@@ -355,7 +355,7 @@ describe('eşitleme', () => {
   });
 
   it('inen fotoğraf geri yüklenmez', async () => {
-    db.cups = [{ id: 'a', data: cup('a', { photoUri: 'photos/a.jpg' }), deleted: false, updated_at: '2026-12-01T00:00:00Z' }];
+    db.cups = [{ id: 'a', data: cup('a', { photoUri: 'photos/a.jpg' }), deleted: false, updated_at: '2026-01-01T00:00:00Z' }];
     bucketFiles.add('u1/a.jpg');
     await sync.syncNow();
     await sync.syncNow();
@@ -375,7 +375,7 @@ describe('eşitleme', () => {
   });
 
   it('yedekten geri yükleyip sonra giriş yapınca hesaptaki fotoğraflar kaybolmaz, telefona iner', async () => {
-    db.cups = [{ id: 'a', data: cup('a', { photoUri: 'photos/a.jpg' }), deleted: false, updated_at: '2026-12-01T00:00:00Z' }];
+    db.cups = [{ id: 'a', data: cup('a', { photoUri: 'photos/a.jpg' }), deleted: false, updated_at: '2026-01-01T00:00:00Z' }];
     bucketFiles.add('u1/a.jpg');
     phone.entries = [cup('a')]; // yedek dosyası fotoğraf taşımaz
     expect(await sync.syncNow()).toBe('ok');
@@ -387,7 +387,7 @@ describe('eşitleme', () => {
   });
 
   it('yedekten sonraki ilk eşitleme yarıda kalırsa da hesaptaki fotoğraf kaybolmaz', async () => {
-    db.cups = [{ id: 'a', data: cup('a', { photoUri: 'photos/a.jpg' }), deleted: false, updated_at: '2026-12-01T00:00:00Z' }];
+    db.cups = [{ id: 'a', data: cup('a', { photoUri: 'photos/a.jpg' }), deleted: false, updated_at: '2026-01-01T00:00:00Z' }];
     bucketFiles.add('u1/a.jpg');
     phone.entries = [cup('a', { rating: 4 })]; // yedekteki hali farklı: fincan hesaba da yazılır
     failApply = true;
@@ -401,7 +401,7 @@ describe('eşitleme', () => {
   });
 
   it('yeni cihaz: hesaptaki fincanlar, fotoğraflar ve profil iner', async () => {
-    db.cups = [{ id: 'a', data: cup('a', { photoUri: 'photos/a.jpg' }), deleted: false, updated_at: '2026-12-01T00:00:00Z' }];
+    db.cups = [{ id: 'a', data: cup('a', { photoUri: 'photos/a.jpg' }), deleted: false, updated_at: '2026-01-01T00:00:00Z' }];
     db.user_state = [{ user_id: 'u1', profile: { nickname: 'eski' }, metrics: { trialStartedAt: null }, trial_started_at: '2026-11-01T00:00:00.000Z' }];
     bucketFiles.add('u1/a.jpg');
     phone.profile = null;

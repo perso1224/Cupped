@@ -17,5 +17,7 @@ module.exports = {
   ...preset,
   transform,
   testMatch: ['<rootDir>/src/**/__screens__/**/*.screen.tsx'],
+  // CI'da önbellek boş başlar; dosyanın ilk testi derlemeyi de bekler ve 5 sn'yi aşabilir (yayın boşuna dururdu).
+  testTimeout: 30_000,
   setupFiles: [...(preset.setupFiles ?? []), '<rootDir>/src/__screens__/setup.tsx'],
 };
