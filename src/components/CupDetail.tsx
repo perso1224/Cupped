@@ -9,6 +9,8 @@ import { RateCup } from './RateCup';
 import { PhotoViewer } from './PhotoViewer';
 import { placeLabel, ShareCard, type CardHandle } from './ShareCard';
 import { CupGauge } from './coffee';
+import { VESSELS, vesselOf } from './vessels';
+import { CupTurn } from './CupTurn';
 import { ScoreGlass } from './dashboard';
 import { BadgeArt, CelebratedBadge } from './BadgeArt';
 import { InfoSheet } from './ChoiceSheet';
@@ -17,7 +19,8 @@ import { Icon, type IconName } from './Icon';
 import { ListRow, ListSection } from './List';
 import { GlassIconButton, goBack } from './NavButtons';
 import { Card, PillButton } from './ui';
-import { Confetti, CountUp, FadeIn, Pop, PressScale, haptic } from './motion';
+import { Confetti, FadeIn, Pop, PressScale, screenReaderNow } from './motion';
+import { MethodSeal, PourCup, PourNumber, ScreenShown, useSeal } from './SealMoment';
 import { BADGES, PALATE_RULES } from '../config/scoring.config';
 import { tr } from '../i18n/tr';
 import { brewRatio, isDetailed, trNum } from '../lib/progress';
@@ -30,7 +33,7 @@ import { cupStory } from '../lib/cupStory';
 import { useEntries } from '../lib/useEntries';
 import { bumpCounter, deleteEntry, getEntry, photoUrl } from '../lib/storage';
 import type { CupEntry } from '../lib/types';
-import { colors, fonts, layout, type, isDark, themed, paper } from '../theme';
+import { colors, fonts, layout, type, isDark, themed, tint, paper } from '../theme';
 import { HOUR, LOCALE } from '../i18n/lang';
 
 /**
@@ -57,12 +60,10 @@ export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: { 
   const busy = useRef(false);
   const isFresh = fresh === '1';
   const allEntries = useEntries();
-  // Paylaşım, skor animasyonu bitmeden ve fotoğraf yüklenmeden yapılmasın (yoksa kartta yarım skor çıkar).
-  const [animDone, setAnimDone] = useState(!isFresh);
+  // Kahve dökülür, halkalar açılır, damga basar; herhangi bir dokunuş hemen bitirir (düğmeler beklemez)
+  const seal = useSeal(isFresh, !!entry);
   const [zoom, setZoom] = useState(false); // fotoğraf tam ekran
-  const [imageDone, setImageDone] = useState(false);
-  // Puan sayımı bitince (~1,1 sn) kutlama: konfeti + hafif titreşim
-  const [celebrate, setCelebrate] = useState(false);
+  const [imageDone, setImageDone] = useState(false); // paylaşım fotoğraf yüklenmeden yapılmasın
   // Ekran okuyucu: yeni kayıtta "Fincan kaydedildi. Tadım puanı 72" duyurulur (puan sayımı görsel, okunmaz)
   const announcedId = entry?.id;
   const announcedScore = entry?.score;
@@ -70,14 +71,6 @@ export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: { 
     if (!isFresh || !announcedId || announcedScore === undefined) return;
     AccessibilityInfo.announceForAccessibility(`${tr.result.saved} ${tr.card.cupScore} ${announcedScore}`);
   }, [isFresh, announcedId, announcedScore]);
-  useEffect(() => {
-    if (!isFresh) return;
-    const t = setTimeout(() => {
-      setCelebrate(true);
-      haptic.medium();
-    }, 1150);
-    return () => clearTimeout(t);
-  }, [isFresh]);
 
   // Düzenleme ekranından dönünce güncel hali göster.
   // Kayıt değişmediyse kartı yeniden çizme (skor animasyonu baştan başlamasın);
@@ -85,6 +78,7 @@ export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: { 
   const shown = useRef<string | null>(null);
   const unlockTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [turnOpen, setTurnOpen] = useState(false); // fincanı kapat
   const [ratable, setRatable] = useState<string | null>(null);
   const onRated = useCallback((e: CupEntry) => {
     shown.current = JSON.stringify(e);
@@ -120,14 +114,6 @@ export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: { 
     // H2 ölçümü: yeni kayıt sonrası üretilen kart sayısı
     if (isFresh) bumpCounter('cardsGenerated').catch(() => {});
   }, [id, isFresh]);
-
-  // Yeni rozet: kart belirirken bir kez başarı titreşimi
-  const hasNewBadge = newBadges.length > 0;
-  useEffect(() => {
-    if (!hasNewBadge) return;
-    const t = setTimeout(() => haptic.success(), 1350);
-    return () => clearTimeout(t);
-  }, [hasNewBadge]);
 
   async function doDelete() {
     try {
@@ -186,7 +172,7 @@ export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: { 
   const cardWidth = Math.min(width - layout.screenPad * 2, 420);
   const photo = photoUrl(entry.photoUri);
   const heroH = photo ? Math.min(Math.round(width * 0.92), 440) : 190;
-  const shareReady = !sharing && animDone && imageDone;
+  const shareReady = !sharing && imageDone;
   const when = cupDate(entry).toLocaleString(LOCALE, { day: 'numeric', month: 'short', hour: HOUR, minute: '2-digit' });
   const place = placeLabel(entry);
   // Puanın altında fincanın kendi cümlesi; söylenecek özel bir şey yoksa puan dökümü (döküm zaten alttaki bardakta)
@@ -197,9 +183,23 @@ export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: { 
   const settledType = isFresh && allEntries?.length === PALATE_RULES.sureFrom && palateReason(allEntries)?.kind !== 'settling' ? getPalateType(computePalateTypeId(allEntries)) : null;
   // Geçmiş güne eklenen fincan o günkü tipi taşır; yeni kayıtta kart bugünkü tipi (ve kodu) gösterir, kutlamayla çelişmez
   const cardEntry = isFresh && allEntries?.length ? { ...entry, palateTypeId: computePalateTypeId(allEntries) } : entry;
+  // Damgadaki sayı pasaporttakiyle aynı: bu yöntemle kaç fincan
+  const methodCups = Math.max(1, (allEntries ?? []).filter((e) => e.method === entry.method).length);
+  const vessel = vesselOf(entry.method);
+  const canTurn = !!allEntries && entry.method === 'turkish'; // telve yalnız Türk kahvesinde kalır
+  const cup = (fraction: number) => <CupGauge size={104} fraction={fraction} method={entry.method} onDark={isDark} />;
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg, overflow: 'hidden' }} onLayout={measure}>
+    <View
+      style={{ flex: 1, backgroundColor: colors.bg, overflow: 'hidden' }}
+      onLayout={measure}
+      // Dokunuşu yalnız görür, almaz: basılan düğme ya da kaydırma aynen çalışır
+      onStartShouldSetResponderCapture={() => {
+        seal.finish();
+        return false;
+      }}
+    >
+      {isFresh ? <ScreenShown onShown={seal.onShown} /> : null}
       {/* Düğmeler ağaçta önce: ekran okuyucu önce Geri/Paylaş'ı okusun (zIndex ile üstte çizilir). Arkalarında çubuk yok; sayfa kaysa da yalnızca düğmeler kalır */}
       {/* Fotoğrafın üstünde yüzen düğmeler: solda geri (detayda), sağda paylaş */}
       <View style={[styles.topButtons, { top: (mode === 'detail' ? insets.top : 0) + 12, left: 16 + side, right: 16 + side }]} pointerEvents="box-none">
@@ -226,14 +226,18 @@ export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: { 
 
         {/* Fotoğrafın üstüne doğru çekilmiş bilgi kartı */}
         <View style={styles.sheet}>
-          {/* Yeni kayıtta bölümler sırayla süzülerek gelir; detay ekranında doğrudan görünür */}
-          <FadeIn disabled={!isFresh} index={0}>
-            <View style={styles.timeChip}>
-              <Icon name="time-outline" size={14} color={colors.muted} />
-              <Text style={styles.timeText}>{when}</Text>
+          <View>
+            <View style={styles.head}>
+              <View style={{ flex: 1 }}>
+                <View style={styles.timeChip}>
+                  <Icon name="time-outline" size={14} color={colors.muted} />
+                  <Text style={styles.timeText}>{when}</Text>
+                </View>
+                <Text accessibilityRole="header" style={styles.title}>{tr.methods[entry.method]}</Text>
+                {place ? <Text style={styles.place}>{place}</Text> : null}
+              </View>
+              {isFresh ? <MethodSeal clock={seal.clock} done={seal.done} method={entry.method} count={methodCups} /> : null}
             </View>
-            <Text accessibilityRole="header" style={styles.title}>{tr.methods[entry.method]}</Text>
-            {place ? <Text style={styles.place}>{place}</Text> : null}
             {/* Yıldızsız açılan fincan burada yıldızlanır; verilen yıldız sayfa kapanana kadar burada değiştirilebilir */}
             {ratable === entry.id ? (
               <View style={{ marginTop: 12, alignSelf: 'stretch' }}>
@@ -244,10 +248,10 @@ export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: { 
                 <Stars value={entry.rating} size={20} />
               </View>
             ) : null}
-          </FadeIn>
+          </View>
 
           {evolvedFrom && evolvedTo ? (
-            <Pop delay={1100} style={styles.newBadge}>
+            <Pop play={seal.done} style={styles.newBadge}>
               <View style={[styles.evoIcon]}>
                 <Icon name="sparkles" size={22} color={colors.onAccent} />
               </View>
@@ -268,7 +272,7 @@ export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: { 
 
           {/* 5. fincan: damak tipi artık "tahmin" değil (evrim kutlamasıyla aynı anda çıkmaz) */}
           {settledType && !(evolvedFrom && evolvedTo) ? (
-            <Pop delay={1100} style={styles.newBadge}>
+            <Pop play={seal.done} style={styles.newBadge}>
               <View style={[styles.evoIcon]}>
                 <Icon name="color-palette" size={22} color={colors.onAccent} />
               </View>
@@ -284,10 +288,10 @@ export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: { 
           ) : null}
 
           {newBadges.map((b, i) => (
-            <Pop key={b.id} delay={1300 + i * 250} style={styles.newBadge}>
+            <Pop key={b.id} play={seal.done} delay={i * 160} style={styles.newBadge}>
               {/* Rozet büyüyerek gelir, arkasında dönen ışıltı (yalnızca yeni kayıtta) */}
               <View style={{ marginRight: 16, marginLeft: 4 }}>
-                {isFresh ? <CelebratedBadge id={b.id} size={64} delay={1450 + i * 250} /> : <BadgeArt id={b.id} earned size={64} />}
+                {isFresh ? <CelebratedBadge id={b.id} size={64} play={seal.done} delay={150 + i * 160} buzz={i === 0} /> : <BadgeArt id={b.id} earned size={64} />}
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.newBadgeKicker}>{tr.result.newBadge}</Text>
@@ -298,7 +302,7 @@ export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: { 
           ))}
 
           {/* Tek, kocaman skor */}
-          <FadeIn disabled={!isFresh} index={1}>
+          <View>
             <Card raised style={styles.scoreCard}>
               {/* Ekran okuyucu: puan, başlığı ve dökümü tek cümle; sayım animasyonu ve gösterge ayrıca okunmaz */}
               <View
@@ -306,7 +310,7 @@ export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: { 
                 accessible
                 accessibilityLabel={`${tr.card.cupScore} ${entry.score}. ${tr.methods[entry.method]}. ${storyText.replace(/\.$/, '')}. ${entry.rating ? tr.scoreHelp.oneLine : tr.scoreHelp.oneLineNoRating}`}
               >
-                {isFresh ? <CountUp value={entry.score} style={styles.scoreNumber} duration={1100} /> : <Text style={styles.scoreNumber}>{entry.score}</Text>}
+                {!seal.done ? <PourNumber clock={seal.clock} value={entry.score} style={styles.scoreNumber} /> : <Text style={styles.scoreNumber}>{entry.score}</Text>}
                 <Text style={styles.scoreLabel}>{tr.card.cupScore}</Text>
                 <Text style={story ? styles.scoreStory : styles.scoreSub}>{storyText}</Text>
                 <Text style={styles.scoreHint}>{entry.rating ? tr.scoreHelp.oneLine : tr.scoreHelp.oneLineNoRating}</Text>
@@ -314,11 +318,9 @@ export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: { 
                   <Text style={styles.scoreHint}>{tr.result.typeGoal(allEntries.length, PALATE_RULES.sureFrom)}</Text>
                 ) : null}
               </View>
-              <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                <CupGauge size={104} fraction={entry.score / 100} method={entry.method} animate={isFresh} />
-              </View>
+              {seal.done ? cup(entry.score / 100) : <PourCup clock={seal.clock} cup={cup} fraction={entry.score / 100} size={104} vessel={vessel ? VESSELS[vessel] : undefined} />}
             </Card>
-          </FadeIn>
+          </View>
 
           {/* Skor nereden geldi: tek bardakta üst üste katmanlar, hepsi aynı ölçüde */}
           <FadeIn disabled={!isFresh} index={2}>
@@ -327,7 +329,7 @@ export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: { 
             <PressScale
               onPress={() => setHelpOpen(true)}
               hitSlop={10}
-              scaleTo={0.95}
+              scaleTo={0.96}
               style={styles.helpLink}
               accessibilityRole="button"
             >
@@ -346,13 +348,12 @@ export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: { 
               ref={cardRef}
               entry={cardEntry}
               width={cardWidth}
-              animate={isFresh}
-              onAnimationEnd={() => setAnimDone(true)}
               onImageLoaded={() => setImageDone(true)}
             />
           </View>
 
           <ListSection flat footer={mode === 'detail' ? tr.result.editHint : undefined}>
+            {canTurn ? <ListRow icon="cafe" tint={tint.sky} title={tr.cupTurn.entry} onPress={() => setTurnOpen(true)} /> : null}
             {mode === 'detail' ? (
               <ListRow
                 icon="repeat"
@@ -367,10 +368,11 @@ export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: { 
         </View>
       </Animated.ScrollView>
 
+      {allEntries && canTurn ? <CupTurn visible={turnOpen} entry={entry} all={allEntries} onClose={() => setTurnOpen(false)} /> : null}
       <InfoSheet visible={helpOpen} title={tr.scoreHelp.title} body={tr.scoreHelp.body} onClose={() => setHelpOpen(false)} />
 
-      {/* Yeni fincan: puan yerine oturunca kahve renklerinde konfeti */}
-      {isFresh ? <Confetti play={celebrate} /> : null}
+      {/* Konfeti yalnız yeni rozette */}
+      {isFresh && newBadges.length && !screenReaderNow() ? <Confetti play={seal.done} /> : null}
 
       {mode === 'result' ? (
         <View style={[styles.bar, { paddingBottom: insets.bottom + 12 }]}>
@@ -468,6 +470,7 @@ const styles = themed(() => StyleSheet.create({
     paddingVertical: 5,
   },
   timeText: { ...type.caption, color: colors.muted },
+  head: { flexDirection: 'row', alignItems: 'center' },
   title: { ...type.largeTitle, fontSize: 30, marginTop: 10 },
   place: { ...type.subhead, marginTop: 2 },
   scoreCard: {

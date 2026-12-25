@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tr } from '../i18n/tr';
 import { isWide } from '../lib/contentWidth';
 import { fonts } from '../theme';
-import { PressScale, haptic, reduceMotionNow } from './motion';
+import { PressScale, haptic, reduceMotionNow, SPRING } from './motion';
 import { menuRect } from './TabBar';
 
 type Measurable = { measureInWindow: (cb: (x: number, y: number, w: number, h: number) => void) => void };
@@ -69,7 +69,7 @@ export function Tour({ steps, onDone }: { steps: TourStep[]; onDone: (finished: 
     const to = (v: Animated.Value, n: number) =>
       reduce
         ? Animated.timing(v, { toValue: n, duration: 0, useNativeDriver: false })
-        : Animated.spring(v, { toValue: n, stiffness: 260, damping: 26, mass: 0.9, useNativeDriver: false });
+        : Animated.spring(v, { ...SPRING, toValue: n, useNativeDriver: false });
     card.setValue(reduce ? 1 : 0);
     scan.setValue(0);
     lock.setValue(reduce ? 1 : 1.18);
@@ -79,9 +79,9 @@ export function Tour({ steps, onDone }: { steps: TourStep[]; onDone: (finished: 
     Animated.sequence([
       Animated.delay(170),
       Animated.parallel([
-        Animated.spring(lock, { toValue: 1, stiffness: 420, damping: 18, useNativeDriver: true }),
+        Animated.spring(lock, { ...SPRING, toValue: 1 }),
         Animated.timing(scan, { toValue: 1, duration: 460, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-        Animated.spring(card, { toValue: 1, stiffness: 300, damping: 24, useNativeDriver: true }),
+        Animated.spring(card, { ...SPRING, toValue: 1 }),
       ]),
     ]).start();
   }, [rect, reduce, i, steps.length, box, lock, scan, card, fill]);
@@ -194,7 +194,7 @@ export function Tour({ steps, onDone }: { steps: TourStep[]; onDone: (finished: 
           ) : (
             <View />
           )}
-          <PressScale onPress={next} style={styles.nextBtn} scaleTo={0.94} accessibilityRole="button" accessibilityLabel={last ? tr.tour.done : tr.tour.next}>
+          <PressScale onPress={next} style={styles.nextBtn} scaleTo={0.96} accessibilityRole="button" accessibilityLabel={last ? tr.tour.done : tr.tour.next}>
             <Text maxFontSizeMultiplier={1.3} style={styles.nextText}>{last ? tr.tour.done : tr.tour.next}</Text>
             <Text style={[styles.nextText, { marginLeft: 8 }]}>→</Text>
           </PressScale>

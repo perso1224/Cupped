@@ -1,9 +1,11 @@
 import type { CupStory } from '../lib/cupStory';
+import type { TurnFact } from '../lib/cupTurn';
 import type { Sugar } from '../lib/types';
-import type { PeriodWord, Strings } from './tr';
+import type { PeriodWord, Strings, TurnFormat } from './tr';
 
 // English UI strings. Same shape as Turkish (trTR in tr.ts); TypeScript checks every key.
 const pl = (n: number, one: string, many: string = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const nth = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th')}`;
 
 const SUGAR: Record<Sugar, string> = { none: 'No sugar', little: 'A little sugar', medium: 'Medium sugar', sweet: 'Sweet' };
 
@@ -143,6 +145,50 @@ export const en: Strings = {
   },
   cupStory: (s: CupStory) =>
     s.kind === 'first' ? 'Your first cup.' : s.kind === 'firstPlace' ? 'Your first cup here.' : s.kind === 'firstMethod' ? 'Your first cup with this method.' : s.kind === 'monthBest' ? 'The highest-scoring cup of the month.' : `Cup number ${s.n} here.`,
+  cupTurn: {
+    entry: 'Turn the cup over',
+    hint: 'Drag the cup up to turn it onto its saucer',
+    hintButton: 'Turn the cup onto its saucer',
+    close: 'Turn the cup over',
+    wait: 'Give it a moment',
+    ready: 'Now lift it up',
+    lift: 'Lift the cup',
+    kicker: 'From your diary',
+    fact: (f: TurnFact, is: TurnFormat) => {
+      switch (f.kind) {
+        case 'few':
+          return { line: `Your diary has ${pl(f.total, 'cup')}.`, detail: "It's too early to look back. Turn a cup again in a few cups." };
+        case 'yearAgo': {
+          const ago = f.years === 1 ? 'A year ago' : `${f.years} years ago`;
+          return { line: `${ago}${f.today ? ' today' : ', same day'}: ${is.method(f.method)}.`, detail: `${f.place ?? (f.venue === 'home' ? 'At home' : f.venue === 'office' ? 'At the office' : '')}, ${is.date(f.date)}`.replace(/^, /, '') };
+        }
+        case 'start':
+          return { line: 'Your diary began with this cup.', detail: `${pl(f.after, 'more cup')} since then.` };
+        case 'gap':
+          return { line: `${f.days} days after the cup before it.`, detail: 'The longest gap in your diary.' };
+        case 'round':
+          return { line: `This is your ${nth(f.n)} cup.`, detail: `The first: ${is.date(f.first)}` };
+        case 'back':
+          return { line: `Back at ${f.place} after ${f.days} days.`, detail: `Your ${nth(f.n)} cup here.` };
+        case 'firstMethod':
+          return { line: `A first: ${is.method(f.method)}.`, detail: f.after ? `${pl(f.after, 'more cup')} after it.` : `The ${nth(f.nth)} method in your diary.` };
+        case 'earliest':
+          return { line: `${is.time(f.minutes)}.`, detail: 'The earliest cup in your diary.' };
+        case 'latest':
+          return { line: `${is.time(f.minutes)}.`, detail: 'The latest cup in your diary.' };
+        case 'weekday':
+          return { line: `${f.k} of your ${f.n} ${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][f.day]} cups were here.`, detail: f.place };
+        case 'visit':
+          return f.n === 1
+            ? { line: `Your first cup at ${f.place}.`, detail: `${pl(f.after, 'more cup')} after it.` }
+            : { line: `Your ${nth(f.n)} cup at ${f.place}.`, detail: `The first: ${is.date(f.first)}` };
+        case 'method':
+          return { line: `${is.method(f.method).charAt(0).toUpperCase()}${is.method(f.method).slice(1)}: your ${nth(f.n)} cup.`, detail: `The first: ${is.date(f.first)}` };
+        case 'ordinal':
+          return { line: `The ${nth(f.n)} cup in your diary.`, detail: `The first: ${is.date(f.first)}` };
+      }
+    },
+  },
   discoveryCapped: "New spot! But you've already earned discovery points for 2 new spots this week. It was still added to your passport; next week, new spots earn discovery points again.",
   notify: {
     dailyStreakBody: (n: number) => `Your streak is ${pl(n, 'day')}. Add today's cup to make it ${n + 1} ☕`,

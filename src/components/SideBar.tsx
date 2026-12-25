@@ -10,7 +10,7 @@ import { colors, isDark, tint, themed } from '../theme';
 import { GLASS, GlassSurface } from './Glass';
 import { Icon, type IconName } from './Icon';
 import { StampRings } from './TabBar';
-import { haptic, PressScale, reduceMotionNow } from './motion';
+import { haptic, PressScale, reduceMotionNow, SPRING } from './motion';
 import { LOCALE } from '../i18n/lang';
 
 const BAR_W = 78;
@@ -42,7 +42,7 @@ export function SideBar({ state, descriptors, emitter, navigateToTab }: BottomTa
   useEffect(() => {
     const to = PAD + Math.max(active, 0) * ITEM_H;
     if (!placed.current || reduceMotionNow()) y.setValue(to);
-    else Animated.spring(y, { toValue: to, useNativeDriver: true, speed: 18, bounciness: 7 }).start();
+    else Animated.spring(y, { ...SPRING, toValue: to }).start();
     placed.current = true;
   }, [active, y]);
 
@@ -86,7 +86,7 @@ export function SideBar({ state, descriptors, emitter, navigateToTab }: BottomTa
       </GlassSurface>
       <PressScale
         accessibilityLabel={tr.home.ctaButton}
-        scaleTo={0.9}
+        scaleTo={0.92}
         style={styles.plusWrap}
         onPress={() => {
           haptic.medium();

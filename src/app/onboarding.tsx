@@ -275,7 +275,7 @@ export default function Onboarding() {
       <View style={{ flex: 1, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16, paddingHorizontal: 24 + pagePad }}>
         {pos >= 1 && pos <= QUESTIONS ? (
           <View style={styles.topRow}>
-            <PressScale onPress={back} hitSlop={12} scaleTo={0.9} accessibilityLabel={tr.settings.back}>
+            <PressScale onPress={back} hitSlop={12} scaleTo={0.92} accessibilityLabel={tr.settings.back}>
               <Icon name="chevron-back" size={26} color={colors.text} />
             </PressScale>
             <View style={styles.progress}>
@@ -313,7 +313,7 @@ function Question({ title, hint, children }: { title: string; hint?: string; chi
 
 function Option({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
   return (
-    <PressScale onPress={onPress} scaleTo={0.97} accessibilityRole="radio" accessibilityState={{ checked: selected }} style={[styles.option, selected && styles.optionOn]}>
+    <PressScale onPress={onPress} scaleTo={0.985} accessibilityRole="radio" accessibilityState={{ checked: selected }} style={[styles.option, selected && styles.optionOn]}>
       <Text style={[styles.optionText, selected && { color: colors.white }]}>{label}</Text>
     </PressScale>
   );

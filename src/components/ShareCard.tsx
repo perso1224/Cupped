@@ -27,15 +27,11 @@ export type CardHandle = ComponentRef<typeof View>;
 export function ShareCard({
   entry,
   width,
-  animate,
-  onAnimationEnd,
   onImageLoaded,
   ref,
 }: {
   entry: CupEntry;
   width: number;
-  animate?: boolean;
-  onAnimationEnd?: () => void;
   onImageLoaded?: () => void;
   ref?: Ref<CardHandle>;
 }) {
@@ -84,7 +80,7 @@ export function ShareCard({
             { marginTop: -ringSize / 2 - 8, width: ringSize + 16, height: ringSize + 16, borderRadius: (ringSize + 16) / 2 },
           ]}
         >
-          <ScoreRing score={entry.score} size={ringSize} stroke={ringSize * 0.08} animate={animate} onAnimationEnd={onAnimationEnd} />
+          <ScoreRing score={entry.score} size={ringSize} stroke={ringSize * 0.08} />
         </View>
 
         <View style={styles.body}>

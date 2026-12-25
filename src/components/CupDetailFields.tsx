@@ -81,7 +81,7 @@ export function DetailFields({
           haptic.select();
           setOriginPicker(true);
         }}
-        scaleTo={0.94}
+        scaleTo={0.96}
         style={formStyles.originBtn}
         accessibilityLabel={tr.capture.originChoose}
       >

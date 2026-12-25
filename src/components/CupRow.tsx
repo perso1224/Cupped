@@ -38,7 +38,7 @@ export function CupRow({ entry, timeOnly, plain, onOpen, selected }: { entry: Cu
   return (
     <PressScale
       onPress={() => (onOpen ? onOpen(entry.id) : router.push(`/cup/${entry.id}`))}
-      scaleTo={0.97}
+      scaleTo={0.985}
       accessibilityState={onOpen ? { selected: !!selected } : undefined}
     >
       <Wrap style={plain ? (selected ? [styles.plainRow, styles.selected] : styles.plainRow) : styles.row}>

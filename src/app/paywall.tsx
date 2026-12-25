@@ -5,7 +5,7 @@ import { ActivityIndicator, Alert, Animated, Image, Linking, Platform, ScrollVie
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bean } from '../components/coffee';
 import { Icon, type IconName } from '../components/Icon';
-import { CountUp, haptic, PressScale, reduceMotionNow } from '../components/motion';
+import { CountUp, haptic, PressScale, reduceMotionNow, SPRING } from '../components/motion';
 import { CloseButton, goBack } from '../components/NavButtons';
 import { tr } from '../i18n/tr';
 import { cupDate } from '../lib/cupDay';
@@ -75,7 +75,7 @@ function WallCell({ size, cell, sample, delay }: { size: number; cell: Cell; sam
   const [t] = useState(() => new Animated.Value(!filled || reduceMotionNow() ? 1 : 0));
   useEffect(() => {
     if (!filled || reduceMotionNow()) return;
-    Animated.spring(t, { toValue: 1, delay, speed: 14, bounciness: 9, useNativeDriver: true }).start();
+    Animated.spring(t, { ...SPRING, toValue: 1, delay }).start();
   }, [t, filled, delay]);
   const base = { width: size, height: size, borderRadius: size * 0.24 };
   if (!filled) return <View style={[base, { backgroundColor: P.empty }]} />;
@@ -108,7 +108,7 @@ function DroppedPhoto({ uri, angle, index, count }: { uri: string; angle: number
   const [t] = useState(() => new Animated.Value(reduceMotionNow() ? 1 : 0));
   useEffect(() => {
     if (reduceMotionNow()) return;
-    Animated.spring(t, { toValue: 1, delay: 120 + index * 140, speed: 10, bounciness: 7, useNativeDriver: true }).start();
+    Animated.spring(t, { ...SPRING, toValue: 1, delay: 120 + index * 140 }).start();
   }, [t, index]);
   const offset = (index - (count - 1) / 2) * 62;
   return (
@@ -137,11 +137,11 @@ function PlanCard({ plan, on, onPress }: { plan: Plan; on: boolean; onPress: () 
   useEffect(() => {
     if (!on || reduceMotionNow()) return;
     s.setValue(0.97);
-    Animated.spring(s, { toValue: 1, speed: 16, bounciness: 12, useNativeDriver: true }).start();
+    Animated.spring(s, { ...SPRING, toValue: 1 }).start();
   }, [on, s]);
   return (
     <Animated.View style={{ transform: [{ scale: s }] }}>
-      <PressScale scaleTo={0.98} onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }} style={[styles.plan, on && styles.planOn]}>
+      <PressScale scaleTo={0.985} onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }} style={[styles.plan, on && styles.planOn]}>
         <View style={[styles.radio, on && styles.radioOn]}>{on ? <View style={styles.radioDot} /> : null}</View>
         <View style={{ flex: 1 }}>
           <Text style={styles.planName}>{plan.id === 'annual' ? tr.premium.annual : tr.premium.monthly}</Text>
@@ -161,7 +161,7 @@ function PlanCard({ plan, on, onPress }: { plan: Plan; on: boolean; onPress: () 
 /** Krema altını ana düğme. */
 function GoldButton({ label, onPress, busy }: { label: string; onPress: () => void; busy?: boolean }) {
   return (
-    <PressScale onPress={onPress} disabled={busy} scaleTo={0.97} accessibilityRole="button" accessibilityLabel={label} style={styles.cta}>
+    <PressScale onPress={onPress} disabled={busy} scaleTo={0.96} accessibilityRole="button" accessibilityLabel={label} style={styles.cta}>
       {busy ? <ActivityIndicator color={P.ink} /> : <Text style={styles.ctaText}>{label}</Text>}
     </PressScale>
   );
@@ -172,7 +172,7 @@ function Welcome({ name, onDone }: { name: string; onDone: () => void }) {
   const [t] = useState(() => new Animated.Value(reduceMotionNow() ? 1 : 0));
   useEffect(() => {
     if (reduceMotionNow()) return;
-    Animated.spring(t, { toValue: 1, speed: 8, bounciness: 6, useNativeDriver: true }).start();
+    Animated.spring(t, { ...SPRING, toValue: 1 }).start();
   }, [t]);
   const since = new Date().toLocaleDateString(LOCALE, { month: 'long', year: 'numeric' });
   return (
@@ -373,7 +373,7 @@ function Paywall() {
                 <View style={{ alignItems: 'center', gap: 10, marginVertical: 16 }}>
                   <Text style={styles.previewNote}>{available ? tr.premium.loadError : tr.premium.soon}</Text>
                   {available ? (
-                    <PressScale onPress={retryPlans} hitSlop={8} scaleTo={0.95} accessibilityRole="button">
+                    <PressScale onPress={retryPlans} hitSlop={8} scaleTo={0.96} accessibilityRole="button">
                       <Text style={styles.restore}>{tr.premium.retry}</Text>
                     </PressScale>
                   ) : null}
@@ -396,7 +396,7 @@ function Paywall() {
               </View>
             )}
 
-            <PressScale onPress={restore} disabled={busy} hitSlop={8} scaleTo={0.95} accessibilityRole="button" style={{ alignSelf: 'center', marginTop: 22 }}>
+            <PressScale onPress={restore} disabled={busy} hitSlop={8} scaleTo={0.96} accessibilityRole="button" style={{ alignSelf: 'center', marginTop: 22 }}>
               <Text style={styles.restore}>{tr.premium.restore}</Text>
             </PressScale>
             <Text style={styles.legal}>{tr.premium.legal(Platform.OS === 'ios')}</Text>

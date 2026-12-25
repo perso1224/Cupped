@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- jest.mock fabrikaları require ister */
 import { describe, expect, it, jest, beforeEach } from '@jest/globals';
-import { render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { tr } from '../i18n/tr';
 import { getPalateType } from '../lib/palate';
 import type { CupEntry } from '../lib/types';
@@ -15,6 +15,7 @@ jest.mock('expo-router', () => {
     router: { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true },
     useLocalSearchParams: () => mockParams,
     useFocusEffect: (cb: () => void) => useEffect(cb, [cb]),
+    useNavigation: () => ({ addListener: () => () => {} }),
   };
 });
 jest.mock('../lib/storage', () => ({
@@ -23,6 +24,16 @@ jest.mock('../lib/storage', () => ({
 }));
 jest.mock('../lib/useEntries', () => ({ useEntries: () => mockAll }));
 jest.mock('../lib/reminders', () => ({ refreshReminder: async () => {} }));
+
+const mockImpact = jest.fn(async () => {});
+const mockNotify = jest.fn(async () => {});
+jest.mock('expo-haptics', () => ({
+  impactAsync: () => mockImpact(),
+  notificationAsync: () => mockNotify(),
+  selectionAsync: async () => {},
+  ImpactFeedbackStyle: { Light: 'light', Medium: 'medium' },
+  NotificationFeedbackType: { Success: 'success' },
+}));
 
 const Result = require('../app/result/[id]').default as () => React.JSX.Element;
 
@@ -85,5 +96,28 @@ describe('Sonuç ekranı', () => {
       expect(screen.queryAllByText(tr.cupStory({ kind: 'first' }))).toHaveLength(shown);
       await v.unmount();
     }
+  });
+
+  it('yeni fincanda dokunuş hareketi hemen bitirir, titreşim bir kez; düğme ilk andan çalışır', async () => {
+    const c = { id: 'r1', createdAt: new Date().toISOString(), photoUri: null, method: 'filter', placeName: null, venueKind: 'home', notes: [], origin: null, score: 80, parts: { base: 40, effort: 40, depth: 0, discovery: 0, selectivity: 0 }, palateTypeId: 'classic_master' } as unknown as CupEntry;
+    mockEntry = c;
+    mockAll = [c, { ...c, id: 'r0' }];
+    mockParams = { id: 'r1', fresh: '1' };
+    mockImpact.mockClear();
+    const v = await render(<Result />);
+    const done = await screen.findByText(tr.result.done);
+    expect(screen.getByLabelText(`${tr.methods.filter}, ${tr.passport.cups(2)}`)).toBeTruthy(); // damga: ikinci filtre
+    expect(mockImpact).not.toHaveBeenCalled();
+    const root = v.container.queryAll((n) => typeof n.props.onStartShouldSetResponderCapture === 'function')[0];
+    let taken: unknown;
+    await act(async () => {
+      taken = root.props.onStartShouldSetResponderCapture();
+      root.props.onStartShouldSetResponderCapture();
+    });
+    expect(taken).toBe(false); // dokunuş alttaki düğmeye geçer
+    expect(mockImpact).toHaveBeenCalledTimes(1);
+    expect(mockNotify).not.toHaveBeenCalled(); // başarı titreşimi yalnız kazanılan rozette
+    await fireEvent.press(done);
+    expect(jest.mocked(require('expo-router').router.back)).toHaveBeenCalledTimes(1);
   });
 });

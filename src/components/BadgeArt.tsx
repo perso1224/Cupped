@@ -3,7 +3,7 @@ import { Animated, Easing, Image, View, type ImageSourcePropType } from 'react-n
 import Svg, { Circle, Defs, Path, RadialGradient, Stop } from 'react-native-svg';
 import { colors } from '../theme';
 import { Icon } from './Icon';
-import { haptic, reduceMotionNow } from './motion';
+import { haptic, reduceMotionNow, SPRING } from './motion';
 
 // Metro görselleri require ile pakete ekler
 const ART: Record<string, ImageSourcePropType> = {
@@ -81,18 +81,19 @@ function Rays({ size }: { size: number }) {
 
 /**
  * Yeni kazanılan rozet: `delay` sonra büyüyerek yerine oturur, arkasında ışıltı belirip yavaşça döner,
- * telefon "başarı" titreşimi verir. "Hareketi azalt" açıksa ışıltı durağan, rozet doğrudan görünür.
+ * telefon "başarı" titreşimi verir (birkaç rozet birden gelirse yalnız ilki: `buzz`). `play` false iken bekler. "Hareketi azalt" açıksa ışıltı durağan, rozet doğrudan görünür.
  */
-export function CelebratedBadge({ id, size = 64, delay = 0 }: { id: string; size?: number; delay?: number }) {
+export function CelebratedBadge({ id, size = 64, delay = 0, play = true, buzz = true }: { id: string; size?: number; delay?: number; play?: boolean; buzz?: boolean }) {
   const still = reduceMotionNow();
   const [pop] = useState(() => new Animated.Value(still ? 1 : 0));
   const [spin] = useState(() => new Animated.Value(0));
   useEffect(() => {
-    const t = setTimeout(() => haptic.success(), delay + 120);
+    if (!play) return;
+    const t = setTimeout(() => buzz && haptic.success(), delay + 120);
     if (still) return () => clearTimeout(t);
     Animated.sequence([
       Animated.delay(delay),
-      Animated.spring(pop, { toValue: 1, useNativeDriver: true, speed: 9, bounciness: 16 }),
+      Animated.spring(pop, { ...SPRING, toValue: 1 }),
     ]).start();
     // 5 sn içinde yavaşlayıp durur (sürekli hareket dikkat dağıtmasın; WCAG 2.2.2)
     const loop = Animated.timing(spin, { toValue: 1, duration: 5000, delay, easing: Easing.out(Easing.quad), useNativeDriver: true });
@@ -101,7 +102,7 @@ export function CelebratedBadge({ id, size = 64, delay = 0 }: { id: string; size
       clearTimeout(t);
       loop.stop();
     };
-  }, [pop, spin, delay, still]);
+  }, [pop, spin, delay, still, play, buzz]);
   const raySize = size * 1.5; // kartın iç boşluğuna sığsın
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>

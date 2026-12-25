@@ -53,7 +53,7 @@ export function OriginPicker({
           <CloseButton onPress={close} />
           <Text accessibilityRole="header" style={styles.title}>{tr.capture.originPickerTitle}</Text>
           {/* Seçim zaten kaydedilir; "Bitti" bunu açıkça gösterir (✕ "iptal" gibi algılanmasın) */}
-          <PressScale onPress={close} hitSlop={12} scaleTo={0.94} accessibilityRole="button" accessibilityLabel={tr.capture.keyboardDone}>
+          <PressScale onPress={close} hitSlop={12} scaleTo={0.96} accessibilityRole="button" accessibilityLabel={tr.capture.keyboardDone}>
             <Text style={styles.done}>{tr.capture.keyboardDone}</Text>
           </PressScale>
         </View>
@@ -107,7 +107,7 @@ export function OriginPicker({
             const selected = parts.includes(item.label);
             const isRegion = !!item.region;
             return (
-              <PressScale onPress={() => pick(item)} accessibilityState={{ selected }} scaleTo={0.98} style={[styles.row, isRegion && styles.regionRow]}>
+              <PressScale onPress={() => pick(item)} accessibilityState={{ selected }} scaleTo={0.985} style={[styles.row, isRegion && styles.regionRow]}>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.rowText, !isRegion && item.kind === 'origin' && styles.countryText]}>{item.label}</Text>
                   {item.sub ? <Text style={styles.rowSub}>{item.sub}</Text> : null}

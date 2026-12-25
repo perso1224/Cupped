@@ -43,7 +43,7 @@ export function GlassIconButton({
       }}
       disabled={disabled}
       hitSlop={10}
-      scaleTo={0.9}
+      scaleTo={0.92}
       accessibilityRole="button"
       accessibilityLabel={label}
       style={[disabled && { opacity: 0.5 }, style]}
@@ -80,7 +80,7 @@ export function BackButton({ label, onPress }: { label: string; onPress?: () => 
       />
     );
   return (
-    <PressScale onPress={onPress ?? goBack} hitSlop={12} scaleTo={0.94} style={styles.back} accessibilityRole="button" accessibilityLabel={label === tr.settings.back ? label : tr.a11y.back(label)}>
+    <PressScale onPress={onPress ?? goBack} hitSlop={12} scaleTo={0.96} style={styles.back} accessibilityRole="button" accessibilityLabel={label === tr.settings.back ? label : tr.a11y.back(label)}>
       <Icon name="chevron-back" size={24} color={colors.accentText} />
       <Text style={styles.backText}>{label}</Text>
     </PressScale>
@@ -115,7 +115,7 @@ export function FloatingBack({ label, onPress, left = layout.screenPad }: { labe
             (onPress ?? goBack)();
           }}
           hitSlop={10}
-          scaleTo={0.94}
+          scaleTo={0.96}
           style={styles.backPill}
           accessibilityRole="button"
           accessibilityLabel={label === tr.settings.back ? label : tr.a11y.back(label)}
@@ -160,7 +160,7 @@ export function CloseButton({ onPress, dark, tint }: { onPress?: () => void; dar
         (onPress ?? goBack)();
       }}
       hitSlop={12}
-      scaleTo={0.9}
+      scaleTo={0.92}
       style={[styles.close, { // tint: açık renkli özet sayfası; koyu temada kart rengi simgeyi yutuyordu
         backgroundColor: dark ? 'rgba(0,0,0,0.45)' : tint ? 'rgba(0,0,0,0.08)' : colors.card }]}
       accessibilityRole="button"

@@ -11,7 +11,7 @@ import { useProfile } from '../lib/useProfile';
 import { colors, isDark, tint, themed } from '../theme';
 import { GLASS, GlassSurface } from './Glass';
 import { Icon, type IconName } from './Icon';
-import { haptic, PressScale, reduceMotionNow } from './motion';
+import { haptic, PressScale, reduceMotionNow, SPRING } from './motion';
 import { LOCALE } from '../i18n/lang';
 
 const BAR_HEIGHT = 64;
@@ -85,7 +85,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
     const to = ROW_PAD + Math.max(active, 0) * itemW;
     // İlk yerleşimde ve "hareketi azalt"ta zıplamadan yerine koy
     if (!placed.current || reduceMotionNow()) x.setValue(to);
-    else Animated.spring(x, { toValue: to, useNativeDriver: true, speed: 18, bounciness: 7 }).start();
+    else Animated.spring(x, { ...SPRING, toValue: to }).start();
     placed.current = true;
     Animated.timing(shown, { toValue: active >= 0 ? 1 : 0, duration: 150, useNativeDriver: true }).start();
   }, [active, itemW, x, shown]);
@@ -141,7 +141,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
           haptic.medium();
           router.push('/new');
         }}
-        scaleTo={0.9}
+        scaleTo={0.92}
         style={styles.plusWrap}
       >
         <GlassSurface style={styles.plus} fallback={styles.plusSolid} tint={tint.espresso} interactive>
@@ -167,7 +167,7 @@ function TabItem({ name, icon, label, focused, onPress }: { name: string; icon: 
     }
     if (!focused || reduceMotionNow()) return;
     bump.setValue(0.78);
-    Animated.spring(bump, { toValue: 1, useNativeDriver: true, speed: 14, bounciness: 14 }).start();
+    Animated.spring(bump, { ...SPRING, toValue: 1 }).start();
   }, [focused, bump]);
   // Camda Apple gibi: seçili sekme renkli (kahve tonu), arkasında hafif gri mercek. Düz menüde siyah + krem vurgu.
   const color = focused ? (GLASS ? colors.accentText : colors.text) : GLASS ? colors.text : colors.muted;

@@ -20,7 +20,7 @@ export function MemoryCard({ entry, ago }: { entry: CupEntry; ago: 'year' | 'mon
         haptic.light();
         router.push(`/cup/${entry.id}`);
       }}
-      scaleTo={0.98}
+      scaleTo={0.985}
       accessibilityLabel={`${kicker}. ${line}`}
       style={styles.card}
     >

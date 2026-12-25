@@ -15,7 +15,7 @@ import {
   type GestureResponderEvent,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { PressScale, haptic, reduceMotionNow, useScreenReader } from '../components/motion';
+import { PressScale, haptic, reduceMotionNow, SPRING, useScreenReader } from '../components/motion';
 import { Icon } from '../components/Icon';
 import { GLASS, GlassSurface } from '../components/Glass';
 import { CloseButton } from '../components/NavButtons';
@@ -84,9 +84,9 @@ export default function Wrapped() {
       onPanResponderMove: (_, g) => dragY.setValue(Math.max(0, g.dy)),
       onPanResponderRelease: (_, g) => {
         if (g.dy > 120 || g.vy > 1.2) close();
-        else Animated.spring(dragY, { toValue: 0, useNativeDriver: true }).start();
+        else Animated.spring(dragY, { ...SPRING, toValue: 0 }).start();
       },
-      onPanResponderTerminate: () => Animated.spring(dragY, { toValue: 0, useNativeDriver: true }).start(),
+      onPanResponderTerminate: () => Animated.spring(dragY, { ...SPRING, toValue: 0 }).start(),
     }),
   );
 
@@ -260,7 +260,7 @@ export default function Wrapped() {
                 setPaused((p) => !p);
               }}
               hitSlop={10}
-              scaleTo={0.9}
+              scaleTo={0.92}
               style={[styles.pauseBtn, { backgroundColor: theme.bg !== '#F1E3CF' ? 'rgba(0,0,0,0.45)' : 'rgba(0,0,0,0.08)' }]}
               accessibilityRole="button"
               accessibilityLabel={paused ? tr.wrapped.play : tr.wrapped.pause}
@@ -282,11 +282,11 @@ export default function Wrapped() {
       {/* Ekran okuyucu: önceki/sonraki kendi satırında (küçük ekranda paylaş düğmesiyle yan yana sığmıyordu) */}
       {sr ? (
         <View style={styles.navRow}>
-          <PressScale onPress={() => go(index - 1)} scaleTo={0.95} style={[styles.navBtn, { borderColor: hexA(theme.fg, 0.5) }]} accessibilityRole="button" accessibilityLabel={tr.wrapped.prev} disabled={index === 0}>
+          <PressScale onPress={() => go(index - 1)} scaleTo={0.96} style={[styles.navBtn, { borderColor: hexA(theme.fg, 0.5) }]} accessibilityRole="button" accessibilityLabel={tr.wrapped.prev} disabled={index === 0}>
             <Icon name="chevron-back" size={22} color={theme.fg} />
           </PressScale>
           <Text style={[styles.navText, { color: theme.fg }]}>{tr.wrapped.slideOf(index + 1, slides.length)}</Text>
-          <PressScale onPress={() => go(index + 1)} scaleTo={0.95} style={[styles.navBtn, { borderColor: hexA(theme.fg, 0.5) }]} accessibilityRole="button" accessibilityLabel={tr.wrapped.next} disabled={isLast}>
+          <PressScale onPress={() => go(index + 1)} scaleTo={0.96} style={[styles.navBtn, { borderColor: hexA(theme.fg, 0.5) }]} accessibilityRole="button" accessibilityLabel={tr.wrapped.next} disabled={isLast}>
             <Icon name="chevron-forward" size={22} color={theme.fg} />
           </PressScale>
         </View>
@@ -294,12 +294,12 @@ export default function Wrapped() {
       <View style={styles.bottomRow}>
         {/* Kapatmak için sağ üstte ✕ var; altta yalnızca son slaytta "Bitti" */}
         {isLast && finished ? (
-          <PressScale onPress={close} scaleTo={0.95} style={[styles.closeBtn, styles.finishBtn]}>
+          <PressScale onPress={close} scaleTo={0.96} style={[styles.closeBtn, styles.finishBtn]}>
             <Text style={[styles.closeBtnText, { color: '#111' }]}>{tr.wrapped.finish}</Text>
           </PressScale>
         ) : null}
         {/* iPhone iOS 26+: Liquid Glass kapsül (yazı slayt renginde); diğerlerinde açık renk kapsül */}
-        <PressScale onPress={share} scaleTo={0.95} style={[styles.shareBtn, { flexShrink: 1 }, !GLASS && lightSlide && styles.shareDark, GLASS && styles.shareClear]}>
+        <PressScale onPress={share} scaleTo={0.96} style={[styles.shareBtn, { flexShrink: 1 }, !GLASS && lightSlide && styles.shareDark, GLASS && styles.shareClear]}>
           {GLASS ? <GlassSurface style={styles.glassFill} interactive /> : null}
           <Text style={[styles.shareText, !GLASS && lightSlide && { color: '#FAF8F5' }, GLASS && { color: theme.fg }]} numberOfLines={1}>
             {tr.wrapped.share}

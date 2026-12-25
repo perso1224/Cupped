@@ -1,4 +1,5 @@
 import type { CupStory } from '../lib/cupStory';
+import type { TurnFact } from '../lib/cupTurn';
 import type { DayPart } from '../lib/progress';
 import type { Method, Sugar, TasteNote } from '../lib/types';
 import { en } from './en';
@@ -41,6 +42,13 @@ export function periodWord(kind: 'week' | 'month' | 'year', offset: number): Per
 const SUGAR: Record<Sugar, string> = { none: 'Sade', little: 'Az şekerli', medium: 'Orta şekerli', sweet: 'Şekerli' };
 
 /** Arayüzdeki tüm Türkçe metinler. */
+const cap = (s: string) => upper(s.charAt(0)) + s.slice(1);
+/** Sayıya gelen iyelik eki: 3'ü, 6'sı, 10'u, 40'ı. */
+const ofThem = (n: number) => `${n}'${n % 10 ? ['', 'i', 'si', 'ü', 'ü', 'i', 'sı', 'si', 'i', 'u'][n % 10] : n % 100 ? ['', 'u', 'si', 'u', 'ı', 'si', 'ı', 'i', 'i', 'ı'][(n % 100) / 10] : n % 1000 ? 'ü' : 'i'}`;
+
+/** Cümlede geçen yöntem adı, tarih ve saat biçimi (lib/cupTurn yalnız ham değer verir). */
+export type TurnFormat = { method: (m: Method) => string; date: (d: Date) => string; time: (minutes: number) => string };
+
 const trTR = {
   /** Görsel paylaşımına eklenen kısa metin (iPhone; Android görselle metin göndermez). */
   imageShareMessage: (link: string) => `Cupped ile kaydettim ☕ ${link}`,
@@ -184,6 +192,51 @@ const trTR = {
   /** Sonuç kartında puanın altındaki cümle (lib/cupStory). Mekan adı üstte yazdığı için eklenmez (ek uyumu derdi olmasın). */
   cupStory: (s: CupStory) =>
     s.kind === 'first' ? 'İlk fincanın.' : s.kind === 'firstPlace' ? 'Burada ilk fincanın.' : s.kind === 'firstMethod' ? 'Bu yöntemle ilk fincanın.' : s.kind === 'monthBest' ? 'Ayın en yüksek puanlı fincanı.' : `Burada ${s.n}. fincanın.`,
+  /** Fincanı kapat (components/CupTurn). Mekan adına ek gelmez (Petra'da / Moc'ta derdi olmasın). */
+  cupTurn: {
+    entry: 'Fincanı kapat',
+    hint: 'Fincanı yukarı sürükle, tabağına kapansın',
+    hintButton: 'Fincanı tabağına kapat',
+    close: 'Fincanı kapat',
+    wait: 'Biraz beklesin',
+    ready: 'Şimdi yukarı kaldır',
+    lift: 'Fincanı kaldır',
+    kicker: 'Günlüğünden',
+    fact: (f: TurnFact, is: TurnFormat): { line: string; detail: string } => {
+      switch (f.kind) {
+        case 'few':
+          return { line: `Günlüğünde ${f.total} fincan var.`, detail: 'Geriye bakmak için henüz erken. Birkaç fincan sonra yine kapat.' };
+        case 'yearAgo': {
+          const when = f.today ? (f.years === 1 ? 'Geçen yıl bugün' : `${f.years} yıl önce bugün`) : `${f.years === 1 ? 'Bir' : f.years} yıl önce aynı gün`;
+          return { line: `${when}: ${is.method(f.method)}.`, detail: `${f.place ?? (f.venue === 'home' ? 'Evde' : f.venue === 'office' ? 'Ofiste' : '')}, ${is.date(f.date)}`.replace(/^, /, '') };
+        }
+        case 'start':
+          return { line: 'Günlüğün bu fincanla başladı.', detail: `O günden beri ${f.after} fincan daha.` };
+        case 'gap':
+          return { line: `Önceki fincandan ${f.days} gün sonra.`, detail: 'Günlüğündeki en uzun ara bu.' };
+        case 'round':
+          return { line: `Bu, ${f.n}. fincanın.`, detail: `İlki: ${is.date(f.first)}` };
+        case 'back':
+          return { line: `${f.place}: ${f.days} gün sonra yeniden.`, detail: `Buradaki ${f.n}. fincanın.` };
+        case 'firstMethod':
+          return { line: `İlk kez: ${is.method(f.method)}.`, detail: f.after ? `Sonra ${f.after} fincan daha.` : `Günlüğündeki ${f.nth}. yöntem.` };
+        case 'earliest':
+          return { line: `Saat ${is.time(f.minutes)}.`, detail: 'Günlüğündeki en erken fincan.' };
+        case 'latest':
+          return { line: `Saat ${is.time(f.minutes)}.`, detail: 'Günlüğündeki en geç fincan.' };
+        case 'weekday':
+          return { line: `${f.n} ${['pazar', 'pazartesi', 'salı', 'çarşamba', 'perşembe', 'cuma', 'cumartesi'][f.day]} fincanının ${ofThem(f.k)} burada.`, detail: f.place };
+        case 'visit':
+          return f.n === 1
+            ? { line: `${f.place}: ilk fincanın.`, detail: `Sonra ${f.after} fincan daha.` }
+            : { line: `${f.place}: bu, ${f.n}. fincanın.`, detail: `İlki: ${is.date(f.first)}` };
+        case 'method':
+          return { line: `${cap(is.method(f.method))}: bu, ${f.n}. fincanın.`, detail: `İlki: ${is.date(f.first)}` };
+        case 'ordinal':
+          return { line: `Günlüğündeki ${f.n}. fincan.`, detail: `İlki: ${is.date(f.first)}` };
+      }
+    },
+  },
   discoveryCapped: 'Yeni mekan! Ama bu haftaki 2 yeni mekanın keşif puanını zaten aldın. Pasaportuna yine de eklendi; haftaya yeni mekanlar yeniden keşif puanı kazandırır.',
   notify: {
     dailyStreakBody: (n: number) => `Serin ${n} gün. Bugünkü fincanını ekle, ${n + 1} olsun ☕`,

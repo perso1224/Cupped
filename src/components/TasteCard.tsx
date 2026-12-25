@@ -66,7 +66,7 @@ export function TasteCard({ entries }: { entries: CupEntry[] }) {
       {t.origin ? <Row label={tr.taste.origin} value={t.origin.key} /> : null}
       {t.next ? <Row label={tr.taste.next} value={tr.methods[t.next.method]} hint={t.next.stars === null ? tr.taste.nextNew : tr.taste.nextStars(one(t.next.stars))} /> : null}
       {t.accuracy ? <Text style={styles.accuracy}>{tr.taste.accuracy(one(t.accuracy.error), t.accuracy.cups)}</Text> : null}
-      <PressScale onPress={() => setHelp(true)} hitSlop={14} scaleTo={0.95} accessibilityRole="button" style={styles.help}>
+      <PressScale onPress={() => setHelp(true)} hitSlop={14} scaleTo={0.96} accessibilityRole="button" style={styles.help}>
         <Icon name="help-circle-outline" size={16} color={colors.accentText} />
         <Text style={styles.helpText}>{tr.taste.help}</Text>
       </PressScale>

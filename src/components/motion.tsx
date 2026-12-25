@@ -1,4 +1,5 @@
 import * as Haptics from 'expo-haptics';
+import { countSteps, reelSteps } from '../lib/sealClock';
 import { cachedSettings, loadSettings, subscribeSettings } from '../lib/storage';
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import {
@@ -68,7 +69,12 @@ export function useReducedMotion(): boolean {
   return useSyncExternalStore(subscribeMotion, reduceMotionNow, reduceMotionNow);
 }
 
-/** Hafif dokunuş titreşimleri. */
+/** Uygulamanın tek yayı: seçili kutunun kayması, basıp bırakma, küçük kutlamalar. */
+export const SPRING = { speed: 18, bounciness: 6, useNativeDriver: true } as const;
+/** Basınca küçülme: yuvarlak simge 0,92 · düğme 0,96 · kart ve satır 0,985. Başka oran kullanılmaz. */
+export type PressTo = 0.92 | 0.96 | 0.985;
+
+/** Titreşimler: select = seçmek, light = düğme, medium = damga ve deklanşör, success = kazanılan şey. */
 export const haptic = {
   select: () => hapticsOn && Haptics.selectionAsync().catch(() => {}),
   light: () => hapticsOn && Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}),
@@ -116,11 +122,14 @@ export function PressScale({
   onPressIn,
   onPressOut,
   ...rest
-}: Omit<PressableProps, 'style'> & { style?: StyleProp<ViewStyle>; scaleTo?: number; children: ReactNode }) {
+}: Omit<PressableProps, 'style'> & { style?: StyleProp<ViewStyle>; scaleTo?: PressTo; children: ReactNode }) {
   const [scale] = useState(() => new Animated.Value(1));
   const [outer, inner] = splitStyle(style);
   const to = (v: number) =>
-    Animated.spring(scale, { toValue: v, useNativeDriver: true, speed: 40, bounciness: v === 1 ? 6 : 0 }).start();
+    (v === 1
+      ? Animated.spring(scale, { ...SPRING, toValue: 1 })
+      : Animated.timing(scale, { toValue: v, duration: 90, easing: Easing.out(Easing.quad), useNativeDriver: true })
+    ).start();
   return (
     <Pressable
       accessibilityRole="button"
@@ -161,8 +170,9 @@ export function FadeIn({
     if (reduceMotion || disabled) return;
     Animated.timing(v, {
       toValue: 1,
-      duration: 320,
-      delay: Math.min(index, 8) * 45,
+      // Son kart da en geç 0,4 sn'de yerinde
+      duration: 240,
+      delay: Math.min(index, 8) * 20,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     }).start();
@@ -176,20 +186,58 @@ export function FadeIn({
   );
 }
 
+/**
+ * Sayan rakam: ara sayılar alt alta dizili bir şerittir ve native driver ile kayar (JS her karede çalışmaz).
+ * progress: 0 → from, 1 → value. Son değer hep yerinde ölçülür; bitince düz yazı kalmalı (bkz. CountUp).
+ */
+export function NumberReel({ from, to, progress, style }: { from: number; to: number; progress: Animated.AnimatedInterpolation<number>; style?: StyleProp<TextStyle> }) {
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  const steps = countSteps(from, to);
+  const centered = StyleSheet.flatten(style)?.textAlign === 'center';
+  // Ara sayı sondan geniş olabilir (88 > 80): şeride pay bırakılır, yazı kesilmez
+  const pad = Math.ceil(box.h * 0.5);
+  return (
+    <View style={{ alignSelf: centered ? undefined : 'flex-start' }}>
+      <Text style={[style, { opacity: 0 }]} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
+        {to}
+      </Text>
+      {box.h && steps.length > 1 ? (
+        <View
+          pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{ position: 'absolute', overflow: 'hidden', top: 0, height: box.h, left: centered ? -pad : 0, width: box.w + (centered ? 2 : 1) * pad }}
+        >
+          <Animated.View style={{ transform: [{ translateY: progress.interpolate(reelSteps(steps.length, box.h)) }] }}>
+            {steps.map((n, i) => (
+              <Text key={i} numberOfLines={1} style={[style, { position: 'absolute', top: i * box.h, left: 0, right: 0, margin: 0, marginTop: 0 }]}>
+                {n}
+              </Text>
+            ))}
+          </Animated.View>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 /** Sayı değişince eski değerden yenisine sayarak gider (ilk açılışta 0'dan). */
-export function CountUp({ value, style, duration = 650 }: { value: number; style?: StyleProp<TextStyle>; duration?: number }) {
-  const [anim] = useState(() => new Animated.Value(reduceMotion ? value : 0));
-  const [shown, setShown] = useState(reduceMotion ? value : 0);
+export function CountUp({ value, style, duration = 600 }: { value: number; style?: StyleProp<TextStyle>; duration?: number }) {
+  const [anim] = useState(() => new Animated.Value(0));
+  const [progress] = useState(() => anim.interpolate({ inputRange: [0, 1], outputRange: [0, 1] }));
+  const [run, setRun] = useState(() => ({ from: 0, to: value, done: value === 0 }));
+  if (run.to !== value) setRun({ from: run.to, to: value, done: false });
+  const still = useReducedMotion() || screenReaderNow();
+  const { done } = run;
   useEffect(() => {
-    if (reduceMotion) {
-      anim.setValue(value);
-      return;
-    }
-    const id = anim.addListener(({ value: v }) => setShown(Math.round(v)));
-    Animated.timing(anim, { toValue: value, duration, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
-    return () => anim.removeListener(id);
-  }, [anim, value, duration]);
-  return <Text style={style}>{reduceMotion ? value : shown}</Text>;
+    if (still || done) return;
+    anim.setValue(0);
+    const a = Animated.timing(anim, { toValue: 1, duration, easing: Easing.out(Easing.cubic), useNativeDriver: true });
+    a.start(({ finished }) => finished && setRun((r) => ({ ...r, done: true })));
+    return () => a.stop();
+  }, [anim, value, duration, still, done]);
+  if (still || done) return <Text style={style}>{value}</Text>;
+  return <NumberReel from={run.from} to={value} progress={progress} style={style} />;
 }
 
 /** Bir kez "pop" yapan (büyüyüp yerine oturan) kutu: rozet, seri alevi gibi küçük kutlamalar için. */
@@ -199,6 +247,7 @@ export function Pop({
   delay = 0,
   trigger,
   skipInitial,
+  play = true,
 }: {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -206,21 +255,25 @@ export function Pop({
   trigger?: unknown;
   /** true: ilk görünüşte değil, yalnızca `trigger` değişince zıplar. */
   skipInitial?: boolean;
+  /** false: sırası gelene kadar yeri ayrılmış ama görünmez bekler. */
+  play?: boolean;
 }) {
-  const [s] = useState(() => new Animated.Value(1));
+  const [s] = useState(() => new Animated.Value(play || reduceMotion ? 1 : 0.6));
+  const [waits] = useState(!play);
   const first = useRef(true);
   useEffect(() => {
+    if (!play) return;
     const isFirst = first.current;
     first.current = false;
     if (reduceMotion || (skipInitial && isFirst)) return;
     s.setValue(0.6);
     Animated.sequence([
       Animated.delay(delay),
-      Animated.spring(s, { toValue: 1, useNativeDriver: true, speed: 12, bounciness: 14 }),
+      Animated.spring(s, { ...SPRING, toValue: 1 }),
     ]).start();
-  }, [s, delay, trigger, skipInitial]);
+  }, [s, delay, trigger, skipInitial, play]);
   // Gecikmeli kutu sırası gelene kadar görünmez: yoksa küçülmüş halde bekleyip sonra zıplıyor
-  const opacity = delay > 0 ? s.interpolate({ inputRange: [0.6, 0.7], outputRange: [0, 1], extrapolate: 'clamp' }) : 1;
+  const opacity = delay > 0 || waits ? s.interpolate({ inputRange: [0.6, 0.7], outputRange: [0, 1], extrapolate: 'clamp' }) : 1;
   return <Animated.View style={[style, { opacity, transform: [{ scale: s }] }]}>{children}</Animated.View>;
 }
 
@@ -338,7 +391,7 @@ export function Confetti({ play, count = 36 }: { play: boolean; count?: number }
 
 /**
  * Listeden bir kayıt silinince (ör. fincan detayında Sil → geri dönüş) satır hemen kaybolmaz:
- * ekran göründükten kısa süre sonra solarak çıkar, alttakiler yukarı kayar.
+ * ekran görünürken solarak çıkar, alttakiler yukarı kayar.
  * Diğer değişiklikler (ekleme, ilk yükleme) anında uygulanır.
  */
 export function useAnimatedRemovals<T extends { id: string }>(list: T[] | null): T[] | null {
@@ -353,15 +406,15 @@ export function useAnimatedRemovals<T extends { id: string }>(list: T[] | null):
       setShown((cur) => (cur === list ? cur : list)); // aynı listeyse yeniden çizim yok
       return;
     }
-    // Geri dönüş geçişi bitsin, sonra satır gözle görülerek kaybolsun
+    // Geri dönüşte liste görünmeye başlasın, sonra satır gözle görülerek kaybolsun (toplam 0,4 sn)
     const t = setTimeout(() => {
       LayoutAnimation.configureNext({
-        duration: 320,
+        duration: 220,
         update: { type: 'easeInEaseOut' },
         delete: { type: 'easeInEaseOut', property: 'opacity' },
       });
       setShown(list);
-    }, 380);
+    }, 180);
     return () => clearTimeout(t);
   }, [list]);
   return shown;

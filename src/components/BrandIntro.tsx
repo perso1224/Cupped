@@ -19,7 +19,7 @@ const INTRO_INK = '#111111';
 const INTRO_WORD = '#FFF6EA';
 
 /**
- * Açılış (~1,8 sn): logodaki halkalar damlanın dalgası gibi açılır, ortaya nokta düşer.
+ * Açılış (1 sn): logodaki halkalar damlanın dalgası gibi açılır, ortaya nokta düşer.
  * Sonra logo sola kayar, krem renkli "Cupped" yanından süzülür; altında ince harf aralıklı slogan.
  * "Hareketi azalt"ta kısa ve sade. Yalnızca uygulama açılışında gösterilir.
  */
@@ -35,7 +35,7 @@ export function BrandIntro({ ready, onDone }: { ready: boolean; onDone: () => vo
 
   useEffect(() => {
     if (!ready) return;
-    const fadeOut = Animated.timing(out, { toValue: 0, duration: 240, easing: Easing.in(Easing.quad), useNativeDriver: true });
+    const fadeOut = Animated.timing(out, { toValue: 0, duration: 160, easing: Easing.in(Easing.quad), useNativeDriver: true });
     if (reduceMotionNow()) {
       [rings, dot, slide, tag].forEach((v) => v.setValue(1));
       const t = setTimeout(() => fadeOut.start(() => onDone()), 500);
@@ -43,11 +43,14 @@ export function BrandIntro({ ready, onDone }: { ready: boolean; onDone: () => vo
     }
     const ease = Easing.out(Easing.cubic);
     const anim = Animated.sequence([
-      Animated.timing(rings, { toValue: 1, duration: 420, easing: ease, useNativeDriver: true }),
-      Animated.timing(dot, { toValue: 1, duration: 220, easing: Easing.out(Easing.back(2)), useNativeDriver: true }),
-      Animated.timing(slide, { toValue: 1, duration: 340, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }),
-      Animated.timing(tag, { toValue: 1, duration: 200, easing: ease, useNativeDriver: true }),
-      Animated.delay(220),
+      // Parçalar biraz üst üste biner: ad ve slogan sönmeden önce okunacak kadar durur (840 + 160 ms)
+      Animated.parallel([
+        Animated.timing(rings, { toValue: 1, duration: 260, easing: ease, useNativeDriver: true }),
+        Animated.timing(dot, { toValue: 1, delay: 160, duration: 160, easing: Easing.out(Easing.back(2)), useNativeDriver: true }),
+        Animated.timing(slide, { toValue: 1, delay: 300, duration: 220, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }),
+        Animated.timing(tag, { toValue: 1, delay: 440, duration: 140, easing: ease, useNativeDriver: true }),
+      ]),
+      Animated.delay(260),
       fadeOut,
     ]);
     anim.start(() => onDone());

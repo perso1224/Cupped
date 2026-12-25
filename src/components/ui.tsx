@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { GLASS, GlassSurface } from './Glass';
 import { Icon, type IconName } from './Icon';
-import { haptic, PressScale, reduceMotionNow } from './motion';
+import { haptic, PressScale, reduceMotionNow, SPRING } from './motion';
 import { colors, paper, radius, themed } from '../theme';
 
 /**
@@ -16,7 +16,7 @@ export function Chip({ label, selected, onPress, multi }: { label: string; selec
         haptic.select();
         onPress();
       }}
-      scaleTo={0.93}
+      scaleTo={0.96}
       hitSlop={{ top: 4, bottom: 4 }}
       accessibilityRole={multi ? 'checkbox' : 'radio'}
       accessibilityState={{ selected, checked: selected }}
@@ -121,7 +121,7 @@ export function Segmented<T extends string>({
   useEffect(() => {
     if (!itemW) return;
     if (!placed.current || reduceMotionNow()) x.setValue(idx * itemW);
-    else Animated.spring(x, { toValue: idx * itemW, useNativeDriver: true, speed: 20, bounciness: 4 }).start();
+    else Animated.spring(x, { ...SPRING, toValue: idx * itemW }).start();
     placed.current = true;
   }, [idx, itemW, x]);
   return (
@@ -138,7 +138,7 @@ export function Segmented<T extends string>({
                 onChange(o.value);
               }
             }}
-            scaleTo={0.97}
+            scaleTo={0.96}
             style={styles.segmentItem}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}

@@ -6,7 +6,8 @@ import { router } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ALL_METHODS, BadgeCard } from './collection';
-import { FadeIn, Pop, PressScale } from './motion';
+import { FadeIn, PressScale } from './motion';
+import { StampPress, useStampLook, type StampLook } from './StampPress';
 import { PillButton } from './ui';
 import { MethodGlyph } from './Glyph';
 import { PALATE_TYPES } from '../config/scoring.config';
@@ -39,6 +40,9 @@ export function PassportView({ header }: { header: ReactNode }) {
   // En çok içilen yöntem kehribar mürekkeple öne çıkar; diğerleri tek renk
   const topMethod = ALL_METHODS.reduce<Method | null>((best, m) => ((cupsBy[m] ?? 0) > (best ? (cupsBy[best] ?? 0) : 0) ? m : best), null);
 
+  // Yalnız son bakıştan sonra kazanılan damga basar
+  const look = useStampLook(loaded ? [...p.methods.map((m) => `m:${m}`), ...p.palateTypeIds.map((t) => `t:${t}`)] : null, entries.length);
+
   return (
     <ScrollView showsVerticalScrollIndicator={false}
       ref={scrollRef}
@@ -61,14 +65,14 @@ export function PassportView({ header }: { header: ReactNode }) {
         <Text accessibilityRole="header" style={styles.section}>{tr.passport.methods}</Text>
         <View style={styles.stampRow}>
           {ALL_METHODS.map((m, i) => (
-            <MethodStamp key={m} method={m} cups={cupsBy[m] ?? 0} index={i} top={m === topMethod} />
+            <MethodStamp key={m} method={m} cups={cupsBy[m] ?? 0} index={i} top={m === topMethod} look={look} />
           ))}
         </View>
       </View>
 
       <View style={paper.rule}>
         <Text accessibilityRole="header" style={styles.section}>{tr.passport.types}</Text>
-        <VisaPage earnedIds={p.palateTypeIds} />
+        <VisaPage earnedIds={p.palateTypeIds} look={look} />
       </View>
 
       <View style={paper.rule}>
@@ -137,7 +141,7 @@ export function cornerPath(boxes: Box[]): string {
 }
 
 /** Pasaport sayfası (ekranın tek kabarık yüzeyi): dalgalı kâğıt, kazanılan vizeler ve köşe işaretli boş yerler. */
-function VisaPage({ earnedIds }: { earnedIds: string[] }) {
+function VisaPage({ earnedIds, look }: { earnedIds: string[]; look: StampLook | null }) {
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [cells, setCells] = useState<Record<string, Box>>({});
   const waves = useMemo(() => wavePath(size.w, size.h), [size.w, size.h]);
@@ -163,6 +167,8 @@ function VisaPage({ earnedIds }: { earnedIds: string[] }) {
             label={t.name}
             earned={earnedIds.includes(t.id)}
             index={i}
+            id={`t:${t.id}`}
+            look={look}
             onBox={(b) => setCells((o) => ({ ...o, [t.id]: b }))}
           />
         ))}
@@ -178,7 +184,7 @@ const STAMP_TILT = [-3, 2, -2, 3, -1];
 const VISA_INK = themed(() => [isDark ? '#E87461' : '#A83A2A', isDark ? colors.black : colors.text, isDark ? '#8FB08A' : colors.success, colors.accentText]);
 
 /** Yöntem damgası: yuvarlak çift çizgili damga; içinde simge ve fincan sayısı. Kazanılmadıysa ince çizgili boş yer. */
-function MethodStamp({ method, cups, index, top }: { method: Method; cups: number; index: number; top: boolean }) {
+function MethodStamp({ method, cups, index, top, look }: { method: Method; cups: number; index: number; top: boolean; look: StampLook | null }) {
   const { fontScale } = useWindowDimensions();
   // Dar telefonda (320) ya da büyük yazıda adlar 13 puntoyla beşe sığmaz: üçlü iki satır olur
   const three = useContentSize().width < 360 || fontScale > 1.15;
@@ -204,7 +210,7 @@ function MethodStamp({ method, cups, index, top }: { method: Method; cups: numbe
   }
   return (
     <View style={cellStyle} accessible accessibilityLabel={`${label}, ${tr.passport.cups(cups)}`}>
-      <Pop delay={120 + index * 70}>
+      <StampPress id={`m:${method}`} look={look}>
         {/* Çerçeve SVG ile çizilir: iPhone'da eğik/kenarlı kutular tırtıklı görünür, SVG çizgisi pürüzsüz kalır */}
         <View style={ring}>
           <Svg width={RING} height={RING} style={StyleSheet.absoluteFill}>
@@ -216,7 +222,7 @@ function MethodStamp({ method, cups, index, top }: { method: Method; cups: numbe
             <Text style={[styles.methodCount, { color: ink }]}>{cups}</Text>
           </View>
         </View>
-      </Pop>
+      </StampPress>
       <Text style={styles.methodLabel} numberOfLines={2} maxFontSizeMultiplier={1.2}>
         {label}
       </Text>
@@ -225,7 +231,7 @@ function MethodStamp({ method, cups, index, top }: { method: Method; cups: numbe
 }
 
 /** Damak tipi "vizesi": dikdörtgen, çift çerçeveli, eğik damga. Kazanılmadıysa köşe işaretli boş yer. */
-function VisaStamp({ label, earned, index, onBox }: { label: string; earned: boolean; index: number; onBox: (b: Box) => void }) {
+function VisaStamp({ label, earned, index, id, look, onBox }: { label: string; earned: boolean; index: number; id: string; look: StampLook | null; onBox: (b: Box) => void }) {
   if (!earned) {
     return (
       <View
@@ -242,15 +248,15 @@ function VisaStamp({ label, earned, index, onBox }: { label: string; earned: boo
       </View>
     );
   }
-  return <EarnedVisa label={label} ink={VISA_INK[index % VISA_INK.length]} tilt={STAMP_TILT[index % STAMP_TILT.length]} index={index} />;
+  return <EarnedVisa label={label} ink={VISA_INK[index % VISA_INK.length]} tilt={STAMP_TILT[index % STAMP_TILT.length]} id={id} look={look} />;
 }
 
 /** Kazanılmış vize: çift çerçeve SVG'de döndürülür (pürüzsüz), yazı da aynı açıyla. */
-function EarnedVisa({ label, ink, tilt, index }: { label: string; ink: string; tilt: number; index: number }) {
+function EarnedVisa({ label, ink, tilt, id, look }: { label: string; ink: string; tilt: number; id: string; look: StampLook | null }) {
   const [box, setBox] = useState({ w: 0, h: 0 });
   const { w, h } = box;
   return (
-    <Pop delay={200 + index * 60} style={styles.visaWrap}>
+    <StampPress id={id} look={look} style={styles.visaWrap}>
       <View
         style={styles.visa}
         onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
@@ -272,7 +278,7 @@ function EarnedVisa({ label, ink, tilt, index }: { label: string; ink: string; t
           </Text>
         </View>
       </View>
-    </Pop>
+    </StampPress>
   );
 }
 

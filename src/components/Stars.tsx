@@ -46,7 +46,7 @@ export function StarInput({ value, onChange, size = 34 }: { value: number | null
           <PressScale
             key={i}
             hitSlop={6}
-            scaleTo={0.85}
+            scaleTo={0.92}
             accessibilityLabel={tr.rating.label(i)}
             accessibilityState={{ selected: value === i }}
             onPress={() => {

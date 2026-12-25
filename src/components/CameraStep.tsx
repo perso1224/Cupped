@@ -144,7 +144,7 @@ export function CameraStep({
       ) : null}
 
       <View style={[styles.cameraBar, { paddingBottom: insets.bottom + 20, paddingHorizontal: 20 + pad }]}>
-        <PressScale onPress={pickFromGallery} scaleTo={0.93} style={styles.sideBtn}>
+        <PressScale onPress={pickFromGallery} scaleTo={0.92} style={styles.sideBtn}>
           <Icon name="images-outline" size={24} color={colors.onColor} />
           <Text style={styles.sideText}>{tr.capture.fromGallery}</Text>
         </PressScale>
@@ -152,7 +152,7 @@ export function CameraStep({
           onPress={takePhoto}
           accessibilityLabel={tr.capture.shutter}
           disabled={!permission?.granted || !cameraReady || capturing}
-          scaleTo={0.9}
+          scaleTo={0.92}
           style={[styles.shutter, (!permission?.granted || !cameraReady || capturing) && { opacity: 0.3 }]}
         >
           <View style={styles.shutterInner} />
@@ -162,7 +162,7 @@ export function CameraStep({
             haptic.select();
             onSkip();
           }}
-          scaleTo={0.93}
+          scaleTo={0.92}
           style={styles.sideBtn}
         >
           <Icon name="arrow-forward-circle-outline" size={24} color={colors.onColor} />

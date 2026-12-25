@@ -124,4 +124,14 @@ describe('Fincan detayı', () => {
     await render(<Detail />);
     expect(await screen.findByLabelText(tr.rating.label(2))).toBeTruthy();
   });
+
+  it('"Fincanı kapat" yalnız Türk kahvesinde çıkar (diğerleri telve bırakmaz)', async () => {
+    const v = await render(<Detail />);
+    await screen.findByText('Çok güzel bir fincan');
+    expect(screen.queryByText(tr.cupTurn.entry)).toBeNull();
+    await v.unmount();
+    mockEntry = { ...base, method: 'turkish' };
+    await render(<Detail />);
+    expect(await screen.findByText(tr.cupTurn.entry)).toBeTruthy();
+  });
 });

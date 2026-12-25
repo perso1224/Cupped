@@ -373,7 +373,7 @@ export default function NewCup() {
       Alert.alert(tr.capture.saveError);
       return;
     }
-    haptic.success();
+    // Titreşim burada değil: sonuç ekranında damga basarken bir kez gelir
     const extra = {
       ...(r.badges ? { badges: r.badges } : {}),
       ...(r.evolvedFrom && r.evolvedTo ? { evolvedFrom: r.evolvedFrom, evolvedTo: r.evolvedTo } : {}),
@@ -476,7 +476,7 @@ export default function NewCup() {
         <View style={styles.topRow}>
           {/* Kapat düğmesi aşağıda sabit (sayfayla birlikte kaybolmasın); burada yalnızca yeri */}
           <View style={{ width: CLOSE_SIZE, height: CLOSE_SIZE }} />
-          <PressScale onPress={() => setStep('photo')} hitSlop={12} scaleTo={0.95} accessibilityRole="imagebutton" accessibilityLabel={photo ? tr.capture.retake : tr.capture.addPhoto}>
+          <PressScale onPress={() => setStep('photo')} hitSlop={12} scaleTo={0.96} accessibilityRole="imagebutton" accessibilityLabel={photo ? tr.capture.retake : tr.capture.addPhoto}>
             {photo ? (
               <Image source={{ uri: photo }} style={styles.preview} accessible={false} />
             ) : (
@@ -664,7 +664,7 @@ export default function NewCup() {
       {Platform.OS === 'ios' ? (
         <InputAccessoryView nativeID={KB_DONE}>
           <View style={styles.kbBar}>
-            <PressScale onPress={() => Keyboard.dismiss()} hitSlop={10} scaleTo={0.92}>
+            <PressScale onPress={() => Keyboard.dismiss()} hitSlop={10} scaleTo={0.96}>
               <Text style={styles.kbDone}>{tr.capture.keyboardDone}</Text>
             </PressScale>
           </View>

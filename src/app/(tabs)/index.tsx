@@ -371,7 +371,7 @@ function Home() {
                   haptic.light();
                   router.push('/card');
                 }}
-                scaleTo={0.98}
+                scaleTo={0.985}
                 style={styles.typeCard}
               >
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -405,7 +405,7 @@ function Home() {
                 haptic.light();
                 router.push({ pathname: '/wrapped', params: { period: banner.period, offset: String(banner.offset) } });
               }}
-              scaleTo={0.97}
+              scaleTo={0.985}
               style={styles.banner}
             >
               <View style={{ flex: 1 }}>
@@ -427,7 +427,7 @@ function Home() {
                   haptic.light();
                   router.push({ pathname: '/wall', params: { year: String(wall.year) } }); // Ocak'ta geçen yılın duvarı
                 }}
-                scaleTo={0.97}
+                scaleTo={0.985}
                 style={[styles.banner, { backgroundColor: isDark ? '#2E1E15' : tint.espresso }]}
               >
                 <View style={{ flex: 1 }}>
@@ -479,7 +479,7 @@ function Home() {
           <View style={styles.sectionRow}>
             <Text accessibilityRole="header" style={styles.sectionTitle}>{tr.home.recent}</Text>
             {list.length > 5 ? (
-              <PressScale onPress={() => router.push('/history')} hitSlop={10} scaleTo={0.94}>
+              <PressScale onPress={() => router.push('/history')} hitSlop={10} scaleTo={0.96}>
                 <Text style={styles.link}>{tr.home.seeAll}</Text>
               </PressScale>
             ) : null}
