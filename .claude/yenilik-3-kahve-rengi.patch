@@ -42,13 +42,13 @@ index 394dd77..b3cb7a1 100644
 +  });
  });
 diff --git a/src/app/new.tsx b/src/app/new.tsx
-index 695f6ad..ba391cc 100644
+index fc874cf..43926c6 100644
 --- a/src/app/new.tsx
 +++ b/src/app/new.tsx
-@@ -28,11 +28,12 @@ import { FadeIn, Pop, PressScale, animateLayout, haptic } from '../components/mo
- import { Chip, PillButton } from '../components/ui';
+@@ -30,11 +30,12 @@ import { Chip, PillButton } from '../components/ui';
  import { tr } from '../i18n/tr';
  import { placeNameKey } from '../lib/scoring';
+ import { clearUsual, USUAL_RULES } from '../lib/usual';
 -import { getEntry, knownPlaces, loadEntries, loadProfile, photoUrl, prepareShrink, preparedPhoto, updateMetrics } from '../lib/storage';
 +import { cachedEntries, getEntry, knownPlaces, loadEntries, loadProfile, photoUrl, prepareShrink, preparedPhoto, updateMetrics } from '../lib/storage';
  import { dayKey } from '../lib/progress';
@@ -59,7 +59,7 @@ index 695f6ad..ba391cc 100644
  import { createCup, editCup, saveStage, type Where } from '../lib/cupSave';
  import { checkCoffeePhoto, coffeeCheckAvailable } from '../lib/coffeeCheckRunner';
  import { useProfile } from '../lib/useProfile';
-@@ -367,6 +368,7 @@ export default function NewCup() {
+@@ -377,6 +378,7 @@ export default function NewCup() {
        ...(r.evolvedFrom && r.evolvedTo ? { evolvedFrom: r.evolvedFrom, evolvedTo: r.evolvedTo } : {}),
      };
      router.replace({ pathname: '/result/[id]', params: { id: r.id, fresh: '1', ...extra } });
@@ -237,10 +237,10 @@ index 0000000..13a1854
 +  return <Text allowFontScaling={false} {...props} />;
 +}
 diff --git a/src/i18n/en.ts b/src/i18n/en.ts
-index 603606a..76d8104 100644
+index a7477d4..fac9226 100644
 --- a/src/i18n/en.ts
 +++ b/src/i18n/en.ts
-@@ -527,6 +527,13 @@ export const en: Strings = {
+@@ -540,6 +540,13 @@ export const en: Strings = {
      bannerBuildingSub: (n: number) => `${pl(n, 'day')} left in the year. Fill in the empty tiles.`,
      bannerDone: (y: number) => `Your ${y} Cup Wall is complete`,
      bannerDoneSub: "Your year of cups on one poster. Open it and share it.",
@@ -255,10 +255,10 @@ index 603606a..76d8104 100644
    palateReason: {
      notes: (a: string, b?: string) => (b ? `Why: your most frequent taste notes are ${a} and ${b}.` : `Why: your most frequent taste note is ${a}.`),
 diff --git a/src/i18n/tr.ts b/src/i18n/tr.ts
-index 3cc4f76..74df52d 100644
+index e8a6e5c..78edd64 100644
 --- a/src/i18n/tr.ts
 +++ b/src/i18n/tr.ts
-@@ -571,6 +571,13 @@ const trTR = {
+@@ -583,6 +583,13 @@ const trTR = {
      bannerBuildingSub: (n: number) => `Yılın bitmesine ${n} gün kaldı. Boş kareleri doldur.`,
      bannerDone: (y: number) => `${y} Fincan Duvarın tamamlandı`,
      bannerDoneSub: 'Yılın tek posterde. Aç ve paylaş.',
@@ -272,7 +272,7 @@ index 3cc4f76..74df52d 100644
    },
    palateReason: {
      notes: (a: string, b?: string) => (b ? `Neden: en çok seçtiğin tat notları ${a} ve ${b}.` : `Neden: en çok seçtiğin tat notu ${a}.`),
-@@ -945,5 +952,12 @@ const trTR = {
+@@ -959,5 +966,12 @@ const trTR = {
  /** Tüm arayüz metinlerinin biçimi (İngilizce çeviri aynı biçimde olmalı: tür denetimi eksik/fazla anahtarı yakalar). */
  export type Strings = typeof trTR;
  
