@@ -6,5 +6,5 @@ import { Platform } from 'react-native';
  * iOS'ta kesilme yok: boş döner.
  */
 export function descPad(fontSize: number) {
-  return Platform.OS === 'android' ? { paddingBottom: Math.round(fontSize * 0.2) } : {};
+  return Platform.OS !== 'ios' ? { paddingBottom: Math.round(fontSize * 0.2) } : {};
 }

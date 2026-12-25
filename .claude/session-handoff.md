@@ -70,6 +70,9 @@ Claude (yayından hemen önce): mağaza derlemeleri (iOS expo-update.yml ios_bui
 - Ders (12 Ara derlemesi): AppIntent `static var title/description` SABİT yazı olmalı; ControlWidget .description LocalizedStringResource ister.
 - İsteğe bağlı: Android per-app dil menüsü için localeConfig (sahip istemedi).
 - Derleme yolları: iPhone Ad Hoc `adhoc.yml` (~50-70 dk; GitHub Mac bazen verilmez → yeniden çalıştır) → …workers.dev/install; Android `android.yml` (~15 dk) → …/android.
+- 25 Ara (üçüncü tur, 50 ajan; dalda HAZIR, sahip "gönder" derse main'e): yeni tema (sıcak kâğıt, gece kavrumu, içilene göre değişen kap `vessels.ts`, dök-halkalan-mühürle `SealMoment`), dürüst grafikler (`scoreLayers.ts`), Türk kahvesinde "Fincanı kapat" (`CupTurn`), tek dokunuş her zamanki, renk posteri, çıkışta fotoğraf uyarısı, tat kartı mekan etkisini ayırır, ilk eşitlemede eski hesabın profili korunur, çökme raporunda dokunma izi yok, web testi (docs/test.html, en/quiz.html). İlk fincan girişten önce: `FIRST_CUP_FIRST` kapalı. 5 denetçi "yayınla" dedi; parmak izleri aynı; telefonda denenmedi.
+- Elenenler (yeniden önerme): misafir kahvesi, telve falı, mühürlü tahmin, köpük ölçümü (54 fotoğrafta tabandan iyi değil; 60 gerçek fincan gerekir), kavrum renk ölçeği (tonlar ayırt edilmiyor), Etiket (sahip isterse).
+- Yayından sonra: mağaza ekran görüntüleri yeni temayla yeniden çekilmeli. `derleme-2-puan.patch` yeni koda uymuyor, derlemeden önce yeniden oturtulmalı (+ iPhone küçük widget foto sınırı düzeltmesi, Android kontrolü).
 
 ## 7. Apple
 - TestFlight: Apple arka uç hatası (beta sözleşmesi kaydı eksik), vaka 103022674801 üst ekipte; yayını engellemez. Araç: testflight-external.yml + scripts/ascBeta.mjs (Apple düzeltince). 25 Ara: Apple "48 saat içinde düzelir, SONRA yeni derleme yükleyin" dedi (süre 26 Ara 22:26 TR saatinde doluyor); bekleyen derleme yaması bu yüklemeyle birlikte gitsin, sahip onayıyla.
