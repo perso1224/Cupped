@@ -1,0 +1,66 @@
+diff --git a/targets/widget/CuppedWidget.swift b/targets/widget/CuppedWidget.swift
+index d9fd71c..09dcf9d 100644
+--- a/targets/widget/CuppedWidget.swift
++++ b/targets/widget/CuppedWidget.swift
+@@ -32,9 +32,16 @@ enum Shared {
+     return obj
+   }
+ 
++  /// Bu boydaki widget için fotoğrafın en çok toplam pikseli. Bildirilen sınırlar (836.140,8 ve 2.121.055,2) widget'ın
++  /// kendi piksel alanının 4,4 katına denk geliyor; 2x ekranda bu, nokta alanının 17,6 katı. 12 katı hem payla altında
++  /// kalır (küçük widget, iPhone SE/11, iPad) hem 3x ekranda küçük widget'ı net doldurur.
++  static func photoArea(_ size: CGSize) -> Double {
++    min(700_000, max(160_000, Double(size.width) * Double(size.height) * 12))
++  }
++
+   /// Son fincanın fotoğrafı, widget belleğine sığsın diye küçültülerek okunur (uzun kenar en çok 900 px).
+-  /// iOS widget görsellerinde toplam piksel sınırı var (bildirilen en düşük: 718.080); aşılırsa widget hiç çizilmez.
+-  static func lastPhoto(maxPixel: Double = 900, maxArea: Double = 700_000) -> UIImage? {
++  /// iOS widget görsellerinde toplam piksel sınırı var; aşılırsa widget hiç çizilmez. Sınır photoArea'dan gelir.
++  static func lastPhoto(maxPixel: Double = 900, maxArea: Double) -> UIImage? {
+     guard let g = groupId,
+           let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: g) else { return nil }
+     let url = dir.appendingPathComponent("widget-last.jpg")
+@@ -42,7 +49,7 @@ enum Shared {
+     let props = CGImageSourceCopyPropertiesAtIndex(src, 0, nil) as? [CFString: Any]
+     let w = (props?[kCGImagePropertyPixelWidth] as? NSNumber)?.doubleValue ?? 1
+     let h = (props?[kCGImagePropertyPixelHeight] as? NSNumber)?.doubleValue ?? 1
+-    // Kare fotoğraf 836 px, 3:4 fotoğraf 900 px olur
++    // En büyük alanda (700.000) kare fotoğraf 836 px, 3:4 fotoğraf 900 px olur
+     let ratio = max(1, max(w, h) / max(1, min(w, h)))
+     let side = Int(min(maxPixel, (maxArea * ratio).squareRoot()))
+     let opts: [CFString: Any] = [
+@@ -176,6 +183,10 @@ struct CuppedEntry: TimelineEntry {
+ struct CuppedProvider: TimelineProvider {
+   var withPhoto = false
+ 
++  private func photo(_ context: Context) -> UIImage? {
++    withPhoto ? Shared.lastPhoto(maxArea: Shared.photoArea(context.displaySize)) : nil
++  }
++
+   func placeholder(in context: Context) -> CuppedEntry {
+     CuppedEntry(date: Date(), summary: .placeholder)
+   }
+@@ -184,7 +195,7 @@ struct CuppedProvider: TimelineProvider {
+     if context.isPreview {
+       completion(CuppedEntry(date: Date(), summary: .placeholder))
+     } else {
+-      completion(CuppedEntry(date: Date(), summary: .load(), photo: withPhoto ? Shared.lastPhoto() : nil))
++      completion(CuppedEntry(date: Date(), summary: .load(), photo: photo(context)))
+     }
+   }
+ 
+@@ -193,10 +204,10 @@ struct CuppedProvider: TimelineProvider {
+     let now = Date()
+     let cal = Calendar.current
+     let midnight = cal.startOfDay(for: cal.date(byAdding: .day, value: 1, to: now) ?? now)
+-    let photo = withPhoto ? Shared.lastPhoto() : nil
++    let lastPhoto = photo(context)
+     let entries = [
+-      CuppedEntry(date: now, summary: .load(now: now), photo: photo),
+-      CuppedEntry(date: midnight, summary: .load(now: midnight.addingTimeInterval(1)), photo: photo),
++      CuppedEntry(date: now, summary: .load(now: now), photo: lastPhoto),
++      CuppedEntry(date: midnight, summary: .load(now: midnight.addingTimeInterval(1)), photo: lastPhoto),
+     ]
+     completion(Timeline(entries: entries, policy: .after(midnight.addingTimeInterval(60))))
+   }

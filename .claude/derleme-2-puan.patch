@@ -165,7 +165,7 @@ index 0000000..d9755f2
 +  });
 +});
 diff --git a/src/__screens__/Settings.screen.tsx b/src/__screens__/Settings.screen.tsx
-index da779af..55dd3d6 100644
+index d8ee36f..f43b40b 100644
 --- a/src/__screens__/Settings.screen.tsx
 +++ b/src/__screens__/Settings.screen.tsx
 @@ -1,7 +1,8 @@
@@ -178,7 +178,7 @@ index da779af..55dd3d6 100644
  import { tr } from '../i18n/tr';
  
  // Ayarlar: hesapsız kullanıcı. Saklama (ayar/tema) gerçek, yalnız telefon modülleri ve hesap sahte.
-@@ -48,6 +49,19 @@ describe('Ayarlar', () => {
+@@ -52,6 +53,19 @@ describe('Ayarlar', () => {
      mockSession.value = null;
    });
  
@@ -219,18 +219,18 @@ index ac07702..24c2711 100644
    const checkRef = useRef<() => void>(() => {});
    useEffect(() => {
 diff --git a/src/app/new.tsx b/src/app/new.tsx
-index 695f6ad..701dd8a 100644
+index 2a031bd..f2a2077 100644
 --- a/src/app/new.tsx
 +++ b/src/app/new.tsx
-@@ -26,6 +26,7 @@ import { DetailFields, KB_DONE, formStyles } from '../components/CupDetailFields
+@@ -27,6 +27,7 @@ import { LastNote, SugarField } from '../components/TurkishFields';
  import { StarInput } from '../components/Stars';
  import { FadeIn, Pop, PressScale, animateLayout, haptic } from '../components/motion';
  import { Chip, PillButton } from '../components/ui';
 +import { noteTrouble } from '../lib/review';
  import { tr } from '../i18n/tr';
- import { placeNameKey } from '../lib/scoring';
- import { getEntry, knownPlaces, loadEntries, loadProfile, photoUrl, prepareShrink, preparedPhoto, updateMetrics } from '../lib/storage';
-@@ -358,6 +359,7 @@ export default function NewCup() {
+ import { classifyPlace, placeKey, placeNameKey } from '../lib/scoring';
+ import { placeMemory } from '../lib/placeMemory';
+@@ -370,6 +371,7 @@ export default function NewCup() {
      }
      if (abandonedRef.current) return; // kullanıcı takılan kayıttan çıktı: başka ekranın yerine gezinme olmasın
      if (!r.ok) {
@@ -238,9 +238,9 @@ index 695f6ad..701dd8a 100644
        Alert.alert(tr.capture.saveError);
        return;
      }
-@@ -368,7 +370,10 @@ export default function NewCup() {
-     };
+@@ -381,7 +383,10 @@ export default function NewCup() {
      router.replace({ pathname: '/result/[id]', params: { id: r.id, fresh: '1', ...extra } });
+     readColorLater(r.id); // renk posteri için; kaydı beklemez, etkilemez
      // Fotoğraf kopyalanamadıysa fincan fotoğrafsız kaydedildi: sessizce kaybolmasın
 -    if (r.photoLost) Alert.alert(tr.capture.photoLost);
 +    if (r.photoLost) {
@@ -250,7 +250,7 @@ index 695f6ad..701dd8a 100644
    }
  
    /** Düzenleme: skor, fincanın kendi tarihindeki geçmişe göre yeniden hesaplanır; kimlik korunur. */
-@@ -390,10 +395,14 @@ export default function NewCup() {
+@@ -403,10 +408,14 @@ export default function NewCup() {
      }
      if (abandonedRef.current) return;
      if (!ok) {
@@ -265,9 +265,9 @@ index 695f6ad..701dd8a 100644
 +    }
      haptic.success();
      goBack();
-   }
+     readColorLater(orig.id); // fotoğraf sonradan eklendiyse ya da değiştiyse (renk zaten biliniyorsa okunmaz)
 diff --git a/src/app/settings.tsx b/src/app/settings.tsx
-index d9f468e..086a376 100644
+index a1704da..afe669f 100644
 --- a/src/app/settings.tsx
 +++ b/src/app/settings.tsx
 @@ -14,12 +14,13 @@ import { ListRow, ListSection } from '../components/List';
@@ -282,10 +282,10 @@ index d9f468e..086a376 100644
  import { cancelReminders, ensureNotificationPermission, notificationPermission, refreshReminder, setReminderEnabled } from '../lib/reminders';
  import { CAFFEINE_REFS, REMINDER_TIMES, timeLabel, type Settings } from '../lib/settings';
 +import { rateUrl } from '../lib/review';
- import { shareFile } from '../lib/share';
+ import { shareFile, sharePhotosToKeep } from '../lib/share';
+ import { phoneOnlyPhotos } from '../lib/sync';
  import { deleteAccount, deleteAllDataEverywhere, forceSignOut, signOut, useSession } from '../lib/auth';
- import { cachedProfile, deleteExportFile, exportAllData, importBackup, saveProfile, updateMetrics, updateSettings } from '../lib/storage';
-@@ -91,6 +92,7 @@ function premiumStatus(a: Access): string {
+@@ -96,6 +97,7 @@ function premiumStatus(a: Access): string {
  
  export default function SettingsScreen() {
    const insets = useSafeAreaInsets();
@@ -293,7 +293,7 @@ index d9f468e..086a376 100644
    const themePref = useThemePref();
    const session = useSession();
    const provider = session?.user.app_metadata?.provider as string | undefined;
-@@ -486,6 +488,9 @@ export default function SettingsScreen() {
+@@ -510,6 +512,9 @@ export default function SettingsScreen() {
  
        <ListSection title={tr.settings.about}>
          <ListRow icon="mail-outline" tint={tint.sage} title={tr.settings.feedback} subtitle={tr.settings.feedbackSub} chevron onPress={sendFeedback} />
@@ -304,7 +304,7 @@ index d9f468e..086a376 100644
          <ListRow
            icon="information-circle"
 diff --git a/src/app/wrapped.tsx b/src/app/wrapped.tsx
-index 2742f40..72a8ba0 100644
+index 97862ed..947d0f5 100644
 --- a/src/app/wrapped.tsx
 +++ b/src/app/wrapped.tsx
 @@ -23,6 +23,7 @@ import { type CardHandle } from '../components/ShareCard';
@@ -374,10 +374,10 @@ index 75eb607..33d09f1 100644
      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, backgroundColor: colors.bg }}>
        <Text accessibilityRole="header" maxFontSizeMultiplier={2} style={{ fontSize: 22, fontWeight: '700', color: colors.text, textAlign: 'center' }}>
 diff --git a/src/components/CupDetail.tsx b/src/components/CupDetail.tsx
-index d29a2d4..5165ead 100644
+index 1384e14..c58d793 100644
 --- a/src/components/CupDetail.tsx
 +++ b/src/components/CupDetail.tsx
-@@ -22,6 +22,7 @@ import { BADGES, PALATE_RULES, PART_MAX } from '../config/scoring.config';
+@@ -25,6 +25,7 @@ import { BADGES, PALATE_RULES } from '../config/scoring.config';
  import { tr } from '../i18n/tr';
  import { brewRatio, isDetailed, trNum } from '../lib/progress';
  import { refreshReminder } from '../lib/reminders';
@@ -385,24 +385,23 @@ index d29a2d4..5165ead 100644
  import { shareViewSafely } from '../lib/share';
  import { computePalateTypeId, getPalateType, palateReason } from '../lib/palate';
  import { newPlaceCapped, partsSummary } from '../lib/scoring';
-@@ -125,8 +126,13 @@ export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: {
-   useEffect(() => {
-     if (!hasNewBadge) return;
-     const t = setTimeout(() => haptic.success(), 1350);
--    return () => clearTimeout(t);
--  }, [hasNewBadge]);
-+    // Rozet görüldüyse, ana sekmeye dönünce nadiren mağaza puanı istenebilir (review.ts)
-+    const seen = isFresh ? setTimeout(() => noteHappyMoment(), 2000) : undefined;
-+    return () => {
-+      clearTimeout(t);
-+      clearTimeout(seen);
-+    };
-+  }, [hasNewBadge, isFresh]);
+@@ -115,6 +116,14 @@ export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: {
+     if (isFresh) bumpCounter('cardsGenerated').catch(() => {});
+   }, [id, isFresh]);
  
++  // Yeni rozet görüldüyse (mühürden sonra), ana sekmeye dönünce nadiren mağaza puanı istenebilir (review.ts)
++  const badgeShown = isFresh && newBadges.length > 0 && seal.done;
++  useEffect(() => {
++    if (!badgeShown) return;
++    const t = setTimeout(() => noteHappyMoment(), 2000);
++    return () => clearTimeout(t);
++  }, [badgeShown]);
++
    async function doDelete() {
      try {
+       await deleteEntry(String(id));
 diff --git a/src/components/Tour.tsx b/src/components/Tour.tsx
-index 36add17..b00b2a5 100644
+index ffa70aa..2a40027 100644
 --- a/src/components/Tour.tsx
 +++ b/src/components/Tour.tsx
 @@ -6,6 +6,7 @@
@@ -422,10 +421,10 @@ index 36add17..b00b2a5 100644
    const next = () => {
      haptic.select();
 diff --git a/src/config/brand.ts b/src/config/brand.ts
-index 626b8b5..944fa71 100644
+index 9e8d0a0..de09142 100644
 --- a/src/config/brand.ts
 +++ b/src/config/brand.ts
-@@ -14,6 +14,12 @@ export const BRAND = {
+@@ -20,6 +20,12 @@ export const BRAND = {
    supportEmail: 'beratyapar4@gmail.com',
  } as const;
  
@@ -439,10 +438,10 @@ index 626b8b5..944fa71 100644
   * Instagram Hikayesi'ne doğrudan paylaşım. Instagram, paylaşan uygulamanın Meta (Facebook) uygulama kimliğini ister.
   * Kimlik: developers.facebook.com → Uygulamalarım → uygulama → Uygulama Kimliği (yalnızca rakamlar).
 diff --git a/src/i18n/en.ts b/src/i18n/en.ts
-index 603606a..3af22cb 100644
+index 429fde4..cec882d 100644
 --- a/src/i18n/en.ts
 +++ b/src/i18n/en.ts
-@@ -797,6 +797,8 @@ export const en: Strings = {
+@@ -881,6 +881,8 @@ export const en: Strings = {
      dataFooter: 'You can also keep your cups as a file. Photos are not included in the file.',
      beta: 'Beta',
      about: 'About',
@@ -452,10 +451,10 @@ index 603606a..3af22cb 100644
      feedbackSub: 'Suggestion, bug or thanks',
      feedbackSubject: 'Cupped feedback',
 diff --git a/src/i18n/tr.ts b/src/i18n/tr.ts
-index b7206ab..2a378d7 100644
+index 86f11c3..1b6900a 100644
 --- a/src/i18n/tr.ts
 +++ b/src/i18n/tr.ts
-@@ -841,6 +841,8 @@ const trTR = {
+@@ -928,6 +928,8 @@ const trTR = {
      dataFooter: 'İstersen fincanlarını dosya olarak da saklayabilirsin. Dosyada fotoğraflar yer almaz.',
      beta: 'Beta',
      about: 'Hakkında',
@@ -762,7 +761,7 @@ index 0000000..afdad07
 +  }, [path]);
 +}
 diff --git a/src/lib/share.ts b/src/lib/share.ts
-index 472748d..5ababc7 100644
+index d488e9d..46647e6 100644
 --- a/src/lib/share.ts
 +++ b/src/lib/share.ts
 @@ -6,6 +6,7 @@ import { BRAND, INSTAGRAM } from '../config/brand';
@@ -770,7 +769,7 @@ index 472748d..5ababc7 100644
  import { colors } from '../theme';
  import type { ShareSource } from './metrics';
 +import { noteTrouble } from './review';
- import { bumpCounter, recordShare } from './storage';
+ import { bumpCounter, copyPhotosForShare, photoFile, recordShare } from './storage';
  
  type RNShareModule = typeof import('react-native-share');
 @@ -139,6 +140,7 @@ export async function shareViewSafely(ref: RefObject<unknown>, source: ShareSour
