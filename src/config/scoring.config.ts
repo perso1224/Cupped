@@ -153,6 +153,8 @@ export const TASTE_RULES = {
   sdMethod: 0.45,
   sdOrigin: 0.35,
   sdNote: 0.35,
+  /** Yerin (ev, ofis, mekan) etkisi: geniş tutulur, yer ile yöntem hiç ayrı görülmediyse pay yönteme yazılmasın */
+  sdPlace: 0.5,
   /** Aynı kahveye farklı gün verilen yıldızın oynaması */
   noise: 0.8,
   /** Kişinin oynaklığı ölçülürken baştaki varsayımın ağırlığı (fincan) */
@@ -164,6 +166,7 @@ export const TASTE_RULES = {
   /** Zevkin fincandan fincana kayması (sdMethod / sdNote / sdOrigin'in oranı): eski fincanlar yavaş yavaş hafifler */
   drift: 0.04,
   maxOrigins: 8,
+  maxPlaces: 8,
   /** Bu kadar yıldızlı fincandan önce hiçbir şey söylenmez */
   minRated: 5,
   minCupsPerMethod: 2,

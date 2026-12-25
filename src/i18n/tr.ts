@@ -384,6 +384,9 @@ const trTR = {
     unsure: 'Yıldızlarından henüz net bir favori çıkmıyor.',
     same: 'Genelde en çok içtiğin, en sevdiğin de.',
     other: (habit: string) => `Genelde en çok içtiğin: ${habit}. Ama yıldızların bunu gösteriyor.`,
+    tied: 'Buna yalnız orada yıldız verdiğin için sevdiğin kahve mi, yer mi ayıramıyorum.',
+    at: (method: string, place: string) => `${method} · ${place}`,
+    places: { home: 'Evde', office: 'Ofiste', out: 'Dışarıda' },
     note: 'Sevdiğin tat',
     origin: 'Sevdiğin çekirdek',
     next: 'Sıradaki için öneri',
@@ -392,7 +395,7 @@ const trTR = {
     accuracy: (n: string, cups: number) => `Son ${cups} puanlamanda tahminlerim ortalama ${n} yıldız yanıldı.`,
     help: 'Nasıl hesaplanıyor?',
     helpBody:
-      'Damak tipin en çok ne içtiğine bakar. Burası ise verdiğin yıldızlara bakar.\n\nHer yıldız; yöntemin, çekirdeğin ve tat notlarının sana ne kadar uyduğunu biraz daha netleştirir. Emin olmadığımda bunu söylerim.\n\nHesaplama yalnızca telefonunda yapılır.',
+      'Damak tipin en çok ne içtiğine bakar. Burası ise verdiğin yıldızlara bakar.\n\nHer yıldız; yöntemin, çekirdeğin ve tat notlarının sana ne kadar uyduğunu biraz daha netleştirir. İçtiğin yerin etkisini de ayırmaya çalışırım. Emin olmadığımda bunu söylerim.\n\nHesaplama yalnızca telefonunda yapılır.',
   },
   result: {
     photo: 'Fincan fotoğrafı',

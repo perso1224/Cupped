@@ -341,6 +341,9 @@ export const en: Strings = {
     unsure: "Your stars don't point to a clear favorite yet.",
     same: 'Your usual is your favorite too.',
     other: (habit: string) => `What you drink most: ${habit}. But your stars point to this one.`,
+    tied: "You've only rated it there, so I can't tell whether you like the coffee or the place.",
+    at: (method: string, place: string) => `${method} · ${place}`,
+    places: { home: 'At home', office: 'At the office', out: 'Out' },
     note: 'A taste you like',
     origin: 'Beans you like',
     next: 'Try next',
@@ -349,7 +352,7 @@ export const en: Strings = {
     accuracy: (n: string, cups: number) => `Over your last ${cups} ratings, my guesses were off by ${n} stars on average.`,
     help: 'How does this work?',
     helpBody:
-      'Your palate type looks at what you drink most. This looks at the stars you give.\n\nEach rating makes it a little clearer how much a method, bean or taste note suits you. When I am not sure, I say so.\n\nIt is calculated only on your phone.',
+      'Your palate type looks at what you drink most. This looks at the stars you give.\n\nEach rating makes it a little clearer how much a method, bean or taste note suits you. I also try to separate out the effect of where you drink it. When I am not sure, I say so.\n\nIt is calculated only on your phone.',
   },
   result: {
     photo: 'Cup photo',

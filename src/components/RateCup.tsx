@@ -4,6 +4,7 @@ import { StarInput } from './Stars';
 import { tr } from '../i18n/tr';
 import { rateEntry } from '../lib/storage';
 import { tasteReply } from '../lib/taste';
+import { favoriteName } from '../lib/tasteText';
 import type { CupEntry } from '../lib/types';
 import { type, themed } from '../theme';
 
@@ -47,7 +48,7 @@ export function RateCup({ cup, entries, onSaved, onStart, ask = tr.rating.ask, i
       : reply.kind === 'left'
         ? tr.taste.learning(reply.left)
         : reply.kind === 'favorite'
-          ? tr.rating.favorite(tr.methods[reply.method])
+          ? tr.rating.favorite(favoriteName(reply.method, reply.place))
           : tr.rating[reply.kind];
 
   // iOS'ta accessibilityLiveRegion yok; yıldız ararken her adımda konuşmasın diye beklenir

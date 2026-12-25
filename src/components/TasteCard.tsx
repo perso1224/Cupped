@@ -9,6 +9,7 @@ import { LOCALE } from '../i18n/lang';
 import { tr } from '../i18n/tr';
 import { cupDate } from '../lib/cupDay';
 import { computeTaste, cupToRate, type Favorite } from '../lib/taste';
+import { favoriteName } from '../lib/tasteText';
 import type { CupEntry } from '../lib/types';
 import { useNow } from '../lib/useNow';
 import { colors, type, themed } from '../theme';
@@ -23,6 +24,8 @@ function favoriteText(f: Favorite): string {
       return tr.taste.rateHabit(tr.methods[f.habit]);
     case 'other':
       return tr.taste.other(tr.methods[f.habit]);
+    case 'tied':
+      return `${f.method === f.habit ? tr.taste.same : tr.taste.other(tr.methods[f.habit])} ${tr.taste.tied}`;
     default:
       return tr.taste[f.kind];
   }
@@ -41,7 +44,7 @@ export function TasteCard({ entries }: { entries: CupEntry[] }) {
   return (
     <Card style={{ marginTop: 12 }}>
       <Text accessibilityRole="header" style={styles.title}>{tr.taste.title}</Text>
-      {'method' in f ? <Text style={styles.name}>{tr.methods[f.method]}</Text> : null}
+      {'method' in f ? <Text style={styles.name}>{favoriteName(f.method, f.kind === 'tied' ? f.place : undefined)}</Text> : null}
       <Text style={styles.text}>{favoriteText(f)}</Text>
       {ask ? (
         <View style={styles.row}>

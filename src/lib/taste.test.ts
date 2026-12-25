@@ -130,6 +130,51 @@ describe('tat motoru', () => {
     expect(cupToRate([list[0]], { kind: 'learning', left: 5 }, now)).toBeNull();
   });
 
+  // Yer: sevilen mekanda hep aynı yöntem içiliyorsa yıldızın sebebi yöntem olmayabilir
+  type Where = Pick<CupEntry, 'venueKind' | 'placeName'>;
+  const home: Where = { venueKind: 'home', placeName: null };
+  const cafe = (placeName: string): Where => ({ venueKind: 'independent', placeName });
+  const inPlace = (w: Where, method: Method, rating: number | null, origin: string | null = null) => ({ ...cup(method, rating, [], origin), ...w }) as CupEntry;
+
+  it('yöntem hep tek yerde içildiyse favoriyi yerle birlikte söyler', () => {
+    const list = (w: (i: number) => Where) => many(20, (i) => (i % 4 ? inPlace(home, 'milk', 3) : inPlace(w(i), 'filter', 5)));
+    expect(computeTaste(list(() => cafe('Petra'))).favorite).toEqual({ kind: 'tied', method: 'filter', habit: 'milk', place: { kind: 'cafe', name: 'Petra' } });
+    // Zincirin şubeleri tek yer; hep farklı mekansa "dışarıda"
+    expect(computeTaste(list((i) => cafe(i % 8 ? 'Starbucks Moda' : 'Starbucks Kadıköy'))).favorite).toMatchObject({ place: { kind: 'cafe', name: 'Starbucks' } });
+    expect(computeTaste(list((i) => cafe(`Mekan ${i}`))).favorite).toMatchObject({ kind: 'tied', place: { kind: 'out' } });
+    // Her zamankinde de aynı
+    expect(computeTaste(many(20, (i) => (i % 4 ? inPlace(home, 'milk', 5) : inPlace(cafe('Petra'), 'filter', 2)))).favorite).toEqual({ kind: 'tied', method: 'milk', habit: 'milk', place: { kind: 'home' } });
+  });
+
+  it('aynı yerde de kıyas varsa yıldızı yere yazar: yöntem farkı yoksa susar, varsa söyler', () => {
+    // Petra 5, ev 3; yöntem fark etmiyor ama filtre çoğunlukla Petra'da
+    const place = many(40, (i) => inPlace(i % 10 < 8 === (i % 2 === 0) ? cafe('Petra') : home, i % 2 ? 'milk' : 'filter', i % 10 < 8 === (i % 2 === 0) ? 5 : 3));
+    expect(computeTaste(place).favorite).toEqual({ kind: 'unsure' });
+    const method = many(40, (i) => inPlace(i % 4 < 2 ? cafe('Petra') : home, i % 2 ? 'milk' : 'filter', i % 2 ? 3 : 5));
+    expect(computeTaste(method).favorite).toMatchObject({ method: 'filter' });
+    expect(computeTaste(method).favorite.kind).not.toBe('tied');
+  });
+
+  it('hep aynı yerde içen ve yeri olmayan eski fincanlar aynı sonucu alır', () => {
+    const list = many(20, (i) => cup(i % 3 ? 'milk' : 'filter', i % 3 ? 3 : 5));
+    const { favorite } = computeTaste(list);
+    expect(favorite).toEqual({ kind: 'other', method: 'filter', habit: 'milk' });
+    expect(computeTaste(list.map((e) => ({ ...e, ...home })))).toEqual(computeTaste(list));
+  });
+
+  it('hep sevilen mekanda içilen çekirdek "sevdiğin çekirdek" sayılmaz', () => {
+    const beans = (w: Where) => many(24, (i) => (i % 2 ? inPlace(w, 'filter', 5, 'Kenya') : inPlace(home, 'filter', 3)));
+    expect(computeTaste(beans(cafe('Petra'))).origin).toBeNull();
+    expect(computeTaste(beans(home)).origin).toEqual({ key: 'Kenya', cups: 12 });
+  });
+
+  it('yıldıza cevap, yerle yöntem ayrılamıyorsa yeri de söyler', () => {
+    const list = [...many(8, () => inPlace(home, 'milk', 2)), ...many(6, () => inPlace(cafe('Petra'), 'filter', 5))];
+    const at = list.findIndex((_, i) => 'method' in computeTaste(list.slice(0, i + 1)).favorite);
+    const upto = list.slice(0, at + 1).map((e, i) => (i === at ? { ...e, rating: null } : e));
+    expect(tasteReply(upto, upto[at].id, 5, Date.parse(upto[at].createdAt) + 1000)).toEqual({ kind: 'favorite', method: 'filter', place: { kind: 'cafe', name: 'Petra' } });
+  });
+
   // Zevki bilinen sanal kişiler: kurulan "bunu daha çok seviyorsun" cümlelerinin çoğu doğru olmalı
   it('sanal kişilerde kurduğu cümleler en az %85 doğru', () => {
     let seed = 7;
@@ -182,7 +227,7 @@ describe('tat motoru', () => {
   });
 
   it('5.000 fincanda hızlı', () => {
-    const list = many(5000, (i) => cup(METHODS[i % 5], 1 + (i % 5), [NOTES[i % 7]], `m${i % 12}`));
+    const list = many(5000, (i) => inPlace(cafe(`Mekan ${i % 12}`), METHODS[i % 5], 1 + (i % 5), `m${i % 12}`));
     const t0 = performance.now();
     computeTaste(list);
     expect(performance.now() - t0).toBeLessThan(500);

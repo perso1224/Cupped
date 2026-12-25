@@ -1,16 +1,21 @@
 import { TASTE_RULES as R } from '../config/scoring.config';
 import { sortedByDate } from './palate';
+import { matchChain, placeKey } from './scoring';
 import { METHODS, NOTES, type CupEntry, type Method, type TasteNote } from './types';
 
 /**
  * Tat motoru: yıldızlardan "gerçekten neyi seviyorsun" hesabı (telefonda, internetsiz; saf, testli).
  *
  * Damak tipi en çok İÇİLENİ söyler, burası SEVİLENİ. Yıldız = kişinin genel cömertliği + yöntemin etkisi +
- * menşein etkisi + notların etkisi + şans (Bayes doğrusal modeli). Her yıldız inancı biraz günceller; az veride
+ * menşein etkisi + notların etkisi + yerin etkisi + şans (Bayes doğrusal modeli). Her yıldız inancı biraz günceller; az veride
  * etkiler sıfıra yakın ve belirsiz kalır. Bir cümle ancak doğru olma olasılığı eşiği geçerse kurulur.
+ * Bir yöntem hep sevilen bir mekanda içiliyorsa yıldızın sebebi yöntem mi yer mi hiçbir hesapla ayrılamaz:
+ * o zaman ikisi birlikte söylenir ('tied').
  */
 
 type Named<K> = { key: K; cups: number };
+/** Fincanın içildiği yer: ev, ofis, adı yazılmış tek mekan ya da farklı mekanlar ("dışarıda") */
+export type TastePlace = { kind: 'home' | 'office' | 'out' } | { kind: 'cafe'; name: string };
 export type Favorite =
   | { kind: 'learning'; left: number }
   /** Kıyas için ikinci bir yönteme de yıldız gerekiyor */
@@ -19,7 +24,9 @@ export type Favorite =
   | { kind: 'rateHabit'; habit: Method }
   | { kind: 'unsure' }
   | { kind: 'same'; method: Method }
-  | { kind: 'other'; method: Method; habit: Method };
+  | { kind: 'other'; method: Method; habit: Method }
+  /** Yıldızlar bunu gösteriyor ama hep bu yerde içilmiş, kıyaslananlar burada hiç içilmemiş */
+  | { kind: 'tied'; method: Method; habit: Method; place: TastePlace };
 export type Taste = {
   rated: number;
   favorite: Favorite;
@@ -104,20 +111,26 @@ export function computeTaste(entries: readonly CupEntry[]): Taste {
   }
   const origins = [...originCups].filter(([, o]) => o.n >= 2).sort((a, b) => b[1].n - a[1].n).slice(0, R.maxOrigins);
   const oAt = new Map(origins.map(([k], i) => [k, 1 + METHODS.length + NOTES.length + i]));
+  const { places, placesOf } = placeFeatures(cups);
+  const firstPlace = 1 + METHODS.length + NOTES.length + origins.length;
+  const pAt = new Map(places.map((k, i) => [k, firstPlace + i]));
   const mAt = (m: Method) => 1 + METHODS.indexOf(m);
   const nAt = (n: TasteNote) => 1 + METHODS.length + NOTES.indexOf(n);
 
-  const sds = [R.sdPerson, ...METHODS.map(() => R.sdMethod), ...NOTES.map(() => R.sdNote), ...origins.map(() => R.sdOrigin)];
+  const sds = [R.sdPerson, ...METHODS.map(() => R.sdMethod), ...NOTES.map(() => R.sdNote), ...origins.map(() => R.sdOrigin), ...places.map(() => R.sdPlace)];
   const seen = cups.map((e) => {
     const notes = [...new Set(e.notes ?? [])];
     const o = oAt.get(originKey(e.origin));
-    return { method: e.method, notes, stars: e.rating!, on: [0, mAt(e.method), ...notes.map(nAt), ...(o === undefined ? [] : [o])] };
+    return { method: e.method, notes, stars: e.rating!, on: [0, mAt(e.method), ...notes.map(nAt), ...(o === undefined ? [] : [o]), ...placesOf(e).map((k) => pAt.get(k)!)] };
   });
   // Yıldızları çok oynayan kişide (aynı kahveye bir 5 bir 2) daha temkinli olunur: önce bir tur atılıp oynaklık ölçülür
-  const trial = new Belief(sds, R.noise ** 2);
-  const surprise = seen.reduce((s, c) => s + trial.learn(c.on, c.stars), 0);
-  const swing = Math.max(1, (R.noiseTrust + surprise) / (R.noiseTrust + seen.length));
-  const belief = new Belief(sds, R.noise ** 2 * swing);
+  const start = (ons: number[][]) => {
+    const trial = new Belief(sds, R.noise ** 2);
+    const surprise = seen.reduce((s, c, i) => s + trial.learn(ons[i], c.stars), 0);
+    const swing = Math.max(1, (R.noiseTrust + surprise) / (R.noiseTrust + seen.length));
+    return new Belief(sds, R.noise ** 2 * swing);
+  };
+  const belief = start(seen.map((c) => c.on));
   const byMethod = new Map<Method, { n: number; sum: number }>();
   const byNote = new Map<TasteNote, number>();
   const sumAt = new Map<number, number>(); // özellik sırası → yıldız toplamı
@@ -157,7 +170,7 @@ export function computeTaste(entries: readonly CupEntry[]): Taste {
     return best && { key: best.key, cups: best.cups };
   };
 
-  const favorite = favoriteOf();
+  const favorite = honest();
   return {
     rated: allRated.length,
     favorite,
@@ -167,35 +180,82 @@ export function computeTaste(entries: readonly CupEntry[]): Taste {
     accuracy: errN >= R.minForAccuracy ? { error: errSum / errN, cups: errN } : null,
   };
 
-  function favoriteOf(): Favorite {
+  function favoriteOf(b: Belief): Favorite {
     if (!enough) return { kind: 'learning', left: R.minRated - cups.length };
     const known = METHODS.filter((m) => (byMethod.get(m)?.n ?? 0) >= R.minCupsPerMethod);
     if (known.length < 2) return { kind: 'oneMethod' };
     if (habit && !known.includes(habit)) return { kind: 'rateHabit', habit };
-    const best = known.reduce((b, m) => (belief.m[mAt(m)] > belief.m[mAt(b)] ? m : b));
+    const best = known.reduce((x, m) => (b.m[mAt(m)] > b.m[mAt(x)] ? m : x));
     const rivals = best === habit ? known.filter((m) => m !== best) : [habit!];
     const mean = (m: Method) => byMethod.get(m)!.sum / byMethod.get(m)!.n;
     // Kişi kendi yıldızlarına bakınca da aynı şeyi görmeli: düz ortalama tersini söylüyorsa cümle kurulmaz
-    if (rivals.some((r) => belief.above(mAt(best), mAt(r)) < R.sureMethod || mean(best) <= mean(r)) || known.some((m) => mean(m) > mean(best))) return { kind: 'unsure' };
+    if (rivals.some((r) => b.above(mAt(best), mAt(r)) < R.sureMethod || mean(best) <= mean(r)) || known.some((m) => mean(m) > mean(best))) return { kind: 'unsure' };
     return best === habit ? { kind: 'same', method: best } : { kind: 'other', method: best, habit: habit! };
+  }
+
+  /** Yöntemle yer hep birlikte geçtiyse (kıyaslananlar orada hiç içilmemiş) ikisi birlikte söylenir; değilse yalnız emin olunan. */
+  function honest(): Favorite {
+    const f = favoriteOf(belief);
+    if (!places.length || (f.kind !== 'unsure' && !('method' in f))) return f;
+    if ('method' in f && rivalsOf(f).every((m) => comparable(f.method, m))) return f;
+    // Yer sayılmadan net önde olan var mı?
+    const ons = seen.map((c) => c.on.filter((k) => k < firstPlace));
+    const plain = start(ons);
+    seen.forEach((c, i) => plain.learn(ons[i], c.stars));
+    const p = favoriteOf(plain);
+    if (!('method' in p)) return { kind: 'unsure' };
+    const mine = cups.filter((e) => e.method === p.method);
+    const theirs = cups.filter((e) => rivalsOf(p).includes(e.method));
+    const place = (key: (e: CupEntry) => string) => mine.every((e) => key(e) === key(mine[0])) && !theirs.some((e) => key(e) === key(mine[0]));
+    const tied = (at: TastePlace): Favorite => ({ kind: 'tied', method: p.method, habit: habit!, place: at });
+    const name = mine[mine.length - 1].placeName?.trim();
+    if (place(spotOf)) {
+      const group = groupOf(mine[0]);
+      return tied(group === 'out' && name ? { kind: 'cafe', name: matchChain(name) ?? name } : { kind: group });
+    }
+    return place(groupOf) ? tied({ kind: groupOf(mine[0]) }) : { kind: 'unsure' };
+  }
+
+  function rivalsOf(f: { method: Method }): Method[] {
+    return f.method === habit ? [...byMethod.keys()].filter((m) => m !== f.method && byMethod.get(m)!.n >= R.minCupsPerMethod) : [habit!];
+  }
+
+  /** İki yöntem ortak bir yerde (ya da ortak yerleri olan başka yöntemler üzerinden) kıyaslanabiliyor mu? */
+  function comparable(a: Method, b: Method): boolean {
+    const spots = new Set<number>();
+    const linked = new Set<Method>([a]);
+    for (let size = 0; size < linked.size + spots.size; ) {
+      size = linked.size + spots.size;
+      for (const c of seen) {
+        const spot = c.on[c.on.length - 1];
+        if (linked.has(c.method)) spots.add(spot);
+        else if (spots.has(spot)) linked.add(c.method);
+      }
+    }
+    return linked.has(b);
   }
 
   /** Sıradaki öneri: her zamanki dışında, favorisi dışında, sevme ihtimali yüksek ya da henüz bilinmeyen yöntem. */
   function nextMethod(): Taste['next'] {
     let best: { method: Method; value: number } | null = null;
     for (const m of METHODS) {
-      if (m === habit || (favorite.kind === 'other' && m === favorite.method)) continue; // kartta zaten yazıyor
+      if (m === habit || ('method' in favorite && m === favorite.method)) continue; // kartta zaten yazıyor
       const at = mAt(m);
       if (byMethod.has(m) && belief.above(at) < R.skipBelow) continue; // denemiş, pek sevmemiş
       const value = belief.m[at] + R.curiosity * Math.sqrt(belief.P[at][at]);
       if (!best || value > best.value) best = { method: m, value };
     }
     if (!best) return null;
-    return { method: best.method, stars: (byMethod.get(best.method)?.n ?? 0) >= R.minCupsPerMethod ? clampStars(belief.mean([0, mAt(best.method)])) : null };
+    // Beklenen yıldız, o yöntemin içildiği yerlerin ortalamasıyla
+    const usualPlace = (m: Method) => {
+      const mine = seen.slice(recentFrom).filter((c) => c.method === m);
+      return mine.reduce((s, c) => s + belief.mean(c.on.filter((k) => k >= firstPlace)), 0) / mine.length;
+    };
+    return { method: best.method, stars: (byMethod.get(best.method)?.n ?? 0) >= R.minCupsPerMethod ? clampStars(belief.mean([0, mAt(best.method)]) + usualPlace(best.method)) : null };
   }
 }
 
-export type TasteReply = { kind: 'favorite'; method: Method } | { kind: 'hit' } | { kind: 'miss' } | { kind: 'left'; left: number };
+export type TasteReply = { kind: 'favorite'; method: Method; place?: TastePlace } | { kind: 'hit' } | { kind: 'miss' } | { kind: 'left'; left: number };
 
 /** Bir fincana yıldız verilince motorun tek satırlık cevabı; söyleyecek yeni bir şey yoksa null. */
 export function tasteReply(entries: readonly CupEntry[], id: string, stars: number, nowMs: number): TasteReply | null {
@@ -205,7 +265,7 @@ export function tasteReply(entries: readonly CupEntry[], id: string, stars: numb
   const with_ = (rating: number | null) => computeTaste(entries.map((e) => (e.id === id ? { ...e, rating } : e)));
   const after = with_(stars);
   const now = fav(after);
-  if (now && now !== fav(with_(null))) return { kind: 'favorite', method: now };
+  if (now && now !== fav(with_(null))) return { kind: 'favorite', method: now, ...(after.favorite.kind === 'tied' && { place: after.favorite.place }) };
   // Fincan içilmeden önceki öneri bu, kişinin henüz tanınmadığı yöntem miydi?
   // (yalnız yeni içilen son fincanda: sonradan yıldızlanan eski fincana o gün böyle bir öneri gösterilmemiştir)
   const fresh = nowMs - Date.parse(cup.createdAt) < 48 * 3_600_000 && !entries.some((e) => e.createdAt > cup.createdAt);
@@ -227,6 +287,22 @@ export function cupToRate(entries: readonly CupEntry[], favorite: Favorite, now:
     if (!best || e.createdAt > best.createdAt) best = e;
   }
   return best;
+}
+
+type Spot = Pick<CupEntry, 'placeName' | 'venueKind'>;
+const groupOf = (e: Spot) => (e.venueKind === 'home' || e.venueKind === 'office' ? e.venueKind : 'out');
+/** Zincirin şubeleri tek yer; adı olmayan mekanlar birbirinden ayrılamaz */
+const spotOf = (e: Spot) => placeKey(e) ?? groupOf(e);
+
+/** Modele giren yerler: ev, ofis, dışarısı ve en az iki kez gidilen mekanlar. Hepsi tek yerdeyse kıyas yok, hiçbiri girmez. */
+function placeFeatures(cups: readonly CupEntry[]) {
+  const n = new Map<string, number>();
+  for (const e of cups) n.set(spotOf(e), (n.get(spotOf(e)) ?? 0) + 1);
+  if (n.size < 2) return { places: [], placesOf: () => [] };
+  const groups = [...new Set(cups.map(groupOf))].sort();
+  const cafes = [...n].filter(([k, c]) => c >= 2 && !['home', 'office', 'out'].includes(k)).sort((a, b) => b[1] - a[1]).slice(0, R.maxPlaces).map(([k]) => `@${k}`);
+  const known = new Set(cafes);
+  return { places: [...groups, ...cafes] as string[], placesOf: (e: Spot): string[] => [groupOf(e), ...(known.has(`@${spotOf(e)}`) ? [`@${spotOf(e)}`] : [])] };
 }
 
 const clampStars = (x: number) => Math.max(1, Math.min(5, x));
