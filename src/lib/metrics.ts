@@ -165,3 +165,8 @@ export function needsBackupNudge(m: Metrics, cups: number, now: Date = new Date(
   if (!last.length) return true;
   return now.getTime() - Math.max(...last) >= BACKUP_EVERY_DAYS * DAY_MS;
 }
+
+/** Ana sayfada ilk fincandan sonra bir kez "giriş yap" önerisi: hiç sorulmadıysa ve yedek alınmadıysa. */
+export function needsFirstSignInOffer(m: Metrics, cups: number): boolean {
+  return cups >= 1 && !m.backupNudgeAt && !m.lastBackupAt;
+}

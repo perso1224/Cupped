@@ -934,6 +934,7 @@ const trTR = {
     reminderBody: 'Fincan eklemediğin günlerde hatırlatalım mı? Saatini ve hangilerini istediğini Ayarlar\'dan seçebilirsin.',
     yes: 'Evet, hatırlat',
     no: 'Hayır',
+    firstCupTitle: 'Fincanların güvende kalsın',
     backupTitle: 'Fincanlarını hesabında sakla',
     backupBody: 'Şu an fincanların yalnızca bu telefonda. Apple ya da Google ile giriş yaparsan telefon değişse de kaybolmaz.',
     backupYes: 'Giriş yap',

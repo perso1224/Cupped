@@ -531,6 +531,25 @@ describe('eşitleme', () => {
     expect(db.user_state[0]).toMatchObject({ profile: { nickname: 'a' }, settings: { hour: 21 }, counters: { a: 9 } });
   });
 
+  it('hesapsız başlayıp eski hesabına giren: hesaptaki eski profil ve ayarlar kalır, yeni fincan hesaba gider', async () => {
+    const eski = { nickname: 'eski', onboardedAt: '2026-01-01T00:00:00.000Z' };
+    db.user_state = [{ user_id: 'u1', profile: eski, metrics: { activeDays: ['2026-01-01'] }, settings: { hour: 7 }, counters: { a: 3 }, trial_started_at: '2026-01-02T00:00:00.000Z' }];
+    phone.profile = { nickname: '', onboardedAt: '2026-12-01T00:00:00.000Z' };
+    phone.metrics = { trialStartedAt: '2026-12-01T00:00:00.000Z', activeDays: ['2026-12-01'], celebratedBadges: ['ilk'], sharedCupIds: [] };
+    phone.settings = { hour: 21 };
+    phone.entries = [cup('yeni')];
+    expect(await sync.syncNow()).toBe('ok');
+    expect(phone.profile).toEqual(eski);
+    expect(phone.settings).toEqual({ hour: 7 });
+    expect(phone.metrics).toMatchObject({ activeDays: ['2026-01-01', '2026-12-01'], celebratedBadges: ['ilk'], trialStartedAt: '2026-01-02T00:00:00.000Z' });
+    expect(db.user_state[0].profile).toEqual(eski);
+    expect(liveCups()).toEqual(['yeni']);
+    // Sonraki eşitlemede telefondaki değişiklik her zamanki gibi hesaba gider
+    phone.settings = { hour: 9 };
+    await sync.syncNow();
+    expect(db.user_state[0].settings).toEqual({ hour: 9 });
+  });
+
   it('"Verilerimi sil": fincanlar silinemezse başarı sayılmaz, fotoğraflara dokunulmaz', async () => {
     phone.entries = [cup('a', { photoUri: 'photos/a.jpg' })];
     phone.photos.add('photos/a.jpg');

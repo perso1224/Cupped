@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appLabel, computeStats, EMPTY_METRICS, needsBackupNudge, normalizeMetrics, type Metrics } from './metrics';
+import { appLabel, computeStats, EMPTY_METRICS, needsBackupNudge, needsFirstSignInOffer, normalizeMetrics, type Metrics } from './metrics';
 import type { CupEntry } from './types';
 
 const cup = (id: string, captureMs: number | null = null): CupEntry => ({
@@ -71,5 +71,15 @@ describe('yedek hatırlatması', () => {
     expect(needsBackupNudge(base, 10, now)).toBe(true);
     expect(needsBackupNudge({ ...base, lastBackupAt: new Date(2026, 10, 1).toISOString() }, 50, now)).toBe(false);
     expect(needsBackupNudge({ ...base, backupNudgeAt: new Date(2026, 9, 1).toISOString() }, 50, now)).toBe(true);
+  });
+});
+
+describe('ilk fincandan sonra giriş önerisi', () => {
+  it('ilk fincanla çıkar, bir kez cevaplanınca ya da yedek alınınca çıkmaz', () => {
+    const at = new Date().toISOString();
+    expect(needsFirstSignInOffer(EMPTY_METRICS, 0)).toBe(false);
+    expect(needsFirstSignInOffer(EMPTY_METRICS, 1)).toBe(true);
+    expect(needsFirstSignInOffer({ ...EMPTY_METRICS, backupNudgeAt: at }, 5)).toBe(false);
+    expect(needsFirstSignInOffer({ ...EMPTY_METRICS, lastBackupAt: at }, 5)).toBe(false);
   });
 });

@@ -3,11 +3,13 @@
  * arka planda hesaba gönderilir; yeniden kurulumda ve başka cihazda hesaptan geri gelir.
  * - Fincanlar: syncMerge.planMerge kararıyla (public.cups).
  * - Fotoğraflar: özel "photos" kovasında <kullanıcı>/<dosya>.jpg.
- * - Profil, ölçümler, ayarlar, sayaçlar: public.user_state (telefonda profil yoksa hesaptan alınır, varsa gönderilir).
+ * - Profil, ölçümler, ayarlar, sayaçlar: public.user_state (telefonda profil yoksa hesaptan alınır, varsa gönderilir; ilk
+ *   eşitlemede hesaptaki profil daha eskiyse hesaptaki kalır).
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppState, Platform } from 'react-native';
 import { ACCOUNT } from '../config/brand';
+import { normalizeMetrics } from './metrics';
 import { normalizeProfile } from './onboarding';
 import {
   applyRemoteEntries,
@@ -315,7 +317,7 @@ async function syncCups(uid: string, state: SyncState) {
   await pruneDeleted((id) => id in state.known && !here.has(id));
 }
 
-async function syncUserState(uid: string) {
+async function syncUserState(uid: string, first: boolean) {
   const { data: remote, error } = await supabase.from('user_state').select('*').eq('user_id', uid).maybeSingle();
   if (error) throw error;
   const profile = await loadProfile();
@@ -334,6 +336,29 @@ async function syncUserState(uid: string) {
     return;
   }
   const [metrics, settings, counters] = await Promise.all([loadMetrics(), loadSettings(), loadCounters()]);
+  // Hesapsız başlayıp sonra eski hesabına giren kişi: bu telefonda yeni açılan boş profil, hesaptaki eski profilin
+  // (takma ad, hedef, ayarlar) üstüne yazılmasın. Yalnızca bu telefonun ilk eşitlemesinde ve hesaptaki daha eskiyse.
+  const old = first && remote?.profile ? normalizeProfile(remote.profile) : null;
+  if (old && profile && Date.parse(old.onboardedAt) < Date.parse(profile.onboardedAt)) {
+    checkAbandoned();
+    if (remote.metrics) {
+      const m = normalizeMetrics(remote.metrics);
+      const both = (a: string[], b: string[]) => [...new Set([...a, ...b])];
+      await replaceMetrics({
+        ...m,
+        activeDays: both(m.activeDays, metrics.activeDays),
+        celebratedBadges: both(m.celebratedBadges, metrics.celebratedBadges),
+        sharedCupIds: both(m.sharedCupIds, metrics.sharedCupIds),
+        trialStartedAt: remote.trial_started_at ?? m.trialStartedAt ?? metrics.trialStartedAt,
+      });
+    }
+    if (remote.settings) await updateSettings(normalizeSettings(remote.settings));
+    if (remote.counters) await setCounters(remote.counters);
+    checkAbandoned();
+    await saveProfile(old); // en son: yarıda kalırsa sonraki eşitleme baştan alır
+    changedLocally = true;
+    return;
+  }
   const { data: saved, error: e2 } = await supabase
     .from('user_state')
     .upsert({ user_id: uid, profile, metrics, settings, counters, trial_started_at: metrics.trialStartedAt })
@@ -398,7 +423,7 @@ export function syncNow(): Promise<SyncResult> {
       changedLocally = false;
       try {
         await syncCups(uid, state);
-        await syncUserState(uid);
+        await syncUserState(uid, !state.lastAt);
         // En son: yeni telefonda profil ve fincanlar, uzun süren fotoğraf indirmeyi beklemeden görünsün
         await downloadMissingPhotos(await loadEntries(), state);
         state.lastAt = Date.now();

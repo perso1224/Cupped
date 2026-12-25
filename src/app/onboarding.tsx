@@ -7,6 +7,7 @@ import { LogoMark } from '../components/LogoMark';
 import { usePagePad } from '../lib/contentWidth';
 import { Chip, PillButton } from '../components/ui';
 import { BRAND } from '../config/brand';
+import { FIRST_CUP_FIRST } from '../config/firstRun';
 import { tr, upper } from '../i18n/tr';
 import {
   clipChars,
@@ -112,14 +113,14 @@ export default function Onboarding() {
   const starterTypeId = starterPalateTypeId(answers);
 
   const finishing = useRef(false);
-  async function finish() {
+  async function finish(toSignIn = false) {
     if (finishing.current) return; // çift dokunuş
     finishing.current = true;
     // Giriş yapılmadıysa cevaplar girişe kadar bekler (gezinme kendiliğinden giriş ekranına geçer); girişten sonra
-    // sorulduysa profil hemen kaydedilir ve ana sayfada ipuçları başlar (_layout: Stack.Protected).
+    // sorulduysa (ya da sıra "önce ilk fincan" ise) profil hemen kaydedilir ve ana sayfada ipuçları başlar (_layout: Stack.Protected).
     const profile = { ...answers, starterTypeId, onboardedAt: new Date().toISOString() };
     try {
-      if (currentSession()) {
+      if (currentSession() || (FIRST_CUP_FIRST && !toSignIn)) {
         await setTourPending(true);
         await saveProfile(profile);
         await setSurvey(null);
@@ -251,7 +252,17 @@ export default function Onboarding() {
         <Text style={[styles.body, { marginTop: 20 }]}>{tr.onboarding.revealNote}</Text>
       </View>
     );
-    footer = <PillButton label={tr.onboarding.finish} onPress={finish} />;
+    footer = (
+      <>
+        <PillButton label={tr.onboarding.finish} onPress={() => finish()} />
+        {/* Giriş ekranı artık araya girmiyor: ilk sayfadaki bağlantıyı kaçıran eski kullanıcı buradan girer */}
+        {FIRST_CUP_FIRST && !currentSession() ? (
+          <PressScale onPress={() => finish(true)} style={styles.haveAccount} accessibilityRole="button">
+            <Text style={styles.haveAccountText}>{tr.onboarding.haveAccount}</Text>
+          </PressScale>
+        ) : null}
+      </>
+    );
   }
 
   // Geri dönülen ve zaten cevaplanmış tek seçimli sorularda "Devam" göster

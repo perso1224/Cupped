@@ -893,6 +893,7 @@ export const en: Strings = {
     reminderBody: "Should we remind you on days you haven't added a cup? You can pick the time and which reminders you want in Settings.",
     yes: 'Yes, remind me',
     no: 'No',
+    firstCupTitle: 'Keep your cups safe',
     backupTitle: 'Keep your cups in your account',
     backupBody: "Right now your cups are only on this phone. If you sign in with Apple or Google, they won't be lost even if you switch phones.",
     backupYes: 'Sign in',

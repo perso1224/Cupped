@@ -4,7 +4,8 @@ import { cupDate } from '../../lib/cupDay';
 import { useContentSize, usePagePad } from '../../lib/contentWidth';
 import { TRIAL_WARN_DAYS } from '../../lib/access';
 import { useAccess } from '../../lib/useAccess';
-import { needsBackupNudge } from '../../lib/metrics';
+import { FIRST_CUP_FIRST } from '../../config/firstRun';
+import { needsBackupNudge, needsFirstSignInOffer } from '../../lib/metrics';
 import { useSession } from '../../lib/auth';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Tour, type TourStep } from '../../components/Tour';
@@ -152,13 +153,15 @@ function Home() {
       alive = false;
     };
   }, [nowMs, metrics?.reminderEnabled]);
+  // "Önce ilk fincan" sırası: tanıtımda sorulmayan giriş, ilk fincandan sonra bir kez önerilir (hatırlatma sorusu onu bekler)
+  const offerSignIn = FIRST_CUP_FIRST && session === null && !!metrics && needsFirstSignInOffer(metrics, list.length);
   const askReminder =
-    !!metrics && ((metrics.reminderEnabled === null && list.length >= 1) || (metrics.reminderEnabled === true && canAskNotify));
+    !!metrics && !offerSignIn && ((metrics.reminderEnabled === null && list.length >= 1) || (metrics.reminderEnabled === true && canAskNotify));
   // Yedek hatırlatması: 10+ fincan ve 30 gündür yedek yok (hatırlatma sorusuyla aynı anda çıkmaz)
   // Yedek hatırlatması artık gerekmiyor: fincanlar hesapta saklanıyor
   // Hesapsız kullanan: 10+ fincandan sonra ayda en fazla bir kez "hesabında sakla" önerisi
   // session undefined = oturum henüz okunmadı: girişli kullanıcıya bir an "yedekle" kartı çıkmasın
-  const askBackup = session === null && !!metrics && !askReminder && needsBackupNudge(metrics, list.length, now);
+  const askBackup = offerSignIn || (session === null && !!metrics && !askReminder && needsBackupNudge(metrics, list.length, now));
   // Widget tanıtımı: yalnızca widget'ı olan derlemelerde, 3. fincandan sonra, bir kez (diğer sorularla aynı anda çıkmaz)
   const showWidgetPromo = !!CuppedWidget && !!metrics && !askReminder && !askBackup && !metrics.widgetPromoDone && list.length >= 3;
   const showTrial = !!access && (access.kind === 'expired' || (access.kind === 'trial' && !!access.until && access.daysLeft <= TRIAL_WARN_DAYS));
@@ -306,7 +309,7 @@ function Home() {
           {askBackup ? (
             <PromptCard
               icon={<Icon name="cloud-upload" size={18} color={tint.sky} />}
-              title={tr.homePrompt.backupTitle}
+              title={offerSignIn ? tr.homePrompt.firstCupTitle : tr.homePrompt.backupTitle}
               body={tr.homePrompt.backupBody}
               secondary={{ label: tr.homePrompt.backupLater, onPress: () => answerBackup(false) }}
               primary={{ label: tr.homePrompt.backupYes, onPress: () => answerBackup(true) }}
