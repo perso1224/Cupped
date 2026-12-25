@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { tr } from '../i18n/tr';
 import type { CupEntry } from '../lib/types';
+import { colors } from '../theme';
 
 let mockReduced = false;
 jest.mock('../components/motion', () => ({ ...jest.requireActual<object>('../components/motion'), useReducedMotion: () => mockReduced }));
@@ -62,5 +63,10 @@ describe.each([false, true])('Fincanı kapat (hareketi azalt: %s)', (reduced) =>
     await fireEvent.press(screen.getByText(tr.cupTurn.lift));
     await wait(1500);
     expect(screen.getByText(visitLine)).toBeTruthy();
+  });
+
+  it('kapanış geçişinde arkada beyaz değil tema rengi kalır', async () => {
+    const v = await render(<CupTurn visible entry={cups[4]} all={cups} onClose={jest.fn()} />);
+    expect(v.container.queryAll((n) => n.props.backdropColor === colors.bg).length).toBeGreaterThan(0);
   });
 });

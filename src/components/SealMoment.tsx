@@ -159,7 +159,11 @@ export function MethodSeal({ clock, done, method, count }: { clock: Animated.Val
   );
   return (
     <View style={{ marginLeft: 12 }} accessible accessibilityLabel={`${tr.methods[method]}, ${tr.passport.cups(count)}`}>
+      {/* key: dokununca yeni görünüm kurulur. iPhone'da native saatin sürdüğü opaklık/boyut sonradan React'ten
+          değişmez; aynı görünüm kalsaydı damga basmadan dokunan kişide damga görünmez kalırdı */}
       <Animated.View
+        key={done ? 'still' : 'moving'}
+        testID="method-seal"
         style={
           done
             ? { transform: [{ rotate: '-8deg' }] }

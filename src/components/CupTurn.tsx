@@ -24,7 +24,8 @@ type Phase = 'open' | 'closing' | 'resting' | 'ready' | 'lifting' | 'done';
 /** Fincanı tabağına kapatıp kaldırma. Tek cümle günlükten gelir (lib/cupTurn), telve fincanın kimliğinden çizilir. */
 export function CupTurn({ visible, entry, all, onClose }: { visible: boolean; entry: CupEntry; all: CupEntry[]; onClose: () => void }) {
   return (
-    <Modal visible={visible} animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
+    // backdropColor: iPhone'da içerik kapanış geçişinden önce kalkar; arkası beyaz kalırsa koyu temada ekran parlar
+    <Modal visible={visible} animationType="fade" backdropColor={colors.bg} onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       {visible ? <TurnStage entry={entry} all={all} onClose={onClose} /> : null}
     </Modal>
   );

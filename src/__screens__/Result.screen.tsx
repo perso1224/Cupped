@@ -108,6 +108,7 @@ describe('Sonuç ekranı', () => {
     const done = await screen.findByText(tr.result.done);
     expect(screen.getByLabelText(`${tr.methods.filter}, ${tr.passport.cups(2)}`)).toBeTruthy(); // damga: ikinci filtre
     expect(mockImpact).not.toHaveBeenCalled();
+    const moving = screen.getByTestId('method-seal');
     const root = v.container.queryAll((n) => typeof n.props.onStartShouldSetResponderCapture === 'function')[0];
     let taken: unknown;
     await act(async () => {
@@ -116,6 +117,8 @@ describe('Sonuç ekranı', () => {
     });
     expect(taken).toBe(false); // dokunuş alttaki düğmeye geçer
     expect(mockImpact).toHaveBeenCalledTimes(1);
+    // iPhone'da native animasyonun sürdüğü görünüm React'ten opaklık almaz: damga yeni görünümle gelmeli
+    expect(screen.getByTestId('method-seal')).not.toBe(moving);
     expect(mockNotify).not.toHaveBeenCalled(); // başarı titreşimi yalnız kazanılan rozette
     await fireEvent.press(done);
     expect(jest.mocked(require('expo-router').router.back)).toHaveBeenCalledTimes(1);
