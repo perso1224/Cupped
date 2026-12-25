@@ -30,6 +30,7 @@ Sıra önemli. Her adımda sahibe kısa bilgi ver; derleme/gönderim sahibin "g�
 
 ## 4. Onaydan sonra
 - Yayın: App Store Connect > Release this version.
+- `docs/index.html` ve `docs/en/index.html` içindeki "Yakında / Coming soon" yazısını mağaza bağlantılarıyla değiştir (Android henüz çıkmadıysa yalnız App Store).
 - Mağazaya güncelleme gerekirse: `channel` = production ile yayınla (preview'a giden her push mağazaya GİTMEZ).
 - Geri alma (hesaplama kısmı 23 Ara'da gerçek dosyaların kopyasında denendi; Actions akışı hiç çalıştırılmadı): Actions > "Güncellemeyi geri al" > `channel` seç.
 
@@ -40,3 +41,4 @@ Sıra önemli. Her adımda sahibe kısa bilgi ver; derleme/gönderim sahibin "g�
 - Android Play aboneliği hazırsa `src/lib/purchases.ts` `ANDROID_API_KEY` (goog_...). Değilse Android herkese ücretsiz kalır.
 - App Store Connect: yeni sürümle birlikte Cupped Premium grubu + Aylık + Yıllık gönderilir. Mağaza metnine abonelik paragrafı geri eklenir.
 - Sandbox/gerçek satın alma testi (sahip).
+- Damak Uyumu web sayfası: mağaza bağlantılarını `src/web/matchPage.ts` içindeki `STORES`'a yaz, `node scripts/buildMatchPage.mjs` çalıştır, `docs/uyum.js` ile birlikte gönder.

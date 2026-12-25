@@ -101,6 +101,7 @@ Her fincan bir tadım puanı alır: emek, keşif ve derinlik. Yeni bir kafe dene
 
 DAMAK TİPİN
 Meyve Kaşifi mi, Klasik Usta mı, Gece Vardiyası mı? İçtiklerine göre damak tipin ortaya çıkar ve zevkin değiştikçe o da değişir.
+Fincanlarına yıldız ver; yeterince puan birikince “Gerçekten sevdiğin” kartı, en çok içtiğin yöntemin en sevdiğin olup olmadığını telefonunda hesaplar.
 
 DAMAK PASAPORTU
 Denediğin her yöntem pasaportuna bir damga, keşfettiğin her damak tipi bir vize olarak işlenir. Gittiğin mekanlar ve kazandığın rozetler de burada.
@@ -120,14 +121,14 @@ Gizlilik Politikası: https://perso1224.github.io/Cupped/gizlilik.html
 **Anahtar kelimeler (100)** (virgülle, boşluksuz; adda geçen kelimeler tekrar edilmez)
 
 ```
-kahve,espresso,filtre,türk,kafe,barista,tadım,latte,v60,demleme,çekirdek,fincan,kafein,günlük
+kahve,espresso,filtre,türk,kafe,barista,tadım,latte,demleme,çekirdek,fincan,kafein,günlük
 ```
 
 **Destek URL'si:** `https://perso1224.github.io/Cupped/#destek`
 
 **Pazarlama URL'si (isteğe bağlı):** `https://perso1224.github.io/Cupped/` (tanıtım sayfası, docs/index.html)
 
-**Abonelik (App Store Connect > Abonelikler)** (8 Ara): her iki plana görünen ad + açıklama (TR), inceleme ekran görüntüsü (ödeme ekranı). Uygulama içi ürünler ilk sürümle birlikte incelemeye gönderilir.
+**Abonelik (App Store Connect > Abonelikler)** (SONRA: ücretsiz ilk sürümde gönderilmez): her iki plana görünen ad + açıklama (TR), inceleme ekran görüntüsü (ödeme ekranı). Uygulama içi ürünler abonelik açılacağı sürümle birlikte incelemeye gönderilir.
 
 ### App Review notu (sürüm 1.0 sayfası > Notes; 11 Ara güncel)
 
@@ -155,6 +156,7 @@ Güncel durum (24 Ara 2026, ücretsiz sürüm; abonelik açılınca RevenueCat v
 | Apple veri türü | Neden / nereye | Kimliğe bağlı mı | Amaç |
 |---|---|---|---|
 | İletişim Bilgileri → E-posta Adresi | Apple/Google girişi (Supabase hesabı; Apple'da gizli aktarma adresi olabilir) | Evet | Uygulama İşlevselliği |
+| İletişim Bilgileri → Ad | Google/Apple girişinin hesaba yazdığı ad (Supabase) | Evet | Uygulama İşlevselliği |
 | Kullanıcı İçeriği → Fotoğraflar veya Videolar | Fincan fotoğrafları (yalnız giriş yapanlarda hesaba yüklenir) | Evet | Uygulama İşlevselliği |
 | Kullanıcı İçeriği → Diğer Kullanıcı İçeriği | Fincan kayıtları: yöntem, mekan adı, tat notları, notlar | Evet | Uygulama İşlevselliği |
 | Tanımlayıcılar → Kullanıcı Kimliği | Hesap kimliği (Supabase) | Evet | Uygulama İşlevselliği |
@@ -163,11 +165,12 @@ Güncel durum (24 Ara 2026, ücretsiz sürüm; abonelik açılınca RevenueCat v
 | Tanılama → Çökme Verileri, Performans Verileri | Sentry (kişisel veri gönderimi kapalı, ekran görüntüsü yok) | Hayır | Uygulama İşlevselliği |
 
 **Google Play "Veri güvenliği" formu:**
-- Toplanan: Kişisel bilgiler (e-posta adresi, kullanıcı kimliği), Fotoğraflar, Uygulama etkinliği (uygulama içi işlemler, kullanıcı içeriği), Uygulama bilgileri ve performansı (kilitlenme günlükleri), Cihaz veya diğer kimlikler.
-- Amaç: Uygulama işlevselliği (+ analiz: kullanım sayıları). Reklam yok.
+- Toplanan: Kişisel bilgiler (ad, e-posta adresi, kullanıcı kimliği), Fotoğraflar, Uygulama etkinliği (uygulama içi işlemler, kullanıcı içeriği), Uygulama bilgileri ve performansı (kilitlenme günlükleri), Cihaz veya diğer kimlikler.
+- Amaç: Uygulama işlevselliği (+ ad, e-posta, kullanıcı kimliği için hesap yönetimi; kullanım sayıları ve kilitlenme günlükleri için analiz; performans verisi için "Tanılama"). Reklam yok.
 - Paylaşılıyor mu? Hayır (Supabase, Sentry ve Cloudflare hizmet sağlayıcısıdır; Google'ın tanımına göre "paylaşım" sayılmaz).
 - Aktarımda şifreli mi? Evet. Kullanıcı silme isteyebilir mi? Evet: uygulama içinde "Tüm verileri sil" ve "Hesabımı sil".
-- Hesapsız kullananlarda yalnız cihaz kimliği ve çökme verisi gider; formda "isteğe bağlı" işaretlenebilir.
+- Hesapsız kullananlarda yalnız cihaz kimliği ve çökme verisi gider; bunları kapatma seçeneği olmadığından formda **zorunlu** işaretlenir. Hesaba bağlı veriler (ad, e-posta, fotoğraf, fincan) isteğe bağlıdır.
+- Sağlık beyanı formu (Health apps declaration) sağlık özelliği olmasa da doldurulur: "yok"; kafein yalnız tahmindir.
 
 ### Google Play mağaza kaydı (Play Console hesabı 14 Ara haftası)
 
@@ -186,7 +189,7 @@ Güncel durum (24 Ara 2026, ücretsiz sürüm; abonelik açılınca RevenueCat v
 | Reklam içeriyor mu | Hayır |
 | Uygulama erişimi (inceleme) | Tüm özellikler hesapsız açık; giriş isteğe bağlı |
 | Gizlilik politikası | `https://perso1224.github.io/Cupped/gizlilik.html` |
-| Hesap silme bağlantısı | Uygulama içi: Ayarlar > Hesap > Hesabı sil; web: `https://perso1224.github.io/Cupped/hesap-silme.html` (EN: `.../en/delete-account.html`) |
+| Hesap silme bağlantısı | Uygulama içi: Profil > Ayarlar > Hesabımı sil; web: `https://perso1224.github.io/Cupped/hesap-silme.html` (EN: `.../en/delete-account.html`) |
 | Grafik öğe (1024×500) | `store/google-play-kapak.png` (8 Ara) |
 | Paket | `android.yml` elle, `store` = açık → Artifacts > cupped-play-store (.aab). İlk yükleme "Dahili test" kanalına. |
 
@@ -255,6 +258,7 @@ Every cup gets a Tasting Score: effort, discovery and depth. Trying a new café,
 
 YOUR PALATE TYPE
 Fruit Explorer, Classic Master or Night Shift? Your palate type emerges from what you drink, and changes as your taste does.
+Rate your cups with stars: once there are enough ratings, the “What you really like” card works out on your phone whether your usual is also your favorite.
 
 PALATE PASSPORT
 Every method you try earns a stamp, every palate type you discover a visa. Your places and badges live here too.
@@ -273,7 +277,7 @@ Privacy Policy: https://perso1224.github.io/Cupped/en/privacy.html
 
 **Keywords (100):**
 ```
-espresso,pour over,v60,barista,latte,cafe,tasting,brew,beans,streak,badges,palate,passport,diary
+espresso,pour over,barista,latte,cafe,tasting,brew,beans,streak,badges,palate,passport,diary
 ```
 
 **Google Play short description (80):** `Log your cup, see your Tasting Score, discover your palate type and passport.`
