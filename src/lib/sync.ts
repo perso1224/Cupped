@@ -349,13 +349,17 @@ async function syncUserState(uid: string, first: boolean) {
         activeDays: both(m.activeDays, metrics.activeDays),
         celebratedBadges: both(m.celebratedBadges, metrics.celebratedBadges),
         sharedCupIds: both(m.sharedCupIds, metrics.sharedCupIds),
+        reminderEnabled: m.reminderEnabled ?? metrics.reminderEnabled, // hesapta hiç seçilmediyse buradaki seçim kalır
         trialStartedAt: remote.trial_started_at ?? m.trialStartedAt ?? metrics.trialStartedAt,
       });
     }
+    checkAbandoned();
     if (remote.settings) await updateSettings(normalizeSettings(remote.settings));
+    checkAbandoned();
     if (remote.counters) await setCounters(remote.counters);
     checkAbandoned();
-    await saveProfile(old); // en son: yarıda kalırsa sonraki eşitleme baştan alır
+    // En son: yarıda kalırsa sonraki eşitleme baştan alır. Hesapta ad yoksa burada yazılan ad kaybolmaz.
+    await saveProfile({ ...old, nickname: old.nickname || profile.nickname });
     changedLocally = true;
     return;
   }

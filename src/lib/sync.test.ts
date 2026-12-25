@@ -550,6 +550,30 @@ describe('eşitleme', () => {
     expect(db.user_state[0].settings).toEqual({ hour: 9 });
   });
 
+  it('hesapsız başlayıp adsız eski hesabına giren: burada yazılan ad ve açılan hatırlatma kaybolmaz', async () => {
+    db.user_state = [{ user_id: 'u1', profile: { nickname: '', onboardedAt: '2026-01-01T00:00:00.000Z' }, metrics: { reminderEnabled: null }, settings: { hour: 7 }, counters: {}, trial_started_at: null }];
+    phone.profile = { nickname: 'Yeni', onboardedAt: '2026-12-01T00:00:00.000Z' };
+    phone.metrics = { trialStartedAt: null, activeDays: [], celebratedBadges: [], sharedCupIds: [], reminderEnabled: true };
+    expect(await sync.syncNow()).toBe('ok');
+    expect(phone.profile).toMatchObject({ nickname: 'Yeni', onboardedAt: '2026-01-01T00:00:00.000Z' });
+    expect(phone.metrics.reminderEnabled).toBe(true);
+    await sync.syncNow();
+    expect(db.user_state[0]).toMatchObject({ profile: { nickname: 'Yeni' }, metrics: { reminderEnabled: true } });
+  });
+
+  it('eski profil alınırken "yine de çık" denirse ayarlar ve profil silinen telefona yazılmaz', async () => {
+    const eski = { nickname: 'eski', onboardedAt: '2026-01-01T00:00:00.000Z' };
+    const row = { user_id: 'u1', profile: eski, settings: { hour: 7 }, counters: { a: 3 }, trial_started_at: null };
+    // Ölçümler yazılırken çıkış onaylanır
+    db.user_state = [Object.defineProperty({ ...row }, 'metrics', { get: () => (sync.abandonSync(), { activeDays: [] }) }) as Row];
+    phone.profile = { nickname: '', onboardedAt: '2026-12-01T00:00:00.000Z' };
+    phone.settings = { hour: 21 };
+    phone.metrics = { trialStartedAt: null, activeDays: [], celebratedBadges: [], sharedCupIds: [] };
+    expect(await sync.syncNow()).toBe('error');
+    expect(phone.settings).toEqual({ hour: 21 });
+    expect(phone.profile).toMatchObject({ nickname: '' });
+  });
+
   it('"Verilerimi sil": fincanlar silinemezse başarı sayılmaz, fotoğraflara dokunulmaz', async () => {
     phone.entries = [cup('a', { photoUri: 'photos/a.jpg' })];
     phone.photos.add('photos/a.jpg');
