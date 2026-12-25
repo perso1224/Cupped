@@ -52,7 +52,27 @@ export const METHOD_GLYPH: Record<Method, GlyphName> = {
   turkish: 'cezve',
 };
 
-/** Yöntem simgesi (fincan listeleri, Pasaport, Yöntemler). */
-export function MethodGlyph({ method, size = 22, color, strokeWidth }: { method: Method; size?: number; color: ColorValue; strokeWidth?: number }) {
-  return <Glyph name={METHOD_GLYPH[method]} size={size} color={color} strokeWidth={strokeWidth} />;
+/** Dolu simge: aynı kapların içinde kahve (fincan listesi). Pasaport damgaları çizgi olarak kalır. */
+const SOLID: Record<Method, { lines: string[]; coffee: string }> = {
+  espresso: { lines: PATHS.espresso, coffee: 'M6 11H16V12.5A5 5 0 0 1 11 17.5A5 5 0 0 1 6 12.5Z' },
+  // Demlik altında sürahi
+  filter: { lines: ['M4.5 3H19.5L14.8 9.5H9.2Z', 'M7.5 10.2H16.5', 'M9.2 10.5L6.4 17.6A2.4 2.4 0 0 0 8.6 21H15.4A2.4 2.4 0 0 0 17.6 17.6L14.8 10.5'], coffee: 'M7.5 15H16.5L17.6 17.6A2.4 2.4 0 0 1 15.4 21H8.6A2.4 2.4 0 0 1 6.4 17.6Z' },
+  turkish: { lines: PATHS.cezve, coffee: 'M5.8 12.3H12.2L14 17.6A2.4 2.4 0 0 1 11.7 20.5H6.3A2.4 2.4 0 0 1 4 17.6Z' },
+  milk: { lines: [PATHS.latte[0]], coffee: 'M7.2 11C8.8 10 10.4 12 12 11C13.6 10 15.2 12 16.8 11L16.2 19.4A1.8 1.8 0 0 1 14.4 21H9.6A1.8 1.8 0 0 1 7.8 19.4Z' },
+  // Buzlar kahvede boşluk olarak kalır (evenodd)
+  coldbrew: { lines: [PATHS.coldbrew[0], PATHS.coldbrew[3]], coffee: 'M6.9 7.6H17.2L16.1 19.3A2 2 0 0 1 14.1 21H9.9A2 2 0 0 1 7.9 19.3ZM8.6 9.4V12.6H11.8V9.4ZM12 13.6V16.8H15.2V13.6Z' },
+};
+
+/** Yöntem simgesi (fincan listeleri, Pasaport, Yöntemler). solid: içi kahve dolu çizim. */
+export function MethodGlyph({ method, size = 22, color, strokeWidth = 2, solid = false }: { method: Method; size?: number; color: ColorValue; strokeWidth?: number; solid?: boolean }) {
+  if (!solid || !SOLID[method]) return <Glyph name={METHOD_GLYPH[method]} size={size} color={color} strokeWidth={strokeWidth} />;
+  const { lines, coffee } = SOLID[method];
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Path d={coffee} fill={color} fillRule="evenodd" />
+      {lines.map((d) => (
+        <Path key={d} d={d} stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+      ))}
+    </Svg>
+  );
 }

@@ -67,7 +67,7 @@ export function boardPages({ list, todays, todayScore, bestToday, parts, caffein
   const todayPage = (
     <View key="today" style={boardStyles.board}>
       <View style={boardStyles.boardTop}>
-        <CupGauge size={104} fraction={todays.length ? todayScore / 100 : 0} onDark={isDark} />
+        <CupGauge size={104} fraction={todays.length ? todayScore / 100 : 0} method={bestToday?.method} label={bestToday ? tr.methods[bestToday.method] : undefined} onDark={isDark} />
         <View style={{ flex: 1, marginLeft: 16 }}>
           <Text style={boardStyles.boardKicker}>{upper(todays.length > 1 ? tr.home.todayBest : tr.home.todayScore)}</Text>
           <Text style={boardStyles.boardScore}>{todays.length ? todayScore : '–'}</Text>

@@ -304,7 +304,7 @@ export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: { 
               <View
                 style={{ flex: 1 }}
                 accessible
-                accessibilityLabel={`${tr.card.cupScore} ${entry.score}. ${storyText.replace(/\.$/, '')}. ${entry.rating ? tr.scoreHelp.oneLine : tr.scoreHelp.oneLineNoRating}`}
+                accessibilityLabel={`${tr.card.cupScore} ${entry.score}. ${tr.methods[entry.method]}. ${storyText.replace(/\.$/, '')}. ${entry.rating ? tr.scoreHelp.oneLine : tr.scoreHelp.oneLineNoRating}`}
               >
                 {isFresh ? <CountUp value={entry.score} style={styles.scoreNumber} duration={1100} /> : <Text style={styles.scoreNumber}>{entry.score}</Text>}
                 <Text style={styles.scoreLabel}>{tr.card.cupScore}</Text>
@@ -315,7 +315,7 @@ export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: { 
                 ) : null}
               </View>
               <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                <CupGauge size={104} fraction={entry.score / 100} animate={isFresh} />
+                <CupGauge size={104} fraction={entry.score / 100} method={entry.method} animate={isFresh} />
               </View>
             </Card>
           </FadeIn>

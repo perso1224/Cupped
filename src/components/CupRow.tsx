@@ -48,7 +48,7 @@ export function CupRow({ entry, timeOnly, plain, onOpen, selected }: { entry: Cu
         ) : (
           // Fotoğrafsız fincan: yöntemin kendi simgesi, sade zeminde
           <View style={[styles.thumb, styles.thumbEmpty, { width: size, height: size, backgroundColor: colors.surface }]}>
-            <MethodGlyph method={entry.method} size={narrow ? 22 : 28} color={colors.muted} strokeWidth={1.75} />
+            <MethodGlyph method={entry.method} size={narrow ? 22 : 28} color={colors.muted} strokeWidth={1.75} solid />
           </View>
         )}
         <View style={{ flex: 1, marginLeft: narrow ? 10 : 14 }}>
