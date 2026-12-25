@@ -1,0 +1,828 @@
+diff --git a/package-lock.json b/package-lock.json
+index 9e52095..f5baa21 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -40,6 +40,7 @@
+         "expo-sharing": "~58.0.23",
+         "expo-splash-screen": "~58.0.14",
+         "expo-status-bar": "~58.0.5",
++        "expo-store-review": "~58.0.3",
+         "expo-system-ui": "~58.0.7",
+         "expo-updates": "~58.0.22",
+         "jpeg-js": "0.4.4",
+@@ -10755,6 +10756,16 @@
+         "react-native": "*"
+       }
+     },
++    "node_modules/expo-store-review": {
++      "version": "58.0.3",
++      "resolved": "https://registry.npmjs.org/expo-store-review/-/expo-store-review-58.0.3.tgz",
++      "integrity": "sha512-gyWrg9nFL0N6Jl+FOj5Q0TJT17X6BkkIep3zQLRG/PHxqAul0vY3KCOXqIYBigCUg94hSFzQbvbaFP5Yhkq9Hg==",
++      "license": "MIT",
++      "peerDependencies": {
++        "expo": "*",
++        "react-native": "*"
++      }
++    },
+     "node_modules/expo-structured-headers": {
+       "version": "58.0.1",
+       "resolved": "https://registry.npmjs.org/expo-structured-headers/-/expo-structured-headers-58.0.1.tgz",
+diff --git a/package.json b/package.json
+index 7bd4eb9..f5b4d5b 100644
+--- a/package.json
++++ b/package.json
+@@ -34,6 +34,7 @@
+     "expo-sharing": "~58.0.23",
+     "expo-splash-screen": "~58.0.14",
+     "expo-status-bar": "~58.0.5",
++    "expo-store-review": "~58.0.3",
+     "expo-system-ui": "~58.0.7",
+     "expo-updates": "~58.0.22",
+     "jpeg-js": "0.4.4",
+diff --git a/src/__screens__/ReviewPrompt.screen.tsx b/src/__screens__/ReviewPrompt.screen.tsx
+new file mode 100644
+index 0000000..d9755f2
+--- /dev/null
++++ b/src/__screens__/ReviewPrompt.screen.tsx
+@@ -0,0 +1,119 @@
++import { beforeEach, afterEach, describe, expect, it, jest } from '@jest/globals';
++import AsyncStorage from '@react-native-async-storage/async-storage';
++import { act, renderHook } from '@testing-library/react-native';
++import { AppState } from 'react-native';
++import { noteHappyMoment, noteModalOpen, noteTrouble, resetReviewMemory, REVIEW_RULES } from '../lib/review';
++import { REVIEW_KEY } from '../lib/store/reviewKey';
++
++const mockNative = { isAvailableAsync: jest.fn(async () => true), requestReview: jest.fn(async () => {}) };
++const mockHas = { module: true, store: true };
++jest.mock('expo', () => ({
++  ...(jest.requireActual('expo') as object),
++  requireOptionalNativeModule: (n: string) => (n === 'ExpoStoreReview' && mockHas.module ? mockNative : null),
++}));
++jest.mock('../lib/build', () => ({ get IS_STORE_BUILD() { return mockHas.store; } }));
++const mockDay = (d: number) => new Date(Date.now() - d * 86_400_000).toISOString();
++let mockSince = 30;
++jest.mock('../lib/storage', () => ({
++  cachedProfile: () => ({ onboardedAt: mockDay(mockSince) }),
++  loadEntries: async () => Array(20).fill({}),
++  loadMetricsStrict: async () => ({ activeDays: [30, 29, 28, 27, 26, 25].map((d) => mockDay(Math.min(d, mockSince)).slice(0, 10)) }),
++}));
++const { useReviewPrompt, noteCrash } = require('../lib/reviewPrompt') as typeof import('../lib/reviewPrompt'); // eslint-disable-line @typescript-eslint/no-require-imports
++
++let listeners: ((s: string) => void)[] = [];
++const wait = (ms: number) => act(async () => void (await jest.advanceTimersByTimeAsync(ms)));
++const calm = REVIEW_RULES.calmMs + 100;
++async function closeResult(to = '/') {
++  const h = await renderHook((p: { path: string }) => useReviewPrompt(p.path), { initialProps: { path: '/result/1' } });
++  await h.rerender({ path: to });
++  return h;
++}
++
++describe('mağaza puanı isteği', () => {
++  beforeEach(async () => {
++    jest.useFakeTimers();
++    await AsyncStorage.clear();
++    resetReviewMemory();
++    Object.assign(mockHas, { module: true, store: true });
++    mockSince = 30;
++    listeners = [];
++    mockNative.requestReview.mockReset().mockImplementation(async () => {});
++    mockNative.isAvailableAsync.mockReset().mockImplementation(async () => true);
++    AppState.currentState = 'active';
++    jest.spyOn(AppState, 'addEventListener').mockImplementation(((_: string, cb: (s: string) => void) => {
++      listeners.push(cb);
++      return { remove: () => (listeners = listeners.filter((x) => x !== cb)) };
++    }) as never);
++  });
++  afterEach(() => void jest.useRealTimers());
++
++  it('rozetten sonra sekmeye dönülüp sakin kalınınca bir kez ister, tarihi yazar', async () => {
++    noteHappyMoment();
++    const h = await closeResult();
++    await wait(REVIEW_RULES.calmMs - 200);
++    expect(mockNative.requestReview).not.toHaveBeenCalled();
++    await wait(400);
++    expect(mockNative.requestReview).toHaveBeenCalledTimes(1);
++    expect(JSON.parse((await AsyncStorage.getItem(REVIEW_KEY))!).lastAskedAt).toBeTruthy();
++    noteHappyMoment(); // aynı gün ikinci rozet
++    await h.rerender({ path: '/progress' });
++    await wait(calm);
++    expect(mockNative.requestReview).toHaveBeenCalledTimes(1);
++  });
++
++  it.each<[string, () => void]>([
++    ['yerel parça yok (eski derleme)', () => void (mockHas.module = false)],
++    ['mağaza dışı derleme', () => void (mockHas.store = false)],
++    ['sistem desteklemiyor', () => void mockNative.isAvailableAsync.mockImplementation(async () => false)],
++    ['ilk hafta', () => void (mockSince = 5)],
++    ['hata görüldü', noteTrouble],
++    ['çökme görüldü', noteCrash],
++    ['pencere açık', () => void noteModalOpen()],
++  ])('%s → sessizce istemez', async (_, setup) => {
++    setup();
++    noteHappyMoment();
++    await closeResult();
++    await wait(calm);
++    expect(mockNative.requestReview).not.toHaveBeenCalled();
++  });
++
++  it('güzel an yoksa ya da form ekranındaysa istemez', async () => {
++    await closeResult();
++    await wait(calm);
++    noteHappyMoment();
++    await closeResult('/new');
++    await wait(calm);
++    expect(mockNative.requestReview).not.toHaveBeenCalled();
++  });
++
++  it('uygulamadan çıkılırsa dönüşte istemez', async () => {
++    noteHappyMoment();
++    const h = await closeResult();
++    await act(async () => listeners.forEach((l) => l('background')));
++    await wait(calm);
++    await h.rerender({ path: '/profile' });
++    await wait(calm);
++    expect(mockNative.requestReview).not.toHaveBeenCalled();
++  });
++
++  it('kayıt okunamaz ya da yazılamazsa istemez; istek hata verirse sessiz kalır ve tekrarlamaz', async () => {
++    jest.mocked(AsyncStorage.setItem).mockRejectedValueOnce(new Error('dolu'));
++    noteHappyMoment();
++    await closeResult();
++    await wait(calm);
++    const get = jest.mocked(AsyncStorage.getItem);
++    for (let i = 0; i < 3; i++) get.mockRejectedValueOnce(new Error('meşgul'));
++    noteHappyMoment();
++    await closeResult();
++    await wait(calm + 2000);
++    expect(mockNative.requestReview).not.toHaveBeenCalled();
++    mockNative.requestReview.mockImplementation(async () => Promise.reject(new Error('ERR_STORE_REVIEW_FAILED')));
++    for (let i = 0; i < 2; i++) {
++      noteHappyMoment();
++      await closeResult();
++      await wait(calm);
++    }
++    expect(mockNative.requestReview).toHaveBeenCalledTimes(1);
++  });
++});
+diff --git a/src/__screens__/Settings.screen.tsx b/src/__screens__/Settings.screen.tsx
+index da779af..55dd3d6 100644
+--- a/src/__screens__/Settings.screen.tsx
++++ b/src/__screens__/Settings.screen.tsx
+@@ -1,7 +1,8 @@
+ /* eslint-disable @typescript-eslint/no-require-imports -- jest.mock fabrikaları require ister */
+ import { describe, expect, it, jest, beforeEach } from '@jest/globals';
+ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+-import { Alert } from 'react-native';
++import { Alert, Linking } from 'react-native';
++import { STORE_LINKS } from '../config/brand';
+ import { tr } from '../i18n/tr';
+ 
+ // Ayarlar: hesapsız kullanıcı. Saklama (ayar/tema) gerçek, yalnız telefon modülleri ve hesap sahte.
+@@ -48,6 +49,19 @@ describe('Ayarlar', () => {
+     mockSession.value = null;
+   });
+ 
++  it('Mağazada puanla: mağaza adresi yokken görünmez, varken mağazayı açar', async () => {
++    const first = await render(<Settings />);
++    expect(screen.queryByText(tr.settings.rate)).toBeNull();
++    await first.unmount();
++    const was = STORE_LINKS.ios;
++    STORE_LINKS.ios = 'https://apps.apple.com/app/id123';
++    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(true as never);
++    await render(<Settings />);
++    await fireEvent.press(await screen.findByText(tr.settings.rate));
++    expect(open).toHaveBeenCalledWith('https://apps.apple.com/app/id123?action=write-review');
++    STORE_LINKS.ios = was;
++  });
++
+   it('yedekleme satırı bekleyeni söyler; dokununca yedekler, olmazsa haber verir', async () => {
+     mockSession.value = { user: { id: 'u1', email: 'a@b.c', app_metadata: { provider: 'google' } } };
+     mockBackup = { lastAt: null, cups: 2, photos: 1 };
+diff --git a/src/app/_layout.tsx b/src/app/_layout.tsx
+index ac07702..24c2711 100644
+--- a/src/app/_layout.tsx
++++ b/src/app/_layout.tsx
+@@ -19,6 +19,7 @@ import { unlockTabletOrientation } from '../lib/tabletOrientation';
+ import { syncNavigationBar } from '../lib/systemBars';
+ import { BrandIntro } from '../components/BrandIntro';
+ import { setIntroPlaying, useReducedMotion } from '../components/motion';
++import { useReviewPrompt } from '../lib/reviewPrompt';
+ import { refreshReminder, useNotificationNavigation } from '../lib/reminders';
+ import { clearExportFiles, consumeRecoveryNotice, migratePalateTypes, recordActiveDay, saveProfile } from '../lib/storage';
+ import { tr } from '../i18n/tr';
+@@ -169,6 +170,7 @@ function RootLayout() {
+   // kapanınca uygulanır.
+   useThemeKey(); // kök de (arka plan, başlık seçenekleri) yeni renkleri okusun
+   const pathname = usePathname();
++  useReviewPrompt(pathname);
+   const pathRef = useRef(pathname);
+   const checkRef = useRef<() => void>(() => {});
+   useEffect(() => {
+diff --git a/src/app/new.tsx b/src/app/new.tsx
+index 695f6ad..701dd8a 100644
+--- a/src/app/new.tsx
++++ b/src/app/new.tsx
+@@ -26,6 +26,7 @@ import { DetailFields, KB_DONE, formStyles } from '../components/CupDetailFields
+ import { StarInput } from '../components/Stars';
+ import { FadeIn, Pop, PressScale, animateLayout, haptic } from '../components/motion';
+ import { Chip, PillButton } from '../components/ui';
++import { noteTrouble } from '../lib/review';
+ import { tr } from '../i18n/tr';
+ import { placeNameKey } from '../lib/scoring';
+ import { getEntry, knownPlaces, loadEntries, loadProfile, photoUrl, prepareShrink, preparedPhoto, updateMetrics } from '../lib/storage';
+@@ -358,6 +359,7 @@ export default function NewCup() {
+     }
+     if (abandonedRef.current) return; // kullanıcı takılan kayıttan çıktı: başka ekranın yerine gezinme olmasın
+     if (!r.ok) {
++      noteTrouble();
+       Alert.alert(tr.capture.saveError);
+       return;
+     }
+@@ -368,7 +370,10 @@ export default function NewCup() {
+     };
+     router.replace({ pathname: '/result/[id]', params: { id: r.id, fresh: '1', ...extra } });
+     // Fotoğraf kopyalanamadıysa fincan fotoğrafsız kaydedildi: sessizce kaybolmasın
+-    if (r.photoLost) Alert.alert(tr.capture.photoLost);
++    if (r.photoLost) {
++      noteTrouble();
++      Alert.alert(tr.capture.photoLost);
++    }
+   }
+ 
+   /** Düzenleme: skor, fincanın kendi tarihindeki geçmişe göre yeniden hesaplanır; kimlik korunur. */
+@@ -390,10 +395,14 @@ export default function NewCup() {
+     }
+     if (abandonedRef.current) return;
+     if (!ok) {
++      noteTrouble();
+       Alert.alert(tr.capture.saveError);
+       return;
+     }
+-    if (ok === 'photoLost') Alert.alert(tr.capture.photoLost);
++    if (ok === 'photoLost') {
++      noteTrouble();
++      Alert.alert(tr.capture.photoLost);
++    }
+     haptic.success();
+     goBack();
+   }
+diff --git a/src/app/settings.tsx b/src/app/settings.tsx
+index d9f468e..086a376 100644
+--- a/src/app/settings.tsx
++++ b/src/app/settings.tsx
+@@ -14,12 +14,13 @@ import { ListRow, ListSection } from '../components/List';
+ import { PAYWALL_PREVIEW, type Access } from '../lib/access';
+ import { accessPreview, setAccessPreview, useAccess } from '../lib/useAccess';
+ import { tr } from '../i18n/tr';
+-import { BRAND } from '../config/brand';
++import { BRAND, STORE_LINKS } from '../config/brand';
+ import { IS_STORE_BUILD } from '../lib/build';
+ import { safely } from '../lib/safe';
+ import { clipChars, type PalateGoal } from '../lib/onboarding';
+ import { cancelReminders, ensureNotificationPermission, notificationPermission, refreshReminder, setReminderEnabled } from '../lib/reminders';
+ import { CAFFEINE_REFS, REMINDER_TIMES, timeLabel, type Settings } from '../lib/settings';
++import { rateUrl } from '../lib/review';
+ import { shareFile } from '../lib/share';
+ import { deleteAccount, deleteAllDataEverywhere, forceSignOut, signOut, useSession } from '../lib/auth';
+ import { cachedProfile, deleteExportFile, exportAllData, importBackup, saveProfile, updateMetrics, updateSettings } from '../lib/storage';
+@@ -91,6 +92,7 @@ function premiumStatus(a: Access): string {
+ 
+ export default function SettingsScreen() {
+   const insets = useSafeAreaInsets();
++  const rate = rateUrl(Platform.OS, STORE_LINKS);
+   const themePref = useThemePref();
+   const session = useSession();
+   const provider = session?.user.app_metadata?.provider as string | undefined;
+@@ -486,6 +488,9 @@ export default function SettingsScreen() {
+ 
+       <ListSection title={tr.settings.about}>
+         <ListRow icon="mail-outline" tint={tint.sage} title={tr.settings.feedback} subtitle={tr.settings.feedbackSub} chevron onPress={sendFeedback} />
++        {rate ? (
++          <ListRow icon="star" tint={tint.amber} title={tr.settings.rate} chevron onPress={() => void Linking.openURL(rate).catch(() => Alert.alert(tr.settings.rateError))} />
++        ) : null}
+         <ListRow icon="lock-closed" tint={tint.espresso} title={tr.settings.privacy} chevron onPress={() => router.push('/privacy')} />
+         <ListRow
+           icon="information-circle"
+diff --git a/src/app/wrapped.tsx b/src/app/wrapped.tsx
+index 2742f40..72a8ba0 100644
+--- a/src/app/wrapped.tsx
++++ b/src/app/wrapped.tsx
+@@ -23,6 +23,7 @@ import { type CardHandle } from '../components/ShareCard';
+ import { useDamakCode } from '../lib/useDamakCode';
+ import { periodWord, tr } from '../i18n/tr';
+ import { addDays, dayKey, periodRange } from '../lib/progress';
++import { noteHappyMoment } from '../lib/review';
+ import { shareViewSafely } from '../lib/share';
+ import { useEntries } from '../lib/useEntries';
+ import { buildWrapped } from '../lib/wrapped';
+@@ -77,6 +78,12 @@ export default function Wrapped() {
+   const [finished, setFinished] = useState(false);
+   const [dragY] = useState(() => new Animated.Value(0));
+ 
++  // Özetin sonuna gelindi: ana sekmeye dönünce nadiren mağaza puanı istenebilir (review.ts)
++  const atEnd = slides.length > 1 && index >= slides.length - 1;
++  useEffect(() => {
++    if (atEnd) noteHappyMoment();
++  }, [atEnd]);
++
+   // Aşağı kaydırınca kapat (Instagram hikayeleri gibi).
+   const [pan] = useState(() =>
+     PanResponder.create({
+diff --git a/src/components/ChoiceSheet.tsx b/src/components/ChoiceSheet.tsx
+index 6022599..3b5541c 100644
+--- a/src/components/ChoiceSheet.tsx
++++ b/src/components/ChoiceSheet.tsx
+@@ -1,3 +1,4 @@
++import { useNoteModal } from '../lib/useNoteModal';
+ import { useState, type ReactNode } from 'react';
+ import { CONTENT_MAX } from '../lib/contentWidth';
+ import { Alert, Modal, Platform, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+@@ -37,6 +38,7 @@ export function useChoice(): [<T>(title: string, options: { label: string; value
+ 
+ function ChoiceSheet({ choice, onClose }: { choice: Choice<unknown> | null; onClose: () => void }) {
+   const insets = useSafeAreaInsets();
++  useNoteModal(!!choice);
+   return (
+     <Modal visible={!!choice} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
+       {/* Arka plan ve kart tek öğe olmasın (yoksa ekran okuyucu içindeki seçeneklere ulaşamaz); kapatma: Android geri, iOS kaçış hareketi */}
+@@ -84,6 +86,7 @@ const styles = themed(() => StyleSheet.create({
+  */
+ export function InfoSheet({ visible, title, body, onClose }: { visible: boolean; title: string; body: string; onClose: () => void }) {
+   const insets = useSafeAreaInsets();
++  useNoteModal(visible);
+   return (
+     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
+       <Pressable style={styles.backdrop} onPress={onClose} accessible={false}>
+diff --git a/src/components/CrashScreen.tsx b/src/components/CrashScreen.tsx
+index 75eb607..33d09f1 100644
+--- a/src/components/CrashScreen.tsx
++++ b/src/components/CrashScreen.tsx
+@@ -3,6 +3,7 @@ import { useEffect } from 'react';
+ import { Pressable, Text, View } from 'react-native';
+ import { tr } from '../i18n/tr';
+ import { reportError } from '../lib/crashReport';
++import { noteCrash } from '../lib/reviewPrompt';
+ import { colors } from '../theme';
+ 
+ /**
+@@ -11,6 +12,7 @@ import { colors } from '../theme';
+  */
+ export function CrashScreen({ error, retry }: ErrorBoundaryProps) {
+   useEffect(() => reportError(error), [error]);
++  useEffect(noteCrash, []);
+   return (
+     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, backgroundColor: colors.bg }}>
+       <Text accessibilityRole="header" maxFontSizeMultiplier={2} style={{ fontSize: 22, fontWeight: '700', color: colors.text, textAlign: 'center' }}>
+diff --git a/src/components/CupDetail.tsx b/src/components/CupDetail.tsx
+index d29a2d4..5165ead 100644
+--- a/src/components/CupDetail.tsx
++++ b/src/components/CupDetail.tsx
+@@ -22,6 +22,7 @@ import { BADGES, PALATE_RULES, PART_MAX } from '../config/scoring.config';
+ import { tr } from '../i18n/tr';
+ import { brewRatio, isDetailed, trNum } from '../lib/progress';
+ import { refreshReminder } from '../lib/reminders';
++import { noteHappyMoment } from '../lib/review';
+ import { shareViewSafely } from '../lib/share';
+ import { computePalateTypeId, getPalateType, palateReason } from '../lib/palate';
+ import { newPlaceCapped, partsSummary } from '../lib/scoring';
+@@ -125,8 +126,13 @@ export function CupScreen({ mode, pane }: { mode: 'result' | 'detail'; pane?: {
+   useEffect(() => {
+     if (!hasNewBadge) return;
+     const t = setTimeout(() => haptic.success(), 1350);
+-    return () => clearTimeout(t);
+-  }, [hasNewBadge]);
++    // Rozet görüldüyse, ana sekmeye dönünce nadiren mağaza puanı istenebilir (review.ts)
++    const seen = isFresh ? setTimeout(() => noteHappyMoment(), 2000) : undefined;
++    return () => {
++      clearTimeout(t);
++      clearTimeout(seen);
++    };
++  }, [hasNewBadge, isFresh]);
+ 
+   async function doDelete() {
+     try {
+diff --git a/src/components/Tour.tsx b/src/components/Tour.tsx
+index 36add17..b00b2a5 100644
+--- a/src/components/Tour.tsx
++++ b/src/components/Tour.tsx
+@@ -6,6 +6,7 @@
+  * - Açıklama kartı süzülerek gelir; başlık hızlıca yazılır, ilerleme çubuğu adım adım dolar.
+  * "Hareketi azalt" açıksa hepsi sade geçişle olur. Modal içinde çizilir (Apple'ın alt menüsü de kararır).
+  */
++import { useNoteModal } from '../lib/useNoteModal';
+ import { useEffect, useState, type RefObject } from 'react';
+ import { Animated, Easing, Modal, Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+ import { useSafeAreaInsets } from 'react-native-safe-area-context';
+@@ -98,6 +99,7 @@ export function Tour({ steps, onDone }: { steps: TourStep[]; onDone: (finished:
+     return () => clearInterval(id);
+   }, [step, reduce]);
+ 
++  useNoteModal(!!step);
+   if (!step) return null;
+   const next = () => {
+     haptic.select();
+diff --git a/src/config/brand.ts b/src/config/brand.ts
+index 626b8b5..944fa71 100644
+--- a/src/config/brand.ts
++++ b/src/config/brand.ts
+@@ -14,6 +14,12 @@ export const BRAND = {
+   supportEmail: 'beratyapar4@gmail.com',
+ } as const;
+ 
++/**
++ * Ayarlar > "Mağazada puanla" satırı. Boşken satır görünmez; uygulama mağazada yayınlanınca doldurulur (anlık güncellemeyle):
++ * ios: https://apps.apple.com/app/id<numara> · android: https://play.google.com/store/apps/details?id=<paket adı>
++ */
++export const STORE_LINKS: { ios: string; android: string } = { ios: '', android: '' };
++
+ /**
+  * Instagram Hikayesi'ne doğrudan paylaşım. Instagram, paylaşan uygulamanın Meta (Facebook) uygulama kimliğini ister.
+  * Kimlik: developers.facebook.com → Uygulamalarım → uygulama → Uygulama Kimliği (yalnızca rakamlar).
+diff --git a/src/i18n/en.ts b/src/i18n/en.ts
+index 603606a..3af22cb 100644
+--- a/src/i18n/en.ts
++++ b/src/i18n/en.ts
+@@ -797,6 +797,8 @@ export const en: Strings = {
+     dataFooter: 'You can also keep your cups as a file. Photos are not included in the file.',
+     beta: 'Beta',
+     about: 'About',
++    rate: 'Rate in the store',
++    rateError: "Couldn't open the store. Try again in a moment.",
+     feedback: 'Write to us',
+     feedbackSub: 'Suggestion, bug or thanks',
+     feedbackSubject: 'Cupped feedback',
+diff --git a/src/i18n/tr.ts b/src/i18n/tr.ts
+index b7206ab..2a378d7 100644
+--- a/src/i18n/tr.ts
++++ b/src/i18n/tr.ts
+@@ -841,6 +841,8 @@ const trTR = {
+     dataFooter: 'İstersen fincanlarını dosya olarak da saklayabilirsin. Dosyada fotoğraflar yer almaz.',
+     beta: 'Beta',
+     about: 'Hakkında',
++    rate: 'Mağazada puanla',
++    rateError: 'Mağaza açılamadı. Biraz sonra yeniden dene.',
+     feedback: 'Bize yaz',
+     feedbackSub: 'Öneri, hata ya da teşekkür',
+     feedbackSubject: 'Cupped geri bildirim',
+diff --git a/src/lib/backupFile.test.ts b/src/lib/backupFile.test.ts
+index 122d8a8..005f316 100644
+--- a/src/lib/backupFile.test.ts
++++ b/src/lib/backupFile.test.ts
+@@ -78,3 +78,10 @@ describe('yedek dosyası (uçtan uca)', () => {
+     await S.importBackup(j); expect((await S.loadEntries())[0].photoUri).toBe(null);
+   });
+ });
++
++it('verileri silince her şey gider, yalnız puan isteğinin tarihi kalır (yeniden girişte kısa sürede tekrar sorulmasın)', async () => {
++  mem.set('cupped.review.v1', '{"lastAskedAt":"2027-01-01T00:00:00.000Z"}');
++  mem.set('cupped.profile.v1', '{}');
++  await S.deleteAllData();
++  expect([...mem.keys()].filter((k) => k.startsWith('cupped.'))).toEqual(['cupped.review.v1']);
++});
+diff --git a/src/lib/review.test.ts b/src/lib/review.test.ts
+new file mode 100644
+index 0000000..15f7bcf
+--- /dev/null
++++ b/src/lib/review.test.ts
+@@ -0,0 +1,89 @@
++import { beforeEach, describe, expect, it } from 'vitest';
++import {
++  dropMoment, isCalmRoute, momentReady, normalizeReview, noteHappyMoment, noteModalOpen, noteTrouble, rateUrl, resetReviewMemory, REVIEW_RULES, shouldAskReview, type ReviewFacts,
++} from './review';
++
++const NOW = new Date('2027-03-01T12:00:00Z');
++const ago = (d: number) => new Date(NOW.getTime() - d * 86_400_000).toISOString();
++const days = (n: number, from: number) => Array.from({ length: n }, (_, i) => ago(from - i).slice(0, 10));
++const facts = (p: Partial<ReviewFacts> = {}): ReviewFacts => ({
++  state: { lastAskedAt: null, lastCrashAt: null }, cups: 8, activeDays: days(5, 20), onboardedAt: ago(20), ...p,
++});
++const asked = (d: number) => facts({ state: { lastAskedAt: ago(d), lastCrashAt: null } });
++const crashed = (d: number) => facts({ state: { lastAskedAt: null, lastCrashAt: ago(d) } });
++
++describe('shouldAskReview', () => {
++  it('yerleşmiş kullanıcıya sorulur', () => expect(shouldAskReview(facts(), NOW)).toBe(true));
++  it.each([
++    ['ilk hafta', facts({ onboardedAt: ago(6), cups: 40 })],
++    ['14 günden az', facts({ onboardedAt: ago(13.9) })],
++    ['7 fincan', facts({ cups: 7 })],
++    ['4 açılış günü', facts({ activeDays: days(4, 20) })],
++    ['aynı gün tekrarlı', facts({ activeDays: Array(9).fill(ago(20).slice(0, 10)) })],
++    ['kurulum günü bilinmiyor', facts({ onboardedAt: null, activeDays: [] })],
++    ['profil tarihi 1970, açılışlar yeni', facts({ onboardedAt: new Date(0).toISOString(), activeDays: days(6, 6) })],
++    ['kurulum gelecekte (saat geri alındı)', facts({ onboardedAt: ago(-5) })],
++    ['yakında soruldu', asked(182)],
++    ['son istek gelecekte', asked(-30)],
++    ['yakında çöktü', crashed(13)],
++  ])('%s → sorulmaz', (_, f) => expect(shouldAskReview(f, NOW)).toBe(false));
++  it('süre dolunca yeniden', () => {
++    expect(shouldAskReview(asked(183), NOW)).toBe(true);
++    expect(shouldAskReview(crashed(14), NOW)).toBe(true);
++  });
++  it('her gün güzel an olsa bile 365 günde en çok 2 istek (sistem sınırı 3)', () => {
++    const asks: number[] = [];
++    let last: string | null = null;
++    for (let d = 0; d < 1500; d++) {
++      const now = new Date(NOW.getTime() + d * 86_400_000);
++      if (!shouldAskReview(facts({ state: { lastAskedAt: last, lastCrashAt: null } }), now)) continue;
++      asks.push(d);
++      last = now.toISOString();
++    }
++    expect(asks.length).toBeGreaterThan(3);
++    for (const a of asks) expect(asks.filter((b) => b >= a && b <= a + 365).length).toBeLessThanOrEqual(2);
++  });
++});
++
++it('bozuk kayıt güvenle okunur', () => {
++  for (const x of [null, 3, 'x', [], { lastAskedAt: 'dün', lastCrashAt: 5 }]) expect(normalizeReview(x)).toEqual({ lastAskedAt: null, lastCrashAt: null });
++});
++
++it('yalnız ana sekmeler sakin sayılır', () => {
++  for (const p of ['/', '/progress', '/passport', '/profile']) expect(isCalmRoute(p)).toBe(true);
++  for (const p of ['/new', '/add', '/result/1', '/wrapped', '/settings', '/onboarding', '/login', '/paywall', '/match', '/cup/1']) expect(isCalmRoute(p)).toBe(false);
++});
++
++describe('an', () => {
++  beforeEach(resetReviewMemory);
++  it('yoksa, süresi geçtiyse, bırakıldıysa hazır değil', () => {
++    expect(momentReady(1000)).toBe(false);
++    noteHappyMoment(1000);
++    expect(momentReady(1000 + REVIEW_RULES.momentMs)).toBe(true);
++    expect(momentReady(1001 + REVIEW_RULES.momentMs)).toBe(false);
++    dropMoment();
++    expect(momentReady(1000)).toBe(false);
++  });
++  it('pencere açıkken bekler; iki kez kapatmak sayacı bozmaz', () => {
++    noteHappyMoment(1000);
++    const [a, b] = [noteModalOpen(), noteModalOpen()];
++    a();
++    a();
++    expect(momentReady(1000)).toBe(false);
++    b();
++    expect(momentReady(1000)).toBe(true);
++  });
++  it('hatadan sonra yeni güzel an da açmaz', () => {
++    noteTrouble();
++    noteHappyMoment(1000);
++    expect(momentReady(1000)).toBe(false);
++  });
++});
++
++it('mağaza bağlantısı: boş, yanlış ve web → null', () => {
++  const l = { ios: 'https://apps.apple.com/tr/app/ornek/id123', android: 'https://play.google.com/store/apps/details?id=a.b.c' };
++  expect(rateUrl('ios', l)).toBe('https://apps.apple.com/app/id123?action=write-review');
++  expect(rateUrl('android', l)).toBe('https://play.google.com/store/apps/details?id=a.b.c&showAllReviews=true');
++  expect(rateUrl('web', l)).toBeNull();
++  for (const os of ['ios', 'android']) for (const v of ['', 'https://example.com/id1']) expect(rateUrl(os, { ios: v, android: v })).toBeNull();
++});
+diff --git a/src/lib/review.ts b/src/lib/review.ts
+new file mode 100644
+index 0000000..7561abb
+--- /dev/null
++++ b/src/lib/review.ts
+@@ -0,0 +1,96 @@
++/**
++ * Mağaza puanı isteme kuralları (saf, testli). İsteği gösteren kısım: reviewPrompt.ts.
++ * Apple: yılda en çok 3 kez gösterir; açılışta, tanıtımda, iş ortasında istenmez, istekler arası en az 1-2 hafta.
++ * Google: kotalı; önce "beğendin mi?" diye sorulmaz, düğmeyle açılmaz. Bu yüzden önce soru yok, verilen
++ * yıldızlara da bakılmaz (memnun olanı seçmek kurallara aykırı) ve hiçbir özellik puana bağlanmaz.
++ */
++export const REVIEW_RULES = {
++  /** İlk istek en erken bu kadar gün sonra (ilk hafta hiç). */
++  minDays: 14,
++  minCups: 8,
++  minActiveDays: 5,
++  /** İki istek arası: herhangi bir 365 günde en çok 2 istek olur. */
++  gapDays: 183,
++  /** Uygulama çöktüyse bu kadar gün istenmez. */
++  crashQuietDays: 14,
++  /** Güzel andan sonra ana sekmelere bu süre içinde dönülmezse o an geçmiş sayılır. */
++  momentMs: 3 * 60_000,
++  /** Ana sekmede bu kadar sakin durulunca istenir (pencere kapanışı bitsin, iş bölünmesin). */
++  calmMs: 2500,
++} as const;
++
++const DAY = 86_400_000;
++
++export type ReviewState = { lastAskedAt: string | null; lastCrashAt: string | null };
++
++const iso = (v: unknown) => (typeof v === 'string' && !Number.isNaN(Date.parse(v)) ? v : null);
++
++export function normalizeReview(raw: unknown): ReviewState {
++  const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
++  return { lastAskedAt: iso(r.lastAskedAt), lastCrashAt: iso(r.lastCrashAt) };
++}
++
++export type ReviewFacts = { state: ReviewState; cups: number; activeDays: string[]; onboardedAt: string | null };
++
++/** Şimdi istenebilir mi? Gelecekteki tarih (saat değiştirilmiş) "yakın zamanda" sayılır: istenmez. */
++export function shouldAskReview(f: ReviewFacts, now: Date): boolean {
++  const passed = (at: string | null, days: number) => at === null || now.getTime() - Date.parse(at) >= days * DAY;
++  // Kurulum günü: profil tarihi bilinmiyorsa (1970) ilk açılış günü; ikisinden geç olanı
++  const starts = [f.onboardedAt, [...f.activeDays].sort()[0]].map((d) => Date.parse(d ?? '')).filter((t) => !Number.isNaN(t));
++  if (!starts.length || now.getTime() - Math.max(...starts) < REVIEW_RULES.minDays * DAY) return false;
++  if (f.cups < REVIEW_RULES.minCups || new Set(f.activeDays).size < REVIEW_RULES.minActiveDays) return false;
++  return passed(f.state.lastAskedAt, REVIEW_RULES.gapDays) && passed(f.state.lastCrashAt, REVIEW_RULES.crashQuietDays);
++}
++
++/** Yalnız ana sekmeler: form, pencere ve hikaye ekranlarında asla. */
++export function isCalmRoute(path: string): boolean {
++  return path === '/' || path === '/progress' || path === '/passport' || path === '/profile';
++}
++
++/** Ayarlar > Mağazada puanla bağlantısı; mağaza adresi boş ya da yanlışsa null (satır görünmez). */
++export function rateUrl(os: string, links: { ios: string; android: string }): string | null {
++  if (os === 'ios') {
++    const id = /^https:\/\/apps\.apple\.com\/\S*\bid(\d+)/.exec(links.ios)?.[1];
++    return id ? `https://apps.apple.com/app/id${id}?action=write-review` : null;
++  }
++  if (os === 'android') {
++    const id = /^https:\/\/play\.google\.com\/store\/apps\/details\?(?:\S*&)?id=([\w.]+)/.exec(links.android)?.[1];
++    return id ? `https://play.google.com/store/apps/details?id=${id}&showAllReviews=true` : null;
++  }
++  return null;
++}
++
++// --- Bu açılıştaki an (hafızada; uygulama kapanınca unutulur) ---
++let momentAt: number | null = null;
++let trouble = false;
++let openModals = 0;
++
++/** Güzel bir an yaşandı: yeni rozet ya da özetin sonuna gelindi. */
++export function noteHappyMoment(at = Date.now()) {
++  momentAt = at;
++}
++/** Kullanıcı bir hata gördü: bu açılışta artık istenmez. */
++export function noteTrouble() {
++  trouble = true;
++}
++/** Sekmelerin üstünde bir pencere açıldı; dönen fonksiyon kapandığını bildirir. */
++export function noteModalOpen(): () => void {
++  openModals += 1;
++  let closed = false;
++  return () => {
++    if (!closed) openModals -= 1;
++    closed = true;
++  };
++}
++export function dropMoment() {
++  momentAt = null;
++}
++export function momentReady(now = Date.now()): boolean {
++  return !trouble && openModals === 0 && momentAt !== null && now >= momentAt && now - momentAt <= REVIEW_RULES.momentMs;
++}
++/** Yalnız testler. */
++export function resetReviewMemory() {
++  momentAt = null;
++  trouble = false;
++  openModals = 0;
++}
+diff --git a/src/lib/reviewPrompt.ts b/src/lib/reviewPrompt.ts
+new file mode 100644
+index 0000000..afdad07
+--- /dev/null
++++ b/src/lib/reviewPrompt.ts
+@@ -0,0 +1,79 @@
++import AsyncStorage from '@react-native-async-storage/async-storage';
++import { requireOptionalNativeModule } from 'expo';
++import { useEffect } from 'react';
++import { AppState, Keyboard, Platform } from 'react-native';
++import { IS_STORE_BUILD } from './build';
++import { dropMoment, isCalmRoute, momentReady, normalizeReview, noteTrouble, REVIEW_RULES, shouldAskReview, type ReviewState } from './review';
++import { cachedProfile, loadEntries, loadMetricsStrict } from './storage';
++import { enqueue } from './store/queue';
++import { readJsonStrict } from './store/readKey';
++import { REVIEW_KEY } from './store/reviewKey';
++
++type StoreReviewModule = { isAvailableAsync: () => Promise<boolean>; requestReview: () => Promise<void> };
++
++/**
++ * expo-store-review'ün yerel parçası; olmayan derlemede (eski sürüm, web) null.
++ * Paketin kendisi bilerek içe aktarılmaz: yerel parça yoksa yüklenirken hata fırlatır ve sonradan yapılan
++ * require'ın hatasını Metro yayın sürümünde ölümcül hata olarak bildirir; try/catch onu tutmaz.
++ */
++function nativeReview(): StoreReviewModule | null {
++  return Platform.OS === 'web' ? null : requireOptionalNativeModule<StoreReviewModule>('ExpoStoreReview');
++}
++
++function patchState(patch: Partial<ReviewState>): Promise<void> {
++  return enqueue(async () => {
++    const next = { ...normalizeReview(await readJsonStrict(REVIEW_KEY)), ...patch };
++    await AsyncStorage.setItem(REVIEW_KEY, JSON.stringify(next));
++  });
++}
++
++/** Çökme ekranı görüldü: bu açılışta ve sonraki günlerde puan istenmez. */
++export function noteCrash() {
++  noteTrouble();
++  patchState({ lastCrashAt: new Date().toISOString() }).catch(() => {});
++}
++
++/** Koşullar uygunsa sistemin puan penceresini ister. Hiçbir durumda hata fırlatmaz; istediyse true. */
++export async function maybeAskReview(stillCalm: () => boolean, now: Date = new Date()): Promise<boolean> {
++  try {
++    const profile = cachedProfile();
++    const native = nativeReview();
++    // Mağaza dışı derlemelerde (TestFlight, Ad Hoc, APK) hiç istenmez
++    if (!IS_STORE_BUILD || !native || !profile) return false;
++    const state = normalizeReview(await readJsonStrict(REVIEW_KEY)); // okunamazsa istenmez
++    const [entries, metrics] = [await loadEntries(), await loadMetricsStrict()];
++    if (!shouldAskReview({ state, cups: entries.length, activeDays: metrics.activeDays, onboardedAt: profile.onboardedAt }, now)) return false;
++    if (!(await native.isAvailableAsync()) || !stillCalm()) return false;
++    // Önce yazılır: yazılamazsa istenmez, istek yarıda kalırsa da tekrarlanmaz
++    await patchState({ lastAskedAt: now.toISOString() });
++    if (!stillCalm()) return false;
++    await native.requestReview();
++    return true;
++  } catch {
++    return false;
++  }
++}
++
++/** Güzel andan sonra ana sekmeye dönülüp kısa süre sakin kalınınca puan ister (kök yerleşimde bir kez). */
++export function useReviewPrompt(path: string) {
++  useEffect(() => {
++    if (!isCalmRoute(path) || !momentReady()) return;
++    let calm = true;
++    const ok = () => calm && AppState.currentState === 'active' && !Keyboard.isVisible() && momentReady();
++    const timer = setTimeout(() => {
++      if (ok()) void maybeAskReview(ok).finally(dropMoment);
++    }, REVIEW_RULES.calmMs);
++    // Uygulamadan çıkıldıysa an geçti: geri açılır açılmaz istenmesin
++    const sub = AppState.addEventListener('change', (s) => {
++      if (s === 'active') return;
++      calm = false;
++      clearTimeout(timer);
++      dropMoment();
++    });
++    return () => {
++      calm = false;
++      clearTimeout(timer);
++      sub.remove();
++    };
++  }, [path]);
++}
+diff --git a/src/lib/share.ts b/src/lib/share.ts
+index 472748d..5ababc7 100644
+--- a/src/lib/share.ts
++++ b/src/lib/share.ts
+@@ -6,6 +6,7 @@ import { BRAND, INSTAGRAM } from '../config/brand';
+ import { tr } from '../i18n/tr';
+ import { colors } from '../theme';
+ import type { ShareSource } from './metrics';
++import { noteTrouble } from './review';
+ import { bumpCounter, recordShare } from './storage';
+ 
+ type RNShareModule = typeof import('react-native-share');
+@@ -139,6 +140,7 @@ export async function shareViewSafely(ref: RefObject<unknown>, source: ShareSour
+   try {
+     return (await shareViewAsImage(ref, source, cupId)) ? 'shared' : 'cancelled';
+   } catch {
++    noteTrouble();
+     return 'error';
+   }
+ }
+diff --git a/src/lib/storage.ts b/src/lib/storage.ts
+index bf1d178..4664c24 100644
+--- a/src/lib/storage.ts
++++ b/src/lib/storage.ts
+@@ -21,6 +21,7 @@ import { loadProfile, setProfileCache } from './store/profile';
+ import { loadSettings, publishSettings, settingsAreDefault, writeSettings } from './store/settingsStore';
+ import { loadCounters, loadMetrics, loadMetricsStrict, writeMetrics } from './store/metrics';
+ 
++import { REVIEW_KEY } from './store/reviewKey';
+ export * from './store/photos';
+ export * from './store/profile';
+ export {
+@@ -454,7 +455,7 @@ export function deleteAllData(): Promise<void> {
+     mainRaw = undefined;
+     carried = [];
+     // Tüm Cupped anahtarları (yedek ve bozuk-kopya anahtarları dahil)
+-    const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith('cupped.'));
++    const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith('cupped.') && k !== REVIEW_KEY);
+     await AsyncStorage.multiRemove(keys);
+     deleteAllPhotoFiles();
+     clearThemePref(); // tema tercihi de ayardır
+diff --git a/src/lib/store/reviewKey.ts b/src/lib/store/reviewKey.ts
+new file mode 100644
+index 0000000..856d6e2
+--- /dev/null
++++ b/src/lib/store/reviewKey.ts
+@@ -0,0 +1,5 @@
++/**
++ * Puan isteğinin tarihi (yalnız bu telefonda, eşitlenmez, yedeğe girmez). "Verileri sil"/çıkışta kalır:
++ * kişisel veri içermez, silinirse yeniden giriş yapan kullanıcıya kısa sürede ikinci kez sorulurdu.
++ */
++export const REVIEW_KEY = 'cupped.review.v1';
+diff --git a/src/lib/useNoteModal.ts b/src/lib/useNoteModal.ts
+new file mode 100644
+index 0000000..d42cf18
+--- /dev/null
++++ b/src/lib/useNoteModal.ts
+@@ -0,0 +1,7 @@
++import { useEffect } from 'react';
++import { noteModalOpen } from './review';
++
++/** Pencere açıkken mağaza puanı istenmesin. */
++export function useNoteModal(visible: boolean) {
++  useEffect(() => (visible ? noteModalOpen() : undefined), [visible]);
++}
