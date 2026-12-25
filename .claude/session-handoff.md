@@ -70,7 +70,7 @@ Claude (yayından hemen önce): mağaza derlemeleri (iOS expo-update.yml ios_bui
 - Derleme yolları: iPhone Ad Hoc `adhoc.yml` (~50-70 dk; GitHub Mac bazen verilmez → yeniden çalıştır) → …workers.dev/install; Android `android.yml` (~15 dk) → …/android.
 
 ## 7. Apple
-- TestFlight: Apple arka uç hatası (beta sözleşmesi kaydı eksik), vaka 103022674801 üst ekipte; yayını engellemez. Araç: testflight-external.yml + scripts/ascBeta.mjs (Apple düzeltince).
+- TestFlight: Apple arka uç hatası (beta sözleşmesi kaydı eksik), vaka 103022674801 üst ekipte; yayını engellemez. Araç: testflight-external.yml + scripts/ascBeta.mjs (Apple düzeltince). 25 Ara: Apple "48 saat içinde düzelir, SONRA yeni derleme yükleyin" dedi (e-postanın geldiği an sahipten öğrenilecek); bekleyen derleme yaması bu yüklemeyle birlikte gitsin, sahip onayıyla.
 - ASC araçları: `asc-listing.yml` mode dry/apply (store/en-description.txt, store/review-notes.txt), prices-dry/apply.
 
 ## 8. Mimari / altyapı
